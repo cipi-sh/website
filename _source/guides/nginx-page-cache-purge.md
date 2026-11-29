@@ -4,17 +4,17 @@ description: Serve public pages without running PHP with Nginx's FastCGI cache, 
 category: php
 order: 2
 published: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 howto: yes
 keywords: nginx fastcgi cache wordpress, nginx cache purge single url, wordpress nginx cache plugin, laravel full page cache nginx, purge nginx cache by url, fastcgi_cache_purge without module
 related:
+  - wordpress-cache
   - deploy-wordpress-custom-app
   - woocommerce-vps
-  - cloudflare-proxy-ssl-wildcard
 faq:
   - Is this the same as WP Rocket or W3 Total Cache? | Those cache inside WordPress, so PHP still starts for every visit. Nginx's cache answers before PHP: faster, and nothing for WordPress to load. The Cipi Cache plugin only tells Nginx what to drop.
   - Do I need the ngx_cache_purge module? | No. Cipi finds a page's cached files by the request name Nginx writes in each of them, and deletes them as Nginx's user. The Nginx Ubuntu ships is enough.
-  - Will a signed-in user ever see someone else's page? | No. A session or login cookie bypasses the cache in both directions, as do the admin, POST requests, carts and query strings.
+  - Will a signed-in user ever see someone else's page? | No. A session or login cookie bypasses the cache in both directions, as do the admin, POST requests, carts and query strings (tracking parameters alone excepted: those links share one copy, kept apart from the page without them).
   - How long should pages be kept? | 10 minutes without a purge on change; hours with the WordPress plugin or cipi/cache, since an edit no longer waits for expiry.
   - Does it replace Cloudflare's cache? | It's the one on your server; Cloudflare's sits in front. `sudo cipi zt purge` empties Cloudflare's after a deploy; for single pages, purge both.
   - Can I purge from CI or from another server? | Yes: over SSH as the app's user (`sudo /usr/local/bin/cipi-cache-clear app /page/`), or through the API (`POST /api/apps/{name}/cache/purge`) with an `nginx-manage` token.
@@ -46,7 +46,7 @@ $ curl -sI https://blog.example.com/ | grep -i x-cache-status
 X-Cache-Status: HIT
 ```
 
-Or the app's **Page cache** tab in the web panel. What is never cached — signed-in users, carts, `/wp-admin`, `POST`, URLs with a query string, responses marked private — is in [the docs](/docs/page-cache#never). Pages of your own that must stay out: `sudo cipi cache blog exclude add '/wishlist*'`.
+Or the app's **Cache** tab in the web panel. What is never cached — signed-in users, carts, `/wp-admin`, `POST`, URLs with a query string other than tracking parameters, responses marked private — is in [the docs](/docs/page-cache#never). The links of a campaign (`?utm_source=…`, `?fbclid=…`) are cached as one page for all of them ([links of a campaign](/docs/page-cache#tracking)). Pages of your own that must stay out: `sudo cipi cache blog exclude add '/wishlist*'`.
 
 With 10 minutes, an edit shows up by itself within 10 minutes, and every deploy run by Cipi empties the cache. For many sites that is enough. To keep pages for hours and still publish at once, purge on change.
 

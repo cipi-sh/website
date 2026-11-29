@@ -94,7 +94,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
 
-Some routes have no ability of their own and sit under an area's: `nginx-*` for the [page cache](#endpoints-cache), `php-*` for the [PHP of an Octane app](#endpoints-octane), `services-*` for [Valkey per app](#endpoints-valkey), `notifications-*` for the [time zone and server name](#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
+Some routes have no ability of their own and sit under an area's: `nginx-*` for the [page cache](#endpoints-cache), `php-*` for the [PHP of an Octane app](#endpoints-octane), `services-*` for [Valkey per app](#endpoints-valkey) and the [WordPress object cache](#endpoints-object-cache), `notifications-*` for the [time zone and server name](#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
 
 ## REST endpoints {#endpoints}
 
@@ -207,6 +207,7 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT`, `POST`, `DELETE` | `/api/ip-whitelist` (show; replace the list; add one; remove one), `POST /api/ip-whitelist/allow-all` ([IP allowlist](#cipi-api-ip-whitelist)) | `ip-whitelist-view` / `ip-whitelist-manage` |
 | `GET`, `POST` | `/api/services`, `/services/{name}/restart` | `services-view` / `services-manage` |
 | `GET`, `POST` | `/api/valkey`, `/valkey/isolate`, `/valkey/share`, `/valkey/{app}/restart`, `/valkey/flush-shared` ([Valkey per app](#endpoints-valkey)) | `services-view` / `services-manage` |
+| `GET`, `PUT`, `POST` | `/api/apps/{name}/cache/object`, `/cache/object/flush` ([WordPress object cache](#endpoints-object-cache)) | `services-view` / `services-manage` |
 | `GET`, `PUT`, `DELETE`, `POST` | `/api/smtp`, `/smtp/enable`, `/disable`, `/test` | `smtp-view` / `smtp-manage` |
 | `GET` | `/api/notifications`, `/api/notifications/triggers` ([notifications](/docs/notifications#panel)) | `notifications-view` or `smtp-view` |
 | `POST`, `PUT`, `DELETE` | `/api/notifications/channels[/{id}]` (with `events`: what the channel receives), `/channels/{id}/enable`, `/disable`, `/test`, `/api/notifications/triggers`, `/triggers/reset` | `notifications-manage` or `smtp-manage` |
@@ -335,22 +336,60 @@ The [page cache](/docs/page-cache) of an app: Nginx answers with the page PHP ma
 | Method | Path | Ability |
 | --- | --- | --- |
 | `GET` | `/api/apps/{name}/cache`, `/api/cache` (every app) | `nginx-view` |
-| `PUT` | `/api/apps/{name}/cache` — `{enabled, ttl?, size?, clear_on_deploy?, exclude?}` | `nginx-manage` |
+| `PUT` | `/api/apps/{name}/cache` — `{enabled, ttl?, size?, storage?, clear_on_deploy?, exclude?}` | `nginx-manage` |
 | `PUT` | `/api/apps/{name}/cache/exclude` — `{exclude: ["/cart*", "/feed"]}` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/clear` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/purge` — `{paths: ["/hello-world/", "/blog/*"]}` | `nginx-manage` |
 
-`GET` answers `supported` (false for a Node app), `kind` (`fastcgi`, `proxy`), `enabled`, `active`, `ttl`, `ttl_seconds`, `size`, `clear_on_deploy`, `exclude` (the app's [own paths that are never cached](/docs/page-cache#exclude)), `files` and `bytes` on disk now, `path`, `suspended` and `clear_command` — what [a recipe of your own](/docs/page-cache#recipe) runs to empty it. `PUT` with `enabled: true` changes what is given and leaves the rest (`ttl`, `size`, `clear_on_deploy` and `exclude` with `enabled: false` are a `422`). `…/cache/exclude` sets the whole list, with the cache on or off; an empty one keeps none, and a path that isn't one (letters, digits, `. _ ~ % - /` and `*`, 50 at most) is a `422` before anything runs. `clear` answers the cache after it, with `cleared`. `purge` deletes only the pages given ([purge some pages](/docs/page-cache#purge)): a path, a prefix ending in `*`, or a URL on a domain of the app — no query string, 500 at most — and answers `{app, enabled, purged, targets}`, `purged` being the cached files that went; a page that isn't one is a `422` and nothing is purged. Synchronous: `nginx -t` runs before the reload, and a refusal is a `422` with the server's words.
+`GET` answers `supported` (false for a Node app), `kind` (`fastcgi`, `proxy`), `enabled`, `active`, `ttl`, `ttl_seconds`, `size`, `clear_on_deploy`, `exclude` (the app's [own paths that are never cached](/docs/page-cache#exclude)), `files` and `bytes` kept now, `path`, `suspended` and `clear_command` — what [a recipe of your own](/docs/page-cache#recipe) runs to empty it — and where the pages are: `storage` (`disk`, `memory`), `in_memory` (the tmpfs is mounted) and `memory` — `tmpfs_mb` (the RAM this app's cache takes in memory), `ram_mb`, `share_percent` and `limit_mb` (the server's RAM and the share every cache in memory may take), `others_mb` (what the other caches in memory take). `PUT` with `enabled: true` changes what is given and leaves the rest (`ttl`, `size`, `storage`, `clear_on_deploy` and `exclude` with `enabled: false` are a `422`). `storage: "memory"` puts the pages [in a tmpfs of the app's own](/docs/page-cache#memory), `"disk"` back on disk; a size the server's RAM can't take is a `422` with the numbers. `…/cache/exclude` sets the whole list, with the cache on or off; an empty one keeps none, and a path that isn't one (letters, digits, `. _ ~ % - /` and `*`, 50 at most) is a `422` before anything runs. `clear` answers the cache after it, with `cleared`. `purge` deletes only the pages given ([purge some pages](/docs/page-cache#purge)): a path, a prefix ending in `*`, or a URL on a domain of the app — no query string, 500 at most — and answers `{app, enabled, purged, targets}`, `purged` being the cached files that went; a page that isn't one is a `422` and nothing is purged. Synchronous: `nginx -t` runs before the reload, and a refusal is a `422` with the server's words.
 
 ```bash
 $ curl -X PUT https://api.example.com/api/apps/blog/cache \
     -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-    -d '{"enabled": true, "ttl": "1h"}'
+    -d '{"enabled": true, "ttl": "1h", "storage": "memory"}'
 $ curl -X POST https://api.example.com/api/apps/blog/cache/clear -H "Authorization: Bearer $TOKEN"
 $ curl -X POST https://api.example.com/api/apps/blog/cache/purge \
     -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
     -d '{"paths": ["/hello-world/", "/category/news/*"]}'
 ```
+
+### WordPress object cache {#endpoints-object-cache}
+
+The [object cache](/docs/page-cache#object-cache) of a WordPress app: a Valkey of its own, its port and password written in `wp-config.php` as the `WP_REDIS_*` constants of the plugin Redis Object Cache.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/apps/{name}/cache/object` | `services-view` |
+| `PUT` | `/api/apps/{name}/cache/object` — `{enabled, memory?}` | `services-manage` |
+| `POST` | `/api/apps/{name}/cache/object/flush` | `services-manage` |
+
+`GET` answers, in `data`:
+
+| Field | |
+| --- | --- |
+| `supported`, `wordpress` | A custom app, and a `wp-config.php` that loads `wp-settings.php` in it |
+| `enabled`, `memory`, `memory_mb` | On or off, and its memory limit (`64mb` by default) |
+| `ready` | On, the instance running, Cipi's lines in `wp-config.php` and the plugin's drop-in installed: WordPress uses it |
+| `config` | `path` of `wp-config.php`; `state` — `on` (Cipi's lines), `disabled` (they say `WP_REDIS_DISABLED`), `none`; `conflict`, a `WP_REDIS_*` constant the site defines itself |
+| `dropin`, `plugin` | `wp-content/object-cache.php`: `redis-cache`, `object-cache-pro`, `other`, `none`; the plugin it works with, `redis-cache` |
+| `instance`, `port` | `running` or `stopped`, and its port on `127.0.0.1` |
+| `used_memory`, `used_bytes`, `keys`, `hits`, `misses`, `evicted`, `hit_ratio` | What it holds now, and the share of reads found since it started |
+| `ram` | `ram_mb`, `share_percent`, `limit_mb`, `others_mb`: the RAM every cache in memory may take, as for the [page cache](#endpoints-cache) |
+| `flush_command` | `sudo cipi cache <app> object flush` |
+
+`PUT` with `enabled: true` turns it on (or, on an app where it is on, gives it the new `memory`: what it holds stays); `enabled: false` turns it off. `memory` is megabytes or gigabytes, `16mb` to `8gb`. `flush` empties the app's own instance and answers the status with `flushed`, the keys deleted. All three are **synchronous**.
+
+Every refusal is a `422` with the server's words, and nothing has changed: not WordPress, a Laravel or Node app, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link or that `php -l` refuses, no place to write, the RAM. A server whose core can't do it answers `503`, with what to update.
+
+```bash
+$ curl -X PUT https://api.example.com/api/apps/blog/cache/object \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -d '{"enabled": true, "memory": "128mb"}'
+$ curl https://api.example.com/api/apps/blog/cache/object -H "Authorization: Bearer $TOKEN"
+$ curl -X POST https://api.example.com/api/apps/blog/cache/object/flush -H "Authorization: Bearer $TOKEN"
+```
+
+> [!security] **The instance's password never leaves the server through these routes.** It is in `wp-config.php`, written as the app's user, and in the instance's configuration — never in an answer, an error, a job or a log.
 
 ### The PHP of an Octane app {#endpoints-octane}
 
@@ -451,7 +490,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server {#mcp}
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

@@ -4,7 +4,7 @@ description: Host a WooCommerce shop on an Ubuntu VPS from zero, explained for b
 category: php
 order: 3
 published: 2026-11-23
-updated: 2026-11-26
+updated: 2026-11-29
 howto: yes
 keywords: woocommerce vps hosting, woocommerce nginx php-fpm, woocommerce performance server, self-hosted woocommerce, woocommerce cron action scheduler
 docs:
@@ -16,6 +16,7 @@ docs:
   - basic-auth
   - malware-scan
 related:
+  - wordpress-cache
   - deploy-wordpress-custom-app
   - php-ecommerce-vps
   - backup-vps-s3
@@ -26,6 +27,7 @@ faq:
   - Which payment plugins work? | All of them: the server doesn't restrict outgoing HTTPS. Make sure the shop is on HTTPS (`sudo cipi ssl force`) before you enable live payments, and keep test keys on staging.
   - How do I update plugins safely? | On the staging copy first, then on production right after a fresh database backup (`sudo cipi db backup shop`). Cipi patches PHP itself every night; plugins and WordPress core are updated by you from the dashboard.
   - Does Cipi have a page cache like Varnish? | Yes: `sudo cipi cache shop on` turns on Nginx's own page cache. Catalogue pages are answered without running PHP; the cart, the checkout, the account and every signed-in visitor are never cached. No plugin needed.
+  - And an object cache for the cart and the checkout? | `sudo cipi cache shop object on` gives the shop a Valkey of its own and writes its lines in `wp-config.php`; install Redis Object Cache and enable it. Every layer, step by step: [caching WordPress with Cipi](/guides/wordpress-cache).
   - What if the shop gets hacked? | Restore files and database from the last clean backup, rotate passwords (`sudo cipi db password shop`), update every plugin, and run `sudo cipi scan shop`. Backups every 30 minutes keep the loss small.
   - Can I send order e-mails from the server? | Send them through an SMTP or API provider (Postmark, Mailgun, SES, Brevo…) with an SMTP plugin. Direct mail from a VPS usually lands in spam, and many providers block port 25.
 ---
@@ -147,6 +149,7 @@ Install an SMTP plugin (WP Mail SMTP, FluentSMTP…) and enter your provider's S
 | --- | --- |
 | PHP | OPcache is on by default. Keep PHP current: Cipi patches it every night |
 | Page cache | `sudo cipi cache shop on`: Nginx answers catalogue pages without running PHP. The cart, checkout, account and signed-in visitors are never cached (to pin their addresses as well: `sudo cipi cache shop exclude add '/cart*' '/checkout*' '/my-account*'`); after a price or stock change, `sudo cipi cache shop clear` or wait for the pages to expire ([page cache](/docs/page-cache)) |
+| Object cache | `sudo cipi cache shop object on --memory=256mb`, then the plugin **Redis Object Cache** (**Settings → Redis → Enable Object Cache**): the cart, the checkout, the account pages and the orders screen ask MariaDB far less. A Valkey of the shop's own, nothing saved to disk ([object cache](/docs/page-cache#object-cache)) |
 | Images | Serve WebP; the optional `image-optimizers` host package adds `cwebp`, `jpegoptim`, `pngquant` (`sudo cipi package install image-optimizers`) |
 | CDN | Cloudflare in front (orange cloud) with SSL mode **Full (strict)** |
 | Database | Keep `wp_options` autoload small; delete old transients |
