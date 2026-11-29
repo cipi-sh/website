@@ -197,6 +197,32 @@ exec('sudo -n /usr/local/bin/cipi-cache-clear blog '.escapeshellarg('/hello-worl
 
 > [!tip] You don't need this with Cipi's own deploys: adding it to a recipe Cipi runs only empties the cache twice. To keep the cache across deploys instead — a site whose deploys never change its pages — `sudo cipi cache blog on --no-deploy-clear`.
 
+### What the app can read {#app-status}
+
+The same command tells the app's user how its cache is set up — for a plugin to show, for a script to check before it purges:
+
+```bash
+$ sudo /usr/local/bin/cipi-cache-clear blog --status
+{"app":"blog","enabled":true,"active":true,"ttl":"10m","size":"256m","storage":"disk","in_memory":false,"exclude":["/cart*"],"files":412,…}
+$ sudo /usr/local/bin/cipi-cache-clear blog --status | jq -r .enabled
+true
+```
+
+It only reads: nothing is deleted, changed or logged, and it answers with the cache off too. One line of JSON, the app's own part of `sudo cipi cache blog --json`:
+
+| Field | |
+| --- | --- |
+| `enabled`, `active` | The cache is on for the app; and Nginx is caching — not while the app is suspended (`suspended`) |
+| `ttl`, `ttl_seconds`, `size` | How long a page is kept, and how much room the cache may take |
+| `storage`, `in_memory` | `disk` or `memory`; and whether the [memory](#memory) is mounted |
+| `clear_on_deploy` | Whether a deploy empties it |
+| `exclude`, `exclude_max` | The app's [own paths](#exclude) never cached, and how many it may have |
+| `files`, `bytes` | The pages it holds now |
+| `supported`, `kind` | Whether the app can have a page cache, and `fastcgi` (PHP-FPM) or `proxy` (Octane) |
+| `cipi` | The version of Cipi |
+
+Nothing about the server or the other apps is in it: no RAM, no folder. `--status` goes alone — next to a page it is refused, and nothing is purged. It needs no rule of its own: the one that lets the app purge its pages allows it.
+
 ## On disk or in memory {#memory}
 
 ```bash
@@ -251,7 +277,7 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 | A comment approved, edited, removed | The post and the comments feed |
 | A category, tag or other term edited or deleted | The term, its parents, the listings |
 | WooCommerce: the stock of a product or a variation | The product, its categories, the shop |
-| A menu, widgets, the theme, the Customizer, block templates or global styles, the site's title, permalinks or reading settings, an update of WordPress, a plugin or a theme | Every page: they are on every page |
+| A menu, widgets, the theme, the Customizer, block templates or global styles, the site's title, permalinks or reading settings, an update of WordPress, a plugin or a theme, a plugin activated or deactivated | Every page: they are on every page |
 | A draft, a revision, an autosave, a type that isn't public | Nothing |
 
 Everything a request changes is gathered and sent to Cipi **once, at its end**: saving a post with ten categories is one call.
@@ -270,13 +296,15 @@ Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/
 
 | In WordPress | |
 | --- | --- |
-| **Tools → Cipi Cache** | Purge on changes (on by default); the pages a change touches, or every page on any change; pages to purge every time (a landing page with the latest posts: `/`, `/events/*`); the last purges with what Cipi answered |
+| **Tools → Cipi Cache** | **The page cache**: how Cipi caches the site — on or off, how long a page is kept, the size, on disk or in memory, the pages it holds, the paths never cached — each with the `sudo cipi cache` command that changes it. **Settings**: purge on changes (on by default); the pages a change touches, or every page on any change; pages to purge every time (a landing page with the latest posts: `/`, `/events/*`). **Last purges**: when, why, what, and what Cipi answered |
 | **Toolbar** | *Purge this page*, *Purge every page* |
 | **Posts and pages** | *Purge from cache* on each row |
-| **WP-CLI** | `wp cipi-cache purge /hello-world/ '/category/news/*'`, `--post=123`, `--all`, `wp cipi-cache status` |
+| **WP-CLI** | `wp cipi-cache purge /hello-world/ '/category/news/*'`, `--post=123`, `--all`; `wp cipi-cache status` — the app, whether Cipi answers, how the cache is set up, the last purges |
 | **In a theme or a plugin** | `cipi_cache_purge(['/landing/', '/events/*'])`, `cipi_cache_purge(true)` for every page; the `cipi_cache_post_pages` and `cipi_cache_term_pages` filters add pages for a post or a term |
 
-On a multisite each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone; every site's domain must be a domain or an alias of the app. If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`.
+What **The page cache** shows is the server's, not a setting of WordPress: the plugin [reads it](#app-status) and changes nothing — the time, the size and the rest are set with `sudo cipi cache`, or in the panel. What needs a look is in bold: the cache off, memory asked for and not mounted, the app suspended. If it says that Cipi on the server is too old to tell the site, run `sudo cipi self-update`; purging works all the same.
+
+On a multisite each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone; every site's domain must be a domain or an alias of the app. If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`. The plugin is in English, whatever the language of the site.
 
 > [!tip] With the plugin, pages can be kept much longer — `sudo cipi cache blog ttl 8h` — since an edit no longer waits for them to expire.
 
