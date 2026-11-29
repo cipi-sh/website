@@ -4800,6 +4800,8 @@ Check the port | HTTP/3 only
 | **A reload** | New workers take over 443/udp, and an HTTP/3 connection open at that moment can be cut: the browser opens it again. Connections over TCP finish on their old worker |
 | **Bans** | [`sudo cipi firewall block`](https://cipi.sh/docs/firewall#block) and [CrowdSec](https://cipi.sh/docs/crowdsec) refuse every protocol to an address, 443/udp included. Fail2ban's bans are over TCP — the SSH port, and every TCP port for a repeat offender — so they don't keep an address from the sites over HTTP/3 |
 | **Staying patched** | With one of them on, Nginx's HTTP/2 and HTTP/3 fixes matter on this server. The [nightly update](#upgrade) installs them; if you turned it off, `on` and [`sudo cipi nginx security`](#nginx-security) say so |
+| **An Nginx you can't update yet** | `sudo cipi nginx http3 on --force` (the same for `http2`) turns it on over an Nginx that lacks the latest fixes or comes from Ubuntu's archive — not over one that can't do it. At the server's terminal only: the panel and the API never force it. [`sudo cipi nginx security`](#nginx-security) shows it in red until Nginx is updated |
+| **Checking it from outside** | `curl -sI --http2 https://example.com` answers `HTTP/2 200` and, with HTTP/3 on, an `alt-svc` header. `curl -sI --http3-only https://example.com` answers `HTTP/3 200`, if your curl is built with HTTP/3. In a browser, the Network panel's *Protocol* column reads `h2` or `h3` |
 
 ### From the panel 
 
