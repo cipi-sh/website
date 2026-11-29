@@ -46,7 +46,7 @@ def jobs() -> list[tuple[str, str]]:
         for p in g["pages"]:
             out.append(("docs-" + p["slug"], tpl("Docs · " + g["title"], p["title"], short(p.get("desc", "")), f"cipi.sh/docs/{p['slug']}")))
         out.append(("docs-" + g["landing"], tpl("Docs", g["title"], short(g.get("desc", "") or "Cipi documentation"), f"cipi.sh/docs/{g['landing']}")))
-    out.append(("home", tpl("The self-hosted deploy platform for PHP", "Laravel first.\nNot Laravel only.", "Deploy Laravel, WordPress and any PHP app to servers you own. Free, open source, no subscription.", "cipi.sh")))
+    out.append(("home", tpl("The self-hosted deploy platform for PHP", "Laravel & PHP?\nConsider it deployed.", "Laravel, WordPress and any PHP app, live on servers you own. Free, open source, no subscription.", "cipi.sh")))
     out.append(("docs", tpl("Documentation", "Cipi documentation", "Install, deploy, domains, backups, security, the web panel, the API and MCP.", "cipi.sh/docs")))
     out.append(("guides", tpl("Guides", "Laravel, WordPress and PHP on your own server", "Step-by-step guides: providers, Octane, zero-downtime deploys, cipi.yml, MCP, security, WordPress and more.", "cipi.sh/guides")))
     out.append(("alternatives", tpl("Compare", "Cipi vs Forge, Ploi, Vito Deploy and more", "Honest comparisons: price, where it runs, and when the other tool wins.", "cipi.sh/alternatives")))
