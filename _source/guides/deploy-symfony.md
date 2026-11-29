@@ -4,10 +4,11 @@ description: Host Symfony as a custom app with the public/ document root, Compos
 category: php
 order: 2
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-29
 howto: yes
 keywords: deploy symfony vps, symfony nginx php-fpm ubuntu, symfony hosting self-hosted, symfony git deploy
 related:
+  - zero-downtime-php-deploys
   - php-ecommerce-vps
   - deploy-wordpress-custom-app
   - backup-vps-s3
@@ -17,7 +18,7 @@ docs:
   - git
   - php
 faq:
-  - Are Symfony deploys zero-downtime? | Custom apps deploy from Git into `~/htdocs`. For atomic releases like Laravel's, use a deploy script that builds in a new folder and switches a symlink.
+  - Are Symfony deploys zero-downtime? | Not the built-in one: Cipi's zero-downtime releases with Deployer are for Laravel apps, and a custom app pulls from Git into `~/htdocs`. For atomic releases like Laravel's, with a Deployer recipe of your own or from GitHub Actions and GitLab CI, follow [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
   - Messenger workers? | Run `messenger:consume` from the app user's crontab with a time limit, or as a Supervisor program you add as root.
   - Doctrine migrations? | Add `bin/console doctrine:migrations:migrate --no-interaction` to your deploy steps.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
@@ -66,7 +67,7 @@ deploy:
 $ sudo cipi deploy billing
 ```
 
-> [!note] Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps. Keep migrations backward compatible and deploy at quiet times, or put the app behind [Cloudflare](/guides/cloudflare-zero-trust-laravel) with a maintenance page.
+> [!note] Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps: Deployer's releases are built in for Laravel only. Keep migrations backward compatible and deploy at quiet times — or give the app releases of its own, with rollback: [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
 
 ## 4. Messenger and scheduled tasks
 

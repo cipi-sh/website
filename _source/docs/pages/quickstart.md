@@ -97,6 +97,7 @@ Prefer a browser, or need one for clients? Install the API and the panel, each o
 | Back up to S3 every night | [Backups to S3](/docs/backups) |
 | Keep server settings in the repo | [cipi.yml](/docs/yml) |
 | Get alerts on Slack or Telegram | [Notifications](/docs/notifications) |
+| Host what isn't Laravel: WordPress, Symfony, plain PHP | [Custom PHP & static sites](/docs/custom-apps) |
 
 ## Common problems {#problems}
 

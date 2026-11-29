@@ -1,6 +1,6 @@
 # Cipi
 
-> Cipi is a free, open-source (MIT) platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for Laravel and PHP apps, with zero-downtime Git deploys, an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
+> Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
 Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server). Then log in as `cipi` and run `sudo cipi …`.
 
@@ -8,8 +8,8 @@ Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server)
 
 - **Free and self-hosted.** MIT licence. No account, no SaaS control plane, no telemetry. The only cost is the VPS.
 - **Isolated apps.** Each app gets its own Linux user, PHP-FPM pool (`open_basedir`), database user, Nginx vhost, certificate and deploy key.
-- **App types.** Laravel (PHP-FPM or Octane with FrankenPHP), Node apps (SPA, static, SSR with Next.js, Nuxt, SvelteKit, Astro, Remix, Vite), and custom PHP apps (WordPress, Symfony, static sites).
-- **Zero-downtime deploys.** Deployer releases with one atomic symlink swap, `cipi deploy <app> --rollback`, pre-deploy DB snapshots, health-checked automatic rollback, a hash-chained deploy audit trail. Push-to-deploy from GitHub, GitLab, Bitbucket, Azure DevOps (automatic setup with a token) or any Git server.
+- **App types.** Laravel (PHP-FPM or Octane with FrankenPHP), Node apps (SPA, static, SSR with Next.js, Nuxt, SvelteKit, Astro, Remix, Vite), and custom PHP apps (WordPress, WooCommerce, Symfony, Drupal, plain PHP, static sites) from Git or SFTP.
+- **Zero-downtime deploys.** Built in for Laravel apps (and Node apps, with their own release flow): Deployer releases with one atomic symlink swap, `cipi deploy <app> --rollback`, pre-deploy DB snapshots, health-checked automatic rollback, a hash-chained deploy audit trail. Push-to-deploy from GitHub, GitLab, Bitbucket, Azure DevOps (automatic setup with a token) or any Git server. A custom PHP app (WordPress, Symfony, plain PHP) deploys in place — a Git pull into `~/htdocs`, or SFTP — and gets atomic releases with a Deployer recipe of its own or a GitHub Actions / GitLab CI pipeline: https://cipi.sh/guides/zero-downtime-php-deploys
 - **cipi.yml.** An app's server settings in its repository: PHP version and ini, aliases, www/apex, workers, Horizon, Reverb, scheduler, Meilisearch, health check, deploy options and post-deploy steps, extra databases, crons, backup profiles, redirects, proxies, Node settings. `cipi yml plan` shows every change; `apply` is all-or-nothing; `auto on` applies after every deploy. `cipi-<env>.yml` per environment (the server chooses the file). Fail-closed: namespaced resources, allowlisted runners, no secrets.
 - **Runtime.** Several PHP versions side by side (8.3–8.6; new servers default to 8.6), MariaDB (default) and optional PostgreSQL, one Valkey instance per app, optional Meilisearch, Node runtimes, Supervisor workers, Horizon, Reverb behind the app's own domain, Octane with pinned FrankenPHP builds, per-app JIT.
 - **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports), encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org at 03:30 with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 never enabled, hardened PHP-FPM admin flags, malware scans, compliance reports.
@@ -40,7 +40,7 @@ Full plain-text content: https://cipi.sh/llms-full.txt
 - [PHP JIT per app](https://cipi.sh/docs/php-jit): Turn the OPcache JIT on or off for a single app.
 - [Page cache](https://cipi.sh/docs/page-cache): Nginx answers with the page PHP made, without running PHP: on disk or in memory, emptying it, and the WordPress object cache.
 - [Node apps](https://cipi.sh/docs/node-apps): SPA, static and SSR frontends built on every deploy.
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): WordPress, plain PHP and SFTP-only sites.
+- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): WordPress, Symfony, plain PHP and SFTP-only sites: how they are served and deployed.
 - [Manage apps](https://cipi.sh/docs/manage-apps): List, inspect, edit, clone and delete apps; set a default app.
 - [Environment variables](https://cipi.sh/docs/environment): Read and change an app's .env safely.
 - [Queues & Horizon](https://cipi.sh/docs/workers): Supervisor workers and Laravel Horizon per app.
@@ -54,7 +54,7 @@ Full plain-text content: https://cipi.sh/llms-full.txt
 ### Deploy
 
 - [How deploys work](https://cipi.sh/docs/how-deploys-work): Push to deploy with the agent, or deploy from your pipeline: how each works and which to pick.
-- [Deploy & roll back](https://cipi.sh/docs/deploying): cipi deploy, releases, rollback, status and logs.
+- [Deploy & roll back](https://cipi.sh/docs/deploying): cipi deploy, releases, rollback, status and logs — the zero-downtime deploy of a Laravel app.
 - [Git providers & deploy keys](https://cipi.sh/docs/git): GitHub, GitLab, Bitbucket, Azure DevOps and more — keys and webhooks set up for you.
 - [Auto-deploy on push](https://cipi.sh/docs/auto-deploy): The signed webhook that deploys when you push.
 - [CI/CD pipelines](https://cipi.sh/docs/ci-pipelines): GitHub Actions, GitLab, Bitbucket, Azure, Forgejo, CircleCI and Envoy recipes, over SSH or the API.
@@ -243,6 +243,7 @@ Full plain-text content: https://cipi.sh/llms-full.txt
 - [Self-host PHP e-commerce on a VPS: Bagisto, Lunar, Sylius, PrestaShop and more](https://cipi.sh/guides/php-ecommerce-vps): A practical map of open-source PHP shop platforms and how to run each on your own server with Cipi, explained for beginners, with full setups for a Laravel-based shop (Bagisto) and a Symfony-based one (Sylius), plus what every shop needs.
 - [WooCommerce on your own VPS, step by step](https://cipi.sh/guides/woocommerce-vps): Host a WooCommerce shop on an Ubuntu VPS from zero, explained for beginners: an isolated app, the database, HTTPS, PHP limits for a shop, real cron for Action Scheduler, caching, frequent backups, a staging copy and security.
 - [Cache WordPress with Cipi, layer by layer](https://cipi.sh/guides/wordpress-cache): Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
+- [Zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys): Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
 
 ## Comparisons
 

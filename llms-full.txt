@@ -1,6 +1,6 @@
 # Cipi
 
-> Cipi is a free, open-source (MIT) platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for Laravel and PHP apps, with zero-downtime Git deploys, an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
+> Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
 Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server). Then log in as `cipi` and run `sudo cipi …`.
 
@@ -8,8 +8,8 @@ Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server)
 
 - **Free and self-hosted.** MIT licence. No account, no SaaS control plane, no telemetry. The only cost is the VPS.
 - **Isolated apps.** Each app gets its own Linux user, PHP-FPM pool (`open_basedir`), database user, Nginx vhost, certificate and deploy key.
-- **App types.** Laravel (PHP-FPM or Octane with FrankenPHP), Node apps (SPA, static, SSR with Next.js, Nuxt, SvelteKit, Astro, Remix, Vite), and custom PHP apps (WordPress, Symfony, static sites).
-- **Zero-downtime deploys.** Deployer releases with one atomic symlink swap, `cipi deploy <app> --rollback`, pre-deploy DB snapshots, health-checked automatic rollback, a hash-chained deploy audit trail. Push-to-deploy from GitHub, GitLab, Bitbucket, Azure DevOps (automatic setup with a token) or any Git server.
+- **App types.** Laravel (PHP-FPM or Octane with FrankenPHP), Node apps (SPA, static, SSR with Next.js, Nuxt, SvelteKit, Astro, Remix, Vite), and custom PHP apps (WordPress, WooCommerce, Symfony, Drupal, plain PHP, static sites) from Git or SFTP.
+- **Zero-downtime deploys.** Built in for Laravel apps (and Node apps, with their own release flow): Deployer releases with one atomic symlink swap, `cipi deploy <app> --rollback`, pre-deploy DB snapshots, health-checked automatic rollback, a hash-chained deploy audit trail. Push-to-deploy from GitHub, GitLab, Bitbucket, Azure DevOps (automatic setup with a token) or any Git server. A custom PHP app (WordPress, Symfony, plain PHP) deploys in place — a Git pull into `~/htdocs`, or SFTP — and gets atomic releases with a Deployer recipe of its own or a GitHub Actions / GitLab CI pipeline: https://cipi.sh/guides/zero-downtime-php-deploys
 - **cipi.yml.** An app's server settings in its repository: PHP version and ini, aliases, www/apex, workers, Horizon, Reverb, scheduler, Meilisearch, health check, deploy options and post-deploy steps, extra databases, crons, backup profiles, redirects, proxies, Node settings. `cipi yml plan` shows every change; `apply` is all-or-nothing; `auto on` applies after every deploy. `cipi-<env>.yml` per environment (the server chooses the file). Fail-closed: namespaced resources, allowlisted runners, no secrets.
 - **Runtime.** Several PHP versions side by side (8.3–8.6; new servers default to 8.6), MariaDB (default) and optional PostgreSQL, one Valkey instance per app, optional Meilisearch, Node runtimes, Supervisor workers, Horizon, Reverb behind the app's own domain, Octane with pinned FrankenPHP builds, per-app JIT.
 - **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports), encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org at 03:30 with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 never enabled, hardened PHP-FPM admin flags, malware scans, compliance reports.
@@ -117,6 +117,7 @@ Prefer a browser, or need one for clients? Install the API and the panel, each o
 | Back up to S3 every night | [Backups to S3](https://cipi.sh/docs/backups) |
 | Keep server settings in the repo | [cipi.yml](https://cipi.sh/docs/yml) |
 | Get alerts on Slack or Telegram | [Notifications](https://cipi.sh/docs/notifications) |
+| Host what isn't Laravel: WordPress, Symfony, plain PHP | [Custom PHP & static sites](https://cipi.sh/docs/custom-apps) |
 
 ## Common problems 
 
@@ -286,11 +287,11 @@ Every app is a separate Linux user. If one app is compromised, the others' files
 | PHP | Version per app, changeable any time; `php.ini` via [cipi ini](https://cipi.sh/docs/php#cli-ini) |
 | Data | Its own database and user (MariaDB or PostgreSQL); its own Valkey instance |
 | Processes | Queue workers or Horizon, scheduler, optional Reverb |
-| Deploys | Zero-downtime releases, last 5 kept, one-command rollback |
+| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel and Node apps. A custom app pulls into `htdocs` ([deploys](https://cipi.sh/docs/custom-apps#deploys)) |
 | TLS | Let's Encrypt, HTTP or Cloudflare DNS validation, wildcards |
 | Safety nets | Health check after each deploy with automatic rollback, backups, monitoring |
 
-**Laravel** is the default app type. `--node` builds and serves a React, Vue, Next.js, Nuxt or Astro frontend; `--custom` hosts WordPress or plain PHP without database or workers.
+**Laravel** is the default app type, and the table above is a Laravel app's. `--node` builds and serves a React, Vue, Next.js, Nuxt or Astro frontend; `--custom` hosts WordPress, Symfony or plain PHP from Git or SFTP, with the same isolation, HTTPS and backups — a database on request, and without workers or the built-in releases.
 
 ## On disk
 
@@ -325,11 +326,11 @@ One command creates a complete, isolated app: Linux user, PHP pool (or Octane), 
 
 ## Pick the app type 
 
-| Type | For | Flag |
-| --- | --- | --- |
-| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` |
-| **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` |
-| **Custom** | WordPress, plain PHP, static files, SFTP-only sites | `--custom` |
+| Type | For | Flag | Deploys |
+| --- | --- | --- | --- |
+| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback, built in (Deployer) |
+| **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
+| **Custom** | WordPress, Symfony, plain PHP, static files, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
 
 Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [Node apps](https://cipi.sh/docs/node-apps), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
 
@@ -1180,13 +1181,13 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 URL: https://cipi.sh/docs/custom-apps
 
-Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
+Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, Symfony and other frameworks, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
 
 ## Custom or Laravel? 
 
 | | Laravel app | Custom app |
 | --- | --- | --- |
-| Deploy | Zero-downtime releases | Pull into `htdocs` |
+| Deploy | Zero-downtime releases with rollback, built in (Deployer) | A pull into `htdocs`, in place — [releases of your own](#deploys) if you want them |
 | Database, `.env` | Created | A database on request: [`--db=NAME`](#database) when creating, `sudo cipi db create` later |
 | Workers, scheduler | Yes | No |
 | Git | Required | Optional (SFTP-only works) |
@@ -1232,6 +1233,29 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 > [!security] Every vhost refuses `/cipi.yml` and `/cipi-*.yml`, so a config file committed to the web root is never served.
 
+## Deploys 
+
+Deployer's releases and the zero-downtime switch are **built in for Laravel apps only**. A custom app is deployed in place:
+
+| | |
+| --- | --- |
+| `sudo cipi deploy mysite` | `git fetch` and `git reset --hard origin/` in `~/htdocs`, as the app's user. The first time, a clone |
+| After the pull | The commands of `deploy.post` in [cipi.yml](https://cipi.sh/docs/yml): `composer install`, a cache warm-up, migrations |
+| While it runs | Visitors get the files as they change: for a moment, new code with the old `vendor/` or the old database |
+| Rollback | None: `sudo cipi deploy mysite --rollback` is for apps with releases. Push a revert, or restore a [backup](https://cipi.sh/docs/backups) |
+| Without Git | Nothing to deploy: upload over SFTP, SCP or rsync |
+
+For a site that changes a few times a month this is fine: keep changes backward compatible and deploy at a quiet time. For an app that ships often, give it **atomic releases of its own** — the layout Laravel apps have, made by your own Deployer recipe or by a GitHub Actions or GitLab CI pipeline:
+
+```tree
+/home/mysite/htdocs/
+├── releases/41/ 42/ 43/     # one folder per deploy
+├── shared/                  # what survives a deploy: .env.local, uploads, logs
+└── current -> releases/43   # switched in one step
+```
+
+The app is created with the document root inside `current` (`--docroot=current/public` for Symfony, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Symfony, WordPress and plain PHP: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+
 ## The Coming soon page 
 
 An app created without a repository has no files yet: they come later, over SFTP. Until then its domain answers with a page of its own instead of an error.
@@ -1252,7 +1276,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 
 | Question | Answer |
 | --- | --- |
-| Are custom deploys zero-downtime? | No: `sudo cipi deploy` pulls into `htdocs` in place. Keep changes backward compatible, or use a Laravel app if you need atomic releases. |
+| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place, and Deployer's releases are for Laravel apps. Keep changes backward compatible — or give the app [releases of its own](#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](https://cipi.sh/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |
@@ -1871,6 +1895,8 @@ URL: https://cipi.sh/docs/how-deploys-work
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
+> [!note] **Releases are for Laravel and Node apps.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)) and for a [Node app](https://cipi.sh/docs/node-apps). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
+
 What changes from one setup to another is only **who says "deploy now"**. There are two main ways to say it, plus a few manual ones:
 
 | | Push to deploy (agent mode) | Pipeline mode |
@@ -1994,6 +2020,8 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 URL: https://cipi.sh/docs/deploying
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
+
+> [!note] **This is the deploy of a Laravel app.** Zero-downtime releases — a folder per release made by [Deployer](https://deployer.org), one atomic switch, rollback — are built in for **Laravel apps**, on PHP-FPM and on Octane. A [Node app](https://cipi.sh/docs/node-apps) has a release flow of its own. A [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — deploys **in place**: `sudo cipi deploy` pulls the branch into `~/htdocs`, with no releases and no rollback. To give one of those atomic releases too, with a Deployer recipe of your own or from GitHub Actions and GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 ## The pipeline 
 
@@ -2374,6 +2402,8 @@ URL: https://cipi.sh/docs/ci-pipelines
 Pipeline mode lets your CI decide **when** an app goes live: usually right after the tests pass, sometimes after a backup or a manual approval. The server still does the deploy itself, exactly as with `sudo cipi deploy`. Your pipeline only gives the order and reads the result.
 
 This page has everything you need: how to connect CI to the server safely, a deploy command that never makes things worse, and ready-to-copy recipes for every popular CI.
+
+> [!note] The recipes are written for a **Laravel app** (they work as they are for a Node app): `sudo cipi deploy` builds a release and switches to it, and `--rollback` goes back. For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same command pulls the branch into `~/htdocs` in place, and there is no release to roll back to. A pipeline that makes atomic releases for those, on GitHub Actions and GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 ```flow
 Choose how CI calls | SSH, API or webhook | #connect
@@ -3458,6 +3488,8 @@ URL: https://cipi.sh/docs/deploy-script
 
 Most apps never touch the deploy recipe: the options below cover the common needs and are kept safely across updates. For anything else, add your own Deployer tasks.
 
+The recipe is a **Laravel app's**: the options and the artisan hooks on this page are for Laravel apps, on PHP-FPM and on Octane.
+
 ## Deploy options 
 
 ```bash
@@ -3486,7 +3518,7 @@ $ sudo cipi app deploy-config myapp --build-timeout=2700 --step-timeout=600
 
 Saving regenerates `deploy.php` from Cipi's template. Also via REST (`GET|PUT /api/apps/{name}/deploy-config`), MCP and the panel's Deploy tab. The same settings can live in [cipi.yml](https://cipi.sh/docs/yml).
 
-**A [Node app](https://cipi.sh/docs/node-apps)** has a recipe too, without the artisan hooks: it takes `--keep-releases`, `--build-timeout`, `--step-timeout` and `--predeploy-snapshot` (its build command is `sudo cipi app edit myapp --build="…"`). A custom app deploys with a `git pull` and has no recipe to configure.
+**A [Node app](https://cipi.sh/docs/node-apps)** has a recipe too, without the artisan hooks: it takes `--keep-releases`, `--build-timeout`, `--step-timeout` and `--predeploy-snapshot` (its build command is `sudo cipi app edit myapp --build="…"`). A [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — deploys with a `git pull` into `htdocs` and has no recipe to configure: its build steps go in `deploy.post` of [cipi.yml](https://cipi.sh/docs/yml), and releases with a Deployer recipe **of your own** are in [this guide](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 ## Custom Deployer tasks 
 
@@ -10610,7 +10642,7 @@ The licence of every component Cipi installs, and why it matters on a server: [O
 
 ## Why Laravel first? 
 
-Knowing the framework lets Cipi automate what generic panels leave to you: the release layout, `.env` handling, queue workers, the scheduler, Horizon, Reverb, Octane, health routes. Every assumption maps to a known structure, so there's no guesswork. Anything that isn't Laravel still runs as a [custom app](https://cipi.sh/docs/custom-apps) (WordPress, Symfony, static sites) or a [Node app](https://cipi.sh/docs/node-apps).
+Knowing the framework lets Cipi automate what generic panels leave to you: the release layout, `.env` handling, queue workers, the scheduler, Horizon, Reverb, Octane, health routes. Every assumption maps to a known structure, so there's no guesswork. Laravel first is not Laravel only: anything else still runs as a [custom app](https://cipi.sh/docs/custom-apps) (WordPress, Symfony, plain PHP, static sites) or a [Node app](https://cipi.sh/docs/node-apps), with the same isolation, HTTPS, backups and monitoring. What stays Laravel's own is what needs the framework: the release layout with Deployer, the workers, the scheduler. A custom app can still have [atomic releases](https://cipi.sh/guides/zero-downtime-php-deploys), with a recipe of its own.
 
 | Laravel brings | Cipi turns it into |
 | --- | --- |
@@ -19474,7 +19506,7 @@ deploy:
 $ sudo cipi deploy billing
 ```
 
-> [!note] Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps. Keep migrations backward compatible and deploy at quiet times, or put the app behind [Cloudflare](https://cipi.sh/guides/cloudflare-zero-trust-laravel) with a maintenance page.
+> [!note] Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps: Deployer's releases are built in for Laravel only. Keep migrations backward compatible and deploy at quiet times — or give the app releases of its own, with rollback: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 ## 4. Messenger and scheduled tasks
 
@@ -19513,7 +19545,7 @@ WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: it
 
 | | Laravel app | Custom app (WordPress) |
 | --- | --- | --- |
-| Code | Zero-downtime releases | `~/htdocs`, from Git or SFTP |
+| Code | Zero-downtime releases, built in | `~/htdocs`, from Git or SFTP ([releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) for a WordPress in Git) |
 | Database | Created | `--db` when creating it |
 | Workers, scheduler | Yes | Use the app user's crontab |
 
@@ -19907,7 +19939,7 @@ $ sudo cipi deploy sylius
 * * * * * php ~/htdocs/bin/console messenger:consume async --time-limit=55 --quiet
 ```
 
-> [!note] Custom apps deploy in place (a `git pull` into `htdocs`), not as atomic releases. Keep migrations backward compatible and deploy at quiet times. Full Symfony walkthrough: [Deploy Symfony](https://cipi.sh/guides/deploy-symfony).
+> [!note] Custom apps deploy in place (a `git pull` into `htdocs`), not as atomic releases: those are built in for Laravel apps. Keep migrations backward compatible and deploy at quiet times, or set up [zero-downtime releases for a Symfony app](https://cipi.sh/guides/zero-downtime-php-deploys) with Deployer or your CI. Full Symfony walkthrough: [Deploy Symfony](https://cipi.sh/guides/deploy-symfony).
 
 ## Example 3: PrestaShop 
 
@@ -20397,6 +20429,471 @@ The API routes, their abilities and what they answer: [page cache](https://cipi.
 | `… defines WP_REDIS_HOST itself` | Remove your own `WP_REDIS_*` lines, then `sudo cipi cache blog object on` |
 | *Another drop-in* in the panel | `wp-content/object-cache.php` is another plugin's: turn that object cache off in WordPress, then enable Redis Object Cache's |
 | Redis Object Cache complains after `object off` | Its drop-in is still in `wp-content`: disable the object cache in **Settings → Redis** (or deactivate the plugin), then `sudo cipi cache blog object off` once more takes Cipi's last line away |
+
+
+## Zero-downtime deploys for Symfony, WordPress and any PHP app
+
+URL: https://cipi.sh/guides/zero-downtime-php-deploys
+
+On a Cipi server, zero-downtime releases are **built in for Laravel apps**: Cipi knows the framework and drives [Deployer](https://deployer.org) for you. A Symfony app, a WordPress site or a plain PHP project is a [custom app](https://cipi.sh/docs/custom-apps), and `sudo cipi deploy` pulls its branch into `~/htdocs` **in place** — for a moment visitors get new code with the old `vendor/`, and there is nothing to roll back to.
+
+This guide gives those apps the same thing Laravel apps have: a new folder per release, one atomic switch, an instant rollback. You write the recipe once — with **Deployer**, or as a plain **GitHub Actions** or **GitLab CI** pipeline — and nothing on the server has to change.
+
+```flow
+The layout | releases, shared, current | #layout
+The app | docroot inside current | #create
+A key | for your pipeline | #key
+Deployer | one recipe | #deployer
+GitHub | Actions | #github
+GitLab | CI/CD | #gitlab
+No Deployer | build in CI, rsync | #artifact
+Roll back | one step | #rollback
+```
+
+The example is a Symfony app called `billing`. What changes for WordPress and for plain PHP is said at each step.
+
+## 1. The layout 
+
+```tree
+/home/billing/htdocs/
+├── releases/
+│   ├── 41/                  # every deploy gets a folder of its own
+│   ├── 42/
+│   └── 43/
+├── shared/                  # what survives a deploy
+│   ├── .env.local           #   configuration and passwords
+│   ├── var/log/             #   logs
+│   └── public/uploads/      #   what users upload
+└── current -> releases/43   # the live release: a link, switched in one step
+```
+
+A deploy builds `releases/44` next to the live one — code, Composer, cache, migrations — while `releases/43` keeps answering. When it is ready, `current` is pointed at it with a single rename. A rollback points it back.
+
+Why it is safe on Cipi, with nothing to configure:
+
+| | |
+| --- | --- |
+| **Nginx follows the link** | The vhost of a custom app serves `~/htdocs/`, and the docroot can be a path through `current`. The link is read at every request |
+| **PHP gets the real path** | The vhost passes PHP the resolved path of the script (`$realpath_root`): `…/releases/43/public/index.php`, never `…/current/…`. A request that started on 43 finishes on 43; OPcache sees 44 as new files and compiles them — no reset, no reload |
+| **One user** | PHP-FPM runs as the app's own user, the one that deploys: nothing to `chmod`, no ACL |
+| **Inside the app's walls** | Releases live under `/home/billing`, where `open_basedir` already confines the app |
+
+## 2. Create the app with its docroot inside `current` 
+
+The document root of a custom app is chosen **when it is created**, so create it pointing through the link:
+
+```bash
+$ sudo cipi app create --custom --user=billing --domain=billing.example.com \
+    --docroot=current/public --php=8.4 --db=billing
+```
+
+Asked about Git, press Enter: the releases are made by your recipe, not by `sudo cipi deploy`. Save the summary — the database password is shown once.
+
+| App | `--docroot` | Shared files | Shared folders |
+| --- | --- | --- | --- |
+| **Symfony** | `current/public` | `.env.local` | `var/log`, `public/uploads` |
+| **WordPress with Bedrock** | `current/web` | `.env` | `web/app/uploads` |
+| **WordPress in your own repository** | `current` | `wp-config.php` | `wp-content/uploads` |
+| **Plain PHP** | `current`, or `current/public` | `.env` or `config.php` | `uploads`, `storage` |
+
+Then, as the app's user, make room for the link and put in `shared/` what is not in Git:
+
+```bash
+$ ssh billing@your-server            # your admin key opens every app's shell
+$ rm -rf ~/htdocs/current            # the Coming soon page Cipi put there: `current` must be free
+$ mkdir -p ~/htdocs/shared
+$ nano ~/htdocs/shared/.env.local && chmod 600 ~/htdocs/shared/.env.local
+```
+
+```bash
+# ~/htdocs/shared/.env.local
+APP_ENV=prod
+APP_SECRET=a-long-random-string
+DATABASE_URL="mysql://billing:PASSWORD@127.0.0.1:3306/billing?serverVersion=mariadb-11.4.0"
+```
+
+HTTPS does not wait for the first deploy: `sudo cipi ssl install billing` as soon as the DNS points at the server.
+
+> [!warning] **A WordPress that updates itself is not for releases.** A plugin installed or updated from the dashboard is written into the live release and is gone at the next deploy. Use releases for a WordPress that lives in Git — [Bedrock](https://roots.io/bedrock/), or your own repository with `define( 'DISALLOW_FILE_MODS', true );` — and keep the classic one as a [normal custom app](https://cipi.sh/guides/deploy-wordpress-custom-app).
+
+## 3. A key for your pipeline 
+
+The deploy runs as the **app's user**, not as `cipi`: a key that can only reach this one app — its files, its PHP, nothing else on the server, no `sudo cipi`.
+
+```bash
+# on your laptop
+$ ssh-keygen -t ed25519 -C "deploy-billing" -f ./deploy_billing -N ""
+
+# let the app accept keys of its own from outside, then add this one
+$ ssh cipi@your-server "sudo cipi ssh apps enable billing"
+$ ssh billing@your-server "cat >> ~/.ssh/authorized_keys"  [!security] `sudo cipi ssh apps enable` also lets the app's own password in from outside. It is long and random, and Fail2ban watches the port; change it with `sudo cipi app reset-password billing` if it was ever shared. The other apps stay as they were.
+
+With Deployer the server also **reads your repository**: give it the app's read-only deploy key — `sudo cipi deploy billing --key` prints it — under *Deploy keys* of the repository. Building in CI ([step 7](#artifact)) needs no such key.
+
+## 4. Deployer: one recipe 
+
+```bash
+$ composer require --dev deployer/deployer
+```
+
+```php
+set('remote_user', 'billing')
+    ->set('deploy_path', '/home/billing/htdocs');
+
+// Before the switch, in the new release, while the old one still answers
+task('app:build', function () {
+    run('cd {{release_path}} && {{bin/php}} bin/console cache:clear --no-interaction');
+    run('cd {{release_path}} && {{bin/php}} bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration');
+});
+
+// After the switch: Cipi's page cache, if it is on (it does nothing when it is off)
+task('cipi:page-cache', function () {
+    run('sudo -n /usr/local/bin/cipi-cache-clear billing || true');
+});
+
+task('deploy', [
+    'deploy:prepare',      // lock, releases/N, the code from Git, the links to shared/
+    'deploy:vendors',      // composer install --no-dev, in the release
+    'app:build',
+    'deploy:publish',      // current → releases/N in one step, old releases removed, unlock
+]);
+
+after('deploy:symlink', 'cipi:page-cache');
+after('rollback', 'cipi:page-cache');
+after('deploy:failed', 'deploy:unlock');
+```
+
+| Line | Why, on Cipi |
+| --- | --- |
+| `bin/php`, `bin/composer` | `php` in the app's shell is the server's default version: name the app's own |
+| `writable_dirs` empty | PHP-FPM is the same user that deploys: every file is writable already |
+| `deploy_path` | `~/htdocs`, the folder Cipi serves. `current/public` inside it is the docroot of step 2 |
+| `app:build` before `deploy:publish` | A step that fails stops the deploy there: nothing was switched, the old release is still live |
+| `cipi:page-cache` | The pages Nginx keeps belong to Nginx's user; this is the one command the app's user may ask root for |
+
+The first deploy, from your laptop:
+
+```bash
+$ vendor/bin/dep deploy
+```
+
+### WordPress and plain PHP 
+
+Only the middle of the recipe changes.
+
+```php
+// WordPress with Bedrock — docroot current/web
+set('shared_files', ['.env']);
+set('shared_dirs', ['web/app/uploads']);
+
+task('deploy', [
+    'deploy:prepare',
+    'deploy:vendors',      // WordPress itself, the plugins and the themes come from Composer
+    'deploy:publish',
+]);
+```
+
+```php
+// WordPress in your own repository, no Composer — docroot current
+set('shared_files', ['wp-config.php']);
+set('shared_dirs', ['wp-content/uploads']);
+
+task('deploy', [
+    'deploy:prepare',
+    'deploy:publish',
+]);
+```
+
+```php
+// Plain PHP — docroot current, or current/public
+set('shared_files', ['.env']);                 // or config.php: whatever holds the passwords
+set('shared_dirs', ['uploads', 'storage']);
+
+task('deploy', [
+    'deploy:prepare',
+    'deploy:vendors',      // only with a composer.json
+    'app:build',           // your own: a migration script, a cache to warm
+    'deploy:publish',
+]);
+```
+
+A shared file must exist in `~/htdocs/shared/` **before the first deploy** (`wp-config.php`, `.env`), as `.env.local` did in step 2: Deployer links it, it does not write it.
+
+## 5. From GitHub Actions 
+
+Tests first; the deploy only if they pass; a health check after it, and a rollback if the site doesn't answer.
+
+```yaml
+# .github/workflows/deploy.yml
+name: Test and deploy
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy-production      # one deploy at a time, queued in order
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"     # the version your app uses
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit  # your tests
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production      # optional: required reviewers, protected secrets
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+      - run: composer install --no-interaction --prefer-dist   # brings vendor/bin/dep
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.SERVER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Deploy
+        run: vendor/bin/dep deploy
+      - name: Check, roll back if unhealthy
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://billing.example.com/ >/dev/null \
+            || { vendor/bin/dep rollback; exit 1; }
+```
+
+> [!warning] Roll back only when the deploy **succeeded** and the check then fails, as above. When `dep deploy` itself fails, nothing was switched: a rollback there would go one release too far back.
+
+## 6. From GitLab CI/CD 
+
+The same on GitLab.com and on a GitLab of your own. The three secrets go under **Settings → CI/CD → Variables**, *Masked* and *Protected*.
+
+```yaml
+# .gitlab-ci.yml
+stages: [test, deploy]
+
+test:
+  stage: test
+  image: composer:2
+  script:
+    - composer install --no-interaction --prefer-dist
+    - vendor/bin/phpunit
+
+deploy:
+  stage: deploy
+  image: composer:2
+  resource_group: production         # one deploy at a time
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SERVER_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
+  script:
+    - composer install --no-interaction --prefer-dist   # brings vendor/bin/dep
+    - vendor/bin/dep deploy
+    - curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://billing.example.com/ >/dev/null || { vendor/bin/dep rollback; exit 1; }
+```
+
+`composer:2` runs the newest PHP. For a project pinned to an older one, use an image with that PHP and Composer in it.
+
+## 7. Without Deployer: build in CI, ship the result 
+
+The other way round: the pipeline runs Composer (and npm, if you have a front end), uploads the finished release with `rsync`, and a short script on the server links, prepares and switches. The server never runs Composer or npm, and never reads your repository.
+
+Two scripts live in the repository, in `deploy/`. They travel with every release.
+
+```bash
+#!/usr/bin/env bash
+# deploy/release.sh — run on the server, from inside the release that was just uploaded
+set -euo pipefail
+
+RELEASE="$(cd "$(dirname "$0")/.." && pwd -P)"   # /home/billing/htdocs/releases/20261129101500
+BASE="$(dirname "$(dirname "$RELEASE")")"         # /home/billing/htdocs
+PHP=/usr/bin/php8.4                               # the app's PHP
+KEEP=5                                            # releases kept for a rollback
+
+[ "$(basename "$(dirname "$RELEASE")")" = releases ] || { echo "Run it from releases//deploy/" >&2; exit 1; }
+# A release that fails before the switch is deleted: it must never be what a rollback goes back to
+trap 'cd "$BASE" && rm -rf "$RELEASE"' ERR
+
+# 1. What survives a deploy lives in shared/ and is linked into the release
+mkdir -p "$BASE/shared/var/log" "$BASE/shared/public/uploads"
+ln -sfn "$BASE/shared/.env.local" "$RELEASE/.env.local"
+for dir in var/log public/uploads; do
+    rm -rf "${RELEASE:?}/$dir" && mkdir -p "$(dirname "$RELEASE/$dir")"
+    ln -sfn "$BASE/shared/$dir" "$RELEASE/$dir"
+done
+
+# 2. Get the release ready while the old one still answers
+cd "$RELEASE"
+"$PHP" bin/console cache:clear --no-interaction
+"$PHP" bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+
+# 3. Switch, in one step: a rename is atomic, no request sees half a link
+ln -sfn "releases/$(basename "$RELEASE")" "$BASE/current.new"
+mv -T "$BASE/current.new" "$BASE/current"
+trap - ERR
+
+# 4. After the switch: Cipi's page cache (if it is on), then the oldest releases
+sudo -n /usr/local/bin/cipi-cache-clear "$(whoami)" || true
+cd "$BASE/releases" && ls -1d -- */ | sort | head -n -"$KEEP" | xargs -r rm -rf --
+echo "Live: $(basename "$RELEASE")"
+```
+
+```bash
+#!/usr/bin/env bash
+# deploy/rollback.sh — back to the release before the live one
+set -euo pipefail
+
+RELEASE="$(cd "$(dirname "$0")/.." && pwd -P)"
+BASE="$(dirname "$(dirname "$RELEASE")")"
+live="$(basename "$(readlink "$BASE/current")")"
+prev="$(cd "$BASE/releases" && ls -1d -- */ | tr -d / | sort | awk -v live="$live" '$0 &2; exit 1; }
+
+ln -sfn "releases/$prev" "$BASE/current.new"
+mv -T "$BASE/current.new" "$BASE/current"
+sudo -n /usr/local/bin/cipi-cache-clear "$(whoami)" || true
+echo "Rolled back: $live -> $prev"
+```
+
+For WordPress or plain PHP, change two places in `release.sh`: the shared file and folders of the table in [step 2](#create), and the commands of part 2 (none at all for a WordPress without migrations of its own).
+
+**GitHub Actions** — the `deploy` job, in place of the one of step 5:
+
+```yaml
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SERVER: billing@${{ secrets.SERVER_HOST }}
+      BASE: /home/billing/htdocs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"     # the app's version on the server
+      - name: Build
+        run: APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.SERVER_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.SERVER_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Upload, prepare, switch
+        run: |
+          REL=$(date -u +%Y%m%d%H%M%S)
+          ssh "$SERVER" "mkdir -p $BASE/releases/$REL"
+          rsync -az --delete --exclude='.git*' --exclude='/var' --exclude='/tests' --exclude='.env.local' \
+            ./ "$SERVER:$BASE/releases/$REL/"
+          ssh "$SERVER" "bash $BASE/releases/$REL/deploy/release.sh"
+      - name: Check, roll back if unhealthy
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://billing.example.com/ >/dev/null \
+            || { ssh "$SERVER" "bash $BASE/current/deploy/rollback.sh"; exit 1; }
+```
+
+**GitLab CI/CD** — the `deploy` job, in place of the one of step 6:
+
+```yaml
+deploy:
+  stage: deploy
+  image: composer:2
+  resource_group: production
+  environment: production
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  variables:
+    SERVER: billing@$SERVER_HOST
+    BASE: /home/billing/htdocs
+  before_script:
+    - apk add --no-cache openssh-client rsync
+    - eval $(ssh-agent -s)
+    - echo "$SERVER_SSH_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - echo "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
+  script:
+    - APP_ENV=prod composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+    - REL=$(date -u +%Y%m%d%H%M%S)
+    - ssh "$SERVER" "mkdir -p $BASE/releases/$REL"
+    - rsync -az --delete --exclude='.git*' --exclude='/var' --exclude='/tests' --exclude='.env.local' ./ "$SERVER:$BASE/releases/$REL/"
+    - ssh "$SERVER" "bash $BASE/releases/$REL/deploy/release.sh"
+    - curl -fsS --retry 5 --retry-delay 5 --retry-all-errors https://billing.example.com/ >/dev/null || { ssh "$SERVER" "bash $BASE/current/deploy/rollback.sh"; exit 1; }
+```
+
+| | Deployer | Build in CI |
+| --- | --- | --- |
+| **Where Composer runs** | On the server, in the new release | In the pipeline |
+| **The server reads Git** | Yes, with the app's deploy key | No |
+| **Also from your laptop** | `vendor/bin/dep deploy` | Not without the pipeline |
+| **Locks, rollback, cleanup** | Included | The two scripts above |
+
+## 8. Roll back 
+
+| With | Command |
+| --- | --- |
+| Deployer | `vendor/bin/dep rollback` — from your laptop or a pipeline |
+| The scripts | `ssh billing@your-server 'bash ~/htdocs/current/deploy/rollback.sh'` |
+| By hand, any time | `cd ~/htdocs && ln -sfn releases/42 current.new && mv -T current.new current` |
+
+A rollback switches the **code**. The database stays where the migrations left it — which is the reason for the first rule below.
+
+## Migrations, cron and workers 
+
+| | |
+| --- | --- |
+| **Migrations run before the switch** | For a moment the old code runs on the new schema. Add first, remove later: a new column in this release, the code that needs it in the same one, the drop of the old column in the next |
+| **Cron and workers start from `current`** | In the app user's crontab: `* * * * * /usr/bin/php8.4 /home/billing/htdocs/current/bin/console messenger:consume async --time-limit=55 --quiet`. Each run picks up the live release; a short time limit means no worker stays on old code for long |
+| **Never write into a release** | What the app creates and must keep — uploads, generated files, SQLite — belongs in a shared folder. What it can rebuild (`var/cache`) belongs in the release |
+| **Sessions** | PHP's default session files are outside the app and survive. If the app keeps them in its own folder (`var/sessions`), share that folder |
+| **Backups** | `shared/` and the database are what matters. Five releases are five copies of the code: to leave them out of the archives, `sudo cipi backup profile edit  --exclude-paths='billing:htdocs/releases'` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)) |
+| **Know when it breaks** | `sudo cipi health set billing --url=https://billing.example.com/ --expect=200`: Cipi probes the site every five minutes and [alerts you](https://cipi.sh/docs/health-checks) after three failures |
+
+## Caches 
+
+| Cache | After a deploy |
+| --- | --- |
+| **OPcache** | Nothing to do. Every release has paths of its own, so PHP compiles the new files at the first request. The scripts of old releases stay in OPcache's memory until PHP-FPM restarts: if you deploy many times a day, give it room — `sudo cipi ini set opcache.memory_consumption=256` — or restart PHP at a quiet hour (`sudo cipi service restart php`) |
+| **[Page cache](https://cipi.sh/docs/page-cache)** | Emptied by the last step of every recipe here: `sudo /usr/local/bin/cipi-cache-clear billing`. To purge only some pages: `… billing /pricing/ '/blog/*'` |
+| **The app's own** (`var/cache`, a compiled container) | Built in the new release before the switch, by `cache:clear` |
+
+## An app that already exists 
+
+The docroot of a custom app is fixed at creation. Two ways to get there:
+
+| The app's docroot today | What to do |
+| --- | --- |
+| A folder: `public`, `web`, `www` | Deploy the first release as above (it lands in `~/htdocs/releases/1`, next to the old files). Then, once: `cd ~/htdocs && mv public public.old && ln -s current/public public`. Nginx now goes `public → current → releases/N`; the old files can go. From then on deploy with the recipe only, not with `sudo cipi deploy` |
+| `htdocs` itself | Create a second app with `--docroot=current`, deploy and test it on a temporary domain, then give it the real one: `sudo cipi app edit  --domain=old.example.com`, `sudo cipi app edit  --domain=example.com` |
+
+## Troubleshooting 
+
+| Problem | Fix |
+| --- | --- |
+| `There is a directory (not symlink) at …/current` | The Coming soon folder is still there: `rm -rf ~/htdocs/current`, as the app's user |
+| The domain answers 404 right after creating the app | Nothing is deployed yet: `current` comes with the first deploy |
+| `Permission denied (publickey)` from the pipeline | App logins from outside are off: `sudo cipi ssh apps enable billing`. The public key must be a line of `/home/billing/.ssh/authorized_keys` |
+| `Permission denied` on `git@github.com` during `deploy:update_code` | The server reads the repository with the app's deploy key: `sudo cipi deploy billing --key`, added to the repository as read-only |
+| `php` or `composer` is the wrong version | Call them by path: `/usr/bin/php8.4`, `/usr/bin/php8.4 /usr/local/bin/composer` |
+| The first deploy fails in `cache:clear` | `shared/.env.local` is missing or empty: Symfony started in `dev` without its dev packages |
+| Old pages after a deploy | Cipi's page cache is on and the recipe doesn't empty it: add the `cipi-cache-clear` step |
+| Uploads are gone after a deploy | They were written into the release: add their folder to the shared ones, and move the files to `~/htdocs/shared/` |
+| A WordPress plugin lost a path after a deploy | It saved an absolute path with the release in it (`…/releases/42/…`). Save its settings again, or prefer plugins that don't store paths |
+| `Deploy locked` (Deployer) | A deploy was interrupted: `vendor/bin/dep deploy:unlock` |
 
 
 ---

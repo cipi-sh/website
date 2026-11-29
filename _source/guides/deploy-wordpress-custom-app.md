@@ -32,7 +32,7 @@ WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: it
 
 | | Laravel app | Custom app (WordPress) |
 | --- | --- | --- |
-| Code | Zero-downtime releases | `~/htdocs`, from Git or SFTP |
+| Code | Zero-downtime releases, built in | `~/htdocs`, from Git or SFTP ([releases of your own](/guides/zero-downtime-php-deploys) for a WordPress in Git) |
 | Database | Created | `--db` when creating it |
 | Workers, scheduler | Yes | Use the app user's crontab |
 

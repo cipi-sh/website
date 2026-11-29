@@ -116,7 +116,7 @@ The licence of every component Cipi installs, and why it matters on a server: [O
 
 ## Why Laravel first? {#laravel}
 
-Knowing the framework lets Cipi automate what generic panels leave to you: the release layout, `.env` handling, queue workers, the scheduler, Horizon, Reverb, Octane, health routes. Every assumption maps to a known structure, so there's no guesswork. Anything that isn't Laravel still runs as a [custom app](/docs/custom-apps) (WordPress, Symfony, static sites) or a [Node app](/docs/node-apps).
+Knowing the framework lets Cipi automate what generic panels leave to you: the release layout, `.env` handling, queue workers, the scheduler, Horizon, Reverb, Octane, health routes. Every assumption maps to a known structure, so there's no guesswork. Laravel first is not Laravel only: anything else still runs as a [custom app](/docs/custom-apps) (WordPress, Symfony, plain PHP, static sites) or a [Node app](/docs/node-apps), with the same isolation, HTTPS, backups and monitoring. What stays Laravel's own is what needs the framework: the release layout with Deployer, the workers, the scheduler. A custom app can still have [atomic releases](/guides/zero-downtime-php-deploys), with a recipe of its own.
 
 | Laravel brings | Cipi turns it into |
 | --- | --- |

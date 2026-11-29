@@ -4,7 +4,7 @@ description: A practical map of open-source PHP shop platforms and how to run ea
 category: php
 order: 4
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-29
 howto: yes
 keywords: prestashop vps, sylius hosting, bagisto hosting, lunar php hosting, php ecommerce self-hosted, magento server requirements
 docs:
@@ -162,7 +162,7 @@ $ sudo cipi deploy sylius
 * * * * * php ~/htdocs/bin/console messenger:consume async --time-limit=55 --quiet
 ```
 
-> [!note] Custom apps deploy in place (a `git pull` into `htdocs`), not as atomic releases. Keep migrations backward compatible and deploy at quiet times. Full Symfony walkthrough: [Deploy Symfony](/guides/deploy-symfony).
+> [!note] Custom apps deploy in place (a `git pull` into `htdocs`), not as atomic releases: those are built in for Laravel apps. Keep migrations backward compatible and deploy at quiet times, or set up [zero-downtime releases for a Symfony app](/guides/zero-downtime-php-deploys) with Deployer or your CI. Full Symfony walkthrough: [Deploy Symfony](/guides/deploy-symfony).
 
 ## Example 3: PrestaShop {#prestashop}
 

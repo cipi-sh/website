@@ -31,7 +31,7 @@ h1{{margin-top:22px;max-width:900px;font-size:{size}px;line-height:1.04;letter-s
 p{{margin-top:20px;max-width:860px;font-size:26px;line-height:1.35;color:#B7C4BC}}
 .u{{position:absolute;left:72px;bottom:40px;font:500 22px ui-monospace,Menlo,monospace;color:#84CC16}}
 </style></head><body><div class="g">{cells}</div><div class="w"><div class="b">{MARK}cipi</div>
-<span class="k">{html.escape(kicker)}</span><h1>{html.escape(title)}</h1><p>{html.escape(sub)}</p></div><div class="u">{html.escape(url)}</div></body></html>"""
+<span class="k">{html.escape(kicker)}</span><h1>{html.escape(title).replace(chr(10), "<br>")}</h1><p>{html.escape(sub)}</p></div><div class="u">{html.escape(url)}</div></body></html>"""
 
 
 def jobs() -> list[tuple[str, str]]:
@@ -46,9 +46,9 @@ def jobs() -> list[tuple[str, str]]:
         for p in g["pages"]:
             out.append(("docs-" + p["slug"], tpl("Docs · " + g["title"], p["title"], short(p.get("desc", "")), f"cipi.sh/docs/{p['slug']}")))
         out.append(("docs-" + g["landing"], tpl("Docs", g["title"], short(g.get("desc", "") or "Cipi documentation"), f"cipi.sh/docs/{g['landing']}")))
-    out.append(("home", tpl("Free · open source · self-hosted", "Deploy Laravel to servers you own.", "Zero-downtime deploys, queues, SSL, backups, cipi.yml and MCP on any Ubuntu VPS. No subscription.", "cipi.sh")))
+    out.append(("home", tpl("The self-hosted deploy platform for PHP", "Laravel & PHP?\nConsider it deployed.", "Laravel, WordPress and any PHP app, live on servers you own. Free, open source, no subscription.", "cipi.sh")))
     out.append(("docs", tpl("Documentation", "Cipi documentation", "Install, deploy, domains, backups, security, the web panel, the API and MCP.", "cipi.sh/docs")))
-    out.append(("guides", tpl("Guides", "Laravel and PHP on your own server", "Step-by-step guides: providers, Octane, Reverb, cipi.yml, MCP, security, WordPress and more.", "cipi.sh/guides")))
+    out.append(("guides", tpl("Guides", "Laravel, WordPress and PHP on your own server", "Step-by-step guides: providers, Octane, zero-downtime deploys, cipi.yml, MCP, security, WordPress and more.", "cipi.sh/guides")))
     out.append(("alternatives", tpl("Compare", "Cipi vs Forge, Ploi, Vito Deploy and more", "Honest comparisons: price, where it runs, and when the other tool wins.", "cipi.sh/alternatives")))
     out.append(("web-panel", tpl("Web panel", "Your whole fleet, in the browser", "A free, self-hosted panel for every Cipi server: deploys, databases, backups, roles and SSO.", "cipi.sh/web-panel")))
     out.append(("api", tpl("REST API", "Every server, scriptable", "Apps, deploys, SSL, databases and cipi.yml from CI, the SDK, cipi-cli or an AI assistant.", "cipi.sh/api")))

@@ -37,11 +37,11 @@ Every app is a separate Linux user. If one app is compromised, the others' files
 | PHP | Version per app, changeable any time; `php.ini` via [cipi ini](/docs/php#cli-ini) |
 | Data | Its own database and user (MariaDB or PostgreSQL); its own Valkey instance |
 | Processes | Queue workers or Horizon, scheduler, optional Reverb |
-| Deploys | Zero-downtime releases, last 5 kept, one-command rollback |
+| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel and Node apps. A custom app pulls into `htdocs` ([deploys](/docs/custom-apps#deploys)) |
 | TLS | Let's Encrypt, HTTP or Cloudflare DNS validation, wildcards |
 | Safety nets | Health check after each deploy with automatic rollback, backups, monitoring |
 
-**Laravel** is the default app type. `--node` builds and serves a React, Vue, Next.js, Nuxt or Astro frontend; `--custom` hosts WordPress or plain PHP without database or workers.
+**Laravel** is the default app type, and the table above is a Laravel app's. `--node` builds and serves a React, Vue, Next.js, Nuxt or Astro frontend; `--custom` hosts WordPress, Symfony or plain PHP from Git or SFTP, with the same isolation, HTTPS and backups — a database on request, and without workers or the built-in releases.
 
 @section app-structure
 

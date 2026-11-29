@@ -2,6 +2,8 @@
 
 Most apps never touch the deploy recipe: the options below cover the common needs and are kept safely across updates. For anything else, add your own Deployer tasks.
 
+The recipe is a **Laravel app's**: the options and the artisan hooks on this page are for Laravel apps, on PHP-FPM and on Octane.
+
 ## Deploy options {#options}
 
 ```bash
@@ -30,7 +32,7 @@ $ sudo cipi app deploy-config myapp --build-timeout=2700 --step-timeout=600
 
 Saving regenerates `deploy.php` from Cipi's template. Also via REST (`GET|PUT /api/apps/{name}/deploy-config`), MCP and the panel's Deploy tab. The same settings can live in [cipi.yml](/docs/yml).
 
-**A [Node app](/docs/node-apps)** has a recipe too, without the artisan hooks: it takes `--keep-releases`, `--build-timeout`, `--step-timeout` and `--predeploy-snapshot` (its build command is `sudo cipi app edit myapp --build="…"`). A custom app deploys with a `git pull` and has no recipe to configure.
+**A [Node app](/docs/node-apps)** has a recipe too, without the artisan hooks: it takes `--keep-releases`, `--build-timeout`, `--step-timeout` and `--predeploy-snapshot` (its build command is `sudo cipi app edit myapp --build="…"`). A [custom app](/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — deploys with a `git pull` into `htdocs` and has no recipe to configure: its build steps go in `deploy.post` of [cipi.yml](/docs/yml), and releases with a Deployer recipe **of your own** are in [this guide](/guides/zero-downtime-php-deploys).
 
 @section cli-deploy-script
 
