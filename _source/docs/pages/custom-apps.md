@@ -1,12 +1,12 @@
 @section cli-app-custom
 
-Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
+Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, Symfony and other frameworks, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
 
 ## Custom or Laravel? {#compare}
 
 | | Laravel app | Custom app |
 | --- | --- | --- |
-| Deploy | Zero-downtime releases | Pull into `htdocs` |
+| Deploy | Zero-downtime releases with rollback, built in (Deployer) | A pull into `htdocs`, in place — [releases of your own](#deploys) if you want them |
 | Database, `.env` | Created | A database on request: [`--db=NAME`](#database) when creating, `sudo cipi db create` later |
 | Workers, scheduler | Yes | No |
 | Git | Required | Optional (SFTP-only works) |
@@ -52,6 +52,29 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 > [!security] Every vhost refuses `/cipi.yml` and `/cipi-*.yml`, so a config file committed to the web root is never served.
 
+## Deploys {#deploys}
+
+Deployer's releases and the zero-downtime switch are **built in for Laravel apps only**. A custom app is deployed in place:
+
+| | |
+| --- | --- |
+| `sudo cipi deploy mysite` | `git fetch` and `git reset --hard origin/<branch>` in `~/htdocs`, as the app's user. The first time, a clone |
+| After the pull | The commands of `deploy.post` in [cipi.yml](/docs/yml): `composer install`, a cache warm-up, migrations |
+| While it runs | Visitors get the files as they change: for a moment, new code with the old `vendor/` or the old database |
+| Rollback | None: `sudo cipi deploy mysite --rollback` is for apps with releases. Push a revert, or restore a [backup](/docs/backups) |
+| Without Git | Nothing to deploy: upload over SFTP, SCP or rsync |
+
+For a site that changes a few times a month this is fine: keep changes backward compatible and deploy at a quiet time. For an app that ships often, give it **atomic releases of its own** — the layout Laravel apps have, made by your own Deployer recipe or by a GitHub Actions or GitLab CI pipeline:
+
+```tree
+/home/mysite/htdocs/
+├── releases/41/ 42/ 43/     # one folder per deploy
+├── shared/                  # what survives a deploy: .env.local, uploads, logs
+└── current -> releases/43   # switched in one step
+```
+
+The app is created with the document root inside `current` (`--docroot=current/public` for Symfony, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Symfony, WordPress and plain PHP: [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
+
 ## The Coming soon page {#coming-soon}
 
 An app created without a repository has no files yet: they come later, over SFTP. Until then its domain answers with a page of its own instead of an error.
@@ -81,7 +104,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 
 | Question | Answer |
 | --- | --- |
-| Are custom deploys zero-downtime? | No: `sudo cipi deploy` pulls into `htdocs` in place. Keep changes backward compatible, or use a Laravel app if you need atomic releases. |
+| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place, and Deployer's releases are for Laravel apps. Keep changes backward compatible — or give the app [releases of its own](#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](/guides/zero-downtime-php-deploys)). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |

@@ -6,11 +6,11 @@ One command creates a complete, isolated app: Linux user, PHP pool (or Octane), 
 
 ## Pick the app type {#types}
 
-| Type | For | Flag |
-| --- | --- | --- |
-| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` |
-| **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` |
-| **Custom** | WordPress, plain PHP, static files, SFTP-only sites | `--custom` |
+| Type | For | Flag | Deploys |
+| --- | --- | --- | --- |
+| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback, built in (Deployer) |
+| **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
+| **Custom** | WordPress, Symfony, plain PHP, static files, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](/guides/zero-downtime-php-deploys) |
 
 Details per type: [Laravel Octane](/docs/octane), [Node apps](/docs/node-apps), [Custom PHP & static sites](/docs/custom-apps).
 

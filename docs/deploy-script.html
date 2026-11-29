@@ -27,7 +27,7 @@
     <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
     <link rel="stylesheet" href="/assets/css/base.css">
     <link rel="stylesheet" href="/assets/css/docs.css">
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Customize the pipeline", "description": "Deploy options and your own Deployer tasks.", "url": "https://cipi.sh/docs/deploy-script", "dateModified": "2026-11-28", "inLanguage": "en", "author": {"@type": "Person", "name": "Andrea Pollastri", "url": "https://github.com/andreapollastri"}, "isPartOf": {"@type": "WebSite", "name": "Cipi", "url": "https://cipi.sh/"}, "about": {"@type": "SoftwareApplication", "name": "Cipi", "url": "https://cipi.sh/"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Customize the pipeline", "description": "Deploy options and your own Deployer tasks.", "url": "https://cipi.sh/docs/deploy-script", "dateModified": "2026-11-29", "inLanguage": "en", "author": {"@type": "Person", "name": "Andrea Pollastri", "url": "https://github.com/andreapollastri"}, "isPartOf": {"@type": "WebSite", "name": "Cipi", "url": "https://cipi.sh/"}, "about": {"@type": "SoftwareApplication", "name": "Cipi", "url": "https://cipi.sh/"}}</script>
     <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Deploy", "item": "https://cipi.sh/docs/deploy"}, {"@type": "ListItem", "position": 4, "name": "Customize the pipeline", "item": "https://cipi.sh/docs/deploy-script"}]}</script>
 </head>
 <body class="docs">
@@ -205,6 +205,7 @@
 <div class="prose">
 <section class="doc-section" id="cli-deploy-config">
 <p>Most apps never touch the deploy recipe: the options below cover the common needs and are kept safely across updates. For anything else, add your own Deployer tasks.</p>
+<p>The recipe is a <strong>Laravel app's</strong>: the options and the artisan hooks on this page are for Laravel apps, on PHP-FPM and on Octane.</p>
 <h2 id="options">Deploy options<a class="anchor" href="#options" aria-label="Link to this section">#</a></h2>
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app deploy-config myapp<span class="c">                             # show</span>
 <span class="p"></span>sudo cipi app deploy-config myapp --keep-releases=10
@@ -216,7 +217,7 @@
 <span class="p"></span>sudo cipi app deploy-config myapp --build-timeout=2700 --step-timeout=600</pre></div>
 <div class="table-scroll"><table class="cmd-table"><thead><tr><th>Option</th><th>Effect</th><th>Default</th></tr></thead><tbody><tr><td><code>--keep-releases</code></td><td>Releases kept for rollback</td><td>5</td></tr><tr><td><code>--migrate</code> / <code>--no-migrate</code></td><td><code>migrate --force</code></td><td>on</td></tr><tr><td><code>--optimize</code> / <code>--no-optimize</code></td><td><code>artisan optimize</code></td><td>on</td></tr><tr><td><code>--storage-link</code></td><td><code>storage:link</code></td><td>on</td></tr><tr><td><code>--queue-restart</code>, <code>--horizon-terminate</code></td><td>Reload workers / Horizon</td><td>on</td></tr><tr><td><code>--extra-artisan</code></td><td>More Artisan commands after migrations</td><td>none</td></tr><tr><td><code>--node-build</code></td><td>Front-end build before the swap (npm, yarn, pnpm, bun)</td><td>none</td></tr><tr><td><code>--predeploy-snapshot</code></td><td>Database dump before migrations</td><td>off</td></tr><tr><td><code>--build-timeout</code></td><td>Seconds the front-end build may run, 60 to 3600 (<a href="/docs/deploying#time-limits">time limits</a>)</td><td>1800</td></tr><tr><td><code>--step-timeout</code></td><td>Seconds every other command of the deploy may run, 60 to 1800</td><td>300</td></tr></tbody></table></div>
 <p>Saving regenerates <code>deploy.php</code> from Cipi's template. Also via REST (<code>GET|PUT /api/apps/{name}/deploy-config</code>), MCP and the panel's Deploy tab. The same settings can live in <a href="/docs/yml">cipi.yml</a>.</p>
-<p><strong>A <a href="/docs/node-apps">Node app</a></strong> has a recipe too, without the artisan hooks: it takes <code>--keep-releases</code>, <code>--build-timeout</code>, <code>--step-timeout</code> and <code>--predeploy-snapshot</code> (its build command is <code>sudo cipi app edit myapp --build="…"</code>). A custom app deploys with a <code>git pull</code> and has no recipe to configure.</p>
+<p><strong>A <a href="/docs/node-apps">Node app</a></strong> has a recipe too, without the artisan hooks: it takes <code>--keep-releases</code>, <code>--build-timeout</code>, <code>--step-timeout</code> and <code>--predeploy-snapshot</code> (its build command is <code>sudo cipi app edit myapp --build="…"</code>). A <a href="/docs/custom-apps#deploys">custom app</a> — WordPress, Symfony, plain PHP — deploys with a <code>git pull</code> into <code>htdocs</code> and has no recipe to configure: its build steps go in <code>deploy.post</code> of <a href="/docs/yml">cipi.yml</a>, and releases with a Deployer recipe <strong>of your own</strong> are in <a href="/guides/zero-downtime-php-deploys">this guide</a>.</p>
 </section>
 <section class="doc-section" id="cli-deploy-script">
 <h2 id="custom">Custom Deployer tasks<a class="anchor" href="#custom" aria-label="Link to this section">#</a></h2>
@@ -252,7 +253,7 @@ after('artisan:migrate', 'app:warm');</pre></div>
                     <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
                     <span>cipi</span>
                 </a>
-                <p>The self-hosted deploy platform for Laravel and PHP. Free and open source under the MIT license.</p>
+                <p>The self-hosted deploy platform for PHP. Laravel first, not Laravel only. Free and open source under the MIT license.</p>
                 <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
                     <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
@@ -287,8 +288,8 @@ after('artisan:migrate', 'app:warm');</pre></div>
                 <ul>
                     <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
                     <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
-                    <li><a href="/guides/cloudflare-zero-trust-laravel">Close every port with Zero Trust</a></li>
-                    <li><a href="/guides/php-nginx-cve-patching">How CVEs get patched overnight</a></li>
+                    <li><a href="/guides/deploy-wordpress-custom-app">WordPress next to your Laravel apps</a></li>
+                    <li><a href="/guides/zero-downtime-php-deploys">Zero-downtime for any PHP app</a></li>
                     <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
                     <li><a href="/guides/migrate-from-laravel-forge">Move from Forge, step by step</a></li>
                     <li><a href="/guides/">All guides</a></li>

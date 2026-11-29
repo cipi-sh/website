@@ -63,7 +63,7 @@ def url_entry(canon: str, priority: str, freq: str, image: bool = False) -> str:
         lines += [
             "    <image:image>",
             f"      <image:loc>{BASE}/og.png</image:loc>",
-            "      <image:title>Cipi — Free Open-Source Laravel Deployment CLI</image:title>",
+            "      <image:title>Cipi — the self-hosted deploy platform for Laravel and every PHP app</image:title>",
             "    </image:image>",
         ]
     lines.append("  </url>")
