@@ -251,7 +251,7 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 | A comment approved, edited, removed | The post and the comments feed |
 | A category, tag or other term edited or deleted | The term, its parents, the listings |
 | WooCommerce: the stock of a product or a variation | The product, its categories, the shop |
-| A menu, widgets, the theme, the Customizer, block templates or global styles, the site's title, permalinks or reading settings, an update of WordPress, a plugin or a theme | Every page: they are on every page |
+| A menu, widgets, the theme, the Customizer, block templates or global styles, the site's title, permalinks or reading settings, an update of WordPress, a plugin or a theme, a plugin activated or deactivated | Every page: they are on every page |
 | A draft, a revision, an autosave, a type that isn't public | Nothing |
 
 Everything a request changes is gathered and sent to Cipi **once, at its end**: saving a post with ten categories is one call.
