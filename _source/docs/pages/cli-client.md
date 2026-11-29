@@ -65,12 +65,12 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
 | `apps artisan <app> <cmd>` | Artisan as an async job |
 | `apps run <app> <cmd>` | Allowlisted binaries (`cipi-cli run-commands`) |
-| `apps env show|set <app>` | Read `.env` in file order, or `--set KEY=VALUE` / `--unset KEY` / `--order K1,K2,…` |
+| `apps env show\|set <app>` | Read `.env` in file order, or `--set KEY=VALUE` / `--unset KEY` / `--order K1,K2,…` |
 | `apps env order <app> KEY… [--after K / --before K]` | Move keys, the others keep their place |
-| `apps auth show|create|update|delete <app>` | Composer `auth.json` |
-| `apps basicauth status|enable|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
-| `apps node status|restart <app>` | Node status, blue/green restart |
-| `apps search enable|disable <app>` | Meilisearch for one app |
+| `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
+| `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
+| `apps node status\|restart <app>` | Node status, blue/green restart |
+| `apps search enable\|disable <app>` | Meilisearch for one app |
 | `apps webhook recreate <app> [--rotate-secret]` | New Git webhook, optionally a new secret |
 | `apps fix-permissions <app>` | Restore home permissions |
 
@@ -124,11 +124,11 @@ $ cipi-cli domains
 | `deploy rollback <app> [-y]` | Previous release |
 | `deploy status <app> [--tail N]` | Running, queued, interrupted or idle, the last run, and a [paused commit](/docs/deploying#paused) |
 | `deploy unlock <app>` | Clear a stuck lock now; resume a paused commit |
-| `deploy config show|set <app>` | `deploy.php` options: `--optimize`, `--storage-link`, `--queue-restart`, `--horizon-terminate`, `--predeploy-snapshot`, `--node-build`, `--extra-artisan` |
+| `deploy config show\|set <app>` | `deploy.php` options: `--optimize`, `--storage-link`, `--queue-restart`, `--horizon-terminate`, `--predeploy-snapshot`, `--node-build`, `--extra-artisan` |
 | `deploy audit <app> [--days N]` | [Deploy ledger](/docs/deploy-audit): origin, operator, IP, commit |
 | `yml <app>` | The live `cipi.yml`: file, environment, validity, what applying would change |
 | `yml apply <app>` | Apply it as a job |
-| `yml auto <app> on|off|status` | Apply after every deploy (asks for confirmation) |
+| `yml auto <app> on\|off\|status` | Apply after every deploy (asks for confirmation) |
 
 ```bash
 $ cipi-cli deploy shop
@@ -167,10 +167,10 @@ Deployed to release #14. Zero downtime.
 | --- | --- |
 | `redirect list <app>` | Whole-app and path redirects |
 | `redirect set <app> --to URL [--code] [--keep-path]` | Whole app to a URL, one hop |
-| `redirect enable|disable|unset <app>` | Toggle or remove it |
+| `redirect enable\|disable\|unset <app>` | Toggle or remove it |
 | `redirect add <app> --from /path --to URL` | Path redirect; a trailing `/` means prefix |
 | `redirect remove <app> --from /path` | Remove |
-| `proxies list|add|remove <app>` | Prefix proxies (`--prefix`, `--upstream`, `--strip-prefix`, `--preserve-host`, `--timeout`, `--buffering`) |
+| `proxies list\|add\|remove <app>` | Prefix proxies (`--prefix`, `--upstream`, `--strip-prefix`, `--preserve-host`, `--timeout`, `--buffering`) |
 
 ```bash
 $ cipi-cli redirect add shop --from /blog/ --to https://blog.acme.com/
@@ -202,23 +202,30 @@ The [page cache](/docs/page-cache) of an app: Nginx keeps the page PHP made and 
 
 | Command | Does |
 | --- | --- |
-| `cache` | Every app: on or off, how long pages are kept, pages and bytes on disk |
+| `cache` | Every app: on or off, how long pages are kept, where (disk or memory), pages and bytes |
 | `cache show <app>` | One app, with the command that empties it on the server |
-| `cache on <app> [--ttl 10m] [--size 256m] [--exclude '/cart*,/feed'] [--deploy-clear=false]` | Turn it on, or change it when it is on |
+| `cache on <app> [--ttl 10m] [--size 256m] [--storage memory] [--exclude '/cart*,/feed'] [--deploy-clear=false]` | Turn it on, or change it when it is on |
+| `cache storage <app> [memory\|disk]` | Where the pages are kept: [on disk or in a tmpfs of the app's own](/docs/page-cache#memory), with the RAM it takes |
 | `cache ttl <app> <time>` | How long a page is kept: `30s`, `10m`, `1h`, `7d` |
 | `cache exclude <app> [add\|remove\|set <path>…]` | The app's [own paths that are never cached](/docs/page-cache#exclude): the list, more, fewer (`remove --all` for none), exactly these |
 | `cache purge <app> <page>…` | Delete only those pages: a path (`/hello-world/`), a prefix (`/blog/*`), a URL on a domain of the app — the rest stays cached ([purge some pages](/docs/page-cache#purge)) |
 | `cache clear <app>` | Delete the cached pages now |
 | `cache off <app>` | Every request runs PHP again |
+| `cache object show <app>` | WordPress: its [object cache](/docs/page-cache#object-cache) — on or off, memory, keys, reads found, and the step left in WordPress |
+| `cache object on <app> [--memory 64mb]` | A Valkey of its own and `WP_REDIS_*` in `wp-config.php`; on already, a new memory (16mb to 8gb) |
+| `cache object flush <app>` | Empty it: this app's keys only |
+| `cache object off <app>` | Cipi's lines leave `wp-config.php`, then its Valkey |
 
 ```bash
 $ cipi-cli cache on blog --ttl 1h
 $ cipi-cli cache exclude blog add '/wishlist*' /feed
 $ cipi-cli cache purge blog /hello-world/ '/category/news/*'
 $ cipi-cli cache clear blog
+$ cipi-cli cache storage blog memory
+$ cipi-cli cache object on blog --memory 128mb
 ```
 
-Cipi empties the cache after every deploy by itself. Needs the `nginx-view` / `nginx-manage` abilities.
+Cipi empties the cache after every deploy by itself. Needs the `nginx-view` / `nginx-manage` abilities; `cache object` the `services-view` / `services-manage` ones.
 
 @section cli-aliases
 
@@ -271,7 +278,7 @@ Flags: `--email`, `--url` (when the app redirects, redirects are never followed)
 | `backup runs [--profile P]` | Runs each destination holds |
 | `backup run [profile]`, `backup verify [profile]` | Start a run in the background; check that the newest run opens |
 | `backup profile add <name> --dest local,s3 [flags]`, `edit <name> [flags]` | `--scope`, `--apps`, `--databases`, `--exclude-databases`, `--exclude-tables`, `--exclude-paths`, `--every` or `--cron`, `--keep`, `--keep-days`, `--keep-weeks`, `--encrypt` |
-| `backup profile enable|disable|remove <name>` | |
+| `backup profile enable\|disable\|remove <name>` | |
 | `backup configure` | [Set backups up on the server](/docs/backups#setup): the local folder and a nightly profile kept there |
 | `backup destination test [name]` | Reach each remote destination: an S3 bucket with its credentials, an SFTP server with its key |
 | `backup destination add <name> --bucket <b> --key <id> [--region R] [--endpoint URL] [--use P,…]` | An S3 bucket — reached with its keys before it is saved; `--use` sends those profiles there too |
@@ -574,7 +581,7 @@ $ cipi-cli apps list --json | jq '.[].name'
 | `ssl`, `www`, `aliases`, `redirect`, `proxies` | `ssl-manage`, `www-manage`, `aliases-*`, `redirects-*`, `proxies-*` |
 | `nginx`, `cache` | `nginx-view`, `nginx-manage` |
 | `octane` | `php-view`, `php-manage` |
-| `valkey` | `services-view`, `services-manage` |
+| `valkey`, `cache object` | `services-view`, `services-manage` |
 | `db` | `dbs-view`, `dbs-create`, `dbs-manage` (anonymize: `apps-view` + `apps-env`) |
 | `backup` | `backups-view` (status, runs), `backups-manage` |
 | `php`, `services`, `ssh-keys`, `smtp`, `health`, `ip-whitelist` | matching `*-view` / `*-manage` |

@@ -4,10 +4,11 @@ description: Run WordPress as an isolated custom app with its own PHP pool, data
 category: php
 order: 1
 published: 2026-04-09
-updated: 2026-11-28
+updated: 2026-11-29
 howto: yes
 keywords: wordpress vps hosting, wordpress nginx php-fpm, wordpress and laravel same server, self-hosted wordpress
 related:
+  - wordpress-cache
   - woocommerce-vps
   - php-ecommerce-vps
   - backup-vps-s3
@@ -16,7 +17,7 @@ faq:
   - Git or SFTP? | Both work. Git suits a theme or a site under version control; SFTP suits a classic WordPress where plugins update from the dashboard.
   - Can WordPress update itself? | Yes, files in `~/htdocs` belong to the app user, so core, plugin and theme updates work from the dashboard.
   - Does WordPress get isolation like Laravel apps? | Yes: own Linux user, PHP pool and database. A compromised plugin can't read other apps.
-  - Which caching? | OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. A Valkey object cache helps busy WooCommerce shops for the pages that still reach PHP.
+  - Which caching? | OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. For the pages that still reach PHP — the admin, signed-in users, a shop's cart — `sudo cipi cache blog object on` gives WordPress an object cache on a Valkey of its own. Every layer: [caching WordPress with Cipi](/guides/wordpress-cache).
   - Do I need a cache plugin like WP Rocket or W3 Total Cache? | Not for page caching: Nginx does it before PHP starts. The only plugin worth adding is Cipi Cache, which tells Nginx which pages to drop when you edit something.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
   - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/web-panel) shows the same things in a browser.
@@ -122,6 +123,8 @@ $ sudo cipi cache blog ttl 8h
 ```
 
 To purge some pages by hand, from the server or the panel's **Purge some pages**: `sudo cipi cache blog purge /hello-world/ '/category/news/*'` ([purge some pages](/docs/page-cache#purge)). Everything the plugin purges, and when: [the WordPress plugin](/docs/page-cache#wordpress).
+
+> [!tip] What the page cache never answers — `/wp-admin`, signed-in users, carts — still runs WordPress and its queries. `sudo cipi cache blog object on` gives it an **object cache** on a Valkey of its own, with its lines written in `wp-config.php`; the plugin Redis Object Cache does the rest. Step by step, with the page cache in memory and campaign links: [cache WordPress with Cipi](/guides/wordpress-cache).
 
 ## 8. Back it up
 

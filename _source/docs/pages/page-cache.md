@@ -11,6 +11,8 @@ $ sudo cipi cache blog ttl 30m       # how long a page is kept
 $ sudo cipi cache blog clear         # delete the cached pages now
 $ sudo cipi cache blog purge /hello-world/ '/category/news/*'  # only those pages
 $ sudo cipi cache blog exclude add '/feed'  # a path of your own that is never cached
+$ sudo cipi cache blog storage memory  # the pages in a tmpfs of its own instead of on disk
+$ sudo cipi cache blog object on     # WordPress: an object cache on a Valkey of its own
 $ sudo cipi cache blog off           # every request runs PHP again
 $ sudo cipi cache blog               # on or off, pages and bytes now   (--json)
 $ sudo cipi cache                    # every app
@@ -26,7 +28,7 @@ The page cache keeps **the page itself**. Nginx answers from its disk and PHP ne
 
 | | OPcache | Page cache |
 | --- | --- | --- |
-| **Keeps** | PHP's compiled code, in memory | The finished HTML page, on disk |
+| **Keeps** | PHP's compiled code, in memory | The finished HTML page, on disk — or [in memory](#memory) |
 | **PHP runs** | At every request | Only when a page isn't kept (or has expired) |
 | **The database is asked** | At every request | Only then, too |
 | **On a Cipi server** | Always on | Off until `sudo cipi cache <app> on` |
@@ -54,11 +56,28 @@ Every rule fails towards *not cached* — a page that is slower, never a private
 | A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` and `remember_web_` |
 | A request with an `Authorization` header | API tokens, basic auth |
 | `/wp-admin`, `wp-login.php`, `wp-cron.php`, `xmlrpc.php`, `/wp-json` | Back offices and what must run every time |
-| A URL with a query string | Searches, filters, previews. Tracking parameters alone (`utm_*`, `fbclid`, `gclid`…) don't count: the link a newsletter sends to everybody is cached |
+| A URL with a query string | Searches, filters, previews. Tracking parameters alone (`utm_*`, `fbclid`, `gclid`…) don't count: the links of a campaign are cached, [as one page](#tracking) |
 | A response that sets a cookie, or says `Cache-Control: private`, `no-cache` or `no-store` | The app's own headers are respected: what it marks private stays private |
 | The paths the app adds itself | What none of the rules above can see — [paths of your own](#exclude) |
 
 The time you set is for pages that say nothing themselves: a response with its own `Cache-Control: max-age` is kept that long instead. A page that isn't there (404) is kept for a minute at most.
+
+### Links of a campaign {#tracking}
+
+An ad, a newsletter or a social post adds parameters to the link: `?utm_source=newsletter`, `?gclid=…`, `?fbclid=…`. They change nothing in the page — the analytics read them in the browser — but `fbclid` and `gclid` are **different at every click**. A link that carries only such parameters is cached **as one page for all of them**: `/?fbclid=AAA` and `/?fbclid=BBB` are the same copy, and from the second click on, the traffic of a campaign gets its pages from the cache.
+
+| The link | Kept as |
+| --- | --- |
+| `/` | `/` |
+| `/?fbclid=AAA`, `/?fbclid=BBB`, `/?utm_source=nl&utm_medium=email` | One copy: `/` and a mark of its own, `?cipi-tracking` |
+| `/blog/post/?gclid=1&utm_campaign=bf` | One copy: `/blog/post/?cipi-tracking` |
+| `/shop/?color=red`, `/?fbclid=A&page=2` | Not cached: a parameter that is not for tracking |
+
+The copy for tracking links is **kept apart from the page without parameters**, on purpose: a visitor who came without a campaign never gets a page that PHP made for one. The first click on each page is a `MISS`, the following ones `HIT`s.
+
+The parameters, in one list: `utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`, `dclid`, `msclkid`, `yclid`, `twclid`, `ttclid`, `li_fat_id`, `srsltid` (Google Merchant Center), `epik`, `igshid`, `igsh`, `_kx` (Klaviyo), `mc_cid`, `mc_eid`, `_ga`, `_gl`, `mtm_*` and `pk_*` (Matomo), `_hsenc`, `_hsmi`, `hsa_*` (HubSpot), `cn-reloaded` (Cookie Notice), `usqp` (AMP), `fb_action_ids`, `fb_action_types`, `fb_source`. Not in it, because a page reads them to change itself: `ref` and `aff` (affiliate plugins read them on the server and set a cookie), `ao_noptimize`, `age-verified`, a search's `s`.
+
+> [!note] Google Analytics, the Meta pixel and WooCommerce's order attribution read the parameters in the browser: they see them as before. The copy is one for every click, though: a page that writes a parameter's value in its HTML **on the server** — a lead form that puts the `gclid` in a hidden field — would show the first click's value to the next ones. Keep such a landing page out with a [path of your own](#exclude), or have the form read the value in the browser.
 
 > [!note] **Laravel chooses its pages.** Laravel marks every response `no-cache, private`, and a route of the `web` group starts a session — so nothing is cached until a route says so. Give the pages that are the same for everyone a route without session and cookies, and mark it public: `->middleware('cache.headers:public;max_age=600')`. WordPress needs nothing: its public pages carry no such header.
 
@@ -116,6 +135,8 @@ A cached page is the old page until it expires or the cache is emptied.
 | **A deploy recipe of your own, a CI job, a cron** | One command, as the app's own user — [below](#recipe) |
 | **Nothing at all** | With pages kept 10 minutes, an edit shows up by itself within 10 minutes |
 
+Emptying is **immediate**, however many pages there are. The app's folder is moved aside in one rename and an empty one takes its place, so the next visitors get new pages at once. The old pages are deleted afterwards, as Nginx's user, at the lowest CPU and disk priority: on a small or shared disk, a clear after a deploy doesn't compete with the database for the disk. The number of pages is still counted and said. In [memory](#memory), the pages are deleted where they are, which costs nothing.
+
 ### Purge some pages, not all {#purge}
 
 Emptying the cache makes every page slow once more: the next visit to each runs PHP again. When one post changed, purge the pages that show it and keep the others.
@@ -130,11 +151,11 @@ $ sudo cipi cache blog purge /hello-world/ --json
 
 | A page | What goes |
 | --- | --- |
-| `/hello-world/` | That page on **every domain and alias of the app**, over http and https, `GET` and `HEAD`, with every query string it was kept with (`?utm_source=…`) |
+| `/hello-world/` | That page on **every domain and alias of the app**, over http and https, `GET` and `HEAD`, and the copy that answers its [links of a campaign](#tracking) (`?fbclid=…`, `?utm_source=…`) |
 | `/category/news/*` | Every page whose path starts so: `/category/news/`, `/category/news/page/2/`, `/category/news/feed/`. A `*` only at the end |
 | `https://www.example.com/x/` | That page on that host only. The host must be a domain or an alias of the app — another site's pages are refused |
 
-`purged` counts the cached files that went: a page kept for two domains and with a tracking variant is three files. Up to 500 pages per call, every one checked before anything is deleted: if one isn't a page of the app — no leading `/`, a domain of another app — nothing is purged and the reason is given. With the cache off there is nothing to purge and it says so. A page that wasn't cached is not an error: it simply counts 0.
+`purged` counts the cached files that went: a page kept for two domains and with the copy of its tracking links is three files. Up to 500 pages per call, every one checked before anything is deleted: if one isn't a page of the app — no leading `/`, a domain of another app — nothing is purged and the reason is given. With the cache off there is nothing to purge and it says so. A page that wasn't cached is not an error: it simply counts 0.
 
 How it works: Nginx names each cached file after the request it answers — scheme, method, host and address — and writes that name at the top of the file. Cipi finds the files whose name matches and deletes them as Nginx's own user, under the app's cache folder only. There is no `ngx_cache_purge` module to install and nothing to change in the vhost.
 
@@ -176,6 +197,48 @@ exec('sudo -n /usr/local/bin/cipi-cache-clear blog '.escapeshellarg('/hello-worl
 
 > [!tip] You don't need this with Cipi's own deploys: adding it to a recipe Cipi runs only empties the cache twice. To keep the cache across deploys instead — a site whose deploys never change its pages — `sudo cipi cache blog on --no-deploy-clear`.
 
+## On disk or in memory {#memory}
+
+```bash
+$ sudo cipi cache blog storage memory      # a tmpfs of its own on the same folder
+$ sudo cipi cache blog storage             # where the pages are now
+$ sudo cipi cache blog storage disk        # back on disk, the default
+$ sudo cipi cache blog on --storage=memory # with the rest, when turning it on
+```
+
+A page read often is in RAM already: the kernel keeps the files it reads in memory. On a fast disk, memory adds little. It helps on a **slow or shared disk** — a small VPS, network storage — where every `MISS` is a write that waits next to MariaDB's, and where emptying a large cache costs thousands of deletions.
+
+| | |
+| --- | --- |
+| **What it is** | A **tmpfs of the app's own**, mounted on the same folder, `/var/cache/nginx/cipi/<app>`. The path doesn't change, so the purge, `cipi-cache-clear` and the WordPress plugin work as they did |
+| **How much RAM** | The cache's size and a quarter more, 32 MB at least — `256m` is a tmpfs of 320 MB. The extra is room for what Nginx writes before its cache manager deletes the oldest pages; the zone gets `min_free` too, so the manager makes room before the tmpfs is full. A tmpfs uses only the RAM of what it holds |
+| **One per app** | What one app fills doesn't stop the others from caching, and an app takes the RAM it was given, no more |
+| **The server's RAM** | Every cache Cipi keeps in memory — page caches and [WordPress object caches](#object-cache) together — may take **a quarter** of the server's RAM. A size over it is refused, with the numbers; a server under 2 GB, or one without swap, is said |
+| **After a reboot** | Mounted again before Nginx starts, and empty: the pages are cached again as they are asked for |
+| **Mounted by** | systemd: `var-cache-nginx-cipi-<app>.mount`, `noexec`, `nosuid`, `nodev`, `0700` and Nginx's user, like the folder on disk. Never in `/run`, the system's own tmpfs |
+
+```bash
+$ sudo cipi cache blog storage memory
+⚠ This server has 1963 MB of RAM: what a cache keeps in memory is taken from PHP-FPM and MariaDB
+✓ The page cache of 'blog' is in memory — a tmpfs of 320 MB, empty now and after a reboot
+
+$ sudo cipi cache blog size 2g
+✗ In memory, the caches of this server would take 2560 MB of its 1963 MB of RAM — more than the 25% (490 MB) Cipi lets them have. Give it less (2560 MB asked, 0 MB taken by the others) or keep it on disk
+```
+
+Turning memory on moves what was cached on disk aside first: under the mount it would stay hidden, taking space. `storage disk`, `off` and the removal of the app unmount it and remove the unit; a new `size` remounts it with the pages kept. In `sudo cipi cache blog --json` it is `storage`, `in_memory` and `memory` (the tmpfs, the RAM, the share and what the other caches in memory take).
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-page-cache-memory-light.webp" width="645" height="362" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache-memory.webp" width="645" height="362" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>The app's <strong>Cache</strong> tab, <em>Keep the pages → In memory</em>: the RAM the tmpfs takes, the server's, and what the other caches in memory take — before saving.</figcaption>
+</figure>
+
+> [!tip] Most servers don't need it: keep the default and look at `X-Cache-Status` first. Memory is for the disk that makes `MISS` slow — and with WooCommerce, an [object cache](#object-cache) usually helps more than a page cache in memory.
+
 ## WordPress: the Cipi Cache plugin {#wordpress}
 
 [**Cipi Cache**](https://github.com/cipi-sh/cache-wp) is a WordPress plugin that purges the pages a change touches — and only those — through the command above. Nothing to configure: it finds the app by the user PHP runs as.
@@ -195,7 +258,7 @@ Everything a request changes is gathered and sent to Cipi **once, at its end**: 
 
 ### Install it {#wordpress-install}
 
-The page cache is on first (`sudo cipi cache blog on`, or the app's **Page cache** tab). Then, as the app's user — `ssh blog@your-server`:
+The page cache is on first (`sudo cipi cache blog on`, or the app's **Cache** tab). Then, as the app's user — `ssh blog@your-server`:
 
 ```bash
 $ cd ~/htdocs
@@ -203,7 +266,7 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. **Tools → Cipi Cache → Check the connection** says whether the site reaches Cipi. The panel's **Page cache** tab shows the same commands with the app's name in them.
+Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. **Tools → Cipi Cache → Check the connection** says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them.
 
 | In WordPress | |
 | --- | --- |
@@ -216,6 +279,95 @@ Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/
 On a multisite each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone; every site's domain must be a domain or an alias of the app. If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`.
 
 > [!tip] With the plugin, pages can be kept much longer — `sudo cipi cache blog ttl 8h` — since an edit no longer waits for them to expire.
+
+## WordPress: the object cache {#object-cache}
+
+The page cache answers the visitors who aren't signed in, without PHP. What it never answers — `/wp-admin`, a signed-in customer, the cart and the checkout, the first visit to each page — still runs WordPress, and WordPress asks MariaDB the same things at every request: options, posts, terms, metadata, transients. An **object cache** keeps those answers in memory between requests: fewer queries, a faster admin, and a database that stops being the bottleneck of a busy shop.
+
+```bash
+$ sudo cipi cache blog object on                  # a Valkey of its own, 64 MB
+$ sudo cipi cache blog object on --memory=256mb   # with a memory of its own
+$ sudo cipi cache blog object memory 128mb        # a new memory, while it runs: what it holds stays
+$ sudo cipi cache blog object                     # on or off, keys, memory, reads found   (--json)
+$ sudo cipi cache blog object flush               # empty it
+$ sudo cipi cache blog object off
+```
+
+Then **one step in WordPress**: *Plugins → Add New*, search **Redis Object Cache**, *Install* and *Activate*; then *Settings → Redis → Enable Object Cache*. The plugin reads the lines Cipi wrote — there is nothing to fill in — and installs its drop-in, `wp-content/object-cache.php`. `sudo cipi cache blog object` says which step is left; once the drop-in is there, *Settings → Redis* says *Connected*.
+
+| | |
+| --- | --- |
+| **For** | A custom app that runs WordPress: a `wp-config.php` that loads `wp-settings.php`, in the folder the app is served from or the one above it. A Laravel app has [its own Valkey](/docs/valkey) through its `.env` already |
+| **Its Valkey** | `cipi-valkey@<app>`, the instance a Laravel app gets: `127.0.0.1`, a port and a 40-character password of its own, the same systemd sandbox |
+| **The cache profile** | A memory limit (`--memory`, 16mb to 8gb, 64mb by default); at the limit the keys used least recently go first; **nothing saved to disk** — an object cache is rebuilt, never restored |
+| **wp-config.php** | The `WP_REDIS_*` constants of Redis Object Cache, between two lines Cipi writes and removes: above *That's all, stop editing!*, or right above the line that loads `wp-settings.php` (Bedrock) |
+| **The RAM** | With the page caches kept [in memory](#memory), a quarter of the server's at most |
+
+What Cipi writes in `wp-config.php`:
+
+```php
+/* BEGIN Cipi object cache — managed by `sudo cipi cache blog object`, do not edit */
+define( 'WP_REDIS_HOST', '127.0.0.1' );
+define( 'WP_REDIS_PORT', 6402 );
+define( 'WP_REDIS_PASSWORD', '…' );
+define( 'WP_REDIS_DATABASE', 0 );
+define( 'WP_REDIS_TIMEOUT', 1 );
+define( 'WP_REDIS_READ_TIMEOUT', 1 );
+/* END Cipi object cache */
+```
+
+```bash
+$ sudo cipi cache blog object
+
+Object cache — blog
+  on   Valkey of its own, 64mb at most  (cipi-valkey@blog.service, 127.0.0.1:6402, nothing saved to disk)
+  Now: 812 key(s), 3.21M, 94.7% of the reads found
+  wp-config.php: WP_REDIS_* written (/home/blog/htdocs/wp-config.php)
+  WordPress: the Redis Object Cache drop-in is installed
+```
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-object-cache-light.webp" width="711" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-object-cache.webp" width="711" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>The same in the panel: the object cache of a WordPress app, on its <strong>Cache</strong> tab.</figcaption>
+</figure>
+
+### How it stays safe {#object-cache-safety}
+
+| | |
+| --- | --- |
+| **wp-config.php is the app's file** | Cipi reads and writes it **as the app's user, never as root**. The new text is written next to it under a hidden name — Nginx serves no dotfile, and the name doesn't end in `.php` — keeps the file's mode, is checked with `php -l` and replaces the old one in a single rename: a request never reads half a file. A `wp-config.php` that is a link is refused |
+| **Its own instance** | WordPress's *Flush Cache* empties this app's keys and nobody else's. No app reaches another's Valkey: each has its port and its password |
+| **The password** | In `wp-config.php` and in the instance's configuration (`root:<app>`, `0640`) only: never on a command line, in a log, a notification, or an answer of the API or the panel |
+| **What WordPress already says** | A `WP_REDIS_HOST` (or a port, a password, a cluster, `WP_REDIS_DISABLED`…) that `wp-config.php` defines itself is refused with its name: it would win over Cipi's lines. A commented line doesn't count |
+| **From the panel** | The same command, the same checks: there is no `--force` to skip one |
+
+### Turning it off {#object-cache-off}
+
+`sudo cipi cache blog object off` removes Cipi's lines from `wp-config.php` — the file is byte for byte as it was before *on* — then the instance and its memory.
+
+While the drop-in of Redis Object Cache is still in `wp-content`, the lines say `define( 'WP_REDIS_DISABLED', true );` instead: it is the plugin's own switch, and without it WordPress would knock at the server's shared Valkey at every request. Then, in WordPress, *Settings → Redis → Disable Object Cache* (or deactivate the plugin), and `sudo cipi cache blog object off` once more takes the line away.
+
+### When Cipi refuses {#object-cache-refused}
+
+Nothing is changed when it refuses, and it says why.
+
+| It says | What to do |
+| --- | --- |
+| `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
+| `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on |
+| `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
+| `php -l refused wp-config.php` | The file had a syntax error already: fix it first |
+| `Cipi does not know where to write` | The file has neither *That's all, stop editing!* nor the line that loads `wp-settings.php`: add one |
+| `In memory, the caches of this server would take …` | Give it less memory, or keep a page cache on disk |
+| `is a Laravel app` | A Laravel app's Valkey: `sudo cipi valkey isolate <app>` ([Valkey](/docs/valkey)) |
+| `has a Valkey instance that is not an object cache` | The app has an instance of another kind: Cipi leaves it as it is |
+| `valkey-server is not installed` | Valkey comes with every Cipi server: `sudo cipi service list` shows it |
+
+Moved to another server with [`sudo cipi sync`](/docs/sync), the app gets an instance there with the port and the password its `wp-config.php` names, so the file stays as it is — on another port when that one is taken, and the lines follow. Where no instance can be started, the lines say `WP_REDIS_DISABLED` and the object cache is off.
 
 ## Laravel and any PHP app: cipi/cache {#php}
 
@@ -268,40 +420,52 @@ Route::get('/account', Account::class)->middleware('cipi.nocache');
 | **PHP-FPM apps** (Laravel, WordPress, any PHP app) | `fastcgi_cache` in the app's vhost |
 | **Octane apps** | `proxy_cache`, in front of Octane |
 | **Node apps** | Not available: their pages come from their own server |
-| **Where the pages are** | `/var/cache/nginx/cipi/<app>`, one zone per app — no app reads another's |
+| **Where the pages are** | `/var/cache/nginx/cipi/<app>`, one zone per app — no app reads another's. On disk, or a tmpfs of its own on the same folder ([in memory](#memory)) |
+| **The key** | Scheme, method, host and the address as it was asked for — for a link with [tracking parameters only](#tracking), the path and `?cipi-tracking` |
 | **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least |
 | **Time** | `--ttl` or `sudo cipi cache <app> ttl` — `30s`, `10m`, `1h`, `7d`, thirty days at most |
 | **Paths of its own** | A `map` per app next to its zone, named in both `*_cache_bypass` and `*_no_cache`: an excluded page is neither read from the cache nor written to it |
 | **Concurrency** | One request builds a missing page; the others wait for it instead of all hitting PHP |
+| **Emptying** | The folder moved aside in one rename, the old pages deleted afterwards at the lowest priority ([when the content changes](#clear)) |
 
 `nginx -t` runs before the reload: if Nginx refuses, the vhost goes back to what it was and you get its reason. The setting lives with the app, so it follows [`sudo cipi sync`](/docs/sync); a suspended app keeps it and gets it back when unsuspended. Turning the cache on or off notifies `app_cache`.
 
 ## From the panel, the API, the SDK and cipi-cli {#panel}
 
-The app's **Page cache** tab in the [web panel](/docs/gui-overview) turns it on and off, sets the time and the size, shows the pages kept now and has **Empty the cache now**. **Purge some pages** takes the pages to purge, one per line, and says why when Cipi refuses one — nothing is purged then. **When the content changes** has the commands for a recipe of your own, and the install of the [WordPress plugin](#wordpress) and the [PHP package](#php), with the app's name in them. **Paths that are never cached** takes the [paths of your own](#exclude), one per line, checked before they are saved. It also says what this page says — what OPcache already does, what the page cache adds, what is never cached — and shows the command for a recipe of your own with the app's name in it, ready to copy. Turning it on or off takes *Edit* on the app; emptying it comes with *Deploy* too.
+The app's **Cache** tab in the [web panel](/docs/gui-overview) turns it on and off, sets the time, the size and **where the pages are kept** — on disk or in memory, with the RAM it takes and what the server has left for caches — shows the pages kept now and has **Empty the cache now**. **Purge some pages** takes the pages to purge, one per line, and says why when Cipi refuses one — nothing is purged then. **When the content changes** has the commands for a recipe of your own, and the install of the [WordPress plugin](#wordpress) and the [PHP package](#php), with the app's name in them. **Paths that are never cached** takes the [paths of your own](#exclude), one per line, checked before they are saved. It also says what this page says — what OPcache already does, what the page cache adds, what is never cached — and shows the command for a recipe of your own with the app's name in it, ready to copy. Turning it on or off takes *Edit* on the app; emptying it comes with *Deploy* too.
+
+Next to the page cache, the tab has the cache that fits the app:
+
+| App | Card | |
+| --- | --- | --- |
+| **WordPress** (custom app) | **Object cache · WordPress** | On with its memory, *Empty it now*, *Turn off*; the keys, the memory used and the share of reads found; *One step in WordPress* until the drop-in of Redis Object Cache is there, then *On — WordPress uses it*. A `WP_REDIS_` constant of the site's own, another plugin's drop-in, a Valkey that is not running are each said, with what to do. *Edit* on the app; emptying it, *Deploy* or *Edit* |
+| **Laravel** | **Valkey** | Its own instance or the server's shared one; **Give it a Valkey of its own**, *Restart*, *Share again* — for whoever manages the server, as on its *Services* tab ([Valkey](/docs/valkey#panel)) |
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-page-cache-light.webp" width="1440" height="2786" alt="Page cache tab of a WordPress app: on, pages kept 10 minutes up to 256 MB, paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-page-cache.webp" width="1440" height="2786" alt="Page cache tab of a WordPress app: on, pages kept 10 minutes up to 256 MB, paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache-light.webp" width="1440" height="3400" alt="Cache tab of a WordPress app: the page cache on, pages kept 10 minutes up to 256 MB, kept on disk; its object cache on a Valkey of its own with keys, memory used and reads found; paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache.webp" width="1440" height="3400" alt="Cache tab of a WordPress app: the page cache on, pages kept 10 minutes up to 256 MB, kept on disk; its object cache on a Valkey of its own with keys, memory used and reads found; paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-dark" loading="lazy" decoding="async">
 </div>
 </figure>
 
 | | |
 | --- | --- |
-| **API** | `GET` and `PUT /api/apps/{name}/cache`, `PUT /api/apps/{name}/cache/exclude`, `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](/docs/api#endpoints-cache)) |
-| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h')`, `->exclude('blog', ['/feed'])`, `->purge('blog', ['/hello-world/'])`, `->clear('blog')`, `->disable('blog')` |
-| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache clear blog` |
-| **MCP** | `PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear` |
+| **API** | `GET` and `PUT /api/apps/{name}/cache` (with `storage`), `PUT /api/apps/{name}/cache/exclude`, `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](/docs/api#endpoints-cache)). The object cache: `GET` and `PUT /api/apps/{name}/cache/object`, `POST /api/apps/{name}/cache/object/flush` — `services-view`, `services-manage` ([endpoints](/docs/api#endpoints-object-cache)) |
+| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h', storage: 'memory')`, `->exclude('blog', ['/feed'])`, `->purge('blog', ['/hello-world/'])`, `->clear('blog')`, `->disable('blog')`; `$cipi->objectCache()->enable('blog', '128mb')`, `->show('blog')`, `->flush('blog')`, `->disable('blog')` |
+| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache storage blog memory`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache clear blog`, `cipi-cli cache object on blog --memory 128mb` |
+| **MCP** | `PageCacheShow`, `PageCacheUpdate` (with `storage`), `PageCachePurge`, `PageCacheClear`; `ObjectCacheShow` (read-only) |
 
 ## Questions {#questions}
 
 | Question | Answer |
 | --- | --- |
-| Is it the cache of RunCloud Hub, RunCache or a WordPress cache plugin? | The same engine — Nginx's FastCGI cache. Those keep a page for hours and rely on a WordPress plugin to delete it when its post changes. Cipi keeps a page 10 minutes by default and needs nothing inside WordPress: an edit shows up by itself. For the first way, install the [Cipi Cache plugin](#wordpress) and give pages a long time (`sudo cipi cache blog ttl 8h`): it purges the pages each change touches, not the whole cache. |
+| Is it the cache of RunCloud Hub, RunCache or a WordPress cache plugin? | The same engine — Nginx's FastCGI cache — and the same three pieces: the page cache (on disk or [in memory](#memory)), a plugin that purges what a change touches ([Cipi Cache](#wordpress)) and an [object cache](#object-cache) on Valkey. Cipi keeps a page 10 minutes by default and needs nothing inside WordPress: an edit shows up by itself. With the plugin, give pages a long time (`sudo cipi cache blog ttl 8h`): it purges the pages each change touches, not the whole cache. The settings live on the server, not in WordPress: a compromised site can purge its own pages, never change the rules. |
 | Do I need the `ngx_cache_purge` module? | No. [Purging a page](#purge) finds its files by the request name Nginx writes in them; the Nginx Ubuntu ships is enough. |
-| Do I still need a WordPress cache plugin? | Not for page caching: Nginx does it before PHP starts, which a plugin can't. An object cache (queries, in [Valkey](/docs/valkey)) is a different thing and still helps the pages that do reach PHP. |
+| Do I still need a WordPress cache plugin? | Not for page caching: Nginx does it before PHP starts, which a plugin can't. An object cache is a different thing and helps the pages that do reach PHP: `sudo cipi cache <app> object on` and the plugin Redis Object Cache ([object cache](#object-cache)). |
+| Disk or memory? | Disk, unless the disk is what makes a `MISS` slow (a small or shared VPS, network storage): the kernel keeps the pages read most in RAM already. [In memory](#memory) takes RAM from PHP and the database — at most a quarter of the server's for every cache together. |
+| Redis Object Cache says *Not connected* | `sudo cipi cache <app> object`: the instance must be `running` and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them — remove it. |
+| Can a WordPress flush another app's object cache? | No: each has a Valkey of its own, with its own port and password. *Flush Cache* in WordPress empties its own keys only. |
 | A visitor signs in: does he see a cached page? | No. A session or login cookie bypasses the cache, in both directions: nothing is read from it and nothing is stored. |
 | Is it safe with WooCommerce? | The cart, the checkout and the account are never cached (cookies and `POST`). Catalogue pages are, for visitors with an empty cart. |
 | I changed a page and still see the old one | Wait for its time, or `sudo cipi cache <app> clear`. Check with `X-Cache-Status`. |
