@@ -125,7 +125,7 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi. The toolbar gets *Purge this page*, the list of posts *Purge from cache*.
+Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi, and **The page cache**, on the same screen, how the server caches the site — on or off, how long a page is kept, on disk or in memory — with the command that changes each. The toolbar gets *Purge this page*, the list of posts *Purge from cache*.
 
 Now an edit no longer waits for pages to expire, so keep them much longer:
 
