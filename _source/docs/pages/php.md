@@ -64,6 +64,47 @@ php_admin_flag[fatal_error_backtraces] = off
 
 They are set as admin flags, so neither `.user.ini` nor `ini_set()` can turn them back on. Vhosts never enable `fastcgi_keep_conn`. Real-world walkthrough: [How Cipi handles PHP and nginx CVEs](/guides/php-nginx-cve-patching).
 
+## OPcache {#opcache}
+
+Every app on a PHP version is served by that version's PHP-FPM, and its **OPcache** — the compiled code PHP keeps in memory — is one for all of them. PHP ships it at one size for every server; Cipi sizes it for the server's RAM when PHP is installed:
+
+| RAM | Memory | Strings | Files |
+| --- | --- | --- | --- |
+| Under 2 GB | 128 MB | 16 MB | 32 531 |
+| 2 GB | 192 MB | 24 MB | 32 531 |
+| 4 GB | 256 MB | 32 MB | 65 407 |
+| 8 GB | 384 MB | 48 MB | 65 407 |
+| 16 GB and more | 512 MB | 64 MB | 130 987 |
+
+```bash
+$ sudo cipi php opcache              # every PHP: its size, how full it is, restarts   (--json)
+$ sudo cipi php opcache 8.4          # one PHP
+$ sudo cipi php opcache tune         # after the server was resized: the sizes for the RAM it has now
+$ sudo cipi ini set opcache.memory_consumption=1024 --php=8.4   # a size of your own
+```
+
+```
+OPcache — PHP 8.4  one cache for every app on PHP 8.4
+  Sized      384 MB (by Cipi, for the RAM), strings 48 MB (by Cipi, for the RAM), 65407 files (by Cipi, for the RAM)
+  Memory     180.4 MB of 384.0 MB used (47.9% with 4.0 MB wasted)
+  Strings    20.0 MB of 48.0 MB
+  Files      8412 cached — 9950 keys of 65407 (15.2%)
+  Found      99.8% of the requests for a script — restarted for room: 0 (memory), 0 (files)
+  Room left
+```
+
+| | |
+| --- | --- |
+| **A ceiling** | The memory is taken from the RAM as scripts are cached, not when PHP-FPM starts: a size the code doesn't fill costs nothing. Each PHP version has a cache, and a size, of its own |
+| **A full cache says nothing** | PHP stops caching what doesn't fit and compiles those files at every request — for every app on that version. `sudo cipi php opcache` says *Full* (or *Nearly full*, over 90%) with the command that gives more room, and the [monitor](/docs/monitor#checks) alerts |
+| **What fills it** | The code it holds: apps, files, and **releases** — every deploy is a new folder, so its files enter the cache under new names while the old ones stay until PHP notices they are gone |
+| **A size of your own** | `sudo cipi ini set opcache.memory_consumption=…` (and `opcache.interned_strings_buffer`, `opcache.max_accelerated_files`) wins over Cipi's and stays through `tune` and updates; `sudo cipi ini unset …` gives it back to Cipi. `sudo cipi ini list` shows who set each |
+| **A restart** | The sizes are read when PHP-FPM starts: `tune` and `cipi ini set` restart that version's PHP-FPM — tested first, and left as it was if it refuses |
+| **Between apps** | A script in the cache is given only to a pool whose user may read the file (`opcache.validate_permission`): an app can't `include` another app's cached `wp-config.php` or `bootstrap/cache/config.php`, which it can't read on disk either |
+| **Octane** | An [Octane](/docs/octane) app runs a PHP of its own, with a cache of its own |
+
+How it is asked: the `php` command has a cache of its own, so Cipi asks PHP-FPM — a FastCGI request to the placeholder pool every PHP has, which no site uses. It answers with numbers, never the list of the scripts.
+
 @section cli-ini
 
 ## php.ini settings: `sudo cipi ini` {#ini}
@@ -96,6 +137,7 @@ Per-app settings can also live in [cipi.yml](/docs/yml) as `app.ini`.
 | Assigning a version is refused | An extension isn't published yet for it: the message lists which; `--force` if unused |
 | `VULNERABLE` in `sudo cipi php list` | Run `sudo cipi php upgrade` now |
 | Wrong `php -v` in the shell | That's the server default; apps use their own |
+| Slower after many deploys, nothing in the logs | `sudo cipi php opcache`: a [full OPcache](#opcache) compiles at every request. Give it more room with the command it prints |
 
 ## Questions {#questions}
 

@@ -24,6 +24,7 @@ $ sudo cipi monitor test          # sample alert to every channel
 | `http_5xx` | New lines in each app's access log | ≥20 errors **and** ≥5% of requests |
 | `fs` | `/etc/cipi`, `/var/log/cipi` | No longer writable (read-only remount) |
 | `load` | 1-minute load | Above 4× the cores for 2 runs in a row |
+| `opcache` | The [OPcache](/docs/php#opcache) of each PHP-FPM | Full (warn): what doesn't fit is compiled at every request, for every app on that PHP. The alert carries the command that gives it more room |
 | `tunnel` | The [Cloudflare Tunnel](/docs/zero-trust#monitor), when Zero Trust is on | Degraded (warn); cloudflared stopped, or Cloudflare sees the tunnel down or inactive (critical) |
 | `mesh` | The [mesh network](/docs/mesh-network#monitor) — Tailscale or NetBird — while the server is on one | The node key expires within 14 days, or the coordination server can't be reached (warn); the client stopped, the server off the network, the node key expired (critical) |
 

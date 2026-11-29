@@ -72,12 +72,15 @@ An ad, a newsletter or a social post adds parameters to the link: `?utm_source=n
 | `/?fbclid=AAA`, `/?fbclid=BBB`, `/?utm_source=nl&utm_medium=email` | One copy: `/` and a mark of its own, `?cipi-tracking` |
 | `/blog/post/?gclid=1&utm_campaign=bf` | One copy: `/blog/post/?cipi-tracking` |
 | `/shop/?color=red`, `/?fbclid=A&page=2` | Not cached: a parameter that is not for tracking |
+| `/?utm_source=<b>x`, `/?utm_campaign=a%22b`, `/?utm_source=a=b` | Not cached: a value that is more than plain text |
 
 The copy for tracking links is **kept apart from the page without parameters**, on purpose: a visitor who came without a campaign never gets a page that PHP made for one. The first click on each page is a `MISS`, the following ones `HIT`s.
 
 The parameters, in one list: `utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`, `dclid`, `msclkid`, `yclid`, `twclid`, `ttclid`, `li_fat_id`, `srsltid` (Google Merchant Center), `epik`, `igshid`, `igsh`, `_kx` (Klaviyo), `mc_cid`, `mc_eid`, `_ga`, `_gl`, `mtm_*` and `pk_*` (Matomo), `_hsenc`, `_hsmi`, `hsa_*` (HubSpot), `cn-reloaded` (Cookie Notice), `usqp` (AMP), `fb_action_ids`, `fb_action_types`, `fb_source`. Not in it, because a page reads them to change itself: `ref` and `aff` (affiliate plugins read them on the server and set a cookie), `ao_noptimize`, `age-verified`, a search's `s`.
 
-> [!note] Google Analytics, the Meta pixel and WooCommerce's order attribution read the parameters in the browser: they see them as before. The copy is one for every click, though: a page that writes a parameter's value in its HTML **on the server** — a lead form that puts the `gclid` in a hidden field — would show the first click's value to the next ones. Keep such a landing page out with a [path of your own](#exclude), or have the form read the value in the browser.
+**Plain values only.** The first click on a link writes the copy every later click gets, and PHP made it with that click's values in front of it. So a link shares the copy only when its values say nothing to a browser: letters, digits, `. _ ~ * , : @ ! / + | -`, a space or one of those written as `%XX`, accented letters, and the `=` that ends an encoded id (`igshid=…==`). A value with `< > " ' & ( ) ;`, a `%XX` of anything else or an `=` inside is a query string like any other — PHP answers it, and nothing is kept. A campaign's links are made of the first kind; the second is what someone writes by hand to leave something in the page for the next visitors.
+
+> [!warning] Google Analytics, the Meta pixel and WooCommerce's order attribution read the parameters in the browser: they see them as before. The copy is still one for every click: a page that writes a parameter's value in its HTML **on the server** — a lead form that puts the `gclid` in a hidden field, a banner that greets `utm_source` — shows the first click's value to the next ones. Keep such a landing page out with a [path of your own](#exclude) (`sudo cipi cache blog exclude add '/landing*'`), or have the page read the value in the browser.
 
 > [!note] **Laravel chooses its pages.** Laravel marks every response `no-cache, private`, and a route of the `web` group starts a session — so nothing is cached until a route says so. Give the pages that are the same for everyone a route without session and cookies, and mark it public: `->middleware('cache.headers:public;max_age=600')`. WordPress needs nothing: its public pages carry no such header.
 
@@ -277,6 +280,7 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 | A comment approved, edited, removed | The post and the comments feed |
 | A category, tag or other term edited or deleted | The term, its parents, the listings |
 | WooCommerce: the stock of a product or a variation | The product, its categories, the shop |
+| A page that defines `DONOTCACHEPAGE` | Never cached at all — [see below](#wordpress-private) |
 | A menu, widgets, the theme, the Customizer, block templates or global styles, the site's title, permalinks or reading settings, an update of WordPress, a plugin or a theme, a plugin activated or deactivated | Every page: they are on every page |
 | A draft, a revision, an autosave, a type that isn't public | Nothing |
 
@@ -299,12 +303,26 @@ Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/
 | **Tools → Cipi Cache** | **The page cache**: how Cipi caches the site — on or off, how long a page is kept, the size, on disk or in memory, the pages it holds, the paths never cached — each with the `sudo cipi cache` command that changes it. **Settings**: purge on changes (on by default); the pages a change touches, or every page on any change; pages to purge every time (a landing page with the latest posts: `/`, `/events/*`). **Last purges**: when, why, what, and what Cipi answered |
 | **Toolbar** | *Purge this page*, *Purge every page* |
 | **Posts and pages** | *Purge from cache* on each row |
-| **WP-CLI** | `wp cipi-cache purge /hello-world/ '/category/news/*'`, `--post=123`, `--all`; `wp cipi-cache status` — the app, whether Cipi answers, how the cache is set up, the last purges |
+| **WP-CLI** | `wp cipi-cache purge /hello-world/ '/category/news/*'`, `--post=123`, `--all` (on a multisite, the site; `--network` for every site); `wp cipi-cache status` — the app, whether Cipi answers, how the cache is set up, the last purges |
 | **In a theme or a plugin** | `cipi_cache_purge(['/landing/', '/events/*'])`, `cipi_cache_purge(true)` for every page; the `cipi_cache_post_pages` and `cipi_cache_term_pages` filters add pages for a post or a term |
 
 What **The page cache** shows is the server's, not a setting of WordPress: the plugin [reads it](#app-status) and changes nothing — the time, the size and the rest are set with `sudo cipi cache`, or in the panel. What needs a look is in bold: the cache off, memory asked for and not mounted, the app suspended. If it says that Cipi on the server is too old to tell the site, run `sudo cipi self-update`; purging works all the same.
 
-On a multisite each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone; every site's domain must be a domain or an alias of the app. If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`. The plugin is in English, whatever the language of the site.
+On a **multisite** the sites are one app with one cache. Each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone — and what is on every page of one site (a menu, its theme, *Purge every page*) purges every page **of that site**: the administrator of one site can't empty the others'. What changes them all purges them all: an update, a plugin activated for the network, `wp cipi-cache purge --network`. Every site's domain must be a domain or an alias of the app.
+
+If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`. On WordPress before 7.0 the plugin also tells Site Health that the page cache is there. The plugin is in English, whatever the language of the site.
+
+### Pages that must not be cached {#wordpress-private}
+
+Nginx keeps a page out when the visitor is signed in, has a cart, or the address has a query string. What it can't know is that a page differs from visitor to visitor **without a cookie it has heard of** — a price by country, a language by browser, an A/B test, a form with a one-time token: cached, one visitor's version goes to the others.
+
+| Way | |
+| --- | --- |
+| **`DONOTCACHEPAGE`** | The constant WooCommerce and many plugins define on such a page. Nginx can't read PHP: the plugin does, and sends the page with WordPress's no-cache headers — Cipi never keeps such a response. `add_filter('cipi_cache_donotcachepage', '__return_false')` turns it off |
+| **A header of your own** | `nocache_headers()`, or `Cache-Control: private` — in any PHP app, not only WordPress |
+| **A path kept out on the server** | `sudo cipi cache blog exclude add '/pricing*'` ([paths of your own](#exclude)) |
+
+A page the plugin kept out says so: `curl -sI https://example.com/page/ | grep -i x-cipi-cache` answers `X-Cipi-Cache: not cached (DONOTCACHEPAGE)`. If **every** page says it, a plugin defines the constant everywhere and the cache is off without anything having turned it off — that header is where it shows.
 
 > [!tip] With the plugin, pages can be kept much longer — `sudo cipi cache blog ttl 8h` — since an edit no longer waits for them to expire.
 

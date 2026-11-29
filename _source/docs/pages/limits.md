@@ -18,6 +18,8 @@ $ sudo cipi app limits myapp --disk=none
 | `--worker-procs` | Queue worker processes |
 | `--disk` | Soft disk limit for files + database, in GB, or `none` |
 
+A pool has 5 PHP-FPM processes unless you say otherwise, and 50 at most; Octane 16 workers at most, queues 20 processes. A value over the limit is reduced to it, and the command says so.
+
 ## Soft disk limit {#disk}
 
 No app has one unless you set it. It never blocks the app: it drives the [monitor](/docs/monitor).

@@ -38,7 +38,7 @@ If one app is compromised (a vulnerable plugin, a leaked `.env`), the attacker g
 
 | They can't | Because |
 | --- | --- |
-| Read other apps' files | Homes are `750`, `open_basedir` confines PHP |
+| Read other apps' files | Homes are `750`, `open_basedir` confines PHP — and [OPcache](/docs/php#opcache), which the apps of a PHP version share, gives a cached script only to a pool whose user may read the file |
 | Read other apps' data | Each database and Valkey instance has its own credentials |
 | Become root or `cipi` | `su` is restricted to the sudo group; an app user's sudo is a few helpers bound to its own app (workers, deploy audit, health check, `cipi-cache-clear`), each checking what it is given |
 | Read Cipi's secrets | Encrypted, readable by root only |
