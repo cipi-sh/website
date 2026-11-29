@@ -46,7 +46,7 @@ Token permissions: Account · Cloudflare Tunnel: Edit, Account · Access: Apps a
 | `tcp add <service> --hostname=…` | A [database or Valkey](#tcp) reachable from your laptop, behind Access | `tcp remove` |
 | `ssh enable` | SSH through the tunnel + Access; prints your `~/.ssh/config` | `ssh disable` |
 | `ssh cert enable --principals=…` | SSH with [short-lived certificates](#ssh-cert) instead of keys | `ssh cert disable` |
-| `lock http` | 80/443 closed when everything is on the tunnel, else allowed from Cloudflare only | `unlock http` |
+| `lock http` | 80/443 closed when everything is on the tunnel, else allowed from Cloudflare only. With [HTTP/3](/docs/nginx#protocols) on, 443/udp closes with them: Cloudflare reaches the server over TCP, and gives visitors HTTP/3 itself | `unlock http` |
 | `lock ssh` | Port 22 closed (only if the tunnel already carries SSH) | `ssh unlock` |
 | `lockdown` | [Every app, the panel and the API on the tunnel](#lockdown), then 80/443 and 22 closed | `unlock http`, `ssh unlock` |
 | `preview create <app> --branch=…` | A [preview of a branch](#previews) on its own hostname | `preview remove` |

@@ -1,6 +1,6 @@
 @section cli-nginx
 
-Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](/docs/page-cache).
+Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](/docs/page-cache).
 
 <cipi-term name="nginx-security"></cipi-term>
 
@@ -14,9 +14,10 @@ $ sudo cipi nginx security
 | --- | --- |
 | Installed version vs. the oldest with every known fix | Are you exposed to a published CVE? |
 | Whether the running binary is the one on disk | An upgrade isn't real until the old workers are gone |
-| Every config file that turns HTTP/2 on | Most recent HTTP/2 CVEs need it |
+| Whether HTTP/2 and HTTP/3 are on, and who turned them on | Most recent Nginx CVEs are in that code: off, they can't be reached |
+| Whether Nginx is still updated every night while one of them is on | From then on its fixes matter here |
 
-Cipi's vhosts use `listen 443 ssl;` and never enable HTTP/2, which removes a whole class of vulnerabilities from a standard Cipi server. [How Cipi handled the nginx 1.31.9 CVEs](/guides/php-nginx-cve-patching) walks through a real case.
+Cipi's vhosts use `listen 443 ssl;`: HTTP/1.1 over TLS, with [HTTP/2 and HTTP/3 off until you turn them on](#protocols). That removes a whole class of vulnerabilities from a standard Cipi server. [How Cipi handled the nginx 1.31.9 CVEs](/guides/php-nginx-cve-patching) walks through a real case.
 
 ## Upgrades {#upgrade}
 
@@ -47,6 +48,69 @@ $ sudo cipi nginx default-server status|on|off
 ```
 
 On by default: requests for unknown hostnames, on HTTP and HTTPS, get an empty reply (444) instead of reaching one of your apps or a tenant resolver.
+
+## HTTP/2 and HTTP/3 {#protocols}
+
+A server Cipi installs answers HTTP/1.1 over TLS, and Nginx's HTTP/2 and HTTP/3 code — where most of its recent security fixes were — can't be reached at all. That stays the default. When you want them, each is one setting for the whole server, from the terminal or [the panel](#protocols-panel):
+
+```bash
+$ sudo cipi nginx http2 on       # every HTTPS site of the server
+$ sudo cipi nginx http3 on       # every app with a certificate, over QUIC on 443/udp
+$ sudo cipi nginx http3 status   # the same for http2; --json for scripts
+$ sudo cipi nginx http3 off      # the same for http2
+```
+
+| | HTTP/2 | HTTP/3 |
+| --- | --- | --- |
+| **Who answers it** | Every HTTPS vhost: the apps, the panel, its API | Every app with a certificate. The panel and its API stay on TCP |
+| **What Cipi writes** | One file, `/etc/nginx/conf.d/cipi-http2.conf` (`http2 on;`). No vhost changes | `/etc/nginx/conf.d/cipi-http3.conf`, which holds the QUIC socket and refuses a connection that names no app; in each app vhost, `listen 443 quic;` and the `Alt-Svc` header |
+| **Firewall** | Nothing: the same port 443 | 443/udp opened in UFW as HTTP/3's own rule, closed again by `off` |
+| **A visitor who can't use it** | Gets HTTP/1.1, as before | Gets HTTP/2 when it's on, HTTP/1.1 otherwise |
+| **When a vhost is written again** | Nothing to keep | The lines are written again with it (a new alias, a PHP switch, the page cache), and an app answers HTTP/3 from the moment it gets its certificate |
+
+Usually you turn on both: HTTP/3 alone works, but a visitor whose network blocks UDP then falls back to HTTP/1.1. A browser's first request is always over TCP — it reads `Alt-Svc` there and uses HTTP/3 from the next one — so the gain is for whoever comes back, and it is largest on phones and unsteady networks.
+
+```flow
+Check | can it, should it
+> Refused on an Nginx that can't do it (the build of Ubuntu's archive) or that lacks the latest security fixes: with HTTP/2 or HTTP/3 on, those fixes are what a stranger reaches. `sudo cipi nginx upgrade` first.
+Write | conf.d and the app vhosts
+> The file in `conf.d`, and for HTTP/3 the lines in every app vhost that has a certificate. HTTP/2 or QUIC you already configured by hand is found and named, never written over.
+nginx -t | must pass
+> Nginx tests the whole configuration. Refused: every file goes back as it was and you get Nginx's reason.
+Reload | graceful
+> Passed: a graceful reload, no connection over TCP dropped.
+Check the port | HTTP/3 only
+> `nginx -t` can't see a port another program holds. After the reload Cipi asks who listens on 443/udp: if it isn't Nginx, every file goes back.
+```
+
+| | |
+| --- | --- |
+| **A firewall in front of the server** | Your provider's firewall (a cloud firewall, a security group) has to let 443/udp through too: UFW is only the server's own. `status` says when UFW isn't active |
+| **Behind Cloudflare** | A proxied domain gets HTTP/2 and HTTP/3 from Cloudflare's edge, whatever the server speaks: turning them on here changes nothing for it |
+| **With [Zero Trust](/docs/zero-trust)** | A lock that closes 80/443 closes 443/udp with them, and the unlock opens it again. Turned on under a lock, HTTP/3 is ready in Nginx and the port stays closed; `status` says who holds it |
+| **What's left alone** | The panel and its API (HTTP/2 reaches them, HTTP/3 doesn't), an app without a certificate, and a vhost on HTTPS that isn't written the way Cipi writes it — named by `on` and by `status` |
+| **A reload** | New workers take over 443/udp, and an HTTP/3 connection open at that moment can be cut: the browser opens it again. Connections over TCP finish on their old worker |
+| **Bans** | [`sudo cipi firewall block`](/docs/firewall#block) and [CrowdSec](/docs/crowdsec) refuse every protocol to an address, 443/udp included. Fail2ban's bans are over TCP — the SSH port, and every TCP port for a repeat offender — so they don't keep an address from the sites over HTTP/3 |
+| **Staying patched** | With one of them on, Nginx's HTTP/2 and HTTP/3 fixes matter on this server. The [nightly update](#upgrade) installs them; if you turned it off, `on` and [`sudo cipi nginx security`](#nginx-security) say so |
+
+### From the panel {#protocols-panel}
+
+The server's [Firewall tab](/docs/firewall#panel) has an **HTTP/2 and HTTP/3** card: **Turn on** and **Turn off** for each, asked first. For HTTP/3 it shows how many apps on HTTPS answer it and where 443/udp stands. It takes **Manage** on the server.
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/firewall-protocols-light.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-protocols.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>The Firewall tab's HTTP/2 and HTTP/3 card, both on.</figcaption>
+</figure>
+
+| | |
+| --- | --- |
+| **HTTP/3's port** | *Open in this firewall*; *closed with 80/443* by the Zero Trust lock that holds them, named; *not filtered* when no firewall is active on the server; or *closed*, in red, with **Check it again** — the server goes over the vhosts and the port once more. In the rules list 443/udp reads *HTTP/3*: it closes when HTTP/3 is turned off |
+| **Not offered** | Where the server would refuse: an Nginx to update first (the card says so, with the command), one that can't do it, QUIC already set up by hand. A refusal of the server — Nginx refusing the configuration, 443/udp held by another program — is shown as the server said it |
+| **API, SDK, cipi-cli** | `protocols` in `GET /api/firewall`; `PUT` and `DELETE /api/firewall/http2` and `/api/firewall/http3` ([endpoints](/docs/api#endpoints-firewall)); `$cipi->protocols()` in the [PHP SDK](/docs/php-sdk#server); `cipi-cli nginx http2` and `cipi-cli nginx http3` from your laptop ([cipi-cli](/docs/cli-client#nginx)) |
 
 ## Behind Cloudflare: the visitor's real IP {#real-ip}
 

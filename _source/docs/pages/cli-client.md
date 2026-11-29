@@ -196,6 +196,25 @@ $ cipi-cli prod nginx set shop --file shop.nginx.conf
 
 The server tests every change with `nginx -t`; a refused text changes nothing, its reasons are printed line by line and `edit` offers the editor again. From the API [a subset of Nginx's language](/docs/nginx#custom-api) is accepted. Needs the `nginx-view` / `nginx-manage` abilities.
 
+[HTTP/2 and HTTP/3](/docs/nginx#protocols) are the server's, not an app's — each off until turned on:
+
+| Command | Does |
+| --- | --- |
+| `nginx http2` | On or off, and the Nginx it runs on (`--json` for scripts) |
+| `nginx http2 on` | HTTP/2 for every HTTPS site of the server |
+| `nginx http2 off` | Back to HTTP/1.1 over TLS (`-y` to skip the question) |
+| `nginx http3` | On or off, the app vhosts that answer it, and where 443/udp stands |
+| `nginx http3 on` | HTTP/3 for every app with a certificate: QUIC on 443/udp, the port opened in the server's firewall |
+| `nginx http3 off` | The apps answer over TCP only (`-y`) |
+
+```bash
+$ cipi-cli nginx http2 on
+$ cipi-cli prod nginx http3 on
+$ cipi-cli nginx http3
+```
+
+What the server refuses — an Nginx to update first, QUIC already set up by hand, 443/udp held by another program — is printed as the server said it, and nothing changes there. Needs the `firewall-view` / `firewall-manage` abilities.
+
 ## `cache` {#cache}
 
 The [page cache](/docs/page-cache) of an app: Nginx keeps the page PHP made and answers the next visitors without running PHP. Not OPcache, which is always on.

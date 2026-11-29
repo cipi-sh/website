@@ -134,7 +134,7 @@ A lock removes the rule that opens the port to everyone; the rule that lets the 
 | **The session you type in to have come over the mesh** | The proof that SSH works that way. `ssh cipi@<mesh address>` first, then lock from there |
 | Tailscale: a node key that does not expire | The day it expires the server leaves the network, and with 22 closed only the provider's console gets you back in |
 
-**`lock http`** stops while an app renews its certificate over HTTP-01 (move it to [DNS-01](/docs/ssl#validation) first: `sudo cipi ssl install <app> --dns=cloudflare`), and tells you which apps those are. Everything served on 80/443 goes with it: every site, the panel, the API and the deploy webhook answer on the mesh only. For a server whose sites are public, keep HTTP open, or publish them through the [Cloudflare tunnel](/docs/zero-trust) and lock here too.
+**`lock http`** stops while an app renews its certificate over HTTP-01 (move it to [DNS-01](/docs/ssl#validation) first: `sudo cipi ssl install <app> --dns=cloudflare`), and tells you which apps those are. Everything served on 80/443 goes with it: every site, the panel, the API and the deploy webhook answer on the mesh only — and with [HTTP/3](/docs/nginx#protocols) on, 443/udp closes with them and still answers on the mesh. For a server whose sites are public, keep HTTP open, or publish them through the [Cloudflare tunnel](/docs/zero-trust) and lock here too.
 
 `--force` skips the checks at the server's shell, when you know why. `--yes` skips the question.
 

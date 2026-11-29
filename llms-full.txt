@@ -4710,7 +4710,7 @@ Changes fire `redirect_change` / `proxy_change` [notifications](https://cipi.sh/
 
 URL: https://cipi.sh/docs/nginx
 
-Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
+Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
 
 ## Security report 
 
@@ -4722,9 +4722,10 @@ $ sudo cipi nginx security
 | --- | --- |
 | Installed version vs. the oldest with every known fix | Are you exposed to a published CVE? |
 | Whether the running binary is the one on disk | An upgrade isn't real until the old workers are gone |
-| Every config file that turns HTTP/2 on | Most recent HTTP/2 CVEs need it |
+| Whether HTTP/2 and HTTP/3 are on, and who turned them on | Most recent Nginx CVEs are in that code: off, they can't be reached |
+| Whether Nginx is still updated every night while one of them is on | From then on its fixes matter here |
 
-Cipi's vhosts use `listen 443 ssl;` and never enable HTTP/2, which removes a whole class of vulnerabilities from a standard Cipi server. [How Cipi handled the nginx 1.31.9 CVEs](https://cipi.sh/guides/php-nginx-cve-patching) walks through a real case.
+Cipi's vhosts use `listen 443 ssl;`: HTTP/1.1 over TLS, with [HTTP/2 and HTTP/3 off until you turn them on](#protocols). That removes a whole class of vulnerabilities from a standard Cipi server. [How Cipi handled the nginx 1.31.9 CVEs](https://cipi.sh/guides/php-nginx-cve-patching) walks through a real case.
 
 ## Upgrades 
 
@@ -4755,6 +4756,60 @@ $ sudo cipi nginx default-server status|on|off
 ```
 
 On by default: requests for unknown hostnames, on HTTP and HTTPS, get an empty reply (444) instead of reaching one of your apps or a tenant resolver.
+
+## HTTP/2 and HTTP/3 
+
+A server Cipi installs answers HTTP/1.1 over TLS, and Nginx's HTTP/2 and HTTP/3 code — where most of its recent security fixes were — can't be reached at all. That stays the default. When you want them, each is one setting for the whole server, from the terminal or [the panel](#protocols-panel):
+
+```bash
+$ sudo cipi nginx http2 on       # every HTTPS site of the server
+$ sudo cipi nginx http3 on       # every app with a certificate, over QUIC on 443/udp
+$ sudo cipi nginx http3 status   # the same for http2; --json for scripts
+$ sudo cipi nginx http3 off      # the same for http2
+```
+
+| | HTTP/2 | HTTP/3 |
+| --- | --- | --- |
+| **Who answers it** | Every HTTPS vhost: the apps, the panel, its API | Every app with a certificate. The panel and its API stay on TCP |
+| **What Cipi writes** | One file, `/etc/nginx/conf.d/cipi-http2.conf` (`http2 on;`). No vhost changes | `/etc/nginx/conf.d/cipi-http3.conf`, which holds the QUIC socket and refuses a connection that names no app; in each app vhost, `listen 443 quic;` and the `Alt-Svc` header |
+| **Firewall** | Nothing: the same port 443 | 443/udp opened in UFW as HTTP/3's own rule, closed again by `off` |
+| **A visitor who can't use it** | Gets HTTP/1.1, as before | Gets HTTP/2 when it's on, HTTP/1.1 otherwise |
+| **When a vhost is written again** | Nothing to keep | The lines are written again with it (a new alias, a PHP switch, the page cache), and an app answers HTTP/3 from the moment it gets its certificate |
+
+Usually you turn on both: HTTP/3 alone works, but a visitor whose network blocks UDP then falls back to HTTP/1.1. A browser's first request is always over TCP — it reads `Alt-Svc` there and uses HTTP/3 from the next one — so the gain is for whoever comes back, and it is largest on phones and unsteady networks.
+
+```flow
+Check | can it, should it
+> Refused on an Nginx that can't do it (the build of Ubuntu's archive) or that lacks the latest security fixes: with HTTP/2 or HTTP/3 on, those fixes are what a stranger reaches. `sudo cipi nginx upgrade` first.
+Write | conf.d and the app vhosts
+> The file in `conf.d`, and for HTTP/3 the lines in every app vhost that has a certificate. HTTP/2 or QUIC you already configured by hand is found and named, never written over.
+nginx -t | must pass
+> Nginx tests the whole configuration. Refused: every file goes back as it was and you get Nginx's reason.
+Reload | graceful
+> Passed: a graceful reload, no connection over TCP dropped.
+Check the port | HTTP/3 only
+> `nginx -t` can't see a port another program holds. After the reload Cipi asks who listens on 443/udp: if it isn't Nginx, every file goes back.
+```
+
+| | |
+| --- | --- |
+| **A firewall in front of the server** | Your provider's firewall (a cloud firewall, a security group) has to let 443/udp through too: UFW is only the server's own. `status` says when UFW isn't active |
+| **Behind Cloudflare** | A proxied domain gets HTTP/2 and HTTP/3 from Cloudflare's edge, whatever the server speaks: turning them on here changes nothing for it |
+| **With [Zero Trust](https://cipi.sh/docs/zero-trust)** | A lock that closes 80/443 closes 443/udp with them, and the unlock opens it again. Turned on under a lock, HTTP/3 is ready in Nginx and the port stays closed; `status` says who holds it |
+| **What's left alone** | The panel and its API (HTTP/2 reaches them, HTTP/3 doesn't), an app without a certificate, and a vhost on HTTPS that isn't written the way Cipi writes it — named by `on` and by `status` |
+| **A reload** | New workers take over 443/udp, and an HTTP/3 connection open at that moment can be cut: the browser opens it again. Connections over TCP finish on their old worker |
+| **Bans** | [`sudo cipi firewall block`](https://cipi.sh/docs/firewall#block) and [CrowdSec](https://cipi.sh/docs/crowdsec) refuse every protocol to an address, 443/udp included. Fail2ban's bans are over TCP — the SSH port, and every TCP port for a repeat offender — so they don't keep an address from the sites over HTTP/3 |
+| **Staying patched** | With one of them on, Nginx's HTTP/2 and HTTP/3 fixes matter on this server. The [nightly update](#upgrade) installs them; if you turned it off, `on` and [`sudo cipi nginx security`](#nginx-security) say so |
+
+### From the panel 
+
+The server's [Firewall tab](https://cipi.sh/docs/firewall#panel) has an **HTTP/2 and HTTP/3** card: **Turn on** and **Turn off** for each, asked first. For HTTP/3 it shows how many apps on HTTPS answer it and where 443/udp stands. It takes **Manage** on the server.
+
+| | |
+| --- | --- |
+| **HTTP/3's port** | *Open in this firewall*; *closed with 80/443* by the Zero Trust lock that holds them, named; *not filtered* when no firewall is active on the server; or *closed*, in red, with **Check it again** — the server goes over the vhosts and the port once more. In the rules list 443/udp reads *HTTP/3*: it closes when HTTP/3 is turned off |
+| **Not offered** | Where the server would refuse: an Nginx to update first (the card says so, with the command), one that can't do it, QUIC already set up by hand. A refusal of the server — Nginx refusing the configuration, 443/udp held by another program — is shown as the server said it |
+| **API, SDK, cipi-cli** | `protocols` in `GET /api/firewall`; `PUT` and `DELETE /api/firewall/http2` and `/api/firewall/http3` ([endpoints](https://cipi.sh/docs/api#endpoints-firewall)); `$cipi->protocols()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#server); `cipi-cli nginx http2` and `cipi-cli nginx http3` from your laptop ([cipi-cli](https://cipi.sh/docs/cli-client#nginx)) |
 
 ## Behind Cloudflare: the visitor's real IP 
 
@@ -6684,7 +6739,7 @@ Audit | deploy ledger, event log, compliance
 | **Secrets** | Configs, tokens and passwords encrypted at rest (AES-256); backups and sync archives encrypted before they leave. A secret the panel sends — an S3 key, a mesh key — reaches the server's CLI on its standard input, never a command line or a job, and is kept by neither panel nor API | [Vault](https://cipi.sh/docs/vault), [Backups](https://cipi.sh/docs/backups#panel) |
 | **Patching** | Ubuntu security updates daily; PHP nightly with a patch-level report; Nginx, databases, Valkey, Node and FrankenPHP nightly, one at a time | [Stack upgrades](https://cipi.sh/docs/stack-upgrades), [PHP](https://cipi.sh/docs/php#security) |
 | **Updates of Cipi** | Nightly from GitHub, backed up first. Optionally: a delay before a new release is installed — and, once they are available, only releases signed by a key the server already trusts (signed releases are not available at the moment) — so a taken-over account can't reach every server overnight | [Safer self-updates](https://cipi.sh/docs/self-update) |
-| **Hardening** | PHP pools lock down settings used by recent CVEs; Nginx never enables HTTP/2; TLS 1.2/1.3 with modern ciphers | [PHP](https://cipi.sh/docs/php#hardening), [Nginx](https://cipi.sh/docs/nginx) |
+| **Hardening** | PHP pools lock down settings used by recent CVEs; Nginx answers HTTP/1.1 over TLS, with HTTP/2 and HTTP/3 off until you turn them on; TLS 1.2/1.3 with modern ciphers | [PHP](https://cipi.sh/docs/php#hardening), [Nginx](https://cipi.sh/docs/nginx) |
 | **Detection** | Alerts on SSH logins, sudo/su, key changes; nightly malware scan; 5xx and service monitor | [Notifications](https://cipi.sh/docs/notifications#security), [Malware scan](https://cipi.sh/docs/malware-scan) |
 | **Audit** | Hash-chained deploy ledger, one-year event log, ISO 27001 / SOC 2 evidence report | [Deploy audit](https://cipi.sh/docs/deploy-audit), [Compliance](https://cipi.sh/docs/compliance) |
 | **Privacy** | No telemetry; logs with IP addresses kept 90 days | [Log retention](https://cipi.sh/docs/log-retention) |
@@ -6760,6 +6815,7 @@ The firewall commands refuse what would cut the server off:
 | `deny` of the SSH port, 80 or 443 to everyone; `remove` of the rule that opens them | They are how the server is reached. The SSH ports are read from `sshd -T`, so a custom port counts. One address can still be denied with `--from=` |
 | `block` of a range that takes in the address of your SSH session | You would cut yourself off. The same holds for `deny --from=` on the SSH port |
 | `allow` to everyone of what a Zero Trust lock keeps closed | `sudo cipi zt lock http` keeps 80/443 to Cloudflare, `sudo cipi zt lock ssh` keeps SSH closed, and a [mesh network's lock](https://cipi.sh/docs/mesh-network#lock) keeps a port to the mesh: the message names who holds it and which command reopens it. `sudo cipi firewall status` says it too |
+| `remove` of 443/udp while HTTP/3 is on | It is [HTTP/3's port](https://cipi.sh/docs/nginx#protocols): `sudo cipi nginx http3 on` opens it and `off` closes it, with the rest of HTTP/3. A lock that keeps 80/443 closed keeps it closed too |
 
 `--force` gets past these at the server's shell, when you know why. **From the panel it is ignored**, whatever the panel sends.
 
@@ -6782,12 +6838,13 @@ The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Fi
 | Section | What it shows and does |
 | --- | --- |
 | At a glance | UFW and its default policy, the ports always kept open, fail2ban and its threshold, CrowdSec, how many addresses are banned; the Zero Trust locks, when there are — who holds each (Cloudflare, the Tailscale or NetBird network), with a link to the Zero Trust tab for the ones reopened there |
-| Rules | UFW's rules in its order (port or range, protocol, action, source, IPv4/IPv6), *Kept open* on SSH, 80 and 443, the Cipi feature that owns a rule (Zero Trust, Metrics, CrowdSec rescue); **Remove** on what may be removed; **Open a port** or a range, TCP or UDP, to everyone or to one address or range |
+| Rules | UFW's rules in its order (port or range, protocol, action, source, IPv4/IPv6), *Kept open* on SSH, 80 and 443, the Cipi feature that owns a rule (Zero Trust, HTTP/3, Metrics, CrowdSec rescue); **Remove** on what may be removed; **Open a port** or a range, TCP or UDP, to everyone or to one address or range |
 | Blocked addresses | [Blocks](#block): **Block**, **Unblock** |
 | Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once; **Unban** lifts every ban on it |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
 | CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
+| HTTP/2 and HTTP/3 | [Each on or off for the whole server](https://cipi.sh/docs/nginx#protocols-panel), off until turned on. HTTP/3 opens 443/udp here, and the card says where the port stands |
 
 Reading needs a level on the server, changing needs **Manage**. The panel takes only what the page lists, and the server refuses [what keeps it reachable](#protected) whatever is sent: the Firewall tab can't close SSH, 80 or 443, undo a Zero Trust lock or block the panel's own address. Closing those three ports to the world is Zero Trust's job: the mesh network's locks have their own buttons in the [Zero Trust tab](https://cipi.sh/docs/mesh-network#panel), with [their own guards](https://cipi.sh/docs/mesh-network#panel-guards). It doesn't deny ports either (it opens ports and blocks addresses), and the [CrowdSec rescue](https://cipi.sh/docs/crowdsec#rescue) stays at the server.
 
@@ -6981,7 +7038,7 @@ Token permissions: Account · Cloudflare Tunnel: Edit, Account · Access: Apps a
 | `tcp add  --hostname=…` | A [database or Valkey](#tcp) reachable from your laptop, behind Access | `tcp remove` |
 | `ssh enable` | SSH through the tunnel + Access; prints your `~/.ssh/config` | `ssh disable` |
 | `ssh cert enable --principals=…` | SSH with [short-lived certificates](#ssh-cert) instead of keys | `ssh cert disable` |
-| `lock http` | 80/443 closed when everything is on the tunnel, else allowed from Cloudflare only | `unlock http` |
+| `lock http` | 80/443 closed when everything is on the tunnel, else allowed from Cloudflare only. With [HTTP/3](https://cipi.sh/docs/nginx#protocols) on, 443/udp closes with them: Cloudflare reaches the server over TCP, and gives visitors HTTP/3 itself | `unlock http` |
 | `lock ssh` | Port 22 closed (only if the tunnel already carries SSH) | `ssh unlock` |
 | `lockdown` | [Every app, the panel and the API on the tunnel](#lockdown), then 80/443 and 22 closed | `unlock http`, `ssh unlock` |
 | `preview create  --branch=…` | A [preview of a branch](#previews) on its own hostname | `preview remove` |
@@ -7268,7 +7325,7 @@ A lock removes the rule that opens the port to everyone; the rule that lets the 
 | **The session you type in to have come over the mesh** | The proof that SSH works that way. `ssh cipi@` first, then lock from there |
 | Tailscale: a node key that does not expire | The day it expires the server leaves the network, and with 22 closed only the provider's console gets you back in |
 
-**`lock http`** stops while an app renews its certificate over HTTP-01 (move it to [DNS-01](https://cipi.sh/docs/ssl#validation) first: `sudo cipi ssl install  --dns=cloudflare`), and tells you which apps those are. Everything served on 80/443 goes with it: every site, the panel, the API and the deploy webhook answer on the mesh only. For a server whose sites are public, keep HTTP open, or publish them through the [Cloudflare tunnel](https://cipi.sh/docs/zero-trust) and lock here too.
+**`lock http`** stops while an app renews its certificate over HTTP-01 (move it to [DNS-01](https://cipi.sh/docs/ssl#validation) first: `sudo cipi ssl install  --dns=cloudflare`), and tells you which apps those are. Everything served on 80/443 goes with it: every site, the panel, the API and the deploy webhook answer on the mesh only — and with [HTTP/3](https://cipi.sh/docs/nginx#protocols) on, 443/udp closes with them and still answers on the mesh. For a server whose sites are public, keep HTTP open, or publish them through the [Cloudflare tunnel](https://cipi.sh/docs/zero-trust) and lock here too.
 
 `--force` skips the checks at the server's shell, when you know why. `--yes` skips the question.
 
@@ -8096,7 +8153,7 @@ cipi CLI | does the work, as on SSH
 | Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
-| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list with a server filter |
 | Infrastructure | [28 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly |
@@ -9004,7 +9061,7 @@ cipi CLI via sudoers | the same code path as SSH
 | Search | `GET /api/search`, per-app enable/disable |
 | Databases | List, create, back up, restore (with chunked upload), rotate password, link to apps; deletion stays on the host CLI |
 | Backups | `/api/backups…` profiles, runs, destinations test |
-| Firewall | `/api/firewall…`: rules, blocks, bans, the SSH login threshold, CrowdSec on/off and allowlist ([firewall](https://cipi.sh/docs/firewall#panel)), Cloudflare real IP (`/api/firewall/real-ip`) |
+| Firewall | `/api/firewall…`: rules, blocks, bans, the SSH login threshold, CrowdSec on/off and allowlist ([firewall](https://cipi.sh/docs/firewall#panel)), Cloudflare real IP (`/api/firewall/real-ip`), HTTP/2 and HTTP/3 (`/api/firewall/http2`, `/api/firewall/http3`) |
 | Jobs | Status, output and parsed `result` (credentials, backup file, webhook token) |
 
 A server with an older API keeps every page it supports; a missing tab says what it needs. Disk sizes are measured when the tab opens, with their own timeout (`CIPI_GUI_HTTP_DISK_TIMEOUT`, 180 s). `sudo cipi ssh apps`, `sudo cipi firewall deny`, the CrowdSec rescue, disk limits and DNS accounts are changed on the host.
@@ -9297,10 +9354,14 @@ What the [panel's Firewall tab](https://cipi.sh/docs/firewall#panel) uses.
 | `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
 | `POST` | `/api/firewall/real-ip/refresh` (Cloudflare's ranges fetched again) | `firewall-manage` |
+| `PUT`, `DELETE` | `/api/firewall/http2` (HTTP/2 for every HTTPS site of the server: on, off) | `firewall-manage` |
+| `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
-`GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](https://cipi.sh/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+`GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](https://cipi.sh/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
 
 `GET /api/firewall` has `real_ip` — [the visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip): `enabled`, `kept_by` (`real-ip`, `zero-trust`, `both`, `other` for a configuration Cipi didn't write), `ranges`, `refreshed_at`, `can_disable`, `bans_active` — `null` when the server's Cipi doesn't have it yet. `PUT /api/firewall/real-ip` turns it on, `DELETE` turns it off (`off --yes`: ask first, with what `bans_active` means) and answers `409` when the request itself came through Cloudflare (`CF-Connecting-IP`), since from then on the API would see Cloudflare instead of the caller.
+
+`GET /api/firewall` has `protocols` — [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols), each one setting for the whole server, off until turned on: `http2` and `http3` with `enabled`, `available` and the `reason` when this Nginx can't do it, and `elsewhere` (config files Cipi didn't write that turn it on); for HTTP/3 also `https_vhosts`, `vhosts` and `without` (the app vhosts on HTTPS, those that answer it, the apps left out), `udp` (`open`, `closed`, `no-firewall`: 443/udp in the firewall) and `held_by` (`cloudflare`, `tailscale`, `netbird`: the Zero Trust lock that keeps it closed with 80/443); and `nginx` (`version`, `security`: `patched`, `vulnerable`, `distro`; `floor`; `autoupdate`) — `null` when the server's Cipi doesn't have it yet. `PUT` turns one on, `DELETE` turns it off; both answer `{data, message}` with the firewall after the change. The server tests Nginx before it reloads and puts every file back when Nginx refuses; an Nginx that can't do it or lacks the latest security fixes, QUIC already set up by hand and 443/udp held by another program are `422` with the CLI's words. Nothing is forced from the API.
 
 ### Zero Trust: the mesh network 
 
@@ -9720,6 +9781,25 @@ $ cipi-cli prod nginx set shop --file shop.nginx.conf
 ```
 
 The server tests every change with `nginx -t`; a refused text changes nothing, its reasons are printed line by line and `edit` offers the editor again. From the API [a subset of Nginx's language](https://cipi.sh/docs/nginx#custom-api) is accepted. Needs the `nginx-view` / `nginx-manage` abilities.
+
+[HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols) are the server's, not an app's — each off until turned on:
+
+| Command | Does |
+| --- | --- |
+| `nginx http2` | On or off, and the Nginx it runs on (`--json` for scripts) |
+| `nginx http2 on` | HTTP/2 for every HTTPS site of the server |
+| `nginx http2 off` | Back to HTTP/1.1 over TLS (`-y` to skip the question) |
+| `nginx http3` | On or off, the app vhosts that answer it, and where 443/udp stands |
+| `nginx http3 on` | HTTP/3 for every app with a certificate: QUIC on 443/udp, the port opened in the server's firewall |
+| `nginx http3 off` | The apps answer over TCP only (`-y`) |
+
+```bash
+$ cipi-cli nginx http2 on
+$ cipi-cli prod nginx http3 on
+$ cipi-cli nginx http3
+```
+
+What the server refuses — an Nginx to update first, QUIC already set up by hand, 443/udp held by another program — is printed as the server said it, and nothing changes there. Needs the `firewall-view` / `firewall-manage` abilities.
 
 ## `cache` 
 
@@ -10344,6 +10424,12 @@ $cipi->valkey()->flushShared();                       // then: empty the shared 
 
 $cipi->notifications()->setTimezone('Europe/Rome');   // the Time line of every notification
 $cipi->notifications()->setServerName('production');  // "production (vmi12334)"
+
+$p = $cipi->protocols()->status();                    // http2, http3, nginx — null on a server that says nothing of them
+$cipi->protocols()->enableHttp2();                    // every HTTPS site of the server
+$cipi->protocols()->enableHttp3();                    // every app with a certificate, over QUIC on 443/udp
+$p['http3']['udp'];                                   // open, closed, no-firewall — held_by: the lock that keeps it closed
+$cipi->protocols()->disableHttp3();
 ```
 
 ```php
@@ -10358,7 +10444,7 @@ $cipi->updates()->setPolicy(verify: true, fingerprint: 'SHA256:…');
 
 `sync()` [moves apps to another server](https://cipi.sh/docs/sync): this server is the source, `push()` is a job (`sync-push`), and the target trusts the source's key first — `key()` here, `trust($key)` there (`untrust()` takes it back); `check()` says why the way isn't open. There's no passphrase to handle. Ability `sync-manage`, as strong as `ssh-manage`. `updates()` is [how the server updates Cipi](https://cipi.sh/docs/self-update): only signed releases (not available at the moment), a delay — both off by default; starting an update isn't in the API. Abilities `updates-view`, `updates-manage`.
 
-`octane()` is [the PHP of an Octane app](https://cipi.sh/docs/octane#octane-php), `valkey()` is [Valkey per app](https://cipi.sh/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](https://cipi.sh/docs/notifications#written).
+`octane()` is [the PHP of an Octane app](https://cipi.sh/docs/octane#octane-php), `valkey()` is [Valkey per app](https://cipi.sh/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](https://cipi.sh/docs/notifications#written). `protocols()` is [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols), each off until turned on for the whole server: the server tests Nginx before it reloads, and what it refuses — an Nginx to update first, QUIC already set up by hand — is a `ValidationException` with its reason.
 
 Monitor, the Cloudflare side of Zero Trust and disk usage are read-only, as on the API; the [mesh network](#zero-trust) is managed. [Optional packages](https://cipi.sh/docs/packages) are listed, installed and removed (`packages()->list()`, `install()`, `remove()`): the catalog is closed and lives on the server.
 
@@ -17363,8 +17449,8 @@ Two security releases landed within a day of each other in November 2026: **ngin
 | --- | --- | --- |
 | CVE-2026-118899 | Endless loop reading a request body over TLS 1.3: one request pins a worker at 100% CPU | **Reachable** on every HTTPS vhost. Fixed by the upgrade |
 | CVE-2026-125283 | Buffer overflow with `try_files` under an `alias` | The panel API vhost had that pattern for `/api-docs`; the line is removed by the migration |
-| CVE-2026-123007, CVE-2026-123633 | Memory corruption in HTTP/2 | **Not reachable**: Cipi writes `listen 443 ssl;` and never enables HTTP/2 |
-| Six more | Resolver, HTTP/3, mail, stream, PROXY protocol v2 | Not used by Cipi |
+| CVE-2026-123007, CVE-2026-123633 | Memory corruption in HTTP/2 | **Not reachable**: Cipi writes `listen 443 ssl;`, and HTTP/2 is off unless you turned it on |
+| Six more | Resolver, HTTP/3, mail, stream, PROXY protocol v2 | Not used by Cipi (HTTP/3 is off unless you turned it on) |
 
 What `sudo cipi self-update` did:
 
@@ -17382,7 +17468,7 @@ Verify | the running binary is the new one
 Servers installed between June and November 2026 were found on Ubuntu's archive nginx, which wasn't receiving these fixes. The migration moved them to nginx.org's mainline repository in one simulated transaction: if apt couldn't do all of it, nothing changed. When a long-lived WebSocket kept a worker on the old binary, Cipi restarted nginx instead of reloading (well under a second).
 
 ```bash
-$ sudo cipi nginx security      # version vs fixes, running binary, any HTTP/2 config
+$ sudo cipi nginx security      # version vs fixes, running binary, HTTP/2 and HTTP/3 on or off
 $ dpkg-query -W nginx           # 1.31.9-1~noble = nginx.org
 ```
 

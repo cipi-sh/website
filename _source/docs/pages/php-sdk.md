@@ -268,6 +268,12 @@ $cipi->valkey()->flushShared();                       // then: empty the shared 
 
 $cipi->notifications()->setTimezone('Europe/Rome');   // the Time line of every notification
 $cipi->notifications()->setServerName('production');  // "production (vmi12334)"
+
+$p = $cipi->protocols()->status();                    // http2, http3, nginx — null on a server that says nothing of them
+$cipi->protocols()->enableHttp2();                    // every HTTPS site of the server
+$cipi->protocols()->enableHttp3();                    // every app with a certificate, over QUIC on 443/udp
+$p['http3']['udp'];                                   // open, closed, no-firewall — held_by: the lock that keeps it closed
+$cipi->protocols()->disableHttp3();
 ```
 
 ```php
@@ -282,7 +288,7 @@ $cipi->updates()->setPolicy(verify: true, fingerprint: 'SHA256:…');
 
 `sync()` [moves apps to another server](/docs/sync): this server is the source, `push()` is a job (`sync-push`), and the target trusts the source's key first — `key()` here, `trust($key)` there (`untrust()` takes it back); `check()` says why the way isn't open. There's no passphrase to handle. Ability `sync-manage`, as strong as `ssh-manage`. `updates()` is [how the server updates Cipi](/docs/self-update): only signed releases (not available at the moment), a delay — both off by default; starting an update isn't in the API. Abilities `updates-view`, `updates-manage`.
 
-`octane()` is [the PHP of an Octane app](/docs/octane#octane-php), `valkey()` is [Valkey per app](/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](/docs/notifications#written).
+`octane()` is [the PHP of an Octane app](/docs/octane#octane-php), `valkey()` is [Valkey per app](/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](/docs/notifications#written). `protocols()` is [HTTP/2 and HTTP/3](/docs/nginx#protocols), each off until turned on for the whole server: the server tests Nginx before it reloads, and what it refuses — an Nginx to update first, QUIC already set up by hand — is a `ValidationException` with its reason.
 
 Monitor, the Cloudflare side of Zero Trust and disk usage are read-only, as on the API; the [mesh network](#zero-trust) is managed. [Optional packages](/docs/packages) are listed, installed and removed (`packages()->list()`, `install()`, `remove()`): the catalog is closed and lives on the server.
 
