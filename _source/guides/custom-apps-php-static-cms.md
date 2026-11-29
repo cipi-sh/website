@@ -4,7 +4,7 @@ description: Run a legacy PHP site, a static site built by Hugo, Astro or Eleven
 category: php
 order: 3
 published: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-29
 howto: yes
 keywords: host php site vps, static site nginx vps, host drupal joomla vps, legacy php hosting, sftp only website vps, astro hugo static hosting nginx
 related:
@@ -14,7 +14,7 @@ related:
 faq:
   - What can a custom app run? | Anything PHP-FPM and Nginx can serve from a folder: plain PHP, WordPress, Drupal, Joomla, Grav, Kirby, PrestaShop, a Symfony app, or static files.
   - Git or SFTP? | Git when the site lives in a repository (`sudo cipi deploy` pulls it); SFTP when files are uploaded or the CMS updates itself.
-  - Are deploys zero-downtime? | No: a custom app pulls into `htdocs` in place. For atomic releases use a Laravel app, or build elsewhere and publish the result.
+  - Are deploys zero-downtime? | Not the built-in one: Deployer's zero-downtime releases are for Laravel apps, and a custom app pulls into `htdocs` in place. To give a PHP app atomic releases with rollback, with Deployer, GitHub Actions or GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
   - Can it have a database? | Yes: `--db=NAME` when creating it, or `sudo cipi db create --name=… --app=…` later. MariaDB, MySQL or PostgreSQL.
   - Can it run cron jobs? | Yes, in the app user's crontab. Long-running workers are for Laravel apps.
   - Does Node build a static site here? | A custom app doesn't build. Build in CI and push the output, or use a Node app (SPA or static), which builds on every deploy.

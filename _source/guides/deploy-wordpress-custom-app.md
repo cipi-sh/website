@@ -4,7 +4,7 @@ description: Run WordPress as an isolated custom app with its own PHP pool, data
 category: php
 order: 1
 published: 2026-04-09
-updated: 2026-11-28
+updated: 2026-11-29
 howto: yes
 keywords: wordpress vps hosting, wordpress nginx php-fpm, wordpress and laravel same server, self-hosted wordpress
 related:
@@ -31,7 +31,7 @@ WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: it
 
 | | Laravel app | Custom app (WordPress) |
 | --- | --- | --- |
-| Code | Zero-downtime releases | `~/htdocs`, from Git or SFTP |
+| Code | Zero-downtime releases, built in | `~/htdocs`, from Git or SFTP ([releases of your own](/guides/zero-downtime-php-deploys) for a WordPress in Git) |
 | Database | Created | `--db` when creating it |
 | Workers, scheduler | Yes | Use the app user's crontab |
 

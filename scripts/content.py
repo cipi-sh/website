@@ -363,13 +363,13 @@ def build_guides() -> list[str]:
     latest = sorted(guides, key=lambda x: x["updated"], reverse=True)[:3]
     body = "".join(chips) + "".join(groups)
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Cipi guides", "url": SITE + "/guides/",
-           "description": "Practical guides for Laravel and PHP on your own server.",
+           "description": "Practical guides for Laravel, WordPress and any PHP app on your own server.",
            "mainEntity": {"@type": "ItemList", "numberOfItems": len(guides), "itemListElement": [
                {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/guides/{x['slug']}", "name": x["title"]}
                for i, x in enumerate(guides)]}}]
-    page = shell(path="/guides/", title="Guides", full_title="Guides — Laravel and PHP on your own server | Cipi",
-                 desc="Step-by-step guides for Laravel and PHP on your own VPS with Cipi: Octane, Reverb, Meilisearch, cipi.yml, MCP and the Cipi Agent, security patches, backups, WordPress, Symfony, e-commerce, and setup on AWS, DigitalOcean, Hetzner and more.",
-                 eyebrow=None, lead=f"{len(guides)} practical guides for Laravel and PHP on your own server: clear steps, real commands.",
+    page = shell(path="/guides/", title="Guides", full_title="Guides — Laravel, WordPress and PHP on your own server | Cipi",
+                 desc="Step-by-step guides for Laravel, WordPress, Symfony and any PHP app on your own VPS with Cipi: Octane, Reverb, zero-downtime deploys, cipi.yml, MCP and the Cipi Agent, security patches, backups, e-commerce, and setup on AWS, DigitalOcean, Hetzner and more.",
+                 eyebrow=None, lead=f"{len(guides)} practical guides for Laravel, WordPress and any PHP app on your own server: clear steps, real commands.",
                  meta_line='<p class="art-meta"><a href="/guides/feed.xml">RSS feed</a><a href="https://t.me/cipicloud">Telegram</a></p>',
                  body=body, toc=[], ld=ld, after=TG_CARD + CTA, uses=set(), og_key="guides", og_type="website",
                  crumbs=[("Home", "/"), ("Guides", "/guides/")], body_class="article article--index")
@@ -394,7 +394,7 @@ def build_guides() -> list[str]:
     <title>Cipi guides</title>
     <link>{SITE}/guides/</link>
     <atom:link href="{SITE}/guides/feed.xml" rel="self" type="application/rss+xml"/>
-    <description>Practical guides for Laravel and PHP on your own server.</description>
+    <description>Practical guides for Laravel, WordPress and any PHP app on your own server.</description>
     <language>en</language>
     <lastBuildDate>{datetime.now().strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>
 {chr(10).join(items)}
