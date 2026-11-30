@@ -81,7 +81,26 @@ def links_abs(text: str, base: str) -> str:
     return re.sub(r"\]\((#[^)\s]*)\)", lambda m: f"]({base}{m.group(1)})", text)
 
 
+def palette_md(group: str | None = None) -> str:
+    pal = json.loads(B.read(B.SRC, "brand", "palette.json"))
+    groups = [group] if group else list(pal)
+    rows = [f"| {c['name']} | `{c['hex']}` | `--cipi-{c['id']}` | {c['role']} |" for g in groups for c in pal[g]]
+    return "| Colour | Hex | CSS variable | Use |\n| --- | --- | --- | --- |\n" + "\n".join(rows)
+
+
 def html_block(block: str, base: str) -> str:
+    block = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: "\x02" + palette_md(m.group(1)) + "\x02", block)
+    if "<cipi-contrast></cipi-contrast>" in block:
+        pairs = []
+        c = {x["id"]: x for g in json.loads(B.read(B.SRC, "brand", "palette.json")).values() for x in g}
+        for fg, bg in B.CONTRAST_PAIRS:
+            pairs.append(f"| {c[fg]['name']} on {c[bg]['name']} | {B.contrast(c[fg]['hex'], c[bg]['hex']):.1f}:1 |")
+        block = block.replace("<cipi-contrast></cipi-contrast>", "\x02| Text on background | Contrast |\n| --- | --- |\n" + "\n".join(pairs) + "\x02")
+    if "\x02" in block:
+        out = []
+        for i, part in enumerate(block.split("\x02")):
+            out.append(part if i % 2 else html_block(part, base) if part.strip() else "")
+        return "\n\n".join(x for x in out if x.strip())
     parts = []
     pos = 0
     for m in re.finditer(r'<cipi-term name="([^"]+)"></cipi-term>|<cipi-(?:clips|panel)[^>]*></cipi-(?:clips|panel)>', block):

@@ -104,6 +104,54 @@ def term_html(name: str) -> str:
     )
 
 
+# --------------------------------------------------------------------------- brand palette (docs/brand)
+
+def _rgb(h: str) -> tuple[int, int, int]:
+    h = h.lstrip("#")
+    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+
+
+def contrast(a: str, b: str) -> float:
+    def lum(h: str) -> float:
+        def ch(c: int) -> float:
+            c = c / 255
+            return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, bl = _rgb(h)
+        return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(bl)
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def palette() -> dict:
+    return json.loads(read(SRC, "brand", "palette.json"))
+
+
+def palette_html(group: str) -> str:
+    items = []
+    for c in palette()[group]:
+        r, g, b = _rgb(c["hex"])
+        items.append(f'<li class="swatch"><span class="swatch-chip" style="background:{c["hex"]}"></span><div class="swatch-body">'
+                     f'<b>{esc(c["name"])}</b><button class="swatch-hex" type="button" data-copy="{c["hex"]}" title="Copy {c["hex"]}">{c["hex"]}</button>'
+                     f'<small>RGB {r} {g} {b} · <code>--cipi-{c["id"]}</code></small><p>{esc(c["role"])}</p></div></li>')
+    return f'<ul class="swatches swatches--{group}">' + "".join(items) + "</ul>"
+
+
+CONTRAST_PAIRS = [("ink", "paper"), ("muted", "paper"), ("lime-ink", "paper"), ("ink", "lime"), ("lime", "paper"),
+                  ("paper", "terminal"), ("lime", "terminal"), ("lime-bright", "night"), ("night-text", "night")]
+
+
+def contrast_html() -> str:
+    c = {x["id"]: x for grp in palette().values() for x in grp}
+    rows = []
+    for fg, bg in CONTRAST_PAIRS:
+        r = contrast(c[fg]["hex"], c[bg]["hex"])
+        grade = "AAA" if r >= 7 else "AA" if r >= 4.5 else "AA large text" if r >= 3 else "Decoration only"
+        rows.append(f'<tr><td><span class="ct-sample" style="color:{c[fg]["hex"]};background:{c[bg]["hex"]}">Aa</span></td>'
+                    f'<td>{esc(c[fg]["name"])} on {esc(c[bg]["name"])}</td><td>{r:.1f}:1</td><td>{grade}</td></tr>')
+    return ('<div class="table-scroll"><table class="cmd-table ct-table"><thead><tr><th></th><th>Text on background</th><th>Contrast</th>'
+            '<th>WCAG 2</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
+
+
 def expand_components(body: str) -> tuple[str, set[str]]:
     used: set[str] = set()
 
@@ -122,6 +170,8 @@ def expand_components(body: str) -> tuple[str, set[str]]:
                 '<noscript><p>Animated clips of the web panel; see the <a href="/docs/gui-overview#gui-tour">screenshot tour</a>.</p></noscript>')
 
     body = re.sub(r'<cipi-clips(?: name="([^"]+)")?></cipi-clips>', c, body)
+    body = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: palette_html(m.group(1)), body)
+    body = body.replace("<cipi-contrast></cipi-contrast>", contrast_html())
     return body, used
 
 
