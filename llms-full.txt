@@ -13722,6 +13722,439 @@ Yes: `sudo cipi zt` for Cloudflare, `sudo cipi zt tailscale` and `sudo cipi zt n
 Read the matching guide's troubleshooting table first. Then check the [docs](https://cipi.sh/docs/), open a GitHub issue, or ask in the community.
 
 
+# For VPS providers: a free Laravel & PHP hosting panel on every VPS
+
+> VPS customers pay a third-party panel or a cPanel or Plesk licence on top of the server, or configure it by hand. How a VPS provider can ship every Ubuntu VPS with Cipi, a free MIT-licensed hosting panel for Laravel and any PHP app, installed at first boot with cloud-init.
+
+URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
+
+Today a customer who buys an unmanaged VPS to run a Laravel or PHP app pays a hosted panel per server, buys a cPanel or Plesk licence, or configures the server by hand. Cipi is a fourth option that a VPS provider can ship with every server: one command turns a fresh VPS into a hardened, multi-app hosting platform, MIT licensed, with no account and no telemetry. This guide is for the VPS provider that wants to offer it.
+
+1. **Why** — the panel problem
+2. **Day one** — what customers get
+3. **Numbers** — licence cost
+4. **Offer it** — cloud-init
+5. **Boundaries** — who supports what
+6. **Launch** — go to market
+
+## The panel problem VPS customers have today
+
+| What the customer does | What it means for you |
+| --- | --- |
+| Pays a hosted panel per server (Forge, Ploi, RunCloud and similar) | The money and the relationship go to a third party, and the panel moves to another provider in minutes |
+| Buys a cPanel or Plesk licence through you | A licence priced per server or per account, built for shared hosting, that doesn't fit Git deploys, queues or Laravel |
+| Configures the server by hand | Support tickets about Nginx and PHP-FPM, or a customer who leaves for a managed platform |
+
+Cipi turns that blank VPS into a ready server. You offer it as a one-click app or a checkbox at order time, and the customer reaches a live app in about 15 minutes.
+
+> [!NOTE]
+> **Laravel & PHP? Consider it deployed.** That is the promise your VPS line can make with Cipi.
+
+## What your customer gets on day one
+
+A VPS with Cipi is a multi-app hosting platform, not a blank Ubuntu. Laravel gets the full treatment; WordPress, Symfony and any PHP app run beside it with the same isolation.
+
+| Area | What Cipi sets up |
+| --- | --- |
+| Isolation | Every app has its own Linux user, PHP-FPM pool, database and Valkey. One hacked site can't read the others |
+| Stack | Nginx, PHP 8.3 to 8.6 side by side, MariaDB or PostgreSQL, Valkey, Composer, Node, Supervisor |
+| Laravel | Zero-downtime releases with instant rollback, push to deploy, queues, Horizon, Reverb, scheduler, Octane on FrankenPHP. Deployer and the built-in zero-downtime flow are for Laravel apps |
+| Other PHP apps | WordPress, WooCommerce, Symfony, Drupal or plain PHP as [custom apps](https://cipi.sh/docs/custom-apps), with the PHP version and document root they need |
+| Security | Key-only SSH, UFW, Fail2ban, optional [CrowdSec](https://cipi.sh/docs/crowdsec) and [Zero Trust](https://cipi.sh/docs/zero-trust) (Cloudflare Tunnel, Tailscale, NetBird), overnight PHP security patches |
+| HTTPS | Let's Encrypt per domain, [wildcard certificates](https://cipi.sh/docs/wildcard-domains) through DNS-01 |
+| Performance | Nginx [page cache](https://cipi.sh/docs/page-cache) per app, on disk or in memory, and an object cache for WordPress |
+| Backups and alerts | Encrypted [backups](https://cipi.sh/docs/backups) to S3 or SFTP, alerts on Slack, Telegram, email, Discord and more |
+| Operations | Per-app [metrics](https://cipi.sh/docs/metrics), health checks, [`cipi.yml`](https://cipi.sh/cipi-yml) settings in Git, server-to-server moves with [`sudo cipi sync`](https://cipi.sh/docs/sync) |
+| Interfaces | The `cipi` CLI, an optional [web GUI](https://cipi.sh/docs/gui-overview) for many servers, a [REST API](https://cipi.sh/docs/api), a [PHP SDK](https://cipi.sh/docs/php-sdk) and an [MCP server](https://cipi.sh/docs/mcp) for AI agents |
+
+The customer keeps root and the server stays theirs. Cipi runs from the server itself: there is no external service that can go down, change its prices or lock them in.
+
+## The numbers: licence cost and business case
+
+A commercial panel costs from about $30 to $70 a month per server at list price; Cipi costs nothing, whatever the number of apps. On a €5 to €20 VPS, a cPanel or Plesk licence often costs more than the server itself.
+
+| Panel and edition | List price per server | Limit |
+| --- | --- | --- |
+| [cPanel Solo](https://support.cpanel.net/hc/en-us/articles/30117774089879-2026-cPanel-Store-License-Pricing) | $29.99 / month | 1 account |
+| [cPanel Admin](https://support.cpanel.net/hc/en-us/articles/30117774089879-2026-cPanel-Store-License-Pricing) | $35.99 / month | 5 accounts |
+| [cPanel Pro](https://support.cpanel.net/hc/en-us/articles/30117774089879-2026-cPanel-Store-License-Pricing) | $53.99 / month | 30 accounts |
+| [Plesk Web Admin](https://hostadvice.com/blog/web-hosting/vps/cpanel-vs-plesk-costs-in-europe/) | €14.29 / month | 10 domains |
+| [Plesk Web Pro](https://hostadvice.com/blog/web-hosting/vps/cpanel-vs-plesk-costs-in-europe/) | €25.49 / month | 30 domains |
+| **Cipi** | **€0** | No licence limit: the VPS size is the limit |
+
+cPanel store prices apply from 16 December 2025, Plesk prices from 1 January 2026. Partner (NOC) prices are lower, but both vendors raise their prices every year.
+
+**What you gain as a provider**
+
+- **A better product at the same price.** "Ubuntu VPS" and "Ubuntu VPS with a Laravel and PHP hosting panel" cost you the same to run.
+- **No licence to resell.** Nothing to buy, track, renew or pass through, and no vendor price rise eating your margin.
+- **Fewer support tickets.** Hardening, PHP versions, certificates and deploy pipelines are handled by Cipi, not by your support desk.
+- **Bigger and longer-lived servers.** Customers who host several apps on one VPS move to larger plans instead of more providers.
+- **Paid add-ons that fit.** Object storage for Cipi's backups, extra IPs, snapshots, a managed tier, migrations with `sudo cipi sync`.
+- **A reason to choose you.** Developers compare VPS offers by price and by how fast they reach a live app. Cipi shortens the second to about 15 minutes.
+
+## How to offer it: install Cipi at first boot
+
+The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted).
+
+```yaml
+#cloud-config
+runcmd:
+  - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
+```
+
+1. **Base image** — Ubuntu LTS on KVM
+   Plain Ubuntu 24.04 LTS or 26.04 LTS, nothing pre-installed, on full virtualisation (KVM, VMware, Hyper-V, Xen HVM). The installer stops on LXC, OpenVZ and Docker.
+2. **One-click app** — marketplace
+   Add Cipi to your marketplace or one-click apps with a plain name, for example *Cipi — Laravel & PHP hosting panel*, and the cloud-init above as its user data. In Virtualizor, SolusVM, Proxmox or VirtFusion, use the post-install script hook with the same command.
+3. **Customer's key** — SSH_PUBKEY
+   Take it from the order form or the account's saved keys and put it into `SSH_PUBKEY`. After the install, root login is disabled and the customer logs in as `cipi`.
+4. **Ports** — 22, 80, 443
+   Your default cloud firewall must allow TCP 22, 80 and 443 on IPv4 and IPv6, and the server needs a public IPv4 for Let's Encrypt.
+5. **Ready email** — about ten minutes
+   The install takes about ten minutes and logs to `/var/log/cipi-install.log`. Send a welcome email that says to log in with `ssh cipi@<ip>` and run `sudo cipi app create`.
+6. **Docs** — yours and Cipi's
+   Point to [the Cipi docs](/docs/) and to a provider page of your own, like the guides Cipi has for [Hetzner](/guides/cipi-hetzner) and [DigitalOcean](/guides/cipi-digitalocean).
+
+> [!WARNING]
+> Install on first boot instead of snapshotting a server where Cipi is already installed. The installer creates per-server secrets and keys, and a cloned image would share them across customers.
+
+**Optional extras**
+
+- An order-form option "Install Cipi" on your normal Ubuntu plans, mapped to the same cloud-init.
+- An S3-compatible bucket from your object storage, pre-filled in the welcome email, so off-site backups take one command.
+- A connector for the optional [web GUI](https://cipi.sh/docs/gui-connectors), like the one Hetzner already has, so customers create and manage your servers from the panel. [Talk to the Cipi project](https://cipi.sh/docs/community) if you want one.
+
+## Requirements and support boundaries
+
+Cipi needs a real VM with Ubuntu LTS, a public IPv4 and three open ports; everything else it sets up itself.
+
+| Requirement | Value |
+| --- | --- |
+| Operating system | Ubuntu 24.04 LTS or 26.04 LTS, freshly installed |
+| Virtualisation | KVM, VMware, Hyper-V, Xen HVM or bare metal (not OpenVZ, LXC or Docker) |
+| Network | Public IPv4 (IPv6 welcome); TCP 22, 80, 443 open |
+| Memory | 2 GB for one small app; 4 GB is comfortable for a few Laravel apps |
+| Outgoing mail | If you block port 25, say so: Cipi's alerts work through an SMTP service on 587, or through Slack, Telegram and webhooks |
+
+**What Cipi hardens by itself:** key-only SSH with root login disabled, UFW, Fail2ban, unattended security updates and overnight PHP patches. CrowdSec and Zero Trust access are one command away. Cipi [updates itself](https://cipi.sh/docs/self-update); customers can delay updates after each release.
+
+| You (the provider) | Cipi (open source project) | The customer |
+| --- | --- | --- |
+| The VM, network, IPs, provider firewall, snapshots, the base image and the cloud-init that installs Cipi | The software, its docs and guides, bug fixes through [GitHub issues](https://github.com/cipi-sh/cipi/issues) | Their apps, domains, DNS and backup policy; they keep root |
+
+Keep your own agents off the web stack: don't install another panel, web server or PHP build on a Cipi server, because Cipi manages Nginx, PHP-FPM and the databases. A monitoring or backup agent that only reads is fine.
+
+To sell a managed tier, your staff work on customer servers with the same `sudo cipi …` commands, or through the optional [web GUI](https://cipi.sh/docs/gui-overview) with one login for many servers. To sell isolated apps on your own servers instead of whole VPSs, see [Cipi and WHMCS for hosting providers](https://cipi.sh/guides/hosting-providers-laravel-whmcs) and [white-label hosting with the Cipi API](https://cipi.sh/guides/white-label-laravel-hosting-cipi-api).
+
+## Going to market
+
+Sell the outcome, not the tool: a VPS that is ready for Laravel and PHP apps in about 15 minutes, with no panel licence on the bill.
+
+| Element | What to say |
+| --- | --- |
+| Product name | "Laravel & PHP VPS", or your usual VPS plans with a "Cipi" one-click app |
+| Headline | "Laravel & PHP? Consider it deployed." Then three facts: free panel, every app isolated, zero-downtime Git deploys for Laravel |
+| Comparison | The panel licence next to the plan price: "No cPanel or Plesk licence: included at €0" |
+| Not only Laravel | WordPress, Symfony and any PHP app run too, so agencies with mixed portfolios see themselves in it |
+| Proof | Links to [cipi.sh](https://cipi.sh), the [open source repository](https://github.com/cipi-sh/cipi) and a provider guide of your own |
+
+Reach developers where they are: the Laravel and PHP communities, newsletters and podcasts, local meetups and conferences, and the Cipi channel on Telegram ([t.me/cipicloud](https://t.me/cipicloud)).
+
+**Launch checklist**
+
+1. Ubuntu 24.04 and 26.04 LTS images on KVM in every region.
+2. A "Cipi" one-click app with the cloud-init and the customer's SSH key.
+3. A default firewall that allows 22, 80 and 443 on IPv4 and IPv6.
+4. A test order end to end: install, first app, HTTPS, backup to your object storage.
+5. A welcome email with the login, the first three commands and the docs.
+6. A product page and pricing with the licence comparison.
+7. A support team briefed on who supports what.
+8. A note to the Cipi project, so your provider can be listed and get a guide.
+
+## Reference docs
+
+- [Install Cipi](https://cipi.sh/docs/installation)
+- [How Cipi works](https://cipi.sh/docs/how-cipi-works)
+- [Security model](https://cipi.sh/docs/security-model)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+## Questions
+
+### Can we ship Cipi with our VPS products?
+
+Yes. Cipi is MIT licensed: commercial use, bundling and redistribution are allowed, with no per-server or per-account licence. Keep the copyright notice in copies of the code.
+
+### Does Cipi need an account or phone home?
+
+No account, no telemetry. Cipi runs from the server itself; the customer's server keeps working whatever happens to any external service.
+
+### Can we pre-install Cipi in an image?
+
+Install at first boot instead. The installer creates per-server secrets and keys, and a cloned image would share them across customers.
+
+### Which virtualisation works?
+
+Full virtual machines (KVM, VMware, Hyper-V, Xen HVM) and bare metal with Ubuntu 24.04 or 26.04 LTS. The installer stops on LXC, OpenVZ and Docker.
+
+### Does the customer keep root?
+
+Yes. After the install root login is disabled; the customer logs in as `cipi` and uses `sudo cipi …`, with full sudo rights.
+
+### Who supports the software?
+
+You support the VM, network and the image that installs Cipi. The Cipi project supports the software through its docs, guides and GitHub issues.
+
+### Does Cipi send email or need port 25?
+
+Only for alerts, and it can use an SMTP service on port 587, or Slack, Telegram and webhooks, if you block port 25.
+
+
+# White-label Laravel hosting with the Cipi API, SDK and WHMCS
+
+> How a hosting company can sell modern Laravel and PHP hosting under its own brand: Cipi on every node, WHMCS for billing and the lifecycle, and a customer panel of its own built on the Cipi REST API and PHP SDK, with no panel licence.
+
+URL: https://cipi.sh/guides/white-label-laravel-hosting-cipi-api · Last updated: 2026-11-30 · By Andrea Pollastri · 8 min read · Category: Choosing Cipi
+
+Ask a Laravel developer where they host, and the answer is rarely "my hosting provider". It's a VPS plus Forge or Ploi, or a managed platform, because standard hosting plans don't run what a Laravel app needs. Cipi gives a hosting company that stack on its own servers, and an API to sell it under its own brand: WHMCS runs billing and the lifecycle, and a customer panel of your own does the rest. This guide shows how the pieces fit and what to build.
+
+1. **Opportunity** — the gap
+2. **Architecture** — how it fits
+3. **WHMCS** — billing
+4. **Your panel** — API and SDK
+5. **Products** — plans
+6. **Operate** — at scale
+7. **Roll out** — the plan
+
+## The opportunity
+
+| A Laravel app needs | Typical shared or cPanel hosting | On a Cipi server |
+| --- | --- | --- |
+| Queue workers, Horizon | Often not allowed, or killed | Supervisor programs per app, restarted on deploy |
+| The scheduler every minute | Cron with limits on frequency | One cron per app, on by default |
+| Git deploys without downtime | FTP uploads, or `git pull` in place | Atomic releases with rollback (Laravel), webhooks from Git forges |
+| A PHP version per app | One or a few versions | PHP 8.3 to 8.6 side by side |
+| Cache and queues | Rare on shared plans | A Valkey per app |
+| WebSockets, Octane | Not available | Reverb, and Octane on FrankenPHP |
+| Isolation | Shared users or uneven containers | A Linux user, PHP-FPM pool, database and Valkey per app |
+
+**Your competitive advantage with Cipi**
+
+- **Laravel-native, not Laravel-tolerant.** The workflow developers know from Forge and Laravel Cloud, on your infrastructure.
+- **Not only Laravel.** WordPress, WooCommerce, Symfony and plain PHP sites run on the same servers with the same isolation, so one product line covers agencies with mixed portfolios.
+- **Secure by default.** Key-only SSH, firewall, Fail2ban, optional CrowdSec and Zero Trust, encrypted backups, a tamper-evident deploy log and [compliance evidence](https://cipi.sh/docs/compliance) mapped to ISO 27001 and SOC 2.
+- **Fully automatable.** Every action is a REST call, a PHP SDK method or an MCP tool, so billing, your panel and AI assistants drive the same engine.
+- **Your brand.** Cipi is MIT licensed, with no account and no telemetry. The customer sees your panel; Cipi works underneath.
+- **No licence per server or per account.** The panel costs €0, so the margin stays with you as you grow.
+
+## Architecture
+
+Every Cipi server runs its own API on its own hostname. WHMCS, your customer panel, your staff and AI assistants all drive that same API, each with a token limited to what it needs.
+
+- **Your customers** — your brand, your panel
+   They sign in to your panel and pay through WHMCS. They never see a token or a server address.
+- **WHMCS + your panel** — billing, lifecycle, self-service
+   WHMCS creates, suspends and removes apps through the Cipi module. Your panel, a Laravel app on `cipi/sdk`, gives customers deploys, logs, `.env`, domains, databases and backups.
+- **Cipi API** — one per server, HTTPS + scoped tokens
+   REST, async jobs and an MCP endpoint, with Swagger docs at `/docs`. Each caller has its own token with only the abilities it needs, and an IP whitelist keeps everyone else out.
+- **cipi CLI** — the same code as over SSH
+   The API calls the same commands that run with `sudo cipi …`, so anything possible in a terminal is possible over HTTP.
+- **Isolated apps** — user, PHP pool, database, Valkey
+   Laravel, WordPress, Symfony or any PHP app, each in its own cell. One compromised site can't read the others.
+
+Your staff can see the whole fleet in the optional [web GUI](https://cipi.sh/docs/gui-overview), with one login for every node. Long operations (create, deploy, SSL, backups) return a job you poll until it ends.
+
+| Piece | Role | Where it runs |
+| --- | --- | --- |
+| Cipi | Server engine: stack, isolation, deploys, SSL, backups | Each hosting node |
+| [Cipi API](https://cipi.sh/docs/api) | REST, jobs, Swagger docs at `/docs`, MCP at `/mcp` | Each node, own hostname, HTTPS |
+| [WHMCS module](https://cipi.sh/docs/whmcs) | Product lifecycle from billing | Your WHMCS |
+| [PHP SDK](https://cipi.sh/docs/php-sdk) (`cipi/sdk`) | Typed client for your panel and automations | Your panel |
+| [Cipi GUI](https://cipi.sh/docs/gui-overview) | Optional panel: one login for many servers, roles and per-app grants | Your management host |
+
+## WHMCS: billing drives the servers
+
+The [Cipi server module for WHMCS](https://github.com/cipi-sh/whmcs) turns orders, unpaid invoices and cancellations into apps that are created, suspended and removed on your Cipi servers, with no staff action. The full setup (tokens, server groups, products, a plan-limits hook) is in [Cipi and WHMCS for hosting providers](https://cipi.sh/guides/hosting-providers-laravel-whmcs).
+
+| WHMCS action | On the server |
+| --- | --- |
+| Create Account | App created (user from the WHMCS username, domain from the order), job awaited, optional Let's Encrypt certificate |
+| Suspend / Unsuspend | A 503 maintenance page replaces the site / the normal vhost comes back; nothing is deleted |
+| Change Package | New PHP version, repository or branch |
+| Terminate | App removed |
+| Admin buttons | Install SSL, Deploy, Rollback, Unlock deploy, list / add / remove alias, App info |
+
+**What the module leaves to you.** It adds no client area tab, and it doesn't copy the one-time secrets Cipi creates (SSH password, database password, deploy key, webhook URL) into WHMCS. That is exactly the space for your own panel: read the credentials from the create job, store them, and show them to the customer under your brand.
+
+## Your own panel on the API and SDK
+
+Your customer panel is a Laravel app of yours that keeps the customer relationship and calls the API of each node with [`cipi/sdk`](https://cipi.sh/docs/php-sdk).
+
+- **One API per node**, on its own hostname with HTTPS, with an interactive reference at `/docs`.
+- **Tokens with abilities.** Each caller gets its own token with only the abilities it needs (`apps-view`, `deploy-manage`, `ssl-manage`, …). A missing ability answers `403`.
+- **Async jobs.** Creates, deploys, certificates and backups return a `job_id`; `GET /api/jobs/{id}` reports progress, the live output of the command and the result.
+- **IP whitelist.** Only your panel and WHMCS reach `/api/*` and `/mcp`: `sudo cipi api ip-whitelist add <ip>`.
+
+```php
+use Cipi\Sdk\Cipi;
+
+$cipi = Cipi::connect(baseUrl: $node->api_url, token: decrypt($node->api_token));
+
+$job = $cipi->wait($cipi->apps()->create([
+    'user'       => $service->app_name,          // e.g. acme42
+    'domain'     => $service->domain,
+    'repository' => $service->repository,        // Laravel apps
+    'branch'     => 'main',
+    'php'        => '8.4',
+]));
+
+// One-time secrets: SSH and DB passwords, deploy key, webhook URL
+$service->storeEncrypted($job['data']['result']);
+
+$cipi->limits()->update($service->app_name, $service->plan->limits());
+$cipi->wait($cipi->ssl()->install($service->app_name));
+```
+
+| Customer feature | SDK |
+| --- | --- |
+| Deploy now, deploy status and history | `deploys()->start()`, `status()`, `history()` |
+| Logs: Nginx, PHP-FPM, Laravel | `logs()->get()` |
+| Environment (`.env`) editor | `env()->update()` |
+| Domains, redirects, HTTPS | `apps()->update()`, `redirects()->add()`, `ssl()->install()` |
+| Databases, imports of large dumps | `databases()->create()`, `upload()` |
+| Backups and restores | `backups()->run()`, `runs()`, `verify()` |
+| Page cache and WordPress object cache | `cache()->enable()`, `purge()`, `objectCache()->enable()` |
+| Plan limits and disk usage | `limits()->update()`, `disk()->usage()` |
+| `cipi.yml` from the repository | `yml()->status()`, `apply()` |
+| Anything not wrapped yet | `request()` on any `/api` path |
+
+**Rules for a multi-tenant panel**
+
+- Keep a table that maps each customer service to its node and app name, and authorise every request against it before calling the API: the API trusts your token, not your customer.
+- Tokens live on your server, encrypted; never send one to the browser.
+- Give the panel's token only app-level abilities. Server-wide abilities (firewall, packages, SSH keys, Zero Trust, updates) stay with your staff.
+- MCP is for your staff, or for customers with a dedicated server: an `mcp-access` token reaches every tool on its node.
+
+> [!NOTE]
+> **A faster start.** The [Cipi GUI](https://cipi.sh/docs/gui-overview) already has roles and per-app grants (View, Deploy, Edit, Environment, Logs, Commands, Delete), invite links, 2FA and [single sign-on](https://cipi.sh/docs/gui-sso). It is MIT licensed like the rest of Cipi: use it for your staff on day one, and study it, or fork it, as the base of your customer panel.
+
+## Designing the product line
+
+Build a ladder from a single managed app to a dedicated server, all on the same engine, so customers move up without moving away.
+
+| Product | Customer gets | You run | Automation |
+| --- | --- | --- | --- |
+| Managed Laravel app | One isolated app: SSH/SFTP as its own user, Git deploys, database, HTTPS, backups | Shared Cipi nodes | WHMCS module + your panel |
+| WordPress & PHP site | A custom app with the PHP version and document root it needs, page and object cache | Shared Cipi nodes | WHMCS module (`custom`) |
+| Laravel app instance | A ready instance of a SaaS or template on its own domain | Shared nodes, the product's repository | WHMCS module with the repository in the product |
+| Laravel & PHP VPS | A whole VPS with Cipi and root | The VM only | Your VPS module + [Cipi at first boot](https://cipi.sh/guides/vps-providers-free-hosting-panel) |
+| Managed dedicated server | A server of their own, run by your team | The server, updates, monitoring | Your staff in the Cipi GUI, optional MCP for AI ops |
+
+**Plans as limits, not as features.** Every plan gets the full stack; what changes is the resources, applied with [`PUT /api/apps/{name}/limits`](https://cipi.sh/docs/limits):
+
+| Plan (example) | PHP-FPM children | `memory_limit` | Queue workers | Soft disk limit |
+| --- | --- | --- | --- | --- |
+| Starter | 5 | 256M | 1 | 5 GB |
+| Pro | 10 | 512M | 2 | 20 GB |
+| Business | 20 | 1G | 4 | 50 GB |
+
+**Add-ons that cost you little and sell well**
+
+- Staging and preview environments: the same app with an `env` label such as `staging`, and its own `cipi-staging.yml`.
+- Octane on FrankenPHP, Reverb WebSockets, Horizon, Meilisearch for Laravel Scout.
+- Off-site backups to your object storage or an SFTP box, with verified restores.
+- In-memory page cache for busy WordPress and WooCommerce shops.
+- Zero Trust access (Cloudflare Tunnel, Tailscale, NetBird) and CrowdSec for security-minded customers.
+- A compliance pack: `sudo cipi compliance report` collects evidence mapped to ISO 27001 and SOC 2, with a tamper-evident deploy log and [anonymised database dumps](https://cipi.sh/docs/anonymizer).
+- Migrations from Forge, Ploi, cPanel or another host, and moves between your own nodes with `sudo cipi sync`.
+
+Positioning: **Laravel & PHP? Consider it deployed.** Laravel gets the full treatment, and WordPress, Symfony and any PHP app run beside it with the same isolation: one offer for agencies and product teams.
+
+## Security and operations at scale
+
+On a shared node, Cipi's per-app isolation is what makes many customers on one server safe; your job is to keep the API private and the fleet watched.
+
+| Concern | What Cipi does | What you set up |
+| --- | --- | --- |
+| Customer isolation | A Linux user, PHP-FPM pool, database user and Valkey per app | A [Valkey per app](https://cipi.sh/docs/valkey) on shared nodes: `sudo cipi valkey isolate --all` |
+| API access | HTTPS, scoped tokens, IP whitelist | One token per caller with an expiry date; a whitelist with only WHMCS and your panel |
+| Server hardening | Key-only SSH, UFW, Fail2ban, overnight PHP security patches | CrowdSec on shared nodes, Zero Trust for staff access |
+| Noisy neighbours | PHP-FPM, memory, worker and Octane limits per app; soft disk limit with alerts | Limits per plan from WHMCS; disk alerts routed to your team |
+| Updates | Cipi updates itself | An update delay on production nodes, so a new release lands on a canary node first |
+| Backups | Encrypted backups to S3 or SFTP, retention, verification | Off-site buckets in another region, restore tests |
+| Monitoring | Per-app CPU, memory, requests, 5xx and uptime, a heartbeat, OpenMetrics | Scraping into your Prometheus; alerts to your on-call channel |
+| Audits | Tamper-evident deploy log, compliance report | Reports kept for customers who ask |
+
+- **Capacity:** WHMCS server groups fill the least full node; set *Maximum No. of Accounts* from your plan limits and the node size.
+- **Rebalancing and maintenance:** move one app or a whole node to another Cipi server with [`sudo cipi sync`](https://cipi.sh/docs/sync), encrypted in transit.
+- **One view:** your staff see every node in the Cipi GUI, with per-server and per-app grants for each team member.
+- **Suspensions:** a suspended app serves a 503 page and keeps its data and certificates, so a paid invoice brings it back exactly as it was.
+
+## Rollout plan
+
+1. **Pilot node** — one server
+   Install Cipi on one node, enable the API on its own hostname, create the WHMCS token, whitelist WHMCS, set up off-site backups and alerts.
+2. **First product** — in WHMCS
+   One *Managed Laravel app* product with Auto SSL and a plan-limits hook. Order, suspend, unsuspend and terminate a test service end to end.
+3. **Panel MVP** — your brand
+   Sign-in, the service list, credentials shown once, deploy now, logs and the `.env` editor, on `cipi/sdk`.
+4. **Beta** — friendly customers
+   A few agencies or Laravel teams, with a migration from their current host included.
+5. **Scale out** — more nodes
+   More nodes per region in server groups, the WordPress & PHP product, staging add-ons, Prometheus scraping, the Cipi GUI for support.
+6. **Launch** — public
+   Product pages, pricing, docs under your brand, an announcement in the Laravel community.
+
+**Before going live**
+
+1. Every node: API on HTTPS, IP whitelist, one token per caller with only its abilities.
+2. A Valkey per app on shared nodes, CrowdSec on, an update delay set.
+3. Off-site backups verified with a real restore.
+4. Alerts and metrics reaching your on-call channel.
+5. WHMCS: server groups, the plan-limits hook, automatic suspension and termination.
+6. Your panel: credentials encrypted at rest, every call authorised against the service map.
+7. A support runbook: who supports what, how to roll back a deploy, how to move an app between nodes.
+
+## Reference docs
+
+- [REST API](https://cipi.sh/docs/api)
+- [PHP SDK](https://cipi.sh/docs/php-sdk)
+- [WHMCS module](https://cipi.sh/docs/whmcs)
+- [Limits & suspension](https://cipi.sh/docs/limits)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+## Questions
+
+### Can we rebrand Cipi?
+
+Yes. Cipi, its API, SDK, GUI and WHMCS module are MIT licensed: you can build on them, fork them and sell services under your own brand. Keep the copyright notice in copies of the code.
+
+### Do customers see Cipi?
+
+Not in your own panel: they see your brand, and your panel talks to the Cipi API on the server side. Cipi's name stays in places like the server's MOTD.
+
+### Can customers use the Cipi web GUI instead of a panel of ours?
+
+Yes, with roles and per-app grants they see only their own apps. It carries Cipi's look; for your own brand, build a panel on the SDK or fork the GUI.
+
+### Is one API shared by all servers?
+
+No. Each Cipi server runs its own API on its own hostname. Your panel keeps a list of nodes and a token for each.
+
+### How do customers get their credentials?
+
+The create job returns the one-time secrets (SSH and database passwords, deploy key, webhook URL). Your panel stores them encrypted and shows them to the customer.
+
+### Can we give customers MCP access for AI assistants?
+
+Only on a dedicated server. An `mcp-access` token reaches every tool on its node, so on shared nodes keep MCP for your staff.
+
+### Are plan limits enforced?
+
+PHP-FPM children, `memory_limit`, queue workers and Octane workers are enforced. The disk limit is soft: it alerts at 90% and over the limit, and the site keeps working.
+
+
 # Install Cipi on AWS EC2
 
 > Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
