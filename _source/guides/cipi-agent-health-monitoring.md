@@ -1,5 +1,6 @@
 ---
 title: Monitor a Laravel app's health with the Cipi Agent and any uptime service
+seo_title: "Monitor Laravel app health with any uptime service | Cipi"
 description: Expose a token-protected health endpoint covering database, cache, queue, storage and the last deploy, and plug it into UptimeRobot, Better Stack, Grafana or a cron.
 category: agent
 order: 5

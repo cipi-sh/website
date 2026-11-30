@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs ServerPilot"
+seo_title: "ServerPilot alternative for Laravel: Cipi vs ServerPilot"
 description: "Cipi vs ServerPilot: what each is built for, strengths and limits, and a step-by-step move from ServerPilot to a free, self-hosted Cipi server with Laravel-native deploys."
 lead: "ServerPilot automates PHP and WordPress hosting from a SaaS. Cipi automates Laravel and PHP from the server itself, for free."
 name: ServerPilot

@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Kamal"
+seo_title: "Kamal alternative for Laravel & PHP: Cipi vs Kamal"
 description: "Cipi vs Kamal: a container deploy tool compared with a full Laravel server platform, with the responsibilities each one leaves to you, and how to move a Kamal-deployed Laravel app to Cipi."
 lead: "Kamal is a deploy tool. Cipi is a server platform that also deploys."
 name: Kamal

@@ -1,5 +1,6 @@
 ---
 title: "For hosting providers: Laravel-ready hosting with Cipi and WHMCS"
+seo_title: "Laravel hosting for providers with Cipi and WHMCS | Cipi"
 description: "Most hosting plans are built for WordPress and shared PHP, not for Laravel's queues, scheduler, Git deploys and PHP versions. How a hosting company can add isolated, Laravel-native products on its own servers with Cipi, automate them from WHMCS, and price them."
 lead: "Laravel developers pay twice today: for a server, and for a panel or platform to run it. A hosting provider that offers Laravel-native hosting keeps both halves of that bill."
 category: strategy

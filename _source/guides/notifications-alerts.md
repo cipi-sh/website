@@ -1,5 +1,6 @@
 ---
 title: "Server notifications: Telegram, Slack, e-mail and webhooks done right"
+seo_title: "Server alerts on Telegram, Slack, e-mail and webhooks | Cipi"
 description: Set up Cipi notifications from scratch, explained for beginners: which channels exist, which events trigger them, how to route urgent alerts to your phone and the rest to a quiet channel, how to verify signed webhooks, and how to avoid alert fatigue.
 category: ops
 order: 3

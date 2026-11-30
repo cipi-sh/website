@@ -1,0 +1,46 @@
+# After Netlify publishes a new sitemap.xml, tell IndexNow (Bing, Yandex, Seznam, Naver…) which
+# pages changed. Bing's index also feeds Copilot and ChatGPT search. No secrets needed: the key is public.
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Submit every URL in the sitemap
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the previous sitemap
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: git fetch --no-tags --depth=1 origin "${{ github.event.before }}"
+
+      - name: Wait until cipi.sh serves this sitemap
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS https://cipi.sh/sitemap.xml | cmp -s - sitemap.xml; then echo "sitemap is live"; exit 0; fi
+            sleep 15
+          done
+          echo "::warning::cipi.sh does not serve this commit's sitemap.xml yet; submitting anyway"
+
+      - name: Submit changed URLs
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.all }}" = "true" ]; then
+            python3 scripts/indexnow.py --all
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            python3 scripts/indexnow.py --since "${{ github.event.before }}"
+          else
+            python3 scripts/indexnow.py
+          fi

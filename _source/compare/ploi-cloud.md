@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Ploi Cloud"
+seo_title: "Ploi Cloud alternative on your VPS: Cipi vs Ploi Cloud"
 description: "Cipi vs Ploi Cloud: a managed EU platform compared with a free platform on your own VPS, with pros, cons and how to move an app."
 lead: "Ploi Cloud runs apps on its managed platform. Cipi runs them on a VPS you own. Not the same product as Ploi.io, the server panel."
 name: Ploi Cloud

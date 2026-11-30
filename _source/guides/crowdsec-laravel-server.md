@@ -1,5 +1,6 @@
 ---
 title: Block attackers automatically with CrowdSec on a Laravel server
+seo_title: "Block attackers with CrowdSec on a Laravel server | Cipi"
 description: What CrowdSec is and how it differs from Fail2ban and a WAF, enabling it safely on a Cipi server, the allowlists that keep you, your CDN and your Git provider from being banned, checking what it blocks, the break-glass rescue if you lock yourself out, and how to remove it.
 category: security
 order: 6

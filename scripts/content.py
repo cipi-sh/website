@@ -8,6 +8,8 @@ Sources
 
 Front matter (between --- lines): `key: value`, or `key:` followed by `  - item` lines.
   title, description, category, published, updated, related (list), faq (list "Question? | Answer"),
+  seo_title (the <title>, when it should differ from the heading), seo_description (the meta description,
+  when `description` is longer than a search snippet; otherwise it is cut at the last clause that fits),
   howto (yes/no), keywords, eyebrow, path (compare only), family (compare only), name, site, price, kind
 
 Usage: python3 scripts/content.py            (everything)
@@ -25,12 +27,12 @@ from datetime import date, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build as B  # noqa: E402
 import docmd  # noqa: E402
+import seo  # noqa: E402
 
 SITE, SRC, ROOT = B.SITE, B.SRC, B.ROOT
 esc = B.esc
-AUTHOR = {"@type": "Person", "name": "Andrea Pollastri", "url": "https://web.ap.it/"}
-PUBLISHER = {"@type": "Organization", "name": "Cipi", "url": SITE + "/",
-             "logo": {"@type": "ImageObject", "url": SITE + "/favicon-light-192.png"}}
+AUTHOR = {"@id": seo.PERSON_ID}
+PUBLISHER = {"@id": seo.ORG_ID}
 
 GUIDE_CATS = [
     ("start", "Get started", "From a fresh server to a live app."),
@@ -160,7 +162,7 @@ def faq_html(faq: list[str]) -> tuple[str, dict | None]:
     for q, a in qa:
         out.append(f"<details><summary>{esc(q)}</summary><p>{docmd.inline(a)}</p></details>")
     out.append("</section>")
-    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+    ld = {"@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": B.strip_tags(docmd.inline(a))}}
         for q, a in qa]}
     return "".join(out), ld
@@ -171,12 +173,23 @@ def faq_html(faq: list[str]) -> tuple[str, dict | None]:
 def shell(*, path: str, title: str, full_title: str, desc: str, eyebrow: tuple[str, str] | None, lead: str,
           meta_line: str, body: str, toc: list, ld: list, after: str, uses: set[str], og_key: str,
           crumbs: list[tuple[str, str]], body_class: str = "article", hero_extra: str = "",
-          keywords: str = "", og_type: str = "article", extra_head: str = "") -> str:
+          keywords: str = "", og_type: str = "article", extra_head: str = "",
+          published: str | None = None, modified: str | None = None, section: str = "",
+          meta_description: str | None = None) -> str:
     url = SITE + path
-    crumb_ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + h} for i, (n, h) in enumerate(crumbs)]}
-    ld = ld + [crumb_ld]
-    ld_html = "\n".join(f'    <script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
+    for node in ld:
+        if node.get("@type") == "FAQPage":
+            node.setdefault("@id", f"{url}#faq")
+        if node.get("@type") in ("TechArticle", "Article", "CollectionPage"):
+            node.setdefault("isPartOf", {"@id": seo.WEBSITE_ID})
+            node.setdefault("breadcrumb", {"@id": f"{url}#breadcrumb"})
+    ld_html = seo.jsonld(ld + [seo.breadcrumb(url, crumbs)])
+    dates = ""
+    if og_type == "article" and modified:
+        dates = (f'    <meta property="article:published_time" content="{published or modified}">\n'
+                 f'    <meta property="article:modified_time" content="{modified}">\n' +
+                 (f'    <meta property="article:section" content="{esc(section)}">\n' if section else "") +
+                 '    <meta property="article:author" content="https://web.ap.it/">\n')
     crumbs_html = "".join(f'<li><a href="{h}">{esc(n)}</a></li>' for n, h in crumbs[:-1]) + \
         f'<li aria-current="page">{esc(crumbs[-1][0])}</li>'
     css = ['<link rel="stylesheet" href="/assets/css/base.css">', '<link rel="stylesheet" href="/assets/css/docs.css">',
@@ -202,10 +215,11 @@ def shell(*, path: str, title: str, full_title: str, desc: str, eyebrow: tuple[s
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{esc(full_title)}</title>
-    <meta name="description" content="{esc(desc)}">
-{f'    <meta name="keywords" content="{esc(keywords)}">' + chr(10) if keywords else ""}    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="description" content="{esc(seo.meta_desc(meta_description or desc))}">
+{f'    <meta name="keywords" content="{esc(keywords)}">' + chr(10) if keywords else ""}    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="author" content="Andrea Pollastri">
     <link rel="canonical" href="{url}">
+{seo.md_link(path)}
     <link rel="alternate" type="application/rss+xml" title="Cipi guides" href="{SITE}/guides/feed.xml">
     <meta property="og:type" content="{og_type}">
     <meta property="og:site_name" content="Cipi">
@@ -217,7 +231,7 @@ def shell(*, path: str, title: str, full_title: str, desc: str, eyebrow: tuple[s
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="{esc(title)}">
-    <meta name="twitter:card" content="summary_large_image">
+{dates}    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{esc(title)}">
     <meta name="twitter:description" content="{esc(desc)}">
     <meta name="twitter:image" content="{img}">
@@ -312,19 +326,18 @@ def build_guides() -> list[str]:
         if faq_block:
             toc.append((2, "faq", "Questions"))
         ld = [{
-            "@context": "https://schema.org", "@type": "TechArticle", "headline": g["title"],
+            "@type": "TechArticle", "@id": f"{url}#article", "headline": g["title"],
             "description": g["description"], "url": url, "mainEntityOfPage": url,
             "datePublished": g["published"], "dateModified": g["updated"], "inLanguage": "en",
             "author": AUTHOR, "publisher": PUBLISHER, "image": og_image("guide-" + g["slug"]),
             "articleSection": CAT_NAME.get(cat, ""), "timeRequired": f"PT{g['minutes']}M",
-            "about": {"@type": "SoftwareApplication", "name": "Cipi", "applicationCategory": "DeveloperApplication",
-                      "operatingSystem": "Ubuntu", "url": SITE + "/"},
+            "wordCount": len(re.findall(r"\w+", g["md"])), "about": {"@id": seo.SOFTWARE_ID},
         }]
         if g.get("keywords"):
             ld[0]["keywords"] = g["keywords"]
         if str(g.get("howto", "")).lower() in ("yes", "true"):
             steps = [t for t in toc if t[0] == 2 and t[1] != "faq"]
-            ld.append({"@context": "https://schema.org", "@type": "HowTo", "name": g["title"],
+            ld.append({"@type": "HowTo", "@id": f"{url}#howto", "name": g["title"],
                        "description": g["description"], "totalTime": f"PT{g['minutes'] + 10}M",
                        "step": [{"@type": "HowToStep", "position": i + 1, "name": t, "url": f"{url}#{h}"}
                                 for i, (_, h, t) in enumerate(steps)]})
@@ -340,7 +353,9 @@ def build_guides() -> list[str]:
         meta_line = (f'<p class="art-meta"><span>By <a href="https://web.ap.it/" rel="author">Andrea Pollastri</a></span>'
                      f'<span>Updated <time datetime="{g["updated"]}">{nice_date(g["updated"])}</time></span>'
                      f'<span>{g["minutes"]} min read</span></p>')
-        html_out = shell(path=path, title=g["title"], full_title=f'{g["title"]} — Cipi guides', desc=g["description"],
+        html_out = shell(path=path, title=g["title"], full_title=g.get("seo_title") or f'{g["title"]} | Cipi', desc=g["description"],
+                         published=g["published"], modified=g["updated"], section=CAT_NAME.get(cat, ""),
+                         meta_description=g.get("seo_description"),
                          eyebrow=(CAT_NAME.get(cat, "Guides"), f"/guides/#{cat}"), lead=g.get("lead") or g["description"],
                          meta_line=meta_line, body=body, toc=toc, ld=ld, after=after, uses=uses,
                          og_key="guide-" + g["slug"], keywords=g.get("keywords", ""),
@@ -362,7 +377,8 @@ def build_guides() -> list[str]:
     chips.append("</nav>")
     latest = sorted(guides, key=lambda x: x["updated"], reverse=True)[:3]
     body = "".join(chips) + "".join(groups)
-    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Cipi guides", "url": SITE + "/guides/",
+    ld = [{"@type": "CollectionPage", "@id": SITE + "/guides/#webpage", "name": "Cipi guides", "url": SITE + "/guides/",
+           "dateModified": max(x["updated"] for x in guides), "inLanguage": "en", "about": {"@id": seo.SOFTWARE_ID},
            "description": "Practical guides for Laravel, WordPress and any PHP app on your own server.",
            "mainEntity": {"@type": "ItemList", "numberOfItems": len(guides), "itemListElement": [
                {"@type": "ListItem", "position": i + 1, "url": f"{SITE}/guides/{x['slug']}", "name": x["title"]}
@@ -396,7 +412,7 @@ def build_guides() -> list[str]:
     <atom:link href="{SITE}/guides/feed.xml" rel="self" type="application/rss+xml"/>
     <description>Practical guides for Laravel, WordPress and any PHP app on your own server.</description>
     <language>en</language>
-    <lastBuildDate>{datetime.now().strftime("%a, %d %b %Y %H:%M:%S +0000")}</lastBuildDate>
+    <lastBuildDate>{datetime.strptime(max(x["updated"] for x in guides), "%Y-%m-%d").strftime("%a, %d %b %Y 09:00:00 +0000")}</lastBuildDate>
 {chr(10).join(items)}
   </channel>
 </rss>
@@ -418,7 +434,7 @@ def load_compare() -> list[dict]:
         meta["slug"] = f[:-3]
         meta["md"] = md
         meta["path"] = meta.get("path") or f"/alternative-to-{meta['slug']}"
-        meta.setdefault("updated", B.TODAY)
+        meta.setdefault("updated", seo.modified(os.path.join(d, f)))
         items.append(meta)
     return items
 
@@ -449,12 +465,16 @@ def build_compare() -> list[str]:
             toc.append((2, "faq", "Questions"))
         path = c["path"]
         url = SITE + path
-        ld = [{"@context": "https://schema.org", "@type": "Article", "headline": c["title"], "description": c["description"],
-               "url": url, "mainEntityOfPage": url, "dateModified": c["updated"], "datePublished": c.get("published", c["updated"]),
-               "author": AUTHOR, "publisher": PUBLISHER, "image": og_image("vs-" + c["slug"]), "inLanguage": "en",
-               "about": [{"@type": "SoftwareApplication", "name": "Cipi", "url": SITE + "/", "applicationCategory": "DeveloperApplication",
-                          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}] +
-                        ([{"@type": "SoftwareApplication", "name": c["name"], "url": c.get("site", "")}] if c.get("name") else [])}]
+        src = os.path.join(SRC, "compare", c["slug"] + ".md")
+        c.setdefault("published", seo.published(src))
+        ld = [{"@type": "Article", "@id": f"{url}#article", "headline": c["title"], "name": c.get("seo_title") or c["title"],
+               "description": c["description"], "url": url, "mainEntityOfPage": url, "dateModified": c["updated"],
+               "datePublished": min(c["published"], c["updated"]), "author": AUTHOR, "publisher": PUBLISHER,
+               "image": og_image("vs-" + c["slug"]), "inLanguage": "en",
+               "about": [{"@id": seo.SOFTWARE_ID}] +
+                        ([{"@type": "SoftwareApplication", "name": c["name"], **({"url": c["site"]} if c.get("site") else {})}] if c.get("name") else [])}]
+        if c.get("keywords"):
+            ld[0]["keywords"] = c["keywords"]
         if faq_ld:
             ld.append(faq_ld)
         others = [x for x in comps if x["slug"] != c["slug"] and x.get("family") == c.get("family")][:3]
@@ -472,6 +492,8 @@ def build_compare() -> list[str]:
         meta_line = (f'<p class="art-meta"><span>Updated <time datetime="{c["updated"]}">{nice_date(c["updated"])}</time></span>'
                      f'<span>Prices and features from public pages; check them before deciding</span></p>')
         page = shell(path=path, title=c["title"], full_title=c.get("seo_title") or f'{c["title"]} | Cipi', desc=c["description"],
+                     published=min(c["published"], c["updated"]), modified=c["updated"], section="Comparisons",
+                     meta_description=c.get("seo_description"),
                      eyebrow=("Compare", "/alternatives"), lead=c.get("lead") or c["description"], meta_line=meta_line,
                      body=body, toc=toc, ld=ld, after=after, uses=uses, og_key="vs-" + c["slug"],
                      keywords=c.get("keywords", ""), crumbs=[("Home", "/"), ("Compare", "/alternatives"), (c.get("name") or c["title"], path)],
@@ -495,10 +517,11 @@ def build_compare() -> list[str]:
     if lists:
         body += '<section class="g-group"><div class="g-group-h"><h2>Round-ups</h2></div>' + cards(
             [{"href": x["path"], "title": x["title"], "description": x["description"], "badge": "Round-up"} for x in lists]) + "</section>"
-    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Cipi compared", "url": SITE + "/alternatives",
+    ld = [{"@type": "CollectionPage", "@id": SITE + "/alternatives#webpage", "name": "Cipi compared", "url": SITE + "/alternatives",
+           "dateModified": max(x["updated"] for x in comps), "inLanguage": "en", "about": {"@id": seo.SOFTWARE_ID},
            "mainEntity": {"@type": "ItemList", "itemListElement": [
                {"@type": "ListItem", "position": i + 1, "url": SITE + x["path"], "name": x["title"]} for i, x in enumerate(comps)]}}]
-    page = shell(path="/alternatives", title="Cipi compared", full_title="Cipi vs Forge, Ploi, Vito Deploy, Coolify and more — every comparison",
+    page = shell(path="/alternatives", title="Cipi compared", full_title="Cipi vs Forge, Ploi, Vito Deploy, Coolify: all comparisons",
                  desc="How Cipi compares with Laravel Forge, Ploi, Vito Deploy, Laravel Cloud, Coolify, RunCloud, cPanel and 15 more: price, where it runs, features, and when each is the better choice.",
                  eyebrow=None, lead="Honest, feature-by-feature comparisons with the tools you're weighing. Each page says where the other tool wins.",
                  meta_line="", body=body, toc=[], ld=ld, after=TG_CARD + CTA, uses=iuses, og_key="alternatives", og_type="website",
@@ -525,15 +548,20 @@ def build_pages() -> list[str]:
             toc.append((2, "faq", "Questions"))
         path = meta.get("path") or "/" + f[:-3]
         url = SITE + path
-        ld = [{"@context": "https://schema.org", "@type": "TechArticle", "headline": meta["title"], "description": meta["description"],
-               "url": url, "dateModified": meta.get("updated", B.TODAY), "author": AUTHOR, "publisher": PUBLISHER,
-               "image": og_image(f[:-3]), "inLanguage": "en"}]
+        src = os.path.join(d, f)
+        modified = meta.get("updated") or seo.modified(src)
+        published = min(seo.published(src), modified)
+        ld = [{"@type": "TechArticle", "@id": f"{url}#article", "headline": meta["title"], "description": meta["description"],
+               "url": url, "mainEntityOfPage": url, "datePublished": published, "dateModified": modified,
+               "author": AUTHOR, "publisher": PUBLISHER, "image": og_image(f[:-3]), "inLanguage": "en",
+               "about": {"@id": seo.SOFTWARE_ID}}]
         if faq_ld:
             ld.append(faq_ld)
         page = shell(path=path, title=meta["title"], full_title=meta.get("seo_title") or f'{meta["title"]} | Cipi', desc=meta["description"],
                      eyebrow=(meta["eyebrow"], meta.get("eyebrow_href", "/docs/")) if meta.get("eyebrow") else None,
                      lead=meta.get("lead") or meta["description"], meta_line=meta.get("meta_line", ""), body=body, toc=toc, ld=ld,
                      after=TG_CARD + CTA, uses=uses, og_key=f[:-3], keywords=meta.get("keywords", ""),
+                     published=published, modified=modified, meta_description=meta.get("seo_description"),
                      crumbs=[("Home", "/"), (meta.get("crumb") or meta["title"], path)],
                      hero_extra=share_bar(url, meta["title"]))
         B.write(out_path(path), page)

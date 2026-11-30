@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs cPanel"
+seo_title: "cPanel alternative for Laravel & PHP: Cipi vs cPanel"
 description: "Cipi vs cPanel & WHM: a hosting panel compared with a free app platform, with real licence costs, pros and cons, and a step-by-step migration from a cPanel backup to Cipi."
 lead: "cPanel is the classic panel for web hosting businesses. Cipi is a free platform for deploying your own apps on your own server."
 name: cPanel

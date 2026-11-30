@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs Ploi"
+seo_title: "Free Ploi alternative, self-hosted: Cipi vs Ploi"
 description: "Cipi vs Ploi: a fair comparison of two Laravel server tools, their strengths and limits, three-year cost, and a step-by-step migration from Ploi to a free, self-hosted Cipi server."
+seo_description: "Cipi vs Ploi: two Laravel server tools compared fairly, with strengths, limits, three-year cost and a step-by-step move to a free, self-hosted Cipi server."
 lead: "Ploi is a feature-rich hosted panel from the Netherlands, priced by number of servers. Cipi is free software that runs on the server itself."
 name: Ploi
 site: https://ploi.io

@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs moss.sh"
+seo_title: "moss.sh alternative for Laravel: Cipi vs moss.sh"
 description: "Cipi vs moss.sh: a hosted virtual sysadmin compared with a free, self-hosted Laravel platform, with pros and cons of both and a step-by-step migration path."
 lead: "moss.sh is a hosted \"virtual sysadmin\" for PHP, Node and more. Cipi runs on your server with no quotas."
 name: moss.sh

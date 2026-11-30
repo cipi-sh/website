@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Sevalla"
+seo_title: "Sevalla alternative on your VPS: Cipi vs Sevalla"
 description: "Cipi vs Sevalla: Kinsta's managed application platform compared with a free platform on your own VPS, with pros, cons and how to move a Laravel app."
 lead: "Sevalla bundles apps, databases and storage on its managed platform. Cipi runs the same on a VPS you own."
 name: Sevalla

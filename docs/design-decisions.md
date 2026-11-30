@@ -1,0 +1,134 @@
+# Design decisions
+
+> Why Cipi provisions real servers instead of Docker, keeps a closed package catalog, defaults to MariaDB, offers PostgreSQL and Valkey, and puts Laravel first.
+
+URL: https://cipi.sh/docs/design-decisions · Last updated: 2026-11-29 · Section: About
+
+## Why not local?
+
+Cipi is a **production server provisioner**: it turns a fresh Ubuntu VPS into an internet-facing host. It doesn't run on a laptop, in local Docker, or behind a home NAT, by design.
+
+| A Cipi server needs | Because |
+| --- | --- |
+| A public IPv4 address, no NAT | Domains must resolve to it and Git providers must reach its webhooks |
+| Full virtualization or bare metal (KVM, VMware, Hyper-V, Xen HVM) | Shared-kernel containers (OpenVZ, LXC) can't run the services and firewall Cipi manages; the installer detects them and stops |
+| Ports 22, 80 and 443 reachable | SSH, Let's Encrypt validation and HTTPS |
+
+> [!WARNING]
+> Don't install Cipi inside Docker Desktop, OrbStack, Colima, WSL or a local VM expecting a working stack: certificates won't issue, domains won't resolve and webhooks can't arrive. A small VPS is enough for staging.
+
+Every production provisioner has the same constraint. What Cipi doesn't ask for is the difference: no agent phoning home, no external control plane, no cloud account.
+
+**Locally**, use [Laravel Herd](https://herd.laravel.com/), [Sail](https://laravel.com/docs/sail) or `php artisan serve`, then push to a Cipi server for staging and production.
+
+## Why no Docker?
+
+Cipi installs Nginx, PHP-FPM, MariaDB or PostgreSQL, Valkey and Supervisor **as native Ubuntu packages**, managed by systemd, and seals apps off from each other with Linux users. There are no containers, no images and no Docker daemon on a Cipi server. That's deliberate: for one server running Laravel and PHP apps, Docker adds a layer that has to be secured, patched and debugged, without giving anything the OS doesn't already provide.
+
+| | With Docker | On a Cipi server |
+| --- | --- | --- |
+| **Ease of use** | A second system to learn on top of Linux: images, Compose files, networks, volumes, registries. Every task goes through Docker first | One command per task (`sudo cipi app create`, `sudo cipi deploy`, `sudo cipi ssl install`). Underneath, a plain Ubuntu server: nothing to translate |
+| **An extra layer** | Docker sits between you and every component: to change a `php.ini` or an Nginx rule you edit an image or a mount, then recreate | The component is the one on the host: `/etc/nginx`, `/etc/php`, managed by Cipi and visible to you |
+| **SSH and SFTP** | SSH lands on the host, not in the app: then `docker exec` into a container that usually has no SSH, no editor and no SFTP | [`ssh myapp@server`](https://cipi.sh/docs/app-ssh) drops you into the app as its own user, with `artisan`, `composer`, logs and SFTP for your IDE |
+| **Remote databases** | The database lives on a container network. To reach it from TablePlus or DBeaver you publish its port (bypassing the firewall, see below) or chain an SSH tunnel into the container network | Native MariaDB or PostgreSQL on localhost: connect over SSH with the `mariadb+ssh://` URL shown at creation. [No database port is ever exposed](https://cipi.sh/docs/databases) |
+| **Ports and firewall** | Published ports (`-p 3306:3306`) are opened by Docker's own iptables rules, ahead of UFW: a firewall that says "deny" doesn't apply to them | One firewall. UFW, Fail2ban, CrowdSec and `sudo cipi zt lock` see and govern every port |
+| **Security patches** | A CVE in PHP or OpenSSL means rebuilding every image that contains it and redeploying every app. Images pinned months ago keep old libraries | PHP patched **every night at 03:30** from packages.sury.org, Nginx from nginx.org, the rest by unattended-upgrades. One update fixes every app |
+| **Privileges** | `dockerd` runs as root, and anyone in the `docker` group is root in practice | No daemon with root access to manage. Apps run as their own unprivileged users |
+| **Isolation** | Containers share the host kernel; a misconfigured mount or a privileged container breaks the boundary | Per-app Linux user (home `750`), PHP-FPM pool with `open_basedir`, database user and Valkey instance |
+| **Restarts and reloads** | A config change usually means recreating the container. Restarting or upgrading `dockerd` stops every container, unless live-restore is configured | `systemctl reload`: Nginx and PHP-FPM pick up changes without dropping connections. Nightly patching restarts only the affected PHP-FPM service |
+| **Workers** | Restart policies only know "the process exited" | Supervisor restarts workers, Horizon, Reverb and Octane individually, with logs per program |
+| **Native components** | Bridge networks, NAT, `docker-proxy` and an overlay filesystem between the request and PHP | Unix sockets between Nginx, PHP-FPM, the database and Valkey. Nothing in between |
+| **Resources** | The daemon plus a runtime and a copy of the userland per container; heavy on a 1–2 GB VPS | One shared runtime. Cipi sizes MariaDB's buffer pool from the server's RAM |
+| **Data** | Databases on volumes; one `docker compose down -v` deletes them | Data in the standard directories, backed up by [`sudo cipi backup`](https://cipi.sh/docs/backups), encrypted and verified |
+| **Deploys** | Build an image, push it to a registry, pull it, swap containers behind a proxy | `git push`: [Deployer](https://cipi.sh/docs/how-deploys-work) builds a release and swaps a symlink atomically, with one-command rollback |
+| **Debugging** | `docker exec` into a minimal image, with logs per container | `systemctl`, `journalctl`, `/var/log`, `strace`: the tools and tutorials every sysadmin already knows |
+
+> [!WARNING]
+> The firewall point is the one that bites. Docker writes its own iptables rules for published ports, and they're evaluated before UFW. A database container published on `3306` is reachable from the internet even with `ufw deny 3306`. Docker's own documentation calls Docker and UFW incompatible. On a Cipi server, what the firewall says is what's open.
+
+**What you don't lose.** The things people use Docker for on a server are already there: per-app isolation, one version of PHP per app ([8.3 to 8.6](https://cipi.sh/docs/php) side by side), a database per app, reproducible settings in [`cipi.yml`](https://cipi.sh/docs/yml) committed to the repository, and zero-downtime deploys with rollback.
+
+**When Docker is the better fit.** Many stacks on one host (Go, Python, Rails next to PHP), images built once in CI and shipped unchanged, or a team that already thinks in containers. Then a Docker PaaS such as [Coolify](https://cipi.sh/alternative-to-coolify) or [Dokku](https://cipi.sh/alternative-to-dokku) suits you better: see the [comparison](https://cipi.sh/docs/vs-alternatives#docker). **Locally**, Docker is great: [Sail](https://laravel.com/docs/sail) or [init](https://init.web.ap.it/) on your laptop, Cipi on the server. Cipi itself doesn't install inside a container: the installer detects Docker, LXC, OpenVZ or WSL and stops.
+
+## Why a closed package catalog?
+
+Some Laravel packages call a program on the host: Browsershot needs the libraries Chrome starts with, `laravel-ffmpeg` needs `ffmpeg`, OCR needs `tesseract`. Cipi could offer `apt install <anything>`. It doesn't: a panel or a token that installs any package is a root shell with extra steps. [`sudo cipi package`](https://cipi.sh/docs/packages) has a **closed catalog** instead, and every entry has to earn its place:
+
+| Rule | Why |
+| --- | --- |
+| Stateless: programs, libraries, fonts | No daemon, no port, no credentials, nothing to back up or to patch outside apt |
+| From an Ubuntu repository, or an upstream release pinned in Cipi | Ubuntu ships the security updates, and the server applies them unattended. What Ubuntu doesn't ship (the security scanners Hackly runs) is pinned to one version and its SHA-256: nothing resolves "latest" on the server, and a file that doesn't match is refused |
+| A real Laravel or PHP package behind it | "Might be handy" is not a reason |
+
+Chromium is the rejection that shows why the rules matter. On Ubuntu 24.04 `chromium-browser` installs the snap, with `snapd`: a daemon, and a Chrome that isn't the one Puppeteer was tested with. So the `browsershot` entry installs the libraries and fonts, and Chrome comes with Puppeteer, per app. `wkhtmltopdf` is out too: archived upstream, its WebKit unpatched.
+
+**Because the set is closed, the panel and the API may install and remove entries**, the pinned upstream ones included. The worst a stolen session or token can do is install `ffmpeg` or a scanner whose bytes Cipi pinned, or remove it, and a removal takes only what no other package needs. A pinned version is also why an upstream entry isn't patched unattended: a newer one comes with a Cipi release, and the operator installs it. `--force`, `--autoremove` and anything outside the catalog stay at the server's shell. The [MCP server](https://cipi.sh/docs/mcp) only lists the catalog: what is installed on the host changes when a person asks, in the panel or at the CLI, as with the [firewall](https://cipi.sh/docs/firewall#panel).
+
+## Why MariaDB by default?
+
+MariaDB (port `3306`) is the default because it fits most Laravel apps with zero friction. [PostgreSQL](https://cipi.sh/docs/design-decisions#why-postgresql) is one command away and can run next to it.
+
+| Reason | Detail |
+| --- | --- |
+| Drop-in for Laravel | `mysql` driver, same `DB_*` keys, same migrations; works with TablePlus, DBeaver, Sequel Ace |
+| Built for web concurrency | Strong optimizer and a native thread pool in the community edition, good with PHP-FPM connection churn |
+| Tuned to your VPS | Cipi sizes `innodb_buffer_pool_size` from RAM (256 MB on 1 GB hosts up to 4 GB on 16 GB+) |
+| Simple licensing | GPL community server, no enterprise feature gates, no Oracle dual-licensing to navigate |
+| Native packaging | Installed from MariaDB.org or Ubuntu; Cipi adds users, backups and vault credentials on top |
+
+Need **MySQL** itself (an app that relies on MySQL-only behaviour, a team standard)? `sudo cipi db switch mysql` replaces MariaDB on a new server, before its first app — an explicit choice, never a default, and never a conversion of existing data ([MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql)).
+
+## Why PostgreSQL as an option?
+
+```bash
+$ sudo cipi db install pgsql                  # port 5432, side by side with MariaDB
+$ sudo cipi app create shop --engine=pgsql
+```
+
+Choose PostgreSQL per app when the product needs more than tables:
+
+| Need | PostgreSQL gives you |
+| --- | --- |
+| Rich data | JSONB, arrays, ranges, UUID, full-text search, CHECK and exclusion constraints |
+| Indexing | B-tree, GIN, GiST, BRIN, partial and expression indexes |
+| Extensions | `pgcrypto`, `pg_trgm`, PostGIS, `pgvector` for embeddings and RAG |
+| Concurrency | MVCC: readers don't block writers; long reports and busy writes coexist |
+| Portability | The standard of managed databases, BI tools and data pipelines |
+
+The same `sudo cipi db` workflow covers both engines: create, list, backup, restore, password rotation.
+
+## Why Valkey?
+
+| Reason | Detail |
+| --- | --- |
+| Drop-in | Same protocol on `6379`, same `phpredis`, same `REDIS_*` keys; Laravel doesn't notice |
+| Truly open source | BSD-licensed, stewarded by the Linux Foundation after Redis moved to source-available licences |
+| Native on Ubuntu | `valkey-server` from the Universe repository, no third-party PPAs |
+| Automatic migration | Servers moved from Redis to Valkey on `sudo cipi self-update`, same password and data |
+
+The licence of every component Cipi installs, and why it matters on a server: [Open source licences, explained](https://cipi.sh/guides/open-source-licences).
+
+## Why Laravel first?
+
+Knowing the framework lets Cipi automate what generic panels leave to you: the release layout, `.env` handling, queue workers, the scheduler, Horizon, Reverb, Octane, health routes. Every assumption maps to a known structure, so there's no guesswork. Laravel first is not Laravel only: anything else still runs as a [custom app](https://cipi.sh/docs/custom-apps) (WordPress, Symfony, plain PHP, static sites) or a [Node app](https://cipi.sh/docs/node-apps), with the same isolation, HTTPS, backups and monitoring. What stays Laravel's own is what needs the framework: the release layout with Deployer, the workers, the scheduler. A custom app can still have [atomic releases](https://cipi.sh/guides/zero-downtime-php-deploys), with a recipe of its own.
+
+| Laravel brings | Cipi turns it into |
+| --- | --- |
+| Queues and Horizon | Supervisor workers, `sudo cipi worker horizon enable` |
+| Reverb | Supervisor process, Nginx `/app` proxy, `REVERB_*` keys: `sudo cipi app reverb enable` |
+| Octane | FrankenPHP apps side by side with FPM: `sudo cipi app create --octane` |
+| Scheduler | One cron per app, nothing to configure |
+| Scout | Meilisearch on the server: `sudo cipi search` |
+| Secure defaults and a long support cycle | Apps you can leave in production for years |
+
+Taylor Otwell's mantra is **"we must ship"**. Cipi exists for the same reason: to remove the server work between a developer and a live application.
+
+## Why "ci-pi"?
+
+**Cipi** is the Italian reading of the letters **C** and **P**: **Control Panel**. A nod to the project's Italian roots, and to what it does under the hood: manage Nginx, PHP-FPM, databases, Supervisor, certificates and the firewall for you.
+
+The mascot is a penguin, a reference to **Tux**, the Linux mascot drawn by Larry Ewing in 1996. Same species, different attitude: minimal, hand-sketched, happier in the terminal than in the spotlight.
+
+---
+
+Index of every page: https://cipi.sh/llms.txt · Everything in one file: https://cipi.sh/llms-full.txt · Source: https://github.com/cipi-sh/cipi (MIT)

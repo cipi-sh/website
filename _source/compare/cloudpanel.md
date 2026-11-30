@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs CloudPanel"
+seo_title: "CloudPanel alternative for Laravel: Cipi vs CloudPanel"
 description: "Cipi vs CloudPanel: two free server panels compared, one generic and multi-stack, one built for the Laravel lifecycle, with pros, cons and a real migration path using clpctl."
 lead: "Both are free and self-hosted. CloudPanel is a generic multi-stack panel; Cipi automates the Laravel lifecycle."
 name: CloudPanel

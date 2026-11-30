@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Plesk"
+seo_title: "Plesk alternative for Laravel & PHP: Cipi vs Plesk"
 description: "Cipi vs Plesk: a commercial hosting panel compared with a free app platform, with licence tiers, pros and cons, and a step-by-step migration from Plesk to Cipi."
 lead: "Plesk is a commercial panel for hosting and agencies, licensed by domain count. Cipi is free and built for deploying your own apps."
 name: Plesk

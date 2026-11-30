@@ -1,5 +1,6 @@
 ---
 title: "Cipi in the enterprise: where it fits, what it gives, what to add"
+seo_title: "Cipi in the enterprise: where it fits and what to add | Cipi"
 description: "Isolation, SSO, scoped API tokens, a tamper-evident deploy ledger, ISO 27001 and SOC 2 evidence, data that stays where you put it: when a larger organisation should run Laravel on Cipi, what to build around it, and how to roll it out."
 lead: "Large organisations run more Laravel than they think: back-offices, portals, internal tools, client projects. Cipi gives them a standard, auditable way to host it on infrastructure they choose, without a vendor in the path."
 category: strategy

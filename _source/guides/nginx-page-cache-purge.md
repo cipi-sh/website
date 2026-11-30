@@ -1,5 +1,6 @@
 ---
 title: Nginx page cache for WordPress and Laravel, and purging only what changed
+seo_title: "Nginx page cache for WordPress and Laravel, with purging | Cipi"
 description: Serve public pages without running PHP with Nginx's FastCGI cache, then keep them fresh — purge a single post, a listing or a whole section when content changes, from WordPress with the Cipi Cache plugin, from Laravel with cipi/cache, from a deploy, the CLI or Cloudflare.
 category: php
 order: 2

@@ -1,5 +1,6 @@
 ---
 title: Manage Laravel in production with Claude, Cursor and the Cipi MCP
+seo_title: "Manage Laravel in production with Claude and MCP | Cipi"
 description: Connect Claude Code, Cursor or VS Code to your live Laravel app and to your server through Cipi's two MCP servers, with tokens, guardrails, secret redaction and an audit trail.
 category: agent
 order: 1

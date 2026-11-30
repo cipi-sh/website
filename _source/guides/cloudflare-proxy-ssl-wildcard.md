@@ -1,5 +1,6 @@
 ---
 title: Cloudflare in front of Laravel, explained: DNS, proxy, SSL modes and wildcards
+seo_title: "Cloudflare for Laravel: DNS, proxy, SSL modes, wildcards | Cipi"
 description: Put a Laravel app on Cipi behind Cloudflare without redirect loops or broken certificates: DNS records, orange vs grey cloud, every SSL/TLS mode explained, wildcard certificates over DNS, real visitor IPs, caching rules, WAF, WebSockets and upload limits, step by step.
 category: ops
 order: 8

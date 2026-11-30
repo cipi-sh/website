@@ -1,5 +1,6 @@
 ---
 title: Back up Laravel and WordPress to a Hetzner Storage Box over SFTP
+seo_title: "Back up Laravel and WordPress to a Hetzner Storage Box | Cipi"
 description: Encrypted, scheduled backups of every app and database to a Hetzner Storage Box, a cheap VPS or a NAS over SFTP — an SSH key made on the server, no password stored, a sub-account per server, retention and a tested restore.
 category: ops
 order: 3

@@ -1,5 +1,6 @@
 ---
 title: Self-host PHP e-commerce on a VPS: Bagisto, Lunar, Sylius, PrestaShop and more
+seo_title: "Self-host PHP e-commerce on a VPS: Bagisto, Lunar, Sylius | Cipi"
 description: A practical map of open-source PHP shop platforms and how to run each on your own server with Cipi, explained for beginners, with full setups for a Laravel-based shop (Bagisto) and a Symfony-based one (Sylius), plus what every shop needs.
 category: php
 order: 4

@@ -1,5 +1,6 @@
 ---
 title: Zero-downtime deploys for Symfony, WordPress and any PHP app
+seo_title: "Zero-downtime deploys for Symfony, WordPress and PHP | Cipi"
 description: Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
 category: php
 order: 2

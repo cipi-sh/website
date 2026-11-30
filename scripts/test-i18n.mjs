@@ -3,7 +3,10 @@
  * Unit tests for netlify/edge-functions/i18n.js routing (no Netlify runtime).
  * Public URLs are unprefixed English. /en/… and former language trees 301 to root.
  */
-import { decide, langHref, toEnglishCanon, normalizeBarePath } from '../netlify/edge-functions/i18n.js';
+import handler, {
+  decide, langHref, toEnglishCanon, normalizeBarePath,
+  prefersMarkdown, markdownPathFor, canonicalForMarkdown,
+} from '../netlify/edge-functions/i18n.js';
 
 let failed = 0;
 let passed = 0;
@@ -46,22 +49,22 @@ assertRedirect('/en/index.html', '/');
 assertPass('/docs/');
 assertPass('/docs/getting-started');
 assertPass('/alternatives');
-assertPass('/whats-new');
+assertRedirect('/whats-new', '/docs/history', 'retired in the 2026 redesign');
 assertPass('/guides/');
 assertPass('/guides/cipi-gui-and-api');
 assertPass('/guides/manage-apps-with-cipi-yml');
 assertPass('/guides/cipi-agent-laravel-mcp');
 assertPass('/alternative-to-ploi');
 assertPass('/cipi-yml');
-assertPass('/discovery');
+assertRedirect('/discovery', '/', 'retired in the 2026 redesign');
 
 assertRedirect('/en/docs/', '/docs/');
 assertRedirect('/en/docs/getting-started', '/docs/getting-started');
 assertRedirect('/en/alternatives', '/alternatives');
-assertRedirect('/en/whats-new', '/whats-new');
+assertRedirect('/en/whats-new', '/docs/history');
 assertRedirect('/en/guides/cipi-gui-and-api', '/guides/cipi-gui-and-api');
 assertRedirect('/en/docs', '/docs/');
-assertRedirect('/en/novita', '/whats-new');
+assertRedirect('/en/novita', '/docs/history');
 assertRedirect('/en/docs/primi-passi', '/docs/getting-started');
 assertRedirect('/en/alternativa-a-sevalla', '/alternative-to-sevalla');
 assertRedirect('/en/guide/backup-vps-s3-con-cipi', '/guides/backup-vps-s3');
@@ -70,7 +73,7 @@ assertRedirect('/en/this-page-does-not-exist', '/this-page-does-not-exist');
 assertRedirect('/docs', '/docs/');
 assertRedirect('/docs.html', '/docs/');
 assertRedirect('/docs/getting-started.html', '/docs/getting-started');
-assertRedirect('/whats-new.html', '/whats-new');
+assertRedirect('/whats-new.html', '/docs/history');
 assertRedirect('/guides', '/guides/');
 
 assertRedirect('/it', '/');
@@ -84,8 +87,8 @@ assertRedirect('/pt/', '/');
 
 assertRedirect('/it/docs/', '/docs/');
 assertRedirect('/it/docs/primi-passi', '/docs/getting-started');
-assertRedirect('/it/novita', '/whats-new');
-assertRedirect('/it/whats-new', '/whats-new');
+assertRedirect('/it/novita', '/docs/history');
+assertRedirect('/it/whats-new', '/docs/history');
 assertRedirect('/it/alternative', '/alternatives');
 assertRedirect('/it/alternatives', '/alternatives');
 assertRedirect('/it/alternativa-a-sevalla', '/alternative-to-sevalla');
@@ -100,7 +103,7 @@ assertRedirect('/it/guide/usare-cipi-agent-in-laravel', '/guides/cipi-agent-lara
 assertRedirect('/it/guide/pannello-ui-e-api-cipi', '/guides/cipi-gui-and-api');
 assertRedirect('/it/guide/gestire-app-con-cipi-yml', '/guides/manage-apps-with-cipi-yml');
 
-assertRedirect('/novita', '/whats-new');
+assertRedirect('/novita', '/docs/history');
 assertRedirect('/alternative', '/alternatives');
 assertRedirect('/alternativa-a-ploi', '/alternative-to-ploi');
 assertRedirect('/guide/', '/guides/');
@@ -146,6 +149,60 @@ assert('langHref it home is also /', langHref('it', '/') === '/');
 assert('langHref docs is /docs/', langHref('en', '/docs/') === '/docs/');
 assert('toEnglishCanon /novita', toEnglishCanon('/novita') === '/whats-new');
 assert('normalize /docs/ → /docs/', normalizeBarePath('/docs/') === '/docs/');
+
+// Markdown twins
+assertPass('/docs/quickstart.md', 'Markdown twin is served as a file');
+assertPass('/docs/index.html.md', 'Markdown twin of a folder index');
+assertPass('/index.html.md', 'Markdown twin of the home page');
+assert('browser Accept is HTML', !prefersMarkdown('text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,*/*;q=0.8'));
+assert('agent Accept text/markdown', prefersMarkdown('text/markdown'));
+assert('markdown preferred over html', prefersMarkdown('text/markdown, text/html;q=0.9'));
+assert('html preferred over markdown', !prefersMarkdown('text/html, text/markdown;q=0.5'));
+assert('equal q picks markdown', prefersMarkdown('text/markdown, text/html'));
+assert('q=0 markdown refused', !prefersMarkdown('text/markdown;q=0, */*'));
+assert('no Accept', !prefersMarkdown(null) && !prefersMarkdown(''));
+assert('md path of page', markdownPathFor('/docs/quickstart') === '/docs/quickstart.md');
+assert('md path of folder', markdownPathFor('/docs/') === '/docs/index.html.md');
+assert('md path of home', markdownPathFor('/') === '/index.html.md');
+assert('no md path for assets', markdownPathFor('/og.png') === null);
+assert('canonical of md', canonicalForMarkdown('/docs/quickstart.md') === 'https://cipi.sh/docs/quickstart');
+assert('canonical of folder md', canonicalForMarkdown('/guides/index.html.md') === 'https://cipi.sh/guides/');
+assert('canonical of home md', canonicalForMarkdown('/index.html.md') === 'https://cipi.sh/');
+
+// Handler, with a fake Netlify context and origin
+{
+  const origin = { '/docs/quickstart.md': '# Quickstart', '/index.html.md': '# Cipi' };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    const p = new URL(u).pathname;
+    return p in origin ? new Response(origin[p], { status: 200, headers: { 'Content-Type': 'text/plain' } }) : new Response('nf', { status: 404 });
+  };
+  const ctx = (p) => ({ next: async () => (p in origin ? new Response(origin[p], { status: 200 }) : new Response('nf', { status: 404 })) });
+  const req = (p, accept) => new Request(`https://cipi.sh${p}`, { headers: accept ? { accept } : {} });
+
+  let r = await handler(req('/docs/quickstart', 'text/markdown'), ctx('/docs/quickstart'));
+  assert('negotiated markdown 200', r && r.status === 200 && r.headers.get('content-type').startsWith('text/markdown'));
+  assert('negotiated markdown canonical', r && r.headers.get('link') === '<https://cipi.sh/docs/quickstart>; rel="canonical"');
+  assert('negotiated markdown vary', r && r.headers.get('vary') === 'Accept');
+  assert('negotiated markdown body', r && (await r.text()) === '# Quickstart');
+
+  r = await handler(req('/docs/quickstart', 'text/html,*/*;q=0.8'), ctx('/docs/quickstart'));
+  assert('browser gets the page (handler passes)', r === undefined);
+
+  r = await handler(req('/', 'text/markdown'), ctx('/'));
+  assert('home as markdown', r && r.status === 200 && r.headers.get('link') === '<https://cipi.sh/>; rel="canonical"');
+
+  r = await handler(req('/no-such-page', 'text/markdown'), ctx('/no-such-page'));
+  assert('missing twin falls back to origin', r === undefined);
+
+  r = await handler(req('/docs/quickstart.md'), ctx('/docs/quickstart.md'));
+  assert('direct twin typed as markdown', r && r.headers.get('content-type') === 'text/markdown; charset=utf-8');
+  assert('direct twin canonical', r && r.headers.get('link') === '<https://cipi.sh/docs/quickstart>; rel="canonical"');
+
+  r = await handler(req('/en/docs/quickstart', 'text/markdown'), ctx('/en/docs/quickstart'));
+  assert('redirects still win', r && r.status === 301);
+  globalThis.fetch = realFetch;
+}
 
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

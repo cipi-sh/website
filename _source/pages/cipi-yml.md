@@ -1,6 +1,6 @@
 ---
 title: "cipi.yml: your server settings, in your repository"
-seo_title: "cipi.yml — Laravel server configuration as code, reviewed in pull requests | Cipi"
+seo_title: "cipi.yml: Laravel server configuration as code | Cipi"
 description: "cipi.yml puts an app's PHP version, workers, scheduler, domains, databases, health checks, backups and deploy steps in your Git repository. Every change is planned, reviewed and applied all-or-nothing."
 lead: "One file next to your code describes how the server runs the app. Change it in a pull request; Cipi shows the plan and applies it, all or nothing."
 eyebrow: Configuration as code

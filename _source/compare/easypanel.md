@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Easypanel"
+seo_title: "Easypanel alternative for Laravel: Cipi vs Easypanel"
 description: "Cipi vs Easypanel: a Docker dashboard compared with a native Laravel platform, with pros, cons and how to move apps from Easypanel to Cipi."
 lead: "Easypanel deploys containers from a dashboard. Cipi runs Laravel natively and is driven from the CLI, a panel or Git."
 name: Easypanel
