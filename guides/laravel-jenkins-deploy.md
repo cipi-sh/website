@@ -2,7 +2,7 @@
 
 > A Jenkinsfile that runs your Laravel tests, deploys with Cipi over SSH or the API, checks the release and rolls back only when it should, plus approvals and a one-click rollback job.
 
-URL: https://cipi.sh/guides/laravel-jenkins-deploy · Last updated: 2026-11-24 · By Andrea Pollastri · 5 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-jenkins-deploy · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Laravel
 
 Your company already runs Jenkins, and you want Laravel releases to follow the same path as everything else: tests in Jenkins, then a zero-downtime deploy on your own server. With Cipi on the server, the Jenkins side is one short stage: Cipi does the deploy, Jenkins gives the order and reads the result.
 
@@ -247,7 +247,7 @@ A rollback switches the code back in a second. Database migrations stay as they 
 | `sudo: a terminal is required` | Connected as a user other than `cipi` | Use `cipi@server` |
 | Deploy stage always skipped | Classic Pipeline job, not Multibranch | Use a Multibranch Pipeline, or remove `when { branch 'main' }` |
 | Two deploys per push | Cipi's webhook still active | Untick **Active** on the `/cipi/webhook` hook |
-| *A deploy of 'shop' is running* | Two builds at once, or a webhook deploy in flight | Keep `disableConcurrentBuilds()`; a lock left by an interrupted deploy is removed by the next deploy (Cipi 5.13.0+) |
+| *A deploy of 'shop' is running* | Two builds at once, or a webhook deploy in flight | Keep `disableConcurrentBuilds()`; a lock left by an interrupted deploy is removed by the next deploy |
 | `cipi-cli: command not found` | Not installed on that Jenkins agent | Install it (step 3) or pin the stage to an agent label that has it |
 | 401 or 403 from the API | Token wrong, expired, or IP not allowed | `sudo cipi api token list`; `sudo cipi api ip-whitelist show` |
 

@@ -2,7 +2,7 @@
 
 > Run Boogle, a free open-source exception tracker and uptime monitor, as a Cipi app, connect your Laravel apps to it, get e-mail alerts when something breaks or goes offline, and triage issues like a team, step by step from zero.
 
-URL: https://cipi.sh/guides/boogle-laravel-monitoring · Last updated: 2026-11-26 · By Andrea Pollastri · 5 min read · Category: Operations
+URL: https://cipi.sh/guides/boogle-laravel-monitoring · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Operations
 
 When a Laravel app throws an exception in production, you want to know **before** your users tell you. [Boogle](https://boogle.web.ap.it) is a free, self-hosted exception tracker and uptime monitor for Laravel. This guide installs it as a Cipi app on its own small server, connects your apps, and sets up alerts.
 
@@ -169,7 +169,7 @@ Keyboard shortcuts move through the list; bulk actions handle noisy days. Share 
 Use all three: they answer different questions. Cipi's alerts go to Telegram, Slack and more ([notifications](https://cipi.sh/guides/notifications-alerts)); Boogle's go by e-mail.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Boogle** connector lists your projects with the client's `.env`, turns uptime checks on and off, and lets you read, fix and close exceptions next to the apps that throw them. See [Connectors](https://cipi.sh/docs/gui-connectors#boogle).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Boogle** connector lists your projects with the client's `.env`, turns uptime checks on and off, and lets you read, fix and close exceptions next to the apps that throw them. See [Connectors](https://cipi.sh/docs/gui-connectors#boogle).
 
 ## Troubleshooting
 

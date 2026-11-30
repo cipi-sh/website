@@ -4,10 +4,11 @@ description: Encrypted, scheduled backups of every app and database to AWS S3 or
 category: ops
 order: 1
 published: 2026-03-02
-updated: 2026-11-24
+updated: 2026-11-30
 howto: yes
 keywords: laravel backup s3, vps backup s3 compatible, mariadb backup s3, encrypted backup laravel
 related:
+  - sftp-backups-hetzner-storage-box
   - migrate-server-cipi-sync
   - laravel-zero-downtime-migrations
   - server-monitoring-alerts
@@ -26,6 +27,8 @@ docs:
   - sync
 ---
 A backup you haven't restored is a hope. This guide sets up encrypted backups to S3-compatible storage, checks them automatically and walks through a restore.
+
+> [!tip] **Not only S3.** Backups always start on the server itself (`local`); S3 buckets and SFTP servers are destinations on a par, and a profile can send to several. For a Hetzner Storage Box, a NAS or another VPS over SFTP, follow [Back up to a Hetzner Storage Box over SFTP](/guides/sftp-backups-hetzner-storage-box): the profiles and restores below are the same.
 
 ## Key ideas, in plain words {#ideas}
 
@@ -74,7 +77,7 @@ $ sudo cipi backup status
 
 `sudo cipi backup status` flags apps and databases that **no enabled profile covers**, so a new app can't silently go unprotected.
 
-A very large uploads folder (hundreds of GB) is better copied with `rsync` than archived every night. Leave it out of a profile (Cipi 5.13.0+):
+A very large uploads folder (hundreds of GB) is better copied with `rsync` than archived every night. Leave it out of a profile:
 
 ```bash
 $ sudo cipi backup profile edit nightly --exclude-paths='storage/app/uploads,*.mp4'

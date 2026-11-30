@@ -2,7 +2,7 @@
 
 > Host a WooCommerce shop on an Ubuntu VPS from zero, explained for beginners: an isolated app, the database, HTTPS, PHP limits for a shop, real cron for Action Scheduler, caching, frequent backups, a staging copy and security.
 
-URL: https://cipi.sh/guides/woocommerce-vps · Last updated: 2026-11-29 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/woocommerce-vps · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
 
 WooCommerce turns WordPress into a shop. A shop is more demanding than a blog: orders arrive all day, payment webhooks must never be missed, and losing a day of data means losing orders. This guide sets up a WooCommerce shop on your own server with Cipi, from an empty VPS to a protected, backed-up store, explaining each step.
 
@@ -131,7 +131,7 @@ Install an SMTP plugin (WP Mail SMTP, FluentSMTP…) and enter your provider's S
 A shop changes every few minutes, so back up the database often and everything nightly, to another place:
 
 ```bash
-$ sudo cipi backup configure          # once: your S3-compatible bucket
+$ sudo cipi backup configure          # once: backups on this server, then add your bucket and name it s3
 $ sudo cipi backup profile add shop-db --scope=db --databases=shop --every=30m --keep=48 --dest=local
 $ sudo cipi backup profile add shop-nightly --scope=all --cron='0 3 * * *' --keep-days=30 --dest=s3 --encrypt
 $ sudo cipi backup verify

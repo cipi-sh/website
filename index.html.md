@@ -12,7 +12,7 @@ Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the 
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
-[See it in five steps](https://cipi.sh/#quickstart) [Read the docs](https://cipi.sh/docs/)
+[See it in five steps](https://cipi.sh/#quickstart) [Quickstart](https://cipi.sh/quickstart) [Read the docs](https://cipi.sh/docs/)
 
 - Laravel, Octane, WordPress, Symfony, any PHP, Node
 - Free, MIT licensed
@@ -98,6 +98,10 @@ Zero-downtime releases are built in for Laravel and Node apps. WordPress, Symfon
 Pick a step to watch it run. These are the real commands; the full walkthrough is in the [quickstart guide](https://cipi.sh/docs/quickstart).
 
 Click the terminal to skip to the end of a step.
+
+**New to servers, or after something else?** The Quickstart has guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.
+
+[Open the Quickstart](https://cipi.sh/quickstart)
 
 Configuration as code
 

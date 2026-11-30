@@ -4,7 +4,7 @@ description: Queues explained from zero, then everything for production on your 
 category: laravel
 order: 5
 published: 2026-04-15
-updated: 2026-11-24
+updated: 2026-11-30
 howto: yes
 keywords: laravel horizon production, laravel queue worker supervisor, laravel queue vps, laravel horizon nginx, queue:work timeout retry_after, laravel failed jobs production
 docs:
@@ -19,7 +19,7 @@ related:
   - notifications-alerts
 faq:
   - Workers or Horizon? | Plain workers are enough for a few queues. Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
-  - Do workers run old code after a deploy? | Only the job they already had in hand. Since Cipi 5.13.0 workers keep running during the deploy; after the release swap each one finishes its job and restarts on the new code. Keep migrations backward compatible for one release.
+  - Do workers run old code after a deploy? | Only the job they already had in hand. Workers keep running during the deploy; after the release swap each one finishes its job and restarts on the new code. Keep migrations backward compatible for one release.
   - My job takes 20 minutes and gets killed. | Laravel kills a job after 60 seconds unless the job says otherwise: set `public $timeout = 1500;` on it, give its worker a `--timeout` at least as long, and set `retry_after` in `config/queue.php` higher, or it may be picked up twice.
   - Where do failed jobs go? | The `failed_jobs` table. List them with `sudo cipi app artisan shop queue:failed`, retry with `queue:retry all`. Horizon shows them in the dashboard.
   - How many processes should I run? | Start with 1–2 per queue and watch the wait time. Each process uses about the memory of one request (often 50–150 MB). Horizon can scale between a min and max for you.
@@ -181,7 +181,7 @@ Restart workers | after the job in hand
 > Each worker (and Horizon) gets SIGTERM, finishes the job it is running and exits; Supervisor starts it again on the new code.
 ```
 
-A job that was running when the deploy started finishes on the old code, after the migrations have run: keep migrations backward compatible for one release (add a column, deploy, use it in the next release). Jobs dispatched by the old code must still work with the new code, so don't rename a job class or change its constructor in the same deploy that removes the old one. Before Cipi 5.13.0 workers were stopped before the swap, and a long job could make the deploy fail after 300 seconds ([#536](https://github.com/cipi-sh/cipi/issues/536)).
+A job that was running when the deploy started finishes on the old code, after the migrations have run: keep migrations backward compatible for one release (add a column, deploy, use it in the next release). Jobs dispatched by the old code must still work with the new code, so don't rename a job class or change its constructor in the same deploy that removes the old one.
 
 ## 7. Get alerted {#alerts}
 

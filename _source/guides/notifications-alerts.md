@@ -5,7 +5,7 @@ description: Set up Cipi notifications from scratch, explained for beginners: wh
 category: ops
 order: 3
 published: 2026-11-23
-updated: 2026-11-25
+updated: 2026-11-30
 howto: yes
 keywords: server alerts telegram, laravel deploy notifications slack, server monitoring alerts email, ntfy pushover server alerts, webhook signed alerts
 docs:
@@ -22,9 +22,9 @@ faq:
   - Can a broken webhook block a deploy? | No. Delivery is best-effort with a 5-second timeout and runs in the background. A dead endpoint never stalls a deploy, a backup or a cron job.
   - Are my tokens stored safely? | Secrets you omit from the command line are asked without echo, stored encrypted, and never printed back, not even by `sudo cipi notification`.
   - I muted a trigger. Is the event lost? | No. Every event is written to `/var/log/cipi/events.log` (kept a year) whatever you mute.
-  - Can different events go to different channels? | Yes, since Cipi 5.15.0: each channel takes everything or only the events you give it — `sudo cipi notification events oncall urgent` sends failures and security events alone to the phone, `events team deploy` only deploys to the team's chat. Triggers still decide which events notify at all.
+  - Can different events go to different channels? | Yes: each channel takes everything or only the events you give it — `sudo cipi notification events oncall urgent` sends failures and security events alone to the phone, `events team deploy` only deploys to the team's chat. Triggers still decide which events notify at all.
   - How do I get alerts for my own cron jobs? | Wrap them with `cipi-cron-notify`: when the command exits non-zero you get a `cron_fail` notification with its output.
-  - Can I see who logged in to the server? | Yes. SSH logins as root or a sudoer, `sudo` and `su` are security triggers with source IP and key fingerprint, delivered through PAM in the background to every channel that takes them (e-mail only before Cipi 5.15.0).
+  - Can I see who logged in to the server? | Yes. SSH logins as root or a sudoer, `sudo` and `su` are security triggers with source IP and key fingerprint, delivered through PAM in the background to every channel that takes them.
 ---
 A server that fails quietly is the worst kind. Cipi can tell you when something needs your attention (a failed deploy, a backup that didn't run, a full disk, an SSH login) on the channels you already use. This guide explains how notifications work and how to set them up so they help instead of becoming noise.
 
@@ -135,7 +135,7 @@ $ sudo cipi notification triggers disable deploy_success
 
 ## 7. Send each channel what it's for {#routing}
 
-Since Cipi 5.15.0 a channel takes everything (the default) or only some events: categories (`deploy`, `backup`, `security`, `monitor`…), single triggers, or `urgent` — failures and security events, the ones that need someone now.
+A channel takes everything (the default) or only some events: categories (`deploy`, `backup`, `security`, `monitor`…), single triggers, or `urgent` — failures and security events, the ones that need someone now.
 
 ```bash
 $ sudo cipi notification events oncall urgent           # the phone: only what needs action
@@ -178,7 +178,7 @@ Wrap a job in a root cron file with `cipi-cron-notify <label> <command…>`:
 0 4 * * * root /usr/local/bin/cipi-cron-notify daily-report sudo -u shop php /home/shop/current/artisan report:daily
 ```
 
-A non-zero exit sends `cron_fail` with the label and the output, through the same channels (every channel that takes it since Cipi 5.15.0; e-mail only before). Cipi wraps its own nightly jobs the same way.
+A non-zero exit sends `cron_fail` with the label and the output, through every channel that takes it. Cipi wraps its own nightly jobs the same way.
 
 ## A setup that works for small teams {#recipe}
 

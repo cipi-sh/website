@@ -2,7 +2,7 @@
 
 > From zero to a server with no open ports: what a Cloudflare Tunnel and Access are, the token and account you need, routing apps through the tunnel, a login wall for staging and the panel, SSH through Cloudflare, certificates that still renew, closing ports safely, and how to undo every step.
 
-URL: https://cipi.sh/guides/cloudflare-zero-trust-laravel · Last updated: 2026-11-26 · By Andrea Pollastri · 5 min read · Category: Security
+URL: https://cipi.sh/guides/cloudflare-zero-trust-laravel · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Security
 
 Normally a server waits for visitors on open ports (80, 443 for websites, 22 for SSH), and anyone on the internet can knock. With a **Cloudflare Tunnel**, your server dials out to Cloudflare instead, and visitors reach it **through** Cloudflare. Once every app goes through the tunnel you can close the ports completely: nothing left to attack directly. Cipi does it in small, reversible steps, and nothing closes until you ask.
 
@@ -132,9 +132,9 @@ $ sudo cipi zt status
 > [!WARNING]
 > Lock SSH last, only after `ssh ssh.example.com` works from your machine, and keep your provider's web console open in another tab. Cipi refuses to close 22 if the tunnel doesn't carry SSH yet.
 
-Since Cipi 5.16.0, `sudo cipi zt lockdown` does this section in one go: every app, the panel and the API onto the tunnel, then 80/443 closed and, when SSH already runs through the tunnel, port 22. It stops at the first step that fails.
+`sudo cipi zt lockdown` does this section in one go: every app, the panel and the API onto the tunnel, then 80/443 closed and, when SSH already runs through the tunnel, port 22. It stops at the first step that fails.
 
-## 7. Go further (Cipi 5.16.0)
+## 7. Go further
 
 | You want | Command |
 | --- | --- |
@@ -205,11 +205,11 @@ Yes. Deploys run on the server itself. Your CI can deploy through the tunnel (`c
 
 ### Can a CI job or a monitor get through Access?
 
-Yes, since Cipi 5.16.0: `sudo cipi zt service-token create ci --for=shop` prints a pair of headers (`CF-Access-Client-Id`, `CF-Access-Client-Secret`) that Access lets through. The web panel uses one to reach a server's API behind Access.
+Yes: `sudo cipi zt service-token create ci --for=shop` prints a pair of headers (`CF-Access-Client-Id`, `CF-Access-Client-Secret`) that Access lets through. The web panel uses one to reach a server's API behind Access.
 
 ### Can I still open the database from my laptop?
 
-Yes, since Cipi 5.16.0: `sudo cipi zt tcp add mysql --hostname=db.example.com` puts it behind Access, and `cloudflared access tcp` gives you a local port for TablePlus or DBeaver. Port 3306 stays closed.
+Yes: `sudo cipi zt tcp add mysql --hostname=db.example.com` puts it behind Access, and `cloudflared access tcp` gives you a local port for TablePlus or DBeaver. Port 3306 stays closed.
 
 ### Is it free?
 

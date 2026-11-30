@@ -2,9 +2,9 @@
 
 > Keep huge uploads, videos, caches and logs out of Cipi's backup archives with --exclude-paths or exclude_paths in cipi.yml, preview what is left out with a dry run, and keep the excluded folders safe another way.
 
-URL: https://cipi.sh/guides/exclude-files-from-backups · Last updated: 2026-11-24 · By Andrea Pollastri · 6 min read · Category: Operations
+URL: https://cipi.sh/guides/exclude-files-from-backups · Last updated: 2026-11-30 · By Andrea Pollastri · 6 min read · Category: Operations
 
-A nightly backup should take minutes, not hours. When one app keeps hundreds of gigabytes of uploads or videos, archiving them every night makes runs slow, buckets expensive and restores painful. Since Cipi 5.13 a backup profile can **leave paths out** of the app archives, from the CLI, from `cipi.yml`, from your laptop or from the panel.
+A nightly backup should take minutes, not hours. When one app keeps hundreds of gigabytes of uploads or videos, archiving them every night makes runs slow, buckets expensive and restores painful. A backup profile can **leave paths out** of the app archives, from the CLI, from `cipi.yml`, from your laptop or from the panel.
 
 Leave big folders out of backups:
 
@@ -225,7 +225,7 @@ $ cipi-cli backup status
 | --- | --- |
 | [cipi-cli](https://cipi.sh/docs/cli-client#backup) | `backup profile add|edit --exclude-paths` |
 | [REST API](https://cipi.sh/docs/api) | Backup profile fields, ability `backups-manage` |
-| [Web panel](https://cipi.sh/docs/gui) | Server → Backups → profile form (cipi/gui 4.5+) |
+| [Web panel](https://cipi.sh/docs/gui) | Server → Backups → profile form |
 
 Destinations are not part of a profile: they are set up with `sudo cipi backup configure` and `sudo cipi backup destination add`, or from the [panel](https://cipi.sh/docs/backups#panel).
 
@@ -292,9 +292,9 @@ Then bring the excluded folders back from where you keep them (`rsync` from the 
 
 ## Questions
 
-### Which Cipi version do I need?
+### Does it work from the web panel?
 
-5.13.0 or later on the server (`sudo cipi self-update`). The web panel needs cipi/api 1.43 and cipi/gui 4.5 to show the field.
+Yes: the profile form of a server's Backups tab has the field. Keep the panel and each server's API current (`sudo cipi gui update`, `sudo cipi api update`) so the forms match what the server offers.
 
 ### Can I exclude a database or a table too?
 

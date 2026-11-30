@@ -2,7 +2,7 @@
 
 > Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
 
-URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-11-26 · By Andrea Pollastri · 3 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Cloud providers
 
 EC2 gives you a full virtual machine, which is exactly what Cipi needs. This walkthrough uses the AWS console; the same settings work from Terraform or the CLI.
 
@@ -85,7 +85,7 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 > Outbound port 25 is restricted on EC2 by default. Use SES or another provider on port 587 for app mail and for Cipi's [notifications](https://cipi.sh/docs/notifications).
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
 
 ## Troubleshooting
 

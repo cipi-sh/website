@@ -5,7 +5,7 @@ description: Put a Laravel app on Cipi behind Cloudflare without redirect loops 
 category: ops
 order: 8
 published: 2026-11-23
-updated: 2026-11-26
+updated: 2026-11-30
 howto: yes
 keywords: cloudflare laravel setup, cloudflare full strict laravel, too many redirects cloudflare laravel, cloudflare wildcard certificate laravel, cloudflare proxy real ip laravel, cloudflare dns-01 lets encrypt
 docs:
@@ -137,7 +137,7 @@ Every Cloudflare setting for wildcards, with checks and errors: [Wildcard domain
 
 Behind the orange cloud, every request comes from a Cloudflare IP. Two layers must know that:
 
-1. **Nginx** must take the visitor's IP from Cloudflare's header. `sudo cipi nginx real-ip cloudflare` configures exactly that (Cloudflare's ranges, refreshed every night, believed only from those ranges) and teaches Fail2ban and CrowdSec the same ranges; with the [web panel](/docs/nginx#real-ip-panel) it is one button in the server's Firewall tab (Cipi 5.15.0+). A [Zero Trust](/guides/cloudflare-zero-trust-laravel) tunnel sets the same thing.
+1. **Nginx** must take the visitor's IP from Cloudflare's header. `sudo cipi nginx real-ip cloudflare` configures exactly that (Cloudflare's ranges, refreshed every night, believed only from those ranges) and teaches Fail2ban and CrowdSec the same ranges; with the [web panel](/docs/nginx#real-ip-panel) it is one button in the server's Firewall tab. A [Zero Trust](/guides/cloudflare-zero-trust-laravel) tunnel sets the same thing.
 2. **Laravel**: on PHP-FPM, Nginx already hands it the visitor as `REMOTE_ADDR`, so `$request->ip()` and rate limiting work with no change. Octane and Node apps get it in `X-Forwarded-For`, and HTTPS detection reads `X-Forwarded-Proto`: there Laravel must trust the proxy. In `bootstrap/app.php`:
 
 ```php
@@ -171,7 +171,7 @@ After a deploy, Vite's hashed file names make purging unnecessary.
 
 Git webhooks hit `/cipi/webhook` on your domain: don't challenge that path.
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) (cipi/gui 4.8.0+), the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](/docs/gui-connectors#cloudflare).
+> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](/docs/gui-connectors#cloudflare).
 
 ## Troubleshooting {#troubleshooting}
 

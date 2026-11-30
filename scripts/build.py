@@ -165,6 +165,23 @@ def process_headings(body: str) -> tuple[str, list[tuple[int, str, str]]]:
     return body, toc
 
 
+def search_entries(url: str, title: str, group: str, desc: str, body: str, section_chars: int = 1600) -> list[dict]:
+    """Search-index entries for one page: the page itself, then each h2/h3 section (headings need ids)."""
+    plain = re.sub(r'<div class="code-block-header">.*?</div>', " ", body, flags=re.S)
+    plain = re.sub(r'<div class="term-bar">.*?</div>', " ", plain, flags=re.S)
+    plain = re.sub(r'<a class="anchor"[^>]*>#</a>', "", plain)
+    out = [{"u": url, "t": title, "g": group, "h": title, "d": desc, "x": strip_tags(plain)[:600]}]
+    parts = re.split(r'(<h([23])[^>]*\sid="[^"]+"[^>]*>.*?</h\2>)', plain, flags=re.S)
+    parts = [x for i, x in enumerate(parts) if i % 3 != 2]  # drop the level capture
+    for i in range(1, len(parts), 2):
+        hid = re.search(r'\sid="([^"]+)"', parts[i]).group(1)
+        head = strip_tags(re.sub(r'<a class="anchor".*?</a>', "", parts[i]))
+        text = strip_tags(parts[i + 1])[:section_chars]
+        if head:
+            out.append({"u": url, "a": hid, "t": title, "g": group, "h": head, "x": text})
+    return out
+
+
 def sidebar(current: str) -> str:
     out = ['<aside class="docs-side" id="docsSide" aria-label="Documentation">',
            '<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>',
@@ -392,20 +409,8 @@ def build_docs() -> list[dict]:
         write(os.path.join(ROOT, "docs", f"{p['slug']}.html"), out)
         written.append(p["slug"])
 
-        # search entries: the page, then each h2 section
-        g_title = g["title"]
-        plain = re.sub(r'<div class="code-block-header">.*?</div>', " ", body, flags=re.S)
-        plain = re.sub(r'<div class="term-bar">.*?</div>', " ", plain, flags=re.S)
-        plain = re.sub(r'<a class="anchor"[^>]*>#</a>', "", plain)
-        search.append({"u": f"/docs/{p['slug']}", "t": p["title"], "g": g_title, "h": p["title"], "d": p["desc"],
-                       "x": strip_tags(plain)[:600]})
-        parts = re.split(r'(<h([23])[^>]*\sid="[^"]+"[^>]*>.*?</h\2>)', plain, flags=re.S)
-        parts = [x for i, x in enumerate(parts) if i % 3 != 2]  # drop the level capture
-        for i in range(1, len(parts), 2):
-            hid = re.search(r'\sid="([^"]+)"', parts[i]).group(1)
-            head = strip_tags(re.sub(r'<a class="anchor".*?</a>', "", parts[i]))
-            text = strip_tags(parts[i + 1])[:1600]
-            search.append({"u": f"/docs/{p['slug']}", "a": hid, "t": p["title"], "g": g_title, "h": head, "x": text})
+        # search entries: the page, then each h2/h3 section
+        search.extend(search_entries(f"/docs/{p['slug']}", p["title"], g["title"], p["desc"], body))
 
     # Group landings (some keep old URLs: apps, deploy, infrastructure, …)
     for g in GROUPS:
@@ -603,6 +608,249 @@ def build_landings() -> None:
         print(f"landing: {key}.html")
 
 
+# --------------------------------------------------------------------------- quickstart
+
+QS_ICONS = {
+    "server": '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    "cipi": '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14.5 5l3 2.5-3 2.5"/>',
+    "box": '<path d="M12 2.8l8.5 4.6v9.2L12 21.2l-8.5-4.6V7.4z"/><path d="M3.5 7.4L12 12l8.5-4.6M12 12v9.2"/>',
+    "deploy": '<path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/>',
+    "terminal": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12.5 15H17"/>',
+    "laravel": '<path d="M4 7l8-4 8 4-8 4z"/><path d="M4 12l8 4 8-4M4 17l8 4 8-4"/>',
+    "wordpress": '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h6"/>',
+    "code": '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/>',
+    "node": '<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M9.5 9.5v5M9.5 9.5l5 5v-5"/>',
+    "file": '<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13l2 2-2 2M13 17h3"/>',
+    "backup": '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/>',
+    "bell": '<path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 004 0"/>',
+    "pulse": '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>',
+    "panel": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>',
+    "cloud": '<path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/>',
+    "globe": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/>',
+    "lock": '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3M12 14.5v2.5"/>',
+    "move": '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+    "spark": '<path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "search": '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+    "book": '<path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M4 20a2 2 0 002 1h13v-3"/>',
+    "map": '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+}
+QS_WHERE = {"laptop": "On your laptop", "server": "On the server", "browser": "In the browser", "panel": "In the web panel",
+            "repo": "In your repository"}
+
+
+def qs_icon(name: str, cls: str = "") -> str:
+    return (f'<svg class="{cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{QS_ICONS.get(name, QS_ICONS["box"])}</svg>')
+
+
+def qs_inline(text: str) -> str:
+    """Escape, then mark up `sudo cipi …`, paths and flags the way the copy writes them."""
+    t = esc(text)
+    t = re.sub(r"(sudo cipi …|sudo cipi [a-z][a-z0-9 -]*[a-z0-9]|cipi\.yml|cipi-staging\.yml|~/htdocs/\.env\.local|~/htdocs|htdocs|\.env(?:\.local)?|wp-config\.php|wp-admin|/up|public/|--db|--env=staging|cipi:mcp|DISABLE_WP_CRON|Route::domain\('\{tenant\}\.myapp\.com'\))",
+               r"<code>\1</code>", t)
+    return t
+
+
+def qs_code(step: dict) -> str:
+    cmd = step.get("cmd")
+    if not cmd:
+        return ""
+    lang = step.get("lang") or "bash"
+    lines = cmd.split("\n")
+    if lang == "bash":
+        shown = []
+        for ln in lines:
+            if ln.startswith("#"):
+                shown.append(f'<span class="c">{esc(ln)}</span>')
+            elif ln.startswith("  "):
+                shown.append(esc(ln))
+            else:
+                shown.append('<span class="p">$ </span>' + esc(ln))
+        body = "\n".join(shown)
+    else:
+        body = esc(cmd)
+    label = {"bash": "terminal", "yaml": "yaml", "crontab": "crontab"}.get(lang, lang)
+    return (f'<div class="qp-code"><div class="qp-code-bar"><span>{label}</span>'
+            f'<button class="copy-btn" type="button" data-copy="{esc(cmd)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>'
+            f'<pre><code>{body}</code></pre></div>')
+
+
+def qs_minutes(t: str) -> str:
+    m = re.match(r"(\d+)\s*(min|hour)", t)
+    if not m:
+        return "PT15M"
+    return f"PT{m.group(1)}H" if m.group(2) == "hour" else f"PT{m.group(1)}M"
+
+
+def build_quickstart() -> None:
+    src = os.path.join(SRC, "quickstart", "paths.json")
+    if not os.path.exists(src):
+        return
+    q = json.loads(read(src))
+    path, url = "/quickstart", SITE + "/quickstart"
+    modified = seo.modified(src)
+    og = og_url("quickstart")
+    tags = {f["id"]: f["label"] for f in q["filters"]}
+    paths = q["paths"]
+    n_paths = len(paths)
+
+    # hero picker
+    chips = "".join(f'<button type="button" data-filter="{f["id"]}" aria-pressed="{"true" if f["id"] == "all" else "false"}">{esc(f["label"])}'
+                    f'<span>{n_paths if f["id"] == "all" else sum(1 for p in paths if p["tag"] == f["id"])}</span></button>'
+                    for f in q["filters"])
+    cards = "".join(
+        f'<li data-tag="{p["tag"]}"><a class="qp-card" href="#{p["id"]}"><span class="qp-card-ic">{qs_icon(p["icon"])}</span>'
+        f'<b>{esc(p["title"])}</b><span class="qp-card-sum">{esc(p["summary"])}</span>'
+        f'<span class="qp-card-meta"><span>{esc(p["time"])}</span><span>{esc(p["level"])}</span><span>{len(p["steps"])} steps</span></span></a></li>'
+        for p in paths)
+
+    # for dummies
+    d = q["dummies"]
+    dum = "".join(f'<li><span class="qd-n">{i + 1}</span>{qs_icon(it["icon"], "qd-ic")}<b>{esc(it["title"])}</b><p>{qs_inline(it["text"])}</p></li>'
+                  for i, it in enumerate(d["items"]))
+    flow = '<span class="qd-arrow" aria-hidden="true">' + qs_icon("arrow") + '</span>'
+    flow_html = flow.join(f'<div class="qd-node"><b>{esc(n["label"])}</b><span>{esc(n["sub"])}</span></div>' for n in d["flow"])
+    by_id = {p["id"]: p for p in paths}
+    journey = "".join(f'<li><a href="#{j["path"]}"><span class="qj-n">{i + 1}</span><b>{esc(j["label"])}</b>'
+                      f'<span>{esc(by_id[j["path"]]["time"])}</span></a></li>' for i, j in enumerate(d["journey"]))
+
+    # paths
+    arts = []
+    for p in paths:
+        steps = []
+        for i, st in enumerate(p["steps"]):
+            sid = f'{p["id"]}-{i + 1}'
+            where = st.get("where", "server")
+            steps.append(
+                f'<li class="qp-step" id="{sid}"><span class="qp-step-n" aria-hidden="true">{i + 1}</span><div class="qp-step-body">'
+                f'<div class="qp-step-h"><h3>{esc(st["title"])}</h3><span class="qp-where qp-where--{where}">{esc(QS_WHERE.get(where, where))}</span></div>'
+                f'<p>{qs_inline(st["text"])}</p>{qs_code(st)}'
+                f'<label class="qp-done"><input type="checkbox" data-step="{sid}"><span>Done</span></label></div></li>')
+        need = "".join(f"<li>{qs_inline(x)}</li>" for x in p["need"])
+        docs = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in p["docs"])
+        guides = "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in p["guides"])
+        arts.append(
+            f'<article class="qp-path" id="{p["id"]}" data-tag="{p["tag"]}" data-path="{p["id"]}" aria-labelledby="{p["id"]}-h">'
+            f'<header class="qp-path-h"><span class="qp-path-ic">{qs_icon(p["icon"])}</span><div>'
+            f'<span class="qp-path-k">{esc(tags.get(p["tag"], ""))}</span><h2 id="{p["id"]}-h">{esc(p["title"])}</h2>'
+            f'<p>{esc(p["summary"])}</p><div class="qp-path-meta"><span>{qs_icon("pulse")}{esc(p["time"])}</span>'
+            f'<span>{qs_icon("map")}{esc(p["level"])}</span><span class="qp-progress" data-progress="{p["id"]}" aria-live="polite">0 of {len(p["steps"])} done</span></div></div></header>'
+            f'<div class="qp-path-grid"><ol class="qp-steps">{"".join(steps)}</ol>'
+            f'<aside class="qp-aside"><section><h3>You need</h3><ul class="qp-need">{need}</ul></section>'
+            f'<section class="qp-result"><h3>{qs_icon("check")}What you\'ll have</h3><p>{qs_inline(p["done"])}</p></section>'
+            f'<section><h3>{qs_icon("book")}Docs</h3><ul class="qp-links">{docs}</ul></section>'
+            f'<section><h3>{qs_icon("map")}Guides</h3><ul class="qp-links">{guides}</ul></section>'
+            f'<a class="qp-top" href="#paths">All paths</a></aside></div></article>')
+
+    howtos = [{
+        "@type": "HowTo", "@id": f'{url}#{p["id"]}', "name": p["title"], "description": p["summary"],
+        "totalTime": qs_minutes(p["time"]), "url": f'{url}#{p["id"]}',
+        "supply": [{"@type": "HowToSupply", "name": x} for x in p["need"]],
+        "step": [{"@type": "HowToStep", "position": i + 1, "name": st["title"], "text": st["text"] + (f' Command: {st["cmd"]}' if st.get("cmd") else ""),
+                  "url": f'{url}#{p["id"]}-{i + 1}'} for i, st in enumerate(p["steps"])],
+    } for p in paths]
+    ld = seo.jsonld([
+        {"@type": "WebPage", "@id": f"{url}#webpage", "url": url, "name": q["seo_title"], "description": q["description"],
+         "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": seo.SOFTWARE_ID},
+         "breadcrumb": {"@id": f"{url}#breadcrumb"}, "datePublished": seo.published(src), "dateModified": modified,
+         "primaryImageOfPage": {"@type": "ImageObject", "url": og, "width": 1200, "height": 630},
+         "mainEntity": {"@id": f"{url}#paths"}},
+        {"@type": "ItemList", "@id": f"{url}#paths", "name": "Cipi quickstart paths", "numberOfItems": n_paths,
+         "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": h} for i, h in enumerate(howtos)]},
+        seo.breadcrumb(url, [("Home", "/"), ("Quickstart", path)]),
+    ])
+    page = f"""<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{esc(q["seo_title"])}</title>
+    <meta name="description" content="{esc(seo.meta_desc(q["description"]))}">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="{url}">
+{seo.md_link(path)}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="{url}">
+    <meta property="og:title" content="{esc(q["seo_title"])}">
+    <meta property="og:description" content="{esc(q["description"])}">
+    <meta property="og:image" content="{og}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Cipi Quickstart: guided paths from a fresh VPS to production">
+    <meta property="og:updated_time" content="{modified}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{esc(q["seo_title"])}">
+    <meta name="twitter:description" content="{esc(q["description"])}">
+    <meta name="twitter:image" content="{og}">
+{PARTIALS["head"].rstrip()}
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/landing.css">
+    <link rel="stylesheet" href="/assets/css/quickstart.css">
+{ld}
+</head>
+<body class="home landing quickstart">
+<!-- site:nav -->
+{chrome("nav")}<!-- /site:nav -->
+<main id="main">
+<section class="lp-hero lp-hero--stack qs-hero" aria-labelledby="qs-title">
+    <div class="page-w lp-crumbs"><ol class="crumbs"><li><a href="/">Home</a></li><li aria-current="page">Quickstart</li></ol></div>
+    <div class="page-w">
+        <span class="lp-kicker">{qs_icon("map")}Quickstart · {n_paths} guided paths</span>
+        <h1 id="qs-title">Pick a path.<br><span>Follow the steps.</span></h1>
+        <p class="lp-lead">{esc(q["lead"])}</p>
+        <div class="lp-ctas">
+            <a class="btn btn-lime" href="#dummies">{qs_icon("spark")}New here? Start with Cipi for dummies</a>
+            <button class="btn btn-ghost" type="button" data-search-open="all">{qs_icon("search")}Search docs &amp; guides</button>
+        </div>
+    </div>
+</section>
+<section class="qs-pick" id="paths" aria-labelledby="pick-title">
+    <div class="page-w">
+        <div class="qs-pick-h"><h2 id="pick-title">What do you want to do?</h2>
+        <div class="qs-chips" role="group" aria-label="Filter the paths">{chips}</div></div>
+        <ul class="qp-cards">{cards}</ul>
+    </div>
+</section>
+<section class="qd" id="dummies" aria-labelledby="dummies-title">
+    <div class="page-w">
+        <div class="qd-h"><span class="lp-kicker">{qs_icon("spark")}Five minutes, no jargon</span><h2 id="dummies-title">{esc(d["title"])}</h2><p>{esc(d["intro"])}</p></div>
+        <ol class="qd-list">{dum}</ol>
+        <div class="qd-flow" role="img" aria-label="How it fits: your laptop connects over SSH to your VPS running Cipi, which hosts your isolated apps for your visitors over HTTPS">{flow_html}</div>
+        <div class="qj"><h3>Your first hour with Cipi</h3><ol class="qj-list">{journey}</ol></div>
+    </div>
+</section>
+<div class="qp-list">
+<div class="page-w">
+{chr(10).join(arts)}
+</div>
+</div>
+<section class="lp-sec qs-end">
+    <div class="page-w qs-end-in">
+        <div><h2>Stuck on a step?</h2><p>Search the docs and the guides, or ask on Telegram. Every command has a page that explains each option.</p></div>
+        <div class="lp-ctas"><button class="btn btn-primary" type="button" data-search-open="all">{qs_icon("search")}Search docs &amp; guides</button>
+        <a class="btn btn-ghost" href="/docs/">Read the docs</a><a class="btn btn-ghost" href="https://t.me/cipicloud" target="_blank" rel="noopener">Telegram channel</a></div>
+    </div>
+</section>
+</main>
+<!-- site:footer -->
+{chrome("footer")}<!-- /site:footer -->
+{PARTIALS["search"].rstrip()}
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/quickstart.js" defer></script>
+{PARTIALS["analytics"].replace("{{PATH}}", path).rstrip()}
+</body>
+</html>
+"""
+    write(os.path.join(ROOT, "quickstart.html"), page)
+    print("quickstart: quickstart.html")
+
+
 def build_404() -> None:
     tpl = read(SRC, "pages", "404.html")
     out = (tpl.replace("{{HEAD}}", PARTIALS["head"].rstrip())
@@ -636,6 +884,7 @@ if __name__ == "__main__":
         build_home()
         build_404()
         build_landings()
+        build_quickstart()
     if "docs" in what:
         build_docs()
     if "chrome" in what:

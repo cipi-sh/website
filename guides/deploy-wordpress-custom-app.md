@@ -2,7 +2,7 @@
 
 > Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
 
-URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-11-29 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-11-30 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
 
 WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
 
@@ -82,6 +82,9 @@ What the page cache is next to OPcache, what it never caches and how to check a 
 ## 7. Purge only what changed: the Cipi Cache plugin
 
 The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress: a post you update takes its own page, its categories and tags, its author, the home page, the feeds and the sitemaps along — and nothing else. The rest of the site stays cached.
+
+> [!NOTE]
+> `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@203.0.113.10

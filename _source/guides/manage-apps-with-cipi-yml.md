@@ -4,7 +4,7 @@ description: Keep PHP, workers, scheduler, domains, databases, health checks, ba
 category: cipi-yml
 order: 1
 published: 2026-06-02
-updated: 2026-11-23
+updated: 2026-11-30
 howto: yes
 keywords: cipi.yml, infrastructure as code laravel, laravel server config in git, laravel forge alternative config
 related:
@@ -113,7 +113,7 @@ backup:
 | `workers`, `schedule` | `sudo cipi worker`, `sudo cipi app reverb`, the scheduler cron |
 | `search` | `sudo cipi search enable` |
 | `health` | `sudo cipi health set` |
-| `deploy` | `cipi deploy-config` |
+| `deploy` | `sudo cipi app deploy-config` |
 | `backup.profiles` | `sudo cipi backup profile` |
 
 The full list, with routes, proxies, crons and Node apps, is in the [cipi.yml reference](/docs/yml).

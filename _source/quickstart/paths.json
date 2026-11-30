@@ -1,0 +1,329 @@
+{
+  "title": "Quickstart",
+  "seo_title": "Cipi Quickstart: guided paths from a fresh VPS to production",
+  "description": "Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress or Symfony, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.",
+  "lead": "Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.",
+  "dummies": {
+    "title": "Cipi for dummies",
+    "intro": "Never run a server? Five ideas and you're in.",
+    "items": [
+      {"icon": "server", "title": "A VPS is a computer you rent", "text": "A server in a data center, always on, with its own address on the internet. A few euros a month at Hetzner, DigitalOcean, AWS or any provider."},
+      {"icon": "cipi", "title": "Cipi turns it into a host", "text": "One command installs everything a website needs (web server, PHP, database, cache, firewall) and keeps it patched every night."},
+      {"icon": "box", "title": "Each app lives in its own box", "text": "A Laravel app, a WordPress blog, a Symfony API: each gets its own user, database and HTTPS certificate. One can't touch the other."},
+      {"icon": "deploy", "title": "Deploy means: publish your code", "text": "Push to Git and Cipi builds the new version next to the live one, then switches in one step. Something wrong? Roll back."},
+      {"icon": "terminal", "title": "You're in charge", "text": "Type sudo cipi … over SSH, or add the optional web panel. It's free, open source, and nothing leaves your server."}
+    ],
+    "flow": [
+      {"label": "Your laptop", "sub": "ssh cipi@server"},
+      {"label": "Your VPS", "sub": "Cipi: Nginx, PHP, database"},
+      {"label": "Your apps", "sub": "shop · blog · api, isolated"},
+      {"label": "Your visitors", "sub": "HTTPS, fast, always on"}
+    ],
+    "journey": [
+      {"path": "vps", "label": "Set up a VPS"},
+      {"path": "laravel", "label": "Deploy your app"},
+      {"path": "backups", "label": "Turn on backups"},
+      {"path": "notifications", "label": "Get alerts"}
+    ]
+  },
+  "filters": [
+    {"id": "all", "label": "All paths"},
+    {"id": "start", "label": "Start here"},
+    {"id": "apps", "label": "Deploy apps"},
+    {"id": "ops", "label": "Run & monitor"},
+    {"id": "network", "label": "Domains & security"}
+  ],
+  "paths": [
+    {
+      "id": "vps",
+      "tag": "start",
+      "icon": "server",
+      "title": "Set up a VPS from zero",
+      "summary": "From a provider account to a hardened server you can log in to, in about twenty minutes.",
+      "time": "20 min",
+      "level": "Beginner",
+      "need": ["An account at a VPS provider (Hetzner, DigitalOcean, AWS, Vultr, OVHcloud…)", "A terminal on your laptop (macOS, Linux, or Windows with PowerShell or WSL)", "A domain name, if you want your site on it (you can add it later)"],
+      "steps": [
+        {"title": "Create your SSH key", "where": "laptop", "text": "Your key is how you'll log in: no passwords. Press Enter for the default file and choose a passphrase. Then print the public half: that's the one you give the server.", "cmd": "ssh-keygen -t ed25519 -C \"you@example.com\"\ncat ~/.ssh/id_ed25519.pub"},
+        {"title": "Create the server", "where": "browser", "text": "At your provider, create a server with Ubuntu 24.04 or 26.04 LTS. 1–2 GB of RAM is enough for a small app, 4 GB for several. Paste your public key when asked, and pick a region close to your visitors. Write down the IP address."},
+        {"title": "Point your domain at it", "where": "browser", "text": "At your domain's DNS provider, add an A record from your domain (and www) to the server's IP. It can take a few minutes to spread."},
+        {"title": "Install Cipi", "where": "server", "text": "Log in as root and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.", "cmd": "ssh root@203.0.113.10\nwget -O - https://cipi.sh/setup.sh | bash"},
+        {"title": "Log in as cipi", "where": "laptop", "text": "Root login is now off. From now on you connect as cipi, with your key, and type every command after sudo.", "cmd": "ssh cipi@203.0.113.10\nsudo cipi status"}
+      ],
+      "done": "A hardened server: Nginx, PHP, MariaDB, Valkey and Supervisor installed, a firewall with only SSH, HTTP and HTTPS open, Fail2ban, root login off, and PHP and Nginx patched every night.",
+      "docs": [["Install Cipi", "/docs/installation"], ["How Cipi works", "/docs/how-cipi-works"], ["SSH keys", "/docs/ssh-keys"]],
+      "guides": [["VPS, SSH and DNS basics", "/guides/vps-ssh-dns-basics"], ["Cipi on Hetzner", "/guides/cipi-hetzner"], ["Cipi on DigitalOcean", "/guides/cipi-digitalocean"], ["Cipi on AWS EC2", "/guides/cipi-aws-ec2"]]
+    },
+    {
+      "id": "laravel",
+      "tag": "apps",
+      "icon": "laravel",
+      "title": "Deploy a Laravel app with Git and SSH",
+      "summary": "Your repository on HTTPS with a queue worker, the scheduler, zero-downtime deploys on every push and instant rollback.",
+      "time": "15 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi (path 1)", "A Laravel app in a Git repository (GitHub, GitLab, Bitbucket, Azure DevOps or your own)", "A domain pointing at the server"],
+      "steps": [
+        {"title": "Let Cipi talk to your Git provider", "where": "server", "text": "Optional, but it saves clicks: with a token, Cipi adds the read-only deploy key and the push webhook to the repository for you.", "cmd": "sudo cipi git github-token ghp_xxx"},
+        {"title": "Create the app", "where": "server", "text": "The wizard asks for the type (Laravel), PHP-FPM or Octane, the database, the name, the domain and the repository. It builds an isolated app: Linux user, database, PHP pool, Nginx, worker, scheduler and deploy key.", "cmd": "sudo cipi app create\n# or in one line\nsudo cipi app create --user=myapp --domain=myapp.com \\\n  --repository=git@github.com:you/myapp.git --branch=main --php=8.6"},
+        {"title": "No token? Add the deploy key", "where": "browser", "text": "Copy the key from the summary (or print it again) and add it to the repository as a read-only deploy key.", "cmd": "sudo cipi deploy myapp --key"},
+        {"title": "Add the Cipi Agent to your project", "where": "laptop", "text": "The agent adds a signed deploy webhook and a health endpoint to your app. Commit and push.", "cmd": "composer require cipi/agent\ngit commit -am \"Add Cipi Agent\" && git push"},
+        {"title": "Deploy, then turn on HTTPS", "where": "server", "text": "The first deploy builds a release next to nothing and goes live. Then a free Let's Encrypt certificate, renewed automatically.", "cmd": "sudo cipi deploy myapp\nsudo cipi ssl install myapp"},
+        {"title": "Push to deploy from now on", "where": "laptop", "text": "Every push to your branch is live about a minute later. If the webhook wasn't created for you, print its URL and secret and add them to the repository.", "cmd": "git push\n# on the server, if needed\nsudo cipi deploy myapp --webhook"},
+        {"title": "Work on the app over SSH", "where": "server", "text": "Your admin key also opens the app's own shell. Run Artisan, read the logs, edit the .env, roll back in a second.", "cmd": "sudo cipi app artisan myapp migrate:status\nsudo cipi app logs myapp\nsudo cipi app env myapp\nsudo cipi deploy myapp --rollback"}
+      ],
+      "done": "Your Laravel app on HTTPS, with its own database, a queue worker and the scheduler, deploying with zero downtime on every push and keeping five releases for rollback.",
+      "docs": [["Create an app", "/docs/create-app"], ["Git providers & deploy keys", "/docs/git"], ["Auto-deploy on push", "/docs/auto-deploy"], ["Deploy & roll back", "/docs/deploying"], ["Environment variables", "/docs/environment"], ["Queues & Horizon", "/docs/workers"]],
+      "guides": [["Deploy Laravel on an Ubuntu VPS", "/guides/deploy-laravel-ubuntu-vps"], ["Push-to-deploy from GitHub, GitLab or Bitbucket", "/guides/cipi-agent-webhook-deploy"], ["CI/CD and Git workflow", "/guides/laravel-ci-cd-git-workflow"], ["Horizon and queues", "/guides/laravel-horizon-queues"]]
+    },
+    {
+      "id": "wordpress",
+      "tag": "apps",
+      "icon": "wordpress",
+      "title": "Deploy WordPress, with page cache",
+      "summary": "A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron.",
+      "time": "15 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi (path 1)", "A domain pointing at the server"],
+      "steps": [
+        {"title": "Create the app and its database", "where": "server", "text": "A custom app hosts any PHP site. --db makes its database, user and password with it: save the password from the summary, it's shown once.", "cmd": "sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog"},
+        {"title": "Upload WordPress", "where": "server", "text": "Log in as the app user and unpack WordPress into htdocs. Prefer SFTP? Connect with any SFTP client as the same user.", "cmd": "ssh blog@203.0.113.10\ncd ~/htdocs\ncurl -sO https://wordpress.org/latest.tar.gz && tar xzf latest.tar.gz --strip-components=1 && rm latest.tar.gz"},
+        {"title": "HTTPS, then the installer", "where": "browser", "text": "Issue the certificate, open the site and run WordPress's installer: database blog, user blog, the saved password, host 127.0.0.1.", "cmd": "sudo cipi ssl install blog"},
+        {"title": "Turn on the page cache", "where": "server", "text": "Nginx keeps the pages WordPress makes and answers the next visitors without running PHP. Logged-in users, wp-admin and carts are never cached.", "cmd": "sudo cipi cache blog on --ttl=1h\ncurl -sI https://blog.example.com/ | grep -i x-cache-status"},
+        {"title": "Purge only what changed", "where": "browser", "text": "Install the Cipi Cache plugin (Plugins → Add New → Upload Plugin, with cipi-cache.zip): an edited post drops its own pages from the cache at once, so pages can be kept for hours.", "cmd": "sudo cipi cache blog ttl 8h"},
+        {"title": "Add the object cache", "where": "server", "text": "For what the page cache can't keep (wp-admin, logged-in users), an object cache on a Valkey of its own. Then, in WordPress, install Redis Object Cache and press Enable Object Cache.", "cmd": "sudo cipi cache blog object on"},
+        {"title": "Real cron instead of WP-Cron", "where": "server", "text": "Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (crontab -e) run WordPress's cron every five minutes.", "cmd": "*/5 * * * * php ~/htdocs/wp-cron.php >/dev/null 2>&1", "lang": "crontab"}
+      ],
+      "done": "A fast WordPress on HTTPS, isolated from your other apps, with a page cache, an object cache, real cron, PHP patched every night and malware scans available.",
+      "docs": [["Custom PHP & static sites", "/docs/custom-apps"], ["Page cache", "/docs/page-cache"], ["Valkey and the object cache", "/docs/valkey"], ["SSL certificates", "/docs/ssl"]],
+      "guides": [["WordPress next to your Laravel apps", "/guides/deploy-wordpress-custom-app"], ["Make WordPress fast", "/guides/wordpress-cache"], ["Nginx page cache and purging", "/guides/nginx-page-cache-purge"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"]]
+    },
+    {
+      "id": "symfony",
+      "tag": "apps",
+      "icon": "code",
+      "title": "Deploy a Symfony app from its repository",
+      "summary": "A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check.",
+      "time": "20 min",
+      "level": "Intermediate",
+      "need": ["A server with Cipi (path 1)", "A Symfony app in a Git repository", "A domain pointing at the server"],
+      "steps": [
+        {"title": "Create the app from the repository", "where": "server", "text": "A custom app serving the public/ folder, with its database. Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path.", "cmd": "sudo cipi app create --custom --user=billing --domain=billing.example.com \\\n  --repository=git@github.com:acme/billing.git --branch=main \\\n  --docroot=public --php=8.4 --db=billing"},
+        {"title": "Configure the environment", "where": "server", "text": "As the app user, create ~/htdocs/.env.local (never committed) with APP_ENV=prod, an APP_SECRET and the DATABASE_URL with the saved password.", "cmd": "ssh billing@203.0.113.10\nnano ~/htdocs/.env.local"},
+        {"title": "Describe the build in cipi.yml", "where": "repo", "text": "Commit a cipi.yml at the root of the repository: Cipi runs these steps after every deploy.", "cmd": "version: 1\ndeploy:\n  post:\n    - composer install --no-dev --optimize-autoloader --no-interaction\n    - php bin/console doctrine:migrations:migrate --no-interaction\n    - php bin/console cache:clear\n  post_on_failure: abort", "lang": "yaml"},
+        {"title": "Deploy and turn on HTTPS", "where": "server", "text": "The deploy pulls the code into htdocs and runs the steps. Then the certificate, and a health check every five minutes.", "cmd": "sudo cipi deploy billing\nsudo cipi ssl install billing\nsudo cipi health set billing --url=https://billing.example.com/ --expect=200"},
+        {"title": "Want atomic releases and rollback?", "where": "repo", "text": "Custom apps deploy in place. For releases with a switch in one step and rollback, give the app a Deployer recipe or a CI pipeline: the guide below has both, ready to copy."}
+      ],
+      "done": "Your Symfony app on HTTPS from Git, with its database, Composer and migrations on every deploy, and a health check watching it.",
+      "docs": [["Custom PHP apps", "/docs/custom-apps"], ["cipi.yml", "/docs/yml"], ["Git providers & deploy keys", "/docs/git"], ["Health checks", "/docs/health-checks"]],
+      "guides": [["Deploy Symfony", "/guides/deploy-symfony"], ["Zero-downtime deploys for any PHP app", "/guides/zero-downtime-php-deploys"], ["Custom apps: PHP, static sites and CMSs", "/guides/custom-apps-php-static-cms"]]
+    },
+    {
+      "id": "node",
+      "tag": "apps",
+      "icon": "node",
+      "title": "Deploy a Next.js, Nuxt or static frontend",
+      "summary": "A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts.",
+      "time": "10 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi (path 1)", "A frontend repository (Next.js, Nuxt, SvelteKit, Astro, Remix or Vite)"],
+      "steps": [
+        {"title": "Create a Node app", "where": "server", "text": "Pick spa, static or ssr, and the framework: Cipi fills in the build and start commands.", "cmd": "sudo cipi app create --user=web --domain=www.example.com \\\n  --repository=git@github.com:you/web.git --node=ssr --framework=next --node-version=24"},
+        {"title": "Deploy and turn on HTTPS", "where": "server", "text": "Every deploy installs, builds and switches with no dropped request; hashed assets are cached for good, HTML never.", "cmd": "sudo cipi deploy web\nsudo cipi ssl install web"},
+        {"title": "Pin the Node version", "where": "server", "text": "Each app can run its own Node LTS major, from official, checksum-verified builds. Push-to-deploy works without any agent: Cipi verifies the provider's signed webhook itself.", "cmd": "sudo cipi node install 24\nsudo cipi node list"}
+      ],
+      "done": "Your frontend on HTTPS, rebuilt on every deploy, with releases and rollback like a Laravel app — next to your API on the same server.",
+      "docs": [["Node apps", "/docs/node-apps"], ["Node.js versions", "/docs/nodejs"]],
+      "guides": [["A Laravel API with a Next.js or Nuxt front end", "/guides/laravel-api-nextjs-nuxt"]]
+    },
+    {
+      "id": "cipi-yml",
+      "tag": "apps",
+      "icon": "file",
+      "title": "Keep server settings in Git with cipi.yml",
+      "summary": "PHP version, workers, scheduler, health check and deploy steps next to your code: reviewed in pull requests, applied all or nothing.",
+      "time": "10 min",
+      "level": "Intermediate",
+      "need": ["A Laravel app on Cipi (path 2), or any app", "For the generator and the validator: the Cipi Agent in your Laravel app"],
+      "steps": [
+        {"title": "Start from your code", "where": "laptop", "text": "The agent reads your app and writes a first cipi.yml the server will accept. Or start from the commented template.", "cmd": "php artisan cipi:yml generate --write\n# or\nphp artisan cipi:yml example --write"},
+        {"title": "Shape it", "where": "repo", "text": "Keep only what you want the repository to decide. Secrets never go here: the server keeps them.", "cmd": "version: 1\napp:\n  php: \"8.6\"\nworkers:\n  horizon: true\nschedule: true\nhealth:\n  url: \"https://myapp.com/up\"\n  rollback_on_unhealthy: true", "lang": "yaml"},
+        {"title": "Validate before you push", "where": "laptop", "text": "The same parser and validator as the server, on your laptop and in CI.", "cmd": "php artisan cipi:yml validate"},
+        {"title": "Plan, then apply", "where": "server", "text": "After a deploy, see every change the file would make, then apply it all or nothing. Or let it apply after every deploy.", "cmd": "sudo cipi yml plan myapp\nsudo cipi yml apply myapp\nsudo cipi yml auto myapp on"},
+        {"title": "One repository, every environment", "where": "repo", "text": "Add cipi-staging.yml next to cipi.yml: an app created with --env=staging reads it first."}
+      ],
+      "done": "Your server settings versioned with your code, reviewed in pull requests and applied safely: no app can be created, no other app touched, no shell run from the file.",
+      "docs": [["cipi.yml reference", "/docs/yml"], ["cipi.yml tooling", "/docs/agent-yml"]],
+      "guides": [["Manage apps with cipi.yml", "/guides/manage-apps-with-cipi-yml"], ["cipi.yml recipes", "/guides/cipi-yml-recipes"], ["Staging and production from one repository", "/guides/cipi-yml-staging-production"]]
+    },
+    {
+      "id": "backups",
+      "tag": "ops",
+      "icon": "backup",
+      "title": "Back up your apps and databases",
+      "summary": "Encrypted, scheduled backups on the server and off it, to S3 or SFTP, checked and restorable.",
+      "time": "10 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi", "For off-site copies: an S3-compatible bucket, or an SFTP server such as a Hetzner Storage Box"],
+      "steps": [
+        {"title": "Set backups up", "where": "server", "text": "Creates the local folder and a nightly profile, default, with every app and database. Then it offers to add an S3 bucket or an SFTP server.", "cmd": "sudo cipi backup configure"},
+        {"title": "Send them off the server", "where": "server", "text": "A copy only on the server is lost with the server. Add a bucket (the secret is read from a file, never typed on the command line) or an SFTP server, and use it for the nightly profile.", "cmd": "sudo cipi backup destination add s3 --bucket=acme-backups --key=AKIA… \\\n  --secret-stdin --endpoint=https://fsn1.your-objectstorage.com --use=default < secret.txt\nsudo cipi backup destination test"},
+        {"title": "Back up the database more often", "where": "server", "text": "A shop or a busy app: a database dump every 30 minutes, kept for a day.", "cmd": "sudo cipi backup profile add db-often --scope=db --every=30m --keep=48 --dest=local"},
+        {"title": "Run one and check it", "where": "server", "text": "Don't wait for tonight. status says what no profile covers yet.", "cmd": "sudo cipi backup run\nsudo cipi backup status\nsudo cipi backup verify"},
+        {"title": "Keep the key, test a restore", "where": "server", "text": "Store the encryption key in your password manager: without it an encrypted archive can't be opened. Then download a run once, so you know how.", "cmd": "sudo cipi backup key show\nsudo cipi backup list\nsudo cipi backup fetch default <run>"}
+      ],
+      "done": "Nightly encrypted backups of every app and database, on the server and off it, a watchdog that tells you when a profile falls behind, and a restore you've already tried.",
+      "docs": [["Backups to S3 & SFTP", "/docs/backups"], ["Databases", "/docs/databases"], ["Server sync & migration", "/docs/sync"]],
+      "guides": [["Back up to S3 and restore", "/guides/backup-vps-s3"], ["Back up to a Hetzner Storage Box over SFTP", "/guides/sftp-backups-hetzner-storage-box"], ["Exclude files from backups", "/guides/exclude-files-from-backups"]]
+    },
+    {
+      "id": "notifications",
+      "tag": "ops",
+      "icon": "bell",
+      "title": "Turn on notifications",
+      "summary": "Failed deploys, backups, health checks, logins and patches on Telegram, Slack, e-mail or a webhook.",
+      "time": "5 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi", "A Telegram bot (from @BotFather) and your chat id, a Slack webhook URL, or an SMTP account"],
+      "steps": [
+        {"title": "Add a channel", "where": "server", "text": "One command per channel. Telegram here; Slack, Discord, e-mail, Resend, SES, ntfy, Pushover and webhooks work the same way.", "cmd": "sudo cipi notification add telegram oncall --token=<bot-token> --chat-id=<chat-id>\nsudo cipi notification add slack team --url=https://hooks.slack.com/services/…"},
+        {"title": "Send each channel what it needs", "where": "server", "text": "The phone gets only what needs someone now; the team's chat gets the deploys.", "cmd": "sudo cipi notification events oncall urgent\nsudo cipi notification events team deploy"},
+        {"title": "Test it", "where": "server", "text": "A test message on every channel. Then look at which events are on.", "cmd": "sudo cipi notification test all\nsudo cipi notification triggers"}
+      ],
+      "done": "You hear about failed deploys and backups, sites that go down, a full disk, SSH logins and security events, where you'll actually read them.",
+      "docs": [["Notifications", "/docs/notifications"], ["Deploy notifications", "/docs/deploy-notifications"], ["Server monitor", "/docs/monitor"]],
+      "guides": [["Server notifications done right", "/guides/notifications-alerts"], ["Server monitoring and alerts", "/guides/server-monitoring-alerts"]]
+    },
+    {
+      "id": "monitoring",
+      "tag": "ops",
+      "icon": "pulse",
+      "title": "Watch uptime, health and metrics",
+      "summary": "A health check per app, automatic rollback of a bad release, and a month of CPU, memory, requests and uptime.",
+      "time": "5 min",
+      "level": "Beginner",
+      "need": ["An app on Cipi", "Laravel 11+: the /up route is there already"],
+      "steps": [
+        {"title": "Add a health check", "where": "server", "text": "Checked every five minutes and right after every deploy.", "cmd": "sudo cipi health set myapp --url=https://myapp.com/up --expect=200"},
+        {"title": "Roll back a bad release by itself", "where": "server", "text": "If the app doesn't answer after a deploy, the previous release comes back within seconds.", "cmd": "sudo cipi health set myapp --rollback-on-unhealthy"},
+        {"title": "Look at the numbers", "where": "server", "text": "Every minute the server records itself and each app: no agent, nothing listening, nothing sent anywhere. The web panel draws them.", "cmd": "sudo cipi metrics\nsudo cipi metrics uptime --range=30d\nsudo cipi monitor"}
+      ],
+      "done": "You know when an app is down, a bad deploy undoes itself, and you can see when a problem started and what else changed.",
+      "docs": [["Health checks", "/docs/health-checks"], ["Server monitor", "/docs/monitor"], ["Metrics & uptime history", "/docs/metrics"]],
+      "guides": [["Cipi metrics explained", "/guides/cipi-metrics-server-app-uptime"], ["Monitor app health with any uptime service", "/guides/cipi-agent-health-monitoring"]]
+    },
+    {
+      "id": "panel",
+      "tag": "ops",
+      "icon": "panel",
+      "title": "Turn on the web panel",
+      "summary": "A self-hosted dashboard for one or many servers: apps, deploys, databases, backups, metrics, your team with roles, 2FA and SSO.",
+      "time": "15 min",
+      "level": "Beginner",
+      "need": ["A server with Cipi", "Two hostnames pointing at it, e.g. api.example.com and panel.example.com"],
+      "steps": [
+        {"title": "Give each server its API", "where": "server", "text": "The panel talks to servers only through their API. On every server you want to manage: install it on its own hostname and make a token for the panel.", "cmd": "sudo cipi api api.example.com\nsudo cipi api token create --name=gui --full-access"},
+        {"title": "Install the panel", "where": "server", "text": "On the server that will host it. It checks the DNS, creates its own isolated app, asks for the first administrator and issues the certificate.", "cmd": "sudo cipi gui panel.example.com"},
+        {"title": "Log in and add your servers", "where": "panel", "text": "Open https://panel.example.com, turn on two-factor login, then add each server with its API address and token."},
+        {"title": "Invite your team", "where": "panel", "text": "Invite links, a role per server and permissions per app. Single sign-on with Google, Entra ID or any OpenID Connect provider is one command away.", "cmd": "sudo cipi gui sso set"}
+      ],
+      "done": "Your whole fleet in the browser: create apps, deploy and roll back, read logs, edit the .env, manage databases, backups, the firewall and Zero Trust — with everyone on their own account.",
+      "docs": [["Panel overview", "/docs/gui-overview"], ["Install the panel", "/docs/gui-install"], ["REST API", "/docs/api"], ["Single sign-on", "/docs/gui-sso"]],
+      "guides": [["The web panel and the API", "/guides/cipi-gui-and-api"]]
+    },
+    {
+      "id": "cloudflare",
+      "tag": "network",
+      "icon": "cloud",
+      "title": "Integrate Cloudflare and the other connectors",
+      "summary": "Cloudflare's proxy with the real visitor IP, certificates through its DNS, Zero Trust for private parts, and 28 provider connectors in the panel.",
+      "time": "15 min",
+      "level": "Intermediate",
+      "need": ["A domain on Cloudflare", "A Cloudflare API token (DNS edit; Zero Trust permissions if you use the tunnel)", "For connectors: the web panel (path 10)"],
+      "steps": [
+        {"title": "Proxy, and see real visitors", "where": "server", "text": "With the orange cloud on, set SSL/TLS to Full (strict) in Cloudflare, and teach Nginx, Fail2ban and CrowdSec to read the visitor's real IP.", "cmd": "sudo cipi nginx real-ip cloudflare"},
+        {"title": "Certificates through Cloudflare DNS", "where": "server", "text": "No need for port 80, works with the proxy on, and allows wildcards.", "cmd": "sudo cipi ssl dns set --token=CF_TOKEN\nsudo cipi ssl install myapp --dns=cloudflare"},
+        {"title": "Private parts behind Zero Trust", "where": "server", "text": "Optional: sites through a Cloudflare Tunnel, a login wall in front of /admin or staging, and later no inbound port at all.", "cmd": "sudo cipi zt token set --token=CF_API_TOKEN --account=ACCOUNT_ID\nsudo cipi zt enable\nsudo cipi zt hostname add myapp\nsudo cipi zt access enable myapp --path=/admin --allow=@example.com"},
+        {"title": "Connect your providers in the panel", "where": "panel", "text": "Panel → Connectors: Cloudflare DNS, DigitalOcean, Hetzner, AWS, Vultr, buckets and keys, mail domains, Sentry, Oh Dear and more — 28 in all, each with its own token, next to the servers they belong to."}
+      ],
+      "done": "Your sites behind Cloudflare's CDN and WAF with the right visitor IPs and valid certificates, private paths behind a login, and your providers managed from one place.",
+      "docs": [["Behind Cloudflare: the real IP", "/docs/nginx#real-ip"], ["SSL certificates", "/docs/ssl"], ["Cloudflare Zero Trust", "/docs/zero-trust"], ["Panel connectors", "/docs/gui-connectors"]],
+      "guides": [["Cloudflare in front of Laravel, explained", "/guides/cloudflare-proxy-ssl-wildcard"], ["Laravel behind Cloudflare Zero Trust", "/guides/cloudflare-zero-trust-laravel"], ["Cloudflare Zero Trust vs Tailscale vs NetBird", "/guides/cloudflare-zero-trust-vs-tailscale-netbird"]]
+    },
+    {
+      "id": "wildcard",
+      "tag": "network",
+      "icon": "globe",
+      "title": "Manage wildcard domains",
+      "summary": "Every customer on their own subdomain (acme.myapp.com) from one Laravel app, with one wildcard certificate.",
+      "time": "10 min",
+      "level": "Intermediate",
+      "need": ["An app on Cipi", "The domain's DNS on Cloudflare, and an API token that can edit DNS"],
+      "steps": [
+        {"title": "Add the wildcard DNS record", "where": "browser", "text": "At Cloudflare: *.myapp.com pointing at the server (A record), next to myapp.com."},
+        {"title": "Give Cipi the DNS token", "where": "server", "text": "Wildcard certificates are issued through DNS validation.", "cmd": "sudo cipi ssl dns set --token=YOUR_CLOUDFLARE_TOKEN"},
+        {"title": "Add the wildcard and the certificate", "where": "server", "text": "Quote the wildcard. One certificate covers myapp.com and every subdomain.", "cmd": "sudo cipi alias add myapp '*.myapp.com'\nsudo cipi ssl install myapp --dns=cloudflare"},
+        {"title": "Check a tenant", "where": "laptop", "text": "Any name works at once. In Laravel, route by subdomain with Route::domain('{tenant}.myapp.com').", "cmd": "curl -sI https://acme.myapp.com | head -1"}
+      ],
+      "done": "Unlimited tenant subdomains on HTTPS from one app, renewed automatically.",
+      "docs": [["Wildcard domains", "/docs/wildcard-domains"], ["Domains & aliases", "/docs/domains"], ["SSL certificates", "/docs/ssl"]],
+      "guides": [["Multi-tenant Laravel with wildcard subdomains", "/guides/laravel-multi-tenant-wildcard"], ["Cloudflare, SSL modes and wildcards", "/guides/cloudflare-proxy-ssl-wildcard"]]
+    },
+    {
+      "id": "ssh",
+      "tag": "network",
+      "icon": "lock",
+      "title": "Secure SSH and close port 22",
+      "summary": "Good keys, an alert on every login, and SSH reachable only from your own devices.",
+      "time": "15 min",
+      "level": "Intermediate",
+      "need": ["A server with Cipi", "A free Tailscale or NetBird account (or Cloudflare, see path 11)"],
+      "steps": [
+        {"title": "One key per person, named", "where": "server", "text": "Add your teammates' keys and remove them the day they leave. You can't remove your own session's key or the last one.", "cmd": "sudo cipi ssh add \"ssh-ed25519 AAAA… mario@laptop\"\nsudo cipi ssh list"},
+        {"title": "An alert for every login", "where": "server", "text": "SSH logins, sudo, su and key changes are security events: send them to your phone.", "cmd": "sudo cipi notification events oncall urgent"},
+        {"title": "Join a private network", "where": "server", "text": "The server gets an address only your devices can reach. It closes nothing yet.", "cmd": "sudo cipi zt tailscale enable --auth-key=tskey-auth-…"},
+        {"title": "Prove it, then lock", "where": "laptop", "text": "Log in over the private network, and from that session close port 22 to the rest of the world.", "cmd": "ssh cipi@100.101.102.103\nsudo cipi zt tailscale lock ssh"}
+      ],
+      "done": "SSH invisible to the internet, every login on your phone, and a key list you can trust.",
+      "docs": [["SSH keys", "/docs/ssh-keys"], ["Tailscale & NetBird", "/docs/mesh-network"], ["Firewall & bans", "/docs/firewall"]],
+      "guides": [["SSH security best practices", "/guides/ssh-security-best-practices"], ["Reach your servers over Tailscale or NetBird", "/guides/tailscale-netbird-private-server-access"], ["CrowdSec on a Laravel server", "/guides/crowdsec-laravel-server"]]
+    },
+    {
+      "id": "migrate",
+      "tag": "start",
+      "icon": "move",
+      "title": "Move from Forge, Ploi or another server",
+      "summary": "Bring an app over with a rehearsal first, cut over in minutes, and keep the old server as your plan B.",
+      "time": "1 hour",
+      "level": "Intermediate",
+      "need": ["A new server with Cipi (path 1)", "Access to the old server and to the domain's DNS"],
+      "steps": [
+        {"title": "Create the app on the new server", "where": "server", "text": "Same repository, same branch, a temporary domain or the real one. Copy the .env from the old server.", "cmd": "sudo cipi app create\nsudo cipi app env myapp"},
+        {"title": "Deploy once and rehearse the data copy", "where": "server", "text": "Deploy, then copy the database and the uploads once, to see how long it takes and that the app works on the new server."},
+        {"title": "Cut over", "where": "browser", "text": "Lower the DNS TTL beforehand, put the old app in maintenance, copy the data a last time, point the DNS at the new server and issue the certificate.", "cmd": "sudo cipi ssl install myapp"},
+        {"title": "Between two Cipi servers, one command", "where": "server", "text": "Moving from one Cipi server to another? sync copies apps, keys, workers, crontab, database and storage in encrypted archives.", "cmd": "sudo cipi sync check --host=203.0.113.20\nsudo cipi sync push --host=203.0.113.20 --with-db --with-storage --import"}
+      ],
+      "done": "Your app on a server you own, with the old one kept as a plan B until you're sure.",
+      "docs": [["Server sync & migration", "/docs/sync"], ["Create an app", "/docs/create-app"], ["Cipi vs alternatives", "/docs/vs-alternatives"]],
+      "guides": [["Move from Laravel Forge, step by step", "/guides/migrate-from-laravel-forge"], ["Migrate a server with cipi sync", "/guides/migrate-server-cipi-sync"]]
+    },
+    {
+      "id": "ai",
+      "tag": "ops",
+      "icon": "spark",
+      "title": "Ask your app from Claude, Cursor or VS Code",
+      "summary": "An MCP server in your Laravel app: health, logs, schema and deploys from your AI assistant, with a token and guardrails.",
+      "time": "10 min",
+      "level": "Intermediate",
+      "need": ["A Laravel app on Cipi with the Cipi Agent (path 2)", "Claude Code, Claude Desktop, Cursor or VS Code"],
+      "steps": [
+        {"title": "Turn on the agent's MCP", "where": "server", "text": "As the app user, in the live release: enable the service and make its token.", "cmd": "php artisan cipi:service mcp --enable\nphp artisan cipi:generate-token mcp\nphp artisan cipi:mcp"},
+        {"title": "Connect your assistant", "where": "laptop", "text": "cipi:mcp prints the endpoint and a ready-to-paste configuration. For Claude Code:", "cmd": "claude mcp add --transport http cipi-myapp https://myapp.com/cipi/mcp \\\n  --header \"Authorization: Bearer YOUR_CIPI_MCP_TOKEN\""},
+        {"title": "Ask", "where": "laptop", "text": "\"Is the app healthy? What failed last night? Show the last deploys.\" SQL and Artisan are guarded and secrets are redacted."}
+      ],
+      "done": "Production answers in your editor, without SSH access for the assistant.",
+      "docs": [["MCP server", "/docs/mcp"], ["Install the agent", "/docs/agent-install"]],
+      "guides": [["Manage Laravel in production with Claude and MCP", "/guides/cipi-mcp-ai-agents"], ["The Cipi Agent in Laravel", "/guides/cipi-agent-laravel-mcp"]]
+    }
+  ]
+}

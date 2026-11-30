@@ -2,7 +2,7 @@
 
 > What Cipi records every minute for the server and for each app, how uptime is measured, how long it's kept, and how to read the numbers to find the cause of a slowdown, from the CLI, the panel, Prometheus or an AI assistant.
 
-URL: https://cipi.sh/guides/cipi-metrics-server-app-uptime · Last updated: 2026-11-24 · By Andrea Pollastri · 8 min read · Category: Operations
+URL: https://cipi.sh/guides/cipi-metrics-server-app-uptime · Last updated: 2026-11-30 · By Andrea Pollastri · 8 min read · Category: Operations
 
 Cipi watches a server at three levels. The **server**: is the machine healthy? Each **application**: is this app healthy, and is it the one causing trouble? **Uptime**: can its URL be reached, and how fast does it answer? On top sits a timeline of **events**: deploys, incidents, alerts. This article explains what each number means, how it's measured, and how to use them together.
 
@@ -271,9 +271,9 @@ $ sudo cipi metrics disable       # stop collecting, keep the history
 
 ## Questions
 
-### Which version do I need?
+### Do I have to install anything?
 
-Cipi 5.11.0 or later for metrics, uptime and the heartbeat; panel 4.3.0 for the Metrics tab. `sudo cipi self-update`.
+No. Metrics are recorded on every Cipi server, with nothing listening on a port; the web panel draws them in each app's and server's Metrics tab.
 
 ### Does it slow the server down?
 

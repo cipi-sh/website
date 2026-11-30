@@ -2,7 +2,7 @@
 
 > Create a Hetzner Cloud server step by step (location, Ubuntu image, server type, SSH key, firewall, IPv4), install Cipi, point DNS and set up off-site backups to Hetzner Object Storage.
 
-URL: https://cipi.sh/guides/cipi-hetzner · Last updated: 2026-11-26 · By Andrea Pollastri · 2 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-hetzner · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Cloud providers
 
 Hetzner Cloud is a popular choice for Laravel in Europe: KVM servers at low prices, with data centres in Germany and Finland as well as the US and Singapore. Data stays in the region you pick, which helps with GDPR.
 
@@ -75,7 +75,7 @@ $ sudo cipi backup destination test
 Full setup: [backups to S3](https://cipi.sh/guides/backup-vps-s3).
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#hetzner).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#hetzner).
 
 ## Troubleshooting
 

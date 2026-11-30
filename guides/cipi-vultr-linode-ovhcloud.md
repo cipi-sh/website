@@ -2,7 +2,7 @@
 
 > Install Cipi on Vultr, Akamai Linode, OVHcloud, Scaleway or any provider: what to choose, provider by provider, a checklist for unknown providers, and fixes for the usual first-day problems.
 
-URL: https://cipi.sh/guides/cipi-vultr-linode-ovhcloud · Last updated: 2026-11-26 · By Andrea Pollastri · 2 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-vultr-linode-ovhcloud · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Cloud providers
 
 Any provider works as long as you get a **full virtual machine** (KVM or similar) with **Ubuntu 24.04 or 26.04**, a **public IPv4** and ports **22, 80 and 443** reachable. The installer checks the environment and stops with an explanation inside containers (LXC, OpenVZ).
 
@@ -49,7 +49,7 @@ Then log in as `cipi` and follow [the main guide](https://cipi.sh/guides/deploy-
 | A second region or provider for backups | Point `sudo cipi backup` at an S3-compatible bucket elsewhere |
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Vultr**, **Akamai (Linode)** and **OVHcloud** connectors (and Scaleway, Contabo, UpCloud) list your servers with each Cipi server named, with their power actions, firewalls, snapshots, IPs and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#vultr).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Vultr**, **Akamai (Linode)** and **OVHcloud** connectors (and Scaleway, Contabo, UpCloud) list your servers with each Cipi server named, with their power actions, firewalls, snapshots, IPs and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#vultr).
 
 ## Troubleshooting
 

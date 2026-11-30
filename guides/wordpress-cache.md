@@ -2,7 +2,7 @@
 
 > Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
 
-URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-11-29 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-11-30 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page is expensive to build. PHP starts, WordPress loads its plugins and theme, and MariaDB answers dozens of queries — the same options, the same menus, the same posts as for the visitor a second ago. Caching is not doing that work again. On a Cipi server it comes in layers, each for a different visitor, each turned on with one command.
 
@@ -88,6 +88,9 @@ The same choice is in the panel — the app's **Cache** tab, *Keep the pages* �
 ## 3. Purge only what changed
 
 The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress. Update a post and its own page goes, with its categories and tags, its author's archive, the home page, the feeds and the sitemaps — and nothing else: the rest of the site stays cached.
+
+> [!NOTE]
+> `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@your-server

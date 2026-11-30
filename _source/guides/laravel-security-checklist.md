@@ -4,9 +4,11 @@ description: A practical checklist for a Laravel app on your own server, coverin
 category: security
 order: 3
 published: 2026-02-18
-updated: 2026-11-25
+updated: 2026-11-30
 keywords: laravel security checklist, laravel production hardening, secure laravel server, laravel vps security
 related:
+  - ssh-security-best-practices
+  - crowdsec-laravel-server
   - php-nginx-cve-patching
   - cloudflare-zero-trust-laravel
   - anonymized-database-dumps
@@ -61,6 +63,7 @@ Security on your own server is a list of boring things done every time. Here's t
 | Check | How |
 | --- | --- |
 | Per-person SSH keys, removed when people leave | `sudo cipi ssh add`, `sudo cipi ssh remove` |
+| Port 22 closed to the internet, an alert on every login | [SSH security guide](/guides/ssh-security-best-practices) |
 | Panel with 2FA or SSO, least-privilege roles | [Web panel](/docs/gui-sso) |
 | API tokens scoped and expiring | `sudo cipi api token create --abilities=… --expires=…` |
 | Staging and admin behind a login | [Cloudflare Access](/guides/cloudflare-zero-trust-laravel) or basic auth |

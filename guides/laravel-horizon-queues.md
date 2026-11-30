@@ -2,7 +2,7 @@
 
 > Queues explained from zero, then everything for production on your own server: what a worker is, adding and scaling queues under Supervisor, timeouts and retries, switching to Horizon on Valkey, protecting the dashboard, deploys that never wait for a long job, failed jobs, alerts and cipi.yml.
 
-URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-11-24 · By Andrea Pollastri · 4 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Laravel
 
 A **queue** lets your app answer the visitor immediately and do slow work (e-mails, PDFs, imports, webhooks) a moment later, in the background. A **worker** is a long-running process that takes jobs from the queue and runs them. This guide sets both up for production, then switches to **Horizon** when you want a dashboard.
 
@@ -162,7 +162,7 @@ For extra safety, [basic auth](https://cipi.sh/docs/basic-auth) or [Zero Trust](
 3. **Restart workers** — after the job in hand
    Each worker (and Horizon) gets SIGTERM, finishes the job it is running and exits; Supervisor starts it again on the new code.
 
-A job that was running when the deploy started finishes on the old code, after the migrations have run: keep migrations backward compatible for one release (add a column, deploy, use it in the next release). Jobs dispatched by the old code must still work with the new code, so don't rename a job class or change its constructor in the same deploy that removes the old one. Before Cipi 5.13.0 workers were stopped before the swap, and a long job could make the deploy fail after 300 seconds ([#536](https://github.com/cipi-sh/cipi/issues/536)).
+A job that was running when the deploy started finishes on the old code, after the migrations have run: keep migrations backward compatible for one release (add a column, deploy, use it in the next release). Jobs dispatched by the old code must still work with the new code, so don't rename a job class or change its constructor in the same deploy that removes the old one.
 
 ## 7. Get alerted
 
@@ -213,7 +213,7 @@ Plain workers are enough for a few queues. Horizon adds a dashboard, metrics, au
 
 ### Do workers run old code after a deploy?
 
-Only the job they already had in hand. Since Cipi 5.13.0 workers keep running during the deploy; after the release swap each one finishes its job and restarts on the new code. Keep migrations backward compatible for one release.
+Only the job they already had in hand. Workers keep running during the deploy; after the release swap each one finishes its job and restarts on the new code. Keep migrations backward compatible for one release.
 
 ### My job takes 20 minutes and gets killed.
 
