@@ -43,6 +43,16 @@ Runs on your VPS. MIT licensed.
 
 [See all comparisons](https://cipi.sh/alternatives) Forge, Ploi, Vito Deploy, Laravel Cloud, Coolify and 15 more, feature by feature.
 
+### From a fresh VPS to HTTPS in five steps
+
+Pick a step to watch it run. These are the real commands; the full walkthrough is in the [quickstart guide](https://cipi.sh/docs/quickstart).
+
+Click the terminal to skip to the end of a step.
+
+**New to servers, or after something else?** The Quickstart has guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.
+
+[Open the Quickstart](https://cipi.sh/quickstart)
+
 ### One server. Every PHP app you run.
 
 Laravel is where Cipi goes deepest. WordPress, Symfony, plain PHP and the frontends around them get the same isolation, the same HTTPS and the same backups, on the same server.
@@ -92,16 +102,6 @@ The frontend lives here too: built on the server at every deploy, served by Ngin
 [Node apps](https://cipi.sh/docs/node-apps) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
 
 Zero-downtime releases are built in for Laravel and Node apps. WordPress, Symfony and plain PHP deploy from Git or SFTP into their folder, and get atomic releases too with [a recipe of a few lines](https://cipi.sh/guides/zero-downtime-php-deploys).
-
-### From a fresh VPS to HTTPS in five steps
-
-Pick a step to watch it run. These are the real commands; the full walkthrough is in the [quickstart guide](https://cipi.sh/docs/quickstart).
-
-Click the terminal to skip to the end of a step.
-
-**New to servers, or after something else?** The Quickstart has guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.
-
-[Open the Quickstart](https://cipi.sh/quickstart)
 
 Configuration as code
 
