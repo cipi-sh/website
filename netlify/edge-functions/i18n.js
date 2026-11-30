@@ -334,6 +334,56 @@ export function decide(url, { isPreview = false } = {}) {
   return pathDecision;
 }
 
+/**
+ * Markdown twins for AI agents and LLM tools.
+ *
+ * Every page has a plain-Markdown copy next to it (`/docs/quickstart` → `/docs/quickstart.md`,
+ * `/docs/` → `/docs/index.html.md`, `/` → `/index.html.md`). A client that asks for
+ * `text/markdown` (and prefers it to HTML) gets that copy at the page's own URL; browsers,
+ * which ask for HTML, never do. Both forms send `Link: rel=canonical` to the HTML page, so search
+ * engines keep indexing the page itself (the same header Google documents for PDF copies).
+ */
+export function prefersMarkdown(accept) {
+  if (!accept) return false;
+  let md = -1;
+  let html = -1;
+  for (const part of accept.split(',')) {
+    const [type, ...params] = part.trim().toLowerCase().split(';');
+    const qp = params.map((x) => x.trim()).find((x) => x.startsWith('q='));
+    const q = qp ? Number.parseFloat(qp.slice(2)) : 1;
+    const t = type.trim();
+    if (Number.isNaN(q) || q <= 0) continue;
+    if (t === 'text/markdown' || t === 'text/x-markdown') md = Math.max(md, q);
+    if (t === 'text/html' || t === 'application/xhtml+xml') html = Math.max(html, q);
+  }
+  return md > 0 && md >= html;
+}
+
+export function markdownPathFor(pathname) {
+  if (pathname === '/' || pathname.endsWith('/')) return pathname + 'index.html.md';
+  if (pathname.endsWith('.html')) return pathname + '.md';
+  if (pathname.slice(pathname.lastIndexOf('/') + 1).includes('.')) return null;
+  return pathname + '.md';
+}
+
+export function canonicalForMarkdown(pathname) {
+  let p = pathname.slice(0, -'.md'.length);
+  if (p.endsWith('/index.html')) p = p.slice(0, -'index.html'.length);
+  else if (p.endsWith('.html')) p = p.slice(0, -'.html'.length);
+  return `https://${CANONICAL_HOST}${p || '/'}`;
+}
+
+function markdownResponse(res, pathname, negotiated) {
+  const headers = new Headers(res.headers);
+  headers.set('Content-Type', 'text/markdown; charset=utf-8');
+  headers.set('Link', `<${canonicalForMarkdown(pathname)}>; rel="canonical"`);
+  if (negotiated) {
+    headers.set('Vary', 'Accept');
+    headers.set('Content-Location', pathname);
+  }
+  return new Response(res.body, { status: res.status, headers });
+}
+
 function redirectTo(request, pathname, status = 301, absolute) {
   const location = absolute || (() => {
     const url = new URL(request.url);
@@ -349,13 +399,34 @@ function redirectTo(request, pathname, status = 301, absolute) {
   });
 }
 
-export default async (request) => {
+export default async (request, context) => {
   const url = new URL(request.url);
   const isPreview =
     url.hostname.endsWith('.netlify.app') || url.hostname.endsWith('.pages.dev');
   const decision = decide(url, { isPreview });
-  if (decision.pass) return;
-  return redirectTo(request, decision.redirect, decision.status, decision.absolute);
+  if (!decision.pass) {
+    return redirectTo(request, decision.redirect, decision.status, decision.absolute);
+  }
+
+  // A Markdown twin requested by its own URL.
+  if (url.pathname.endsWith('.md') && context && typeof context.next === 'function') {
+    const res = await context.next();
+    return res.ok ? markdownResponse(res, url.pathname, false) : res;
+  }
+
+  // The page's URL, asked for as Markdown.
+  if ((request.method === 'GET' || request.method === 'HEAD') && prefersMarkdown(request.headers.get('accept'))) {
+    const mdPath = markdownPathFor(url.pathname);
+    if (mdPath) {
+      try {
+        const res = await fetch(new URL(mdPath, url), { method: request.method });
+        if (res.ok) return markdownResponse(res, mdPath, true);
+      } catch (_) {
+        // fall through to the HTML page
+      }
+    }
+  }
+  return;
 };
 
 export const config = { path: '/*' };

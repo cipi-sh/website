@@ -1,5 +1,6 @@
 ---
 title: "Open source licences, explained: what they allow, and why Cipi's stack is built on them"
+seo_title: "Open source licences explained: MIT, GPL, AGPL, Apache | Cipi"
 description: "MIT, BSD, Apache, GPL, AGPL and source-available licences in plain words: what you may do, what you must do, the licence changes that caught teams out, and how Cipi's choices keep your servers transparent, auditable and yours."
 lead: "A licence decides what you may do with software today, and what its owner may change tomorrow. On the servers that run your business, both matter."
 category: strategy

@@ -1,5 +1,6 @@
 ---
 title: Reach your servers over Tailscale or NetBird, and close SSH to the world
+seo_title: "Reach servers over Tailscale or NetBird, close SSH | Cipi"
 description: Put a Laravel or WordPress server on a private Tailscale or NetBird network, sign in over it, close port 22 (and 80/443 if you like) to the internet without locking yourself out, reach the panel and databases privately, and manage it all from the CLI, the web panel or the API.
 category: security
 order: 3

@@ -2,270 +2,278 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server). Then log in as `cipi` and run `sudo cipi …`.
+Install: `wget -O - https://cipi.sh/setup.sh | bash` (as root on a fresh server). Then log in as `cipi` and run `sudo cipi …` (from a root shell, leave out `sudo`).
 
-## Key facts
+Key facts:
 
 - **Free and self-hosted.** MIT licence. No account, no SaaS control plane, no telemetry. The only cost is the VPS.
 - **Isolated apps.** Each app gets its own Linux user, PHP-FPM pool (`open_basedir`), database user, Nginx vhost, certificate and deploy key.
 - **App types.** Laravel (PHP-FPM or Octane with FrankenPHP), Node apps (SPA, static, SSR with Next.js, Nuxt, SvelteKit, Astro, Remix, Vite), and custom PHP apps (WordPress, WooCommerce, Symfony, Drupal, plain PHP, static sites) from Git or SFTP.
 - **Zero-downtime deploys.** Built in for Laravel apps (and Node apps, with their own release flow): Deployer releases with one atomic symlink swap, `cipi deploy <app> --rollback`, pre-deploy DB snapshots, health-checked automatic rollback, a hash-chained deploy audit trail. Push-to-deploy from GitHub, GitLab, Bitbucket, Azure DevOps (automatic setup with a token) or any Git server. A custom PHP app (WordPress, Symfony, plain PHP) deploys in place — a Git pull into `~/htdocs`, or SFTP — and gets atomic releases with a Deployer recipe of its own or a GitHub Actions / GitLab CI pipeline: https://cipi.sh/guides/zero-downtime-php-deploys
 - **cipi.yml.** An app's server settings in its repository: PHP version and ini, aliases, www/apex, workers, Horizon, Reverb, scheduler, Meilisearch, health check, deploy options and post-deploy steps, extra databases, crons, backup profiles, redirects, proxies, Node settings. `cipi yml plan` shows every change; `apply` is all-or-nothing; `auto on` applies after every deploy. `cipi-<env>.yml` per environment (the server chooses the file). Fail-closed: namespaced resources, allowlisted runners, no secrets.
-- **Runtime.** Several PHP versions side by side (8.3–8.6; new servers default to 8.6), MariaDB (default) and optional PostgreSQL, one Valkey instance per app, optional Meilisearch, Node runtimes, Supervisor workers, Horizon, Reverb behind the app's own domain, Octane with pinned FrankenPHP builds, per-app JIT.
-- **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports), encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org at 03:30 with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 never enabled, hardened PHP-FPM admin flags, malware scans, compliance reports.
-- **Operations.** Backup profiles to local and S3-compatible destinations (encrypted, retention, verification), `cipi sync` to move or replicate apps between servers, server monitor, health checks, disk usage per app and database, notifications by e-mail, Slack, Discord, Telegram, Mattermost, Google Chat, ntfy, Pushover or webhook.
+- **Runtime.** Several PHP versions side by side (8.3–8.6; new servers default to 8.6), MariaDB (default), optional PostgreSQL or MySQL, one Valkey instance per app, optional Meilisearch, Node runtimes, Supervisor workers, Horizon, Reverb behind the app's own domain, Octane with pinned FrankenPHP builds, per-app JIT, per-app Nginx page cache.
+- **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports) or a Tailscale / NetBird mesh, encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 and HTTP/3 off until you turn them on, hardened PHP-FPM admin flags, malware scans, compliance reports.
+- **Operations.** Backup profiles to local disk, S3-compatible buckets and SFTP servers (encrypted, retention, verification), `cipi sync` to move or replicate apps between servers, server monitor, metrics and uptime history, health checks, disk usage per app and database, notifications by e-mail, Slack, Discord, Telegram, Mattermost, Google Chat, ntfy, Pushover or webhook.
 - **Interfaces.** CLI first. Optional web panel (`cipi gui <domain>`): fleet view of many servers, roles and per-app permissions, invite links, TOTP 2FA, OpenID Connect SSO. REST API (`cipi api <domain>`) with Sanctum tokens and abilities, IP allowlist, Swagger. cipi-cli (Go binary for your laptop), PHP SDK (`cipi/sdk`), WHMCS module.
 - **AI.** Two MCP servers: the Cipi Agent's per-app MCP (`composer require cipi/agent`, `/cipi/mcp`: health, logs, DB schema and capped queries, Artisan, deploy, cipi.yml validation; SQL and Artisan guards, secret redaction) and the server MCP of the API (`/mcp`). Plus a GDPR-safe database anonymizer.
 - **Requirements.** Full VM or bare metal (KVM, VMware, Hyper-V, Xen HVM), Ubuntu 24.04 or 26.04 LTS, public IPv4, ports 22, 80, 443. Not for local Docker, WSL or LXC.
 
-## Site
+Site: English only, unprefixed URLs. Every page has a Markdown copy: add `.md` to its URL (`https://cipi.sh/docs/quickstart.md`; for a URL ending in `/`, add `index.html.md`), or request the page with `Accept: text/markdown`. Source: https://github.com/cipi-sh — News: https://t.me/cipicloud
 
-English only, unprefixed URLs. Web panel: https://cipi.sh/web-panel — REST API: https://cipi.sh/api — MCP for AI: https://cipi.sh/mcp — Ecosystem: https://cipi.sh/ecosystem — Docs: https://cipi.sh/docs/ — Guides: https://cipi.sh/guides/ (RSS: https://cipi.sh/guides/feed.xml) — Comparisons: https://cipi.sh/alternatives — cipi.yml: https://cipi.sh/cipi-yml — Source: https://github.com/cipi-sh — News: https://t.me/cipicloud
+## Product
 
-Full plain-text content: https://cipi.sh/llms-full.txt
+- [Home](https://cipi.sh/index.html.md): What Cipi is, who it is for, and how it compares, in one page.
+- [Web panel](https://cipi.sh/web-panel.md): A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 28 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+- [MCP for AI](https://cipi.sh/mcp.md): Two self-hosted MCP servers for Laravel: one inside each app (health, logs, schema, queries, Artisan, deploy, cipi.yml) and one per server (apps, SSL, databases, backups). Tokens, SQL and Artisan guards, secret redaction and an audit trail.
+- [Ecosystem](https://cipi.sh/ecosystem.md): Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, cipi-cli, the PHP SDK and the WHMCS module. Free, MIT, self-hosted.
+- [REST API](https://cipi.sh/api.md): A self-hosted REST API on each Cipi server: create apps, deploy, manage domains, SSL, databases, backups and cipi.yml from CI, scripts, the PHP SDK, cipi-cli, WHMCS or AI assistants. Scoped tokens, IP allowlist, async jobs.
+- [cipi.yml: your server settings, in your repository](https://cipi.sh/cipi-yml.md): cipi.yml puts an app's PHP version, workers, scheduler, domains, databases, health checks, backups and deploy steps in your Git repository. Every change is planned, reviewed and applied all-or-nothing.
 
-## Documentation
+## Docs: Start here
 
+- [Quickstart](https://cipi.sh/docs/quickstart.md): From a fresh Ubuntu 24.04 or 26.04 VPS to a Laravel app on HTTPS in about fifteen minutes: install Cipi, create the app, connect Git and deploy. Real commands.
+- [Install Cipi](https://cipi.sh/docs/installation.md): Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
+- [How Cipi works](https://cipi.sh/docs/how-cipi-works.md): The open-source stack Cipi installs on your VPS (Nginx, PHP-FPM, MariaDB, Valkey, Supervisor) and how each app is isolated in its own Linux user and database.
 
-### Start here
+## Docs: Apps
 
-- [Quickstart](https://cipi.sh/docs/quickstart): From a fresh VPS to a Laravel app on HTTPS in five commands.
-- [Install Cipi](https://cipi.sh/docs/installation): Server requirements, SSH keys, the installer and first login.
-- [How Cipi works](https://cipi.sh/docs/how-cipi-works): The stack Cipi installs and how each app is laid out on disk.
+- [Create an app](https://cipi.sh/docs/create-app.md): One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
+- [Laravel Octane](https://cipi.sh/docs/octane.md): Run Laravel on Octane with FrankenPHP: create Octane apps, convert existing PHP-FPM apps, pin FrankenPHP builds and run both kinds side by side on one server.
+- [PHP JIT per app](https://cipi.sh/docs/php-jit.md): Turn PHP's OPcache JIT on or off for a single app, on PHP-FPM or Octane, with checks before and after, and learn when JIT actually helps a Laravel or PHP app.
+- [Page cache](https://cipi.sh/docs/page-cache.md): Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
+- [Node apps](https://cipi.sh/docs/node-apps.md): Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
+- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps.md): Custom apps host WordPress, Symfony, plain PHP and static sites from Git or SFTP: how Cipi serves them, creates their database and deploys code into ~/htdocs.
+- [Manage apps](https://cipi.sh/docs/manage-apps.md): After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
+- [Environment variables](https://cipi.sh/docs/environment.md): Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
+- [Queues & Horizon](https://cipi.sh/docs/workers.md): Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.
+- [Scheduler & cron](https://cipi.sh/docs/scheduler.md): Every Laravel app runs schedule:run every minute as its own user, with its own PHP version. Turn the scheduler on or off and add cron jobs to the app's crontab.
+- [Reverb WebSockets](https://cipi.sh/docs/reverb.md): Enable Laravel Reverb WebSockets behind the app's own domain and certificate: no extra port to open, no second certificate, credentials generated for you.
+- [Limits & suspension](https://cipi.sh/docs/limits.md): Cap CPU, memory, PHP-FPM processes, Octane and queue workers and disk per app so one busy app can't starve the others, and suspend or resume an app.
+- [Basic auth](https://cipi.sh/docs/basic-auth.md): Put a staging site, an internal tool or a client preview behind HTTP basic auth at the Nginx level, while Cipi Agent webhooks and health checks keep working.
+- [Artisan, commands & logs](https://cipi.sh/docs/artisan-logs.md): Run Artisan, Tinker and shell commands as the app user with the app's PHP version, and read the app's logs from the CLI, the API or the web panel.
+- [SSH as the app user](https://cipi.sh/docs/app-ssh.md): Each app is its own Linux user. Give SSH or SFTP access per app to inspect files, run scripts or upload code, with exactly that app's permissions.
 
-### Apps
+## Docs: Deploy
 
-- [Create an app](https://cipi.sh/docs/create-app): The cipi app create wizard and its flags for Laravel, Node and custom apps.
-- [Laravel Octane](https://cipi.sh/docs/octane): Run apps on FrankenPHP, convert existing apps and pin builds.
-- [PHP JIT per app](https://cipi.sh/docs/php-jit): Turn the OPcache JIT on or off for a single app.
-- [Page cache](https://cipi.sh/docs/page-cache): Nginx answers with the page PHP made, without running PHP: on disk or in memory, emptying it, and the WordPress object cache.
-- [Node apps](https://cipi.sh/docs/node-apps): SPA, static and SSR frontends built on every deploy.
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): WordPress, Symfony, plain PHP and SFTP-only sites: how they are served and deployed.
-- [Manage apps](https://cipi.sh/docs/manage-apps): List, inspect, edit, clone and delete apps; set a default app.
-- [Environment variables](https://cipi.sh/docs/environment): Read and change an app's .env safely.
-- [Queues & Horizon](https://cipi.sh/docs/workers): Supervisor workers and Laravel Horizon per app.
-- [Scheduler & cron](https://cipi.sh/docs/scheduler): The Laravel scheduler and each app user's crontab.
-- [Reverb WebSockets](https://cipi.sh/docs/reverb): Enable Laravel Reverb behind Nginx for an app.
-- [Limits & suspension](https://cipi.sh/docs/limits): Cap CPU, memory and disk per app; suspend and resume apps.
-- [Basic auth](https://cipi.sh/docs/basic-auth): Password-protect an app behind HTTP basic auth.
-- [Artisan, commands & logs](https://cipi.sh/docs/artisan-logs): Run Artisan, Tinker and shell commands; read app logs.
-- [SSH as the app user](https://cipi.sh/docs/app-ssh): SFTP and SSH access for each app's own Linux user.
+- [How deploys work](https://cipi.sh/docs/how-deploys-work.md): A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
+- [Deploy & roll back](https://cipi.sh/docs/deploying.md): How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
+- [Git providers & deploy keys](https://cipi.sh/docs/git.md): Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
+- [Auto-deploy on push](https://cipi.sh/docs/auto-deploy.md): Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
+- [CI/CD pipelines](https://cipi.sh/docs/ci-pipelines.md): Deploy Laravel from CI after the tests pass: ready-to-copy pipelines for GitHub Actions, GitLab CI, Bitbucket, Azure, Forgejo, CircleCI and Envoy.
+- [Jenkins](https://cipi.sh/docs/jenkins.md): A Jenkinsfile that runs your Laravel tests, asks the Cipi server to deploy and checks the release, without copying files or knowing where the app lives.
+- [AWS CodeDeploy](https://cipi.sh/docs/aws-codedeploy.md): Let AWS CodeDeploy orchestrate releases across Cipi servers, on EC2 or anywhere, with CodePipeline and approvals, while Cipi builds and switches each release.
+- [cipi.yml](https://cipi.sh/docs/yml.md): cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
+- [Customize the pipeline](https://cipi.sh/docs/deploy-script.md): Deploy options for Laravel apps, kept safely across updates, and how to add your own Deployer tasks and Artisan hooks to the deploy recipe.
+- [Safe deploy & DB snapshots](https://cipi.sh/docs/safe-deploy.md): Take a restore point before every Laravel release: a backup before the deploy and a database snapshot before migrations, so a bad release is easy to undo.
+- [Deploy audit ledger](https://cipi.sh/docs/deploy-audit.md): Every deploy, rollback and failure is written to a hash-chained, tamper-evident ledger, whoever started it: CLI, panel, webhook, AI agent, cron or SSH.
+- [Preview environments](https://cipi.sh/docs/preview-environments.md): A live copy of your app for each pull request, with its own URL, HTTPS, database and workers, from GitHub, GitLab, Bitbucket, Jenkins or your laptop.
+- [Deploy notifications](https://cipi.sh/docs/deploy-notifications.md): Get notified about every successful or failed deploy on Slack, Telegram, email or a webhook, with app, branch, commit, author, duration and health verdict.
 
-### Deploy
+## Docs: Domains & SSL
 
-- [How deploys work](https://cipi.sh/docs/how-deploys-work): Push to deploy with the agent, or deploy from your pipeline: how each works and which to pick.
-- [Deploy & roll back](https://cipi.sh/docs/deploying): cipi deploy, releases, rollback, status and logs — the zero-downtime deploy of a Laravel app.
-- [Git providers & deploy keys](https://cipi.sh/docs/git): GitHub, GitLab, Bitbucket, Azure DevOps and more — keys and webhooks set up for you.
-- [Auto-deploy on push](https://cipi.sh/docs/auto-deploy): The signed webhook that deploys when you push.
-- [CI/CD pipelines](https://cipi.sh/docs/ci-pipelines): GitHub Actions, GitLab, Bitbucket, Azure, Forgejo, CircleCI and Envoy recipes, over SSH or the API.
-- [Jenkins](https://cipi.sh/docs/jenkins): A Jenkinsfile that tests, deploys with Cipi and checks the release.
-- [AWS CodeDeploy](https://cipi.sh/docs/aws-codedeploy): Let CodeDeploy orchestrate releases on Cipi servers, on EC2 or anywhere.
-- [cipi.yml](https://cipi.sh/docs/yml): Configuration that travels with your code.
-- [Customize the pipeline](https://cipi.sh/docs/deploy-script): Deploy options and your own Deployer tasks.
-- [Safe deploy & DB snapshots](https://cipi.sh/docs/safe-deploy): Back up before a release and snapshot the database before migrations.
-- [Deploy audit ledger](https://cipi.sh/docs/deploy-audit): A hash-chained record of who deployed what, and from where.
-- [Preview environments](https://cipi.sh/docs/preview-environments): A live copy of the app for every pull request, from your laptop, GitHub, GitLab, Bitbucket or Jenkins.
-- [Deploy notifications](https://cipi.sh/docs/deploy-notifications): Hear about successful and failed deploys.
+- [Domains & aliases](https://cipi.sh/docs/domains.md): Give an app a primary domain and any number of aliases, redirect www to the apex or the other way round, and cover every name with one certificate.
+- [SSL certificates](https://cipi.sh/docs/ssl.md): Free Let's Encrypt certificates for every app, renewed automatically: HTTP and Cloudflare DNS validation, every alias in one certificate, and how renewals work.
+- [Wildcard domains](https://cipi.sh/docs/wildcard-domains.md): Serve tenant subdomains from one Laravel app with a wildcard domain and a wildcard Let's Encrypt certificate issued through Cloudflare DNS validation.
+- [Redirects & proxies](https://cipi.sh/docs/redirects-proxies.md): Move pages or whole sites with redirects in one hop and route a path to another service with prefix reverse proxies, kept across every vhost change.
+- [Nginx](https://cipi.sh/docs/nginx.md): Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 
-### Domains & SSL
+## Docs: Server & runtime
 
-- [Domains & aliases](https://cipi.sh/docs/domains): Primary domains, aliases and www redirects.
-- [SSL certificates](https://cipi.sh/docs/ssl): Let's Encrypt certificates, Cloudflare DNS validation and renewals.
-- [Wildcard domains](https://cipi.sh/docs/wildcard-domains): Tenant subdomains with a wildcard certificate.
-- [Redirects & proxies](https://cipi.sh/docs/redirects-proxies): Nginx redirects and prefix reverse proxies per app.
-- [Nginx](https://cipi.sh/docs/nginx): The default server, HTTP/2 and HTTP/3, and an app's own Nginx directives.
+- [PHP versions & php.ini](https://cipi.sh/docs/php.md): Run several PHP versions side by side on one server, give each app its own, tune php.ini and keep every version patched from packages.sury.org.
+- [Node.js](https://cipi.sh/docs/nodejs.md): Official, checksum-verified Node.js LTS builds for Node apps and Laravel asset builds: pick a version per app and upgrade every app on a major at once.
+- [Databases](https://cipi.sh/docs/databases.md): Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
+- [Valkey](https://cipi.sh/docs/valkey.md): Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
+- [Search (Meilisearch)](https://cipi.sh/docs/search.md): Opt-in, self-hosted Meilisearch for Laravel Scout: localhost only, one key per app that touches only its own indexes, no Algolia account, no per-record billing.
+- [Services](https://cipi.sh/docs/services.md): See, start, stop and restart every service Cipi runs on the server, such as Nginx, PHP-FPM, MariaDB, Valkey and Supervisor, from the CLI, the API or the panel.
+- [Packages](https://cipi.sh/docs/packages.md): Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
+- [Stack upgrades](https://cipi.sh/docs/stack-upgrades.md): Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
+- [Server commands & updates](https://cipi.sh/docs/server-commands.md): Everyday commands for a Cipi server: cipi status, credentials export, the nightly self-update and shell completion, with every sensitive action logged.
+- [Safer self-updates](https://cipi.sh/docs/self-update.md): Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
+- [Uninstall](https://cipi.sh/docs/uninstall.md): Why there is no uninstall command, how to move apps to a fresh server with cipi sync or backups, and how to remove Cipi when you must keep the machine.
 
-### Server & runtime
+## Docs: Backups & monitoring
 
-- [PHP versions & php.ini](https://cipi.sh/docs/php): Install PHP versions, switch per app and tune php.ini.
-- [Node.js](https://cipi.sh/docs/nodejs): Node versions on the server and per app.
-- [Databases](https://cipi.sh/docs/databases): MariaDB and PostgreSQL: create, back up, restore, rotate passwords.
-- [Valkey](https://cipi.sh/docs/valkey): Cache, sessions and queues on Valkey, one instance per app — and the WordPress object cache.
-- [Search (Meilisearch)](https://cipi.sh/docs/search): Opt-in Meilisearch for Laravel Scout.
-- [Services](https://cipi.sh/docs/services): Start, stop and inspect the server's services.
-- [Packages](https://cipi.sh/docs/packages): Optional tools: Browsershot, ffmpeg, LibreOffice, OCR, security scanners.
-- [Stack upgrades](https://cipi.sh/docs/stack-upgrades): Upgrade Nginx, MariaDB, PostgreSQL, Valkey and Node.js.
-- [Server commands & updates](https://cipi.sh/docs/server-commands): cipi status, self-update and shell completion.
-- [Safer self-updates](https://cipi.sh/docs/self-update): Optional: only releases signed by a trusted key, and a delay before a new release is installed.
-- [Uninstall](https://cipi.sh/docs/uninstall): Remove Cipi from a server.
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups.md): Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
+- [Server sync & migration](https://cipi.sh/docs/sync.md): Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
+- [Health checks](https://cipi.sh/docs/health-checks.md): HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
+- [Server monitor](https://cipi.sh/docs/monitor.md): The server checks itself every 5 minutes (disk, certificates, services, workers, 5xx errors) and alerts you on your notification channels. No agent, no SaaS.
+- [Metrics & uptime history](https://cipi.sh/docs/metrics.md): CPU, memory, requests, 5xx and uptime per app, recorded every minute for 7 days and in rollups for 30 days, with heartbeats and OpenMetrics.
+- [Disk usage](https://cipi.sh/docs/disk.md): Find out who is filling the disk: usage for the server, each app's files and each database, with soft per-app disk limits that alert before space runs out.
+- [Notifications](https://cipi.sh/docs/notifications.md): Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
+- [Log retention](https://cipi.sh/docs/log-retention.md): App, security and HTTP logs rotate and expire automatically, with retention periods chosen for GDPR data minimisation and no manual cleanup.
 
-### Backups & monitoring
+## Docs: Security
 
-- [Backups to S3 & SFTP](https://cipi.sh/docs/backups): Scheduled database and storage backups to any S3-compatible bucket or SFTP server, such as a Hetzner Storage Box.
-- [Server sync & migration](https://cipi.sh/docs/sync): Move or replicate apps between Cipi servers with encrypted archives.
-- [Health checks](https://cipi.sh/docs/health-checks): HTTP checks per app, including after every deploy.
-- [Server monitor](https://cipi.sh/docs/monitor): Disk, certificates, services, workers and 5xx checks.
-- [Metrics & uptime history](https://cipi.sh/docs/metrics): CPU, memory, requests, 5xx and uptime per app: every minute for 7 days, 30 days in rollups; heartbeat and OpenMetrics.
-- [Disk usage](https://cipi.sh/docs/disk): Disk usage for the server and for each app.
-- [Notifications](https://cipi.sh/docs/notifications): Alerts by email, Resend, SES, Slack, Telegram or webhook.
-- [Log retention](https://cipi.sh/docs/log-retention): GDPR-friendly rotation for app, security and HTTP logs.
+- [Security model](https://cipi.sh/docs/security-model.md): What Cipi isolates, hardens and encrypts on a VPS, and why: per-app Linux users, SSH keys only, a firewall, encrypted secrets and a trace of privileged actions.
+- [Firewall & bans](https://cipi.sh/docs/firewall.md): UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
+- [SSH keys](https://cipi.sh/docs/ssh-keys.md): The cipi admin user is key-only: no passwords, no root login. Add, list and remove SSH keys from the CLI, the API or the panel, with guards against lock-out.
+- [Vault & encryption](https://cipi.sh/docs/vault.md): Every configuration file holding a secret (database passwords, API and Git tokens, SMTP and backup credentials) is encrypted at rest with AES-256.
+- [CrowdSec](https://cipi.sh/docs/crowdsec.md): Opt-in CrowdSec: read Nginx logs, recognise scanners, credential stuffing and exploit probes, share a community blocklist and drop bad IPs at the firewall.
+- [Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust.md): Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
+- [Tailscale & NetBird](https://cipi.sh/docs/mesh-network.md): Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
+- [Malware scan](https://cipi.sh/docs/malware-scan.md): A nightly check of each app: files changed outside a deploy, PHP isolation drift and ClamAV scans of upload folders, with alerts when something looks wrong.
+- [Compliance evidence](https://cipi.sh/docs/compliance.md): Collect read-only evidence from your server for ISO 27001 and SOC 2 audits with one command: checks, reports and a checksum, with no secrets included.
 
-### Security
+## Docs: Cipi Agent & AI
 
-- [Security model](https://cipi.sh/docs/security-model): What Cipi isolates, hardens and encrypts — and why.
-- [Firewall & bans](https://cipi.sh/docs/firewall): UFW rules, blocked addresses and Fail2ban bans, from the CLI or the panel.
-- [SSH keys](https://cipi.sh/docs/ssh-keys): Add, list and remove admin SSH keys.
-- [Vault & encryption](https://cipi.sh/docs/vault): AES-256 encryption at rest for configs, tokens and keys.
-- [CrowdSec](https://cipi.sh/docs/crowdsec): Opt-in IP reputation and community blocklists.
-- [Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust): Sites through a Cloudflare Tunnel, Access in front of what is private, and no inbound port left open.
-- [Tailscale & NetBird](https://cipi.sh/docs/mesh-network): A private network for the people who run the server: SSH, the panel and the API over the mesh, with 22 and 80/443 closed to the world.
-- [Malware scan](https://cipi.sh/docs/malware-scan): Nightly scans of app files.
-- [Compliance evidence](https://cipi.sh/docs/compliance): ISO 27001 and SOC 2 checks and reports.
+- [Install the agent](https://cipi.sh/docs/agent-install.md): Add cipi/agent to a Laravel app with Composer: push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml tooling and a database anonymizer.
+- [Webhook & health check](https://cipi.sh/docs/agent-webhook.md): The /cipi/webhook deploy endpoint and /cipi/health check Cipi Agent adds to a Laravel app: how they verify requests, which branch deploys, what they return.
+- [MCP server](https://cipi.sh/docs/mcp.md): Manage a Laravel app in production from Claude, Cursor or VS Code: the Cipi Agent MCP server exposes health, logs and deploys, with a token and guardrails.
+- [cipi.yml tooling](https://cipi.sh/docs/agent-yml.md): Cipi Agent ships the server's own cipi.yml parser and validator: the same verdict on your laptop and in CI, plus a generator that writes a first file.
+- [Database anonymizer](https://cipi.sh/docs/anonymizer.md): Copy production data without real people: Cipi Agent replaces names, e-mails, phones and addresses with Faker values, on MySQL, MariaDB and PostgreSQL.
+- [Agent security & ENV](https://cipi.sh/docs/agent-config.md): Configure Cipi Agent: a token per feature, IP rules, routes you can switch off (they answer 404) and every environment variable the Laravel package reads.
 
-### Cipi Agent & AI
+## Docs: Web panel
 
-- [Install the agent](https://cipi.sh/docs/agent-install): Add cipi-agent to a Laravel app.
-- [Webhook & health check](https://cipi.sh/docs/agent-webhook): The deploy webhook and health endpoint the agent provides.
-- [MCP server](https://cipi.sh/docs/mcp): Deploy, roll back and read logs from Claude, Cursor or VS Code.
-- [cipi.yml tooling](https://cipi.sh/docs/agent-yml): Validate and generate cipi.yml from your app.
-- [Database anonymizer](https://cipi.sh/docs/anonymizer): Copy production data without personal data.
-- [Agent security & ENV](https://cipi.sh/docs/agent-config): Tokens, IP rules and every ENV variable.
+- [Panel overview](https://cipi.sh/docs/gui-overview.md): Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
+- [Install the panel](https://cipi.sh/docs/gui-install.md): Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
+- [Connectors](https://cipi.sh/docs/gui-connectors.md): 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
+- [Single sign-on](https://cipi.sh/docs/gui-sso.md): Sign in to the panel through Microsoft Entra ID, Google Workspace, Okta, Keycloak, Authentik or any OpenID Connect provider, configured from the server.
+- [Update & remove](https://cipi.sh/docs/gui-maintenance.md): Keep the web panel current with Composer and migrations, upgrade it, repair an install or remove it, and keep each server's API in step with it.
+- [Panel architecture](https://cipi.sh/docs/gui-architecture.md): How the panel works: a Laravel app (cipi/gui) that holds no state about your servers, authenticates to each server's API, submits jobs and polls them.
 
-### Web panel
+## Docs: API & integrations
 
-- [Panel overview](https://cipi.sh/docs/gui-overview): What the panel does, with a tour of every screen.
-- [Install the panel](https://cipi.sh/docs/gui-install): Requirements, install, SSL, domain changes and two-factor login.
-- [Connectors](https://cipi.sh/docs/gui-connectors): 28 providers from the panel: clouds and VPS, DNS, storage, email, monitoring, security.
-- [Single sign-on](https://cipi.sh/docs/gui-sso): Sign in with Entra ID, Google or any OpenID Connect provider.
-- [Update & remove](https://cipi.sh/docs/gui-maintenance): Updates, upgrades, repairs and removal.
-- [Panel architecture](https://cipi.sh/docs/gui-architecture): How the panel talks to your servers.
+- [REST API](https://cipi.sh/docs/api.md): Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
+- [CLI client (cipi-cli)](https://cipi.sh/docs/cli-client.md): cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
+- [PHP SDK](https://cipi.sh/docs/php-sdk.md): cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
+- [WHMCS module](https://cipi.sh/docs/whmcs.md): The Cipi WHMCS module creates, suspends and terminates apps from your billing panel, so a hosting company can sell Laravel and PHP hosting on Cipi servers.
 
-### API & integrations
+## Docs: About
 
-- [REST API](https://cipi.sh/docs/api): Install the API, create tokens and call every endpoint.
-- [CLI client (cipi-cli)](https://cipi.sh/docs/cli-client): Manage your servers from your own terminal, without SSH.
-- [PHP SDK](https://cipi.sh/docs/php-sdk): cipi/sdk for Laravel and any PHP app.
-- [WHMCS module](https://cipi.sh/docs/whmcs): Create and terminate apps from your billing panel.
+- [Cipi vs alternatives](https://cipi.sh/docs/vs-alternatives.md): Where Cipi fits: an honest comparison with Laravel Forge, Ploi, Vito Deploy, Coolify, managed platforms and hosting panels, and when each is the better pick.
+- [Design decisions](https://cipi.sh/docs/design-decisions.md): Why Cipi provisions real servers instead of Docker, keeps a closed package catalog, defaults to MariaDB, offers PostgreSQL and Valkey, and puts Laravel first.
+- [History](https://cipi.sh/docs/history.md): How Cipi grew from a few shell scripts in 2019 into an open-source deploy platform for Laravel and PHP, built by Andrea Pollastri, and where its changelog is.
+- [Companion tools & community](https://cipi.sh/docs/community.md): Open-source tools that cover the gaps around a Cipi server, such as error tracking, analytics and object storage, and the Telegram channel for releases.
 
-### About
+## Guides: Get started
 
-- [Cipi vs alternatives](https://cipi.sh/docs/vs-alternatives): Forge, Ploi, Vito Deploy, Coolify and others, compared.
-- [Design decisions](https://cipi.sh/docs/design-decisions): Why no Docker, a closed package catalog, MariaDB, PostgreSQL, Valkey, Laravel — and why not local.
-- [History](https://cipi.sh/docs/history): From shell scripts in 2019 to Cipi 5.
-- [Companion tools & community](https://cipi.sh/docs/community): Tools around Cipi and the Telegram channel.
+- [VPS, SSH and DNS for Laravel developers who never ran a server](https://cipi.sh/guides/vps-ssh-dns-basics.md): The words and the three skills you need before deploying to your own server, explained from zero: what a VPS is, choosing one, creating an SSH key, logging in, pointing a domain with DNS records, checking it worked, and what Cipi takes care of so you don't have to.
+- [Deploy Laravel on an Ubuntu VPS with zero downtime](https://cipi.sh/guides/deploy-laravel-ubuntu-vps.md): From a fresh Ubuntu 24.04 or 26.04 server to a Laravel app on HTTPS with queues, scheduler and push-to-deploy, explained from zero: install, create the app, connect Git, deploy, HTTPS, rollbacks and the first-day problems.
+- [Move a Laravel app from Forge (or Ploi) to Cipi](https://cipi.sh/guides/migrate-from-laravel-forge.md): A step-by-step migration from Laravel Forge or Ploi to a free, open-source Cipi server: mapping each Forge feature to its Cipi equivalent, a fresh server, the app, the .env, the database, files, workers and scheduler, a DNS switch with almost no downtime, and a rollback plan.
 
-## Guides
+## Guides: Choosing Cipi
 
+- [Cipi on a VPS, Kubernetes or a managed platform: how to choose](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas.md): Self-hosted on a VPS with Cipi, Kubernetes, or a managed PaaS like Laravel Cloud, Ploi Cloud or Sevalla: what each really costs, what a variable bill must buy you to be worth it, and when a fixed bill wins.
+- [Open source licences, explained: what they allow, and why Cipi's stack is built on them](https://cipi.sh/guides/open-source-licences.md): MIT, BSD, Apache, GPL, AGPL and source-available licences in plain words: what you may do, what you must do, the licence changes that caught teams out, and how Cipi's choices keep your servers transparent, auditable and yours.
+- [Cipi in the enterprise: where it fits, what it gives, what to add](https://cipi.sh/guides/cipi-enterprise.md): Isolation, SSO, scoped API tokens, a tamper-evident deploy ledger, ISO 27001 and SOC 2 evidence, data that stays where you put it: when a larger organisation should run Laravel on Cipi, what to build around it, and how to roll it out.
+- [For hosting providers: Laravel-ready hosting with Cipi and WHMCS](https://cipi.sh/guides/hosting-providers-laravel-whmcs.md): Most hosting plans are built for WordPress and shared PHP, not for Laravel's queues, scheduler, Git deploys and PHP versions. How a hosting company can add isolated, Laravel-native products on its own servers with Cipi, automate them from WHMCS, and price them.
+- [Cloudflare Zero Trust vs Tailscale vs NetBird for your servers](https://cipi.sh/guides/cloudflare-zero-trust-vs-tailscale-netbird.md): What each one is for — Cloudflare Tunnel publishes sites to visitors, a Tailscale or NetBird mesh is the private way in for the people who run the server — how they differ on SSH, the panel, databases, deploys, self-hosting and cost, and how to combine them on one Cipi server.
 
-### Get started
+## Guides: Cloud providers
 
-- [Deploy Laravel on an Ubuntu VPS with zero downtime](https://cipi.sh/guides/deploy-laravel-ubuntu-vps): From a fresh Ubuntu 24.04 or 26.04 server to a Laravel app on HTTPS with queues, scheduler and push-to-deploy, explained from zero: install, create the app, connect Git, deploy, HTTPS, rollbacks and the first-day problems.
-- [Move a Laravel app from Forge (or Ploi) to Cipi](https://cipi.sh/guides/migrate-from-laravel-forge): A step-by-step migration from Laravel Forge or Ploi to a free, open-source Cipi server: mapping each Forge feature to its Cipi equivalent, a fresh server, the app, the .env, the database, files, workers and scheduler, a DNS switch with almost no downtime, and a rollback plan.
-- [VPS, SSH and DNS for Laravel developers who never ran a server](https://cipi.sh/guides/vps-ssh-dns-basics): The words and the three skills you need before deploying to your own server, explained from zero: what a VPS is, choosing one, creating an SSH key, logging in, pointing a domain with DNS records, checking it worked, and what Cipi takes care of so you don't have to.
+- [Install Cipi on AWS EC2](https://cipi.sh/guides/cipi-aws-ec2.md): Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
+- [Install Cipi on Amazon Lightsail](https://cipi.sh/guides/cipi-aws-lightsail.md): Create an AWS Lightsail instance for Laravel step by step (OS-only Ubuntu blueprint, plan, static IP, IPv4 and IPv6 firewall), install Cipi, point DNS and know when to move to EC2.
+- [Install Cipi on a DigitalOcean Droplet](https://cipi.sh/guides/cipi-digitalocean.md): Create a DigitalOcean Droplet for Laravel step by step (image, size, SSH key, cloud firewall, reserved IP), install Cipi, point DNS, and use Spaces for off-site backups.
+- [Install Cipi on Hetzner Cloud](https://cipi.sh/guides/cipi-hetzner.md): Create a Hetzner Cloud server step by step (location, Ubuntu image, server type, SSH key, firewall, IPv4), install Cipi, point DNS and set up off-site backups to Hetzner Object Storage.
+- [Cipi on Vultr, Akamai Linode, OVHcloud and Scaleway](https://cipi.sh/guides/cipi-vultr-linode-ovhcloud.md): Install Cipi on Vultr, Akamai Linode, OVHcloud, Scaleway or any provider: what to choose, provider by provider, a checklist for unknown providers, and fixes for the usual first-day problems.
 
-### Choosing Cipi
+## Guides: Laravel
 
-- [Cipi in the enterprise: where it fits, what it gives, what to add](https://cipi.sh/guides/cipi-enterprise): Isolation, SSO, scoped API tokens, a tamper-evident deploy ledger, ISO 27001 and SOC 2 evidence, data that stays where you put it: when a larger organisation should run Laravel on Cipi, what to build around it, and how to roll it out.
-- [Cloudflare Zero Trust vs Tailscale vs NetBird for your servers](https://cipi.sh/guides/cloudflare-zero-trust-vs-tailscale-netbird): What each one is for — Cloudflare Tunnel publishes sites to visitors, a Tailscale or NetBird mesh is the private way in for the people who run the server — how they differ on SSH, the panel, databases, deploys, self-hosting and cost, and how to combine them on one Cipi server.
-- [For hosting providers: Laravel-ready hosting with Cipi and WHMCS](https://cipi.sh/guides/hosting-providers-laravel-whmcs): Most hosting plans are built for WordPress and shared PHP, not for Laravel's queues, scheduler, Git deploys and PHP versions. How a hosting company can add isolated, Laravel-native products on its own servers with Cipi, automate them from WHMCS, and price them.
-- [Open source licences, explained: what they allow, and why Cipi's stack is built on them](https://cipi.sh/guides/open-source-licences): MIT, BSD, Apache, GPL, AGPL and source-available licences in plain words: what you may do, what you must do, the licence changes that caught teams out, and how Cipi's choices keep your servers transparent, auditable and yours.
-- [Cipi on a VPS, Kubernetes or a managed platform: how to choose](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas): Self-hosted on a VPS with Cipi, Kubernetes, or a managed PaaS like Laravel Cloud, Ploi Cloud or Sevalla: what each really costs, what a variable bill must buy you to be worth it, and when a fixed bill wins.
+- [Laravel Octane with FrankenPHP on your own server](https://cipi.sh/guides/laravel-octane-frankenphp.md): Serve Laravel from memory with Octane and FrankenPHP, side by side with PHP-FPM apps, with pinned builds, safe upgrades and zero-downtime reloads.
+- [Real-time Laravel with Reverb, on your own domain](https://cipi.sh/guides/laravel-reverb-websockets.md): Run Laravel Reverb WebSockets behind your app's own domain and certificate, with Supervisor, Nginx and Echo configured for you. No extra ports, no Pusher bill.
+- [Laravel Scout with Meilisearch, self-hosted](https://cipi.sh/guides/laravel-scout-meilisearch.md): Add fast, typo-tolerant search to a Laravel app with Scout and a Meilisearch instance on your own server, isolated per app, with no Algolia bill.
+- [Laravel queues and Horizon in production](https://cipi.sh/guides/laravel-horizon-queues.md): Queues explained from zero, then everything for production on your own server: what a worker is, adding and scaling queues under Supervisor, timeouts and retries, switching to Horizon on Valkey, protecting the dashboard, deploys that never wait for a long job, failed jobs, alerts and cipi.yml.
+- [CI/CD for Laravel with GitHub Actions or GitLab CI](https://cipi.sh/guides/laravel-ci-cd-git-workflow.md): Test on every push and deploy only when tests pass, with a health check that rolls back a broken release, a dedicated CI key, an optional backup step and zero-downtime releases.
+- [Zero-downtime Laravel deploys with safe migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations.md): How atomic releases work, how to write migrations that never break the live release, and how to take a database snapshot and roll back automatically when something goes wrong.
+- [Preview environments for every Laravel pull request](https://cipi.sh/guides/laravel-preview-environments.md): Give every pull request its own live URL with a database, workers and HTTPS, created when it opens, updated on every push and deleted when it closes, with one script and GitHub Actions or GitLab review apps.
+- [A Laravel API with a Next.js or Nuxt front end on one server](https://cipi.sh/guides/laravel-api-nextjs-nuxt.md): Run a Laravel API and a server-rendered Next.js or Nuxt front end side by side, each with its own domain, zero-downtime deploys and HTTPS, plus Sanctum for authentication.
+- [The Laravel ecosystem in 2026, mapped to production](https://cipi.sh/guides/laravel-ecosystem-2026.md): Octane, Horizon, Reverb, Scout, Pulse, Livewire, Filament, Inertia, Pest and the rest, grouped by the job they do, with what each one needs from your server.
+- [The self-hosted Laravel developer stack (2026)](https://cipi.sh/guides/laravel-developer-stack-2026.md): Which parts of a Laravel team's toolchain are worth owning (servers, deploys, backups, search, analytics, error tracking) and which are still better bought, with the cost math.
+- [Laravel on PostgreSQL, on your own server](https://cipi.sh/guides/laravel-postgresql.md): From zero to a Laravel app on PostgreSQL with Cipi: what Postgres is good at, installing it next to MariaDB, creating apps and extra databases on it, connecting from your laptop, backups, restores, upgrades and moving an existing app from MySQL.
+- [Run Laravel on MySQL instead of MariaDB](https://cipi.sh/guides/laravel-mysql-instead-of-mariadb.md): Replace MariaDB with MySQL 8.4 on port 3306 with one command, before the first app. What changes, what stays the same, what to check in your code, and how to move a server that already runs apps.
+- [Laravel scheduler and cron jobs in production](https://cipi.sh/guides/laravel-scheduler-cron.md): How Laravel's task scheduler works on a server, explained from zero: the one cron line, how Cipi runs it per app, writing scheduled tasks that don't overlap, running them on one server only, extra cron jobs, alerts when a job fails and how to debug one that never ran.
+- [Laravel cache, sessions and queues on Valkey (Redis)](https://cipi.sh/guides/laravel-valkey-cache-sessions.md): What Redis and Valkey are, when to move Laravel's cache, sessions and queues off the database, and how to do it on Cipi with one isolated Valkey instance per app: switching drivers, memory limits, eviction, moving off a shared instance, and debugging.
+- [Laravel .env and secrets in production, done right](https://cipi.sh/guides/laravel-env-secrets.md): What the .env file is, why it never goes in Git, where Cipi keeps it so it survives deploys and rollbacks, how to change values safely from the CLI, the panel or the API, rotating database passwords and API keys, config caching, and keeping secrets out of logs and AI tools.
+- [Multi-tenant Laravel SaaS with wildcard subdomains](https://cipi.sh/guides/laravel-multi-tenant-wildcard.md): Build a SaaS where every customer gets their own subdomain, explained from zero: how wildcard DNS, routing and certificates fit together, setting them up with Cloudflare and Cipi, resolving the tenant in Laravel, custom domains for customers, and when to give a tenant its own app instead.
+- [Push to deploy or CI pipeline? Agent vs pipeline deploys for Laravel](https://cipi.sh/guides/agent-vs-pipeline-deploys.md): How Cipi's two deploy modes work, side by side, with an honest verdict on when to use the agent's push-to-deploy webhook, when to use a CI pipeline, and how to switch between them.
+- [Deploy Laravel from Jenkins to your own server](https://cipi.sh/guides/laravel-jenkins-deploy.md): A Jenkinsfile that runs your Laravel tests, deploys with Cipi over SSH or the API, checks the release and rolls back only when it should, plus approvals and a one-click rollback job.
+- [Deploy Laravel with AWS CodeDeploy and Cipi](https://cipi.sh/guides/laravel-aws-codedeploy.md): Let AWS CodeDeploy orchestrate releases while Cipi does the zero-downtime deploy on each server, on EC2 or outside AWS, with a health check, a correct rollback and GitHub Actions on top.
+- [What preview environments can do for your team](https://cipi.sh/guides/preview-environments-for-teams.md): Why a live URL for every pull request changes how Laravel teams review, test, demo and ship, with ten concrete uses, an end-to-end testing recipe and the rules that keep previews cheap and safe on your own servers.
 
-### Cloud providers
+## Guides: cipi.yml
 
-- [Install Cipi on AWS EC2](https://cipi.sh/guides/cipi-aws-ec2): Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
-- [Install Cipi on Amazon Lightsail](https://cipi.sh/guides/cipi-aws-lightsail): Create an AWS Lightsail instance for Laravel step by step (OS-only Ubuntu blueprint, plan, static IP, IPv4 and IPv6 firewall), install Cipi, point DNS and know when to move to EC2.
-- [Install Cipi on a DigitalOcean Droplet](https://cipi.sh/guides/cipi-digitalocean): Create a DigitalOcean Droplet for Laravel step by step (image, size, SSH key, cloud firewall, reserved IP), install Cipi, point DNS, and use Spaces for off-site backups.
-- [Install Cipi on Hetzner Cloud](https://cipi.sh/guides/cipi-hetzner): Create a Hetzner Cloud server step by step (location, Ubuntu image, server type, SSH key, firewall, IPv4), install Cipi, point DNS and set up off-site backups to Hetzner Object Storage.
-- [Cipi on Vultr, Akamai Linode, OVHcloud and Scaleway](https://cipi.sh/guides/cipi-vultr-linode-ovhcloud): Install Cipi on Vultr, Akamai Linode, OVHcloud, Scaleway or any provider: what to choose, provider by provider, a checklist for unknown providers, and fixes for the usual first-day problems.
+- [cipi.yml: keep your server settings in the repository](https://cipi.sh/guides/manage-apps-with-cipi-yml.md): Keep PHP, workers, scheduler, domains, databases, health checks, backups and deploy options in a cipi.yml next to your Laravel code, explained from zero: generate it, edit it, validate it, review it in pull requests, plan and apply it safely.
+- [Staging and production from one repository with cipi.yml](https://cipi.sh/guides/cipi-yml-staging-production.md): A beginner-friendly walkthrough to run a staging copy and a production copy of the same Laravel app, each deploying its own branch with its own settings, driven by cipi-staging.yml and cipi.yml.
+- [cipi.yml recipes for common Laravel setups](https://cipi.sh/guides/cipi-yml-recipes.md): 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
 
-### Laravel
+## Guides: Cipi Agent & AI
 
-- [Push to deploy or CI pipeline? Agent vs pipeline deploys for Laravel](https://cipi.sh/guides/agent-vs-pipeline-deploys): How Cipi's two deploy modes work, side by side, with an honest verdict on when to use the agent's push-to-deploy webhook, when to use a CI pipeline, and how to switch between them.
-- [A Laravel API with a Next.js or Nuxt front end on one server](https://cipi.sh/guides/laravel-api-nextjs-nuxt): Run a Laravel API and a server-rendered Next.js or Nuxt front end side by side, each with its own domain, zero-downtime deploys and HTTPS, plus Sanctum for authentication.
-- [Deploy Laravel with AWS CodeDeploy and Cipi](https://cipi.sh/guides/laravel-aws-codedeploy): Let AWS CodeDeploy orchestrate releases while Cipi does the zero-downtime deploy on each server, on EC2 or outside AWS, with a health check, a correct rollback and GitHub Actions on top.
-- [CI/CD for Laravel with GitHub Actions or GitLab CI](https://cipi.sh/guides/laravel-ci-cd-git-workflow): Test on every push and deploy only when tests pass, with a health check that rolls back a broken release, a dedicated CI key, an optional backup step and zero-downtime releases.
-- [The self-hosted Laravel developer stack (2026)](https://cipi.sh/guides/laravel-developer-stack-2026): Which parts of a Laravel team's toolchain are worth owning (servers, deploys, backups, search, analytics, error tracking) and which are still better bought, with the cost math.
-- [The Laravel ecosystem in 2026, mapped to production](https://cipi.sh/guides/laravel-ecosystem-2026): Octane, Horizon, Reverb, Scout, Pulse, Livewire, Filament, Inertia, Pest and the rest, grouped by the job they do, with what each one needs from your server.
-- [Laravel .env and secrets in production, done right](https://cipi.sh/guides/laravel-env-secrets): What the .env file is, why it never goes in Git, where Cipi keeps it so it survives deploys and rollbacks, how to change values safely from the CLI, the panel or the API, rotating database passwords and API keys, config caching, and keeping secrets out of logs and AI tools.
-- [Laravel queues and Horizon in production](https://cipi.sh/guides/laravel-horizon-queues): Queues explained from zero, then everything for production on your own server: what a worker is, adding and scaling queues under Supervisor, timeouts and retries, switching to Horizon on Valkey, protecting the dashboard, deploys that never wait for a long job, failed jobs, alerts and cipi.yml.
-- [Deploy Laravel from Jenkins to your own server](https://cipi.sh/guides/laravel-jenkins-deploy): A Jenkinsfile that runs your Laravel tests, deploys with Cipi over SSH or the API, checks the release and rolls back only when it should, plus approvals and a one-click rollback job.
-- [Multi-tenant Laravel SaaS with wildcard subdomains](https://cipi.sh/guides/laravel-multi-tenant-wildcard): Build a SaaS where every customer gets their own subdomain, explained from zero: how wildcard DNS, routing and certificates fit together, setting them up with Cloudflare and Cipi, resolving the tenant in Laravel, custom domains for customers, and when to give a tenant its own app instead.
-- [Run Laravel on MySQL instead of MariaDB](https://cipi.sh/guides/laravel-mysql-instead-of-mariadb): Replace MariaDB with MySQL 8.4 on port 3306 with one command, before the first app. What changes, what stays the same, what to check in your code, and how to move a server that already runs apps.
-- [Laravel Octane with FrankenPHP on your own server](https://cipi.sh/guides/laravel-octane-frankenphp): Serve Laravel from memory with Octane and FrankenPHP, side by side with PHP-FPM apps, with pinned builds, safe upgrades and zero-downtime reloads.
-- [Laravel on PostgreSQL, on your own server](https://cipi.sh/guides/laravel-postgresql): From zero to a Laravel app on PostgreSQL with Cipi: what Postgres is good at, installing it next to MariaDB, creating apps and extra databases on it, connecting from your laptop, backups, restores, upgrades and moving an existing app from MySQL.
-- [Preview environments for every Laravel pull request](https://cipi.sh/guides/laravel-preview-environments): Give every pull request its own live URL with a database, workers and HTTPS, created when it opens, updated on every push and deleted when it closes, with one script and GitHub Actions or GitLab review apps.
-- [Real-time Laravel with Reverb, on your own domain](https://cipi.sh/guides/laravel-reverb-websockets): Run Laravel Reverb WebSockets behind your app's own domain and certificate, with Supervisor, Nginx and Echo configured for you. No extra ports, no Pusher bill.
-- [Laravel scheduler and cron jobs in production](https://cipi.sh/guides/laravel-scheduler-cron): How Laravel's task scheduler works on a server, explained from zero: the one cron line, how Cipi runs it per app, writing scheduled tasks that don't overlap, running them on one server only, extra cron jobs, alerts when a job fails and how to debug one that never ran.
-- [Laravel Scout with Meilisearch, self-hosted](https://cipi.sh/guides/laravel-scout-meilisearch): Add fast, typo-tolerant search to a Laravel app with Scout and a Meilisearch instance on your own server, isolated per app, with no Algolia bill.
-- [Laravel cache, sessions and queues on Valkey (Redis)](https://cipi.sh/guides/laravel-valkey-cache-sessions): What Redis and Valkey are, when to move Laravel's cache, sessions and queues off the database, and how to do it on Cipi with one isolated Valkey instance per app: switching drivers, memory limits, eviction, moving off a shared instance, and debugging.
-- [Zero-downtime Laravel deploys with safe migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations): How atomic releases work, how to write migrations that never break the live release, and how to take a database snapshot and roll back automatically when something goes wrong.
-- [What preview environments can do for your team](https://cipi.sh/guides/preview-environments-for-teams): Why a live URL for every pull request changes how Laravel teams review, test, demo and ship, with ten concrete uses, an end-to-end testing recipe and the rules that keep previews cheap and safe on your own servers.
+- [Manage Laravel in production with Claude, Cursor and the Cipi MCP](https://cipi.sh/guides/cipi-mcp-ai-agents.md): Connect Claude Code, Cursor or VS Code to your live Laravel app and to your server through Cipi's two MCP servers, with tokens, guardrails, secret redaction and an audit trail.
+- [Cipi Agent: connect your Laravel app to its server](https://cipi.sh/guides/cipi-agent-laravel-mcp.md): Install cipi/agent to get push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml validation and GDPR-safe database dumps in any Laravel app.
+- [Push-to-deploy Laravel from GitHub, GitLab, Bitbucket or Gitea](https://cipi.sh/guides/cipi-agent-webhook-deploy.md): Deploy on every git push with signed webhooks verified inside your app, branch filtering, an audit trail of who pushed, and deploys that never run inside a web request.
+- [Anonymize a Laravel database with Cipi Agent, step by step](https://cipi.sh/guides/anonymized-database-dumps.md): Give developers, QA, staging and AI assistants a realistic copy of production with every personal field replaced, explained from zero: install the agent, scan the schema, review the rules, request a dump from your laptop, import it, and keep it GDPR-safe.
+- [Monitor a Laravel app's health with the Cipi Agent and any uptime service](https://cipi.sh/guides/cipi-agent-health-monitoring.md): Expose a token-protected health endpoint covering database, cache, queue, storage and the last deploy, and plug it into UptimeRobot, Better Stack, Grafana or a cron.
+- [Spec-driven development with AI agents in Laravel](https://cipi.sh/guides/spec-driven-development-ai-laravel.md): Write the spec first, let an agent implement it against tests, and close the loop on production through MCP, with guardrails that keep data and deploys safe.
 
-### cipi.yml
+## Guides: Security
 
-- [cipi.yml recipes for common Laravel setups](https://cipi.sh/guides/cipi-yml-recipes): 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
-- [Staging and production from one repository with cipi.yml](https://cipi.sh/guides/cipi-yml-staging-production): A beginner-friendly walkthrough to run a staging copy and a production copy of the same Laravel app, each deploying its own branch with its own settings, driven by cipi-staging.yml and cipi.yml.
-- [cipi.yml: keep your server settings in the repository](https://cipi.sh/guides/manage-apps-with-cipi-yml): Keep PHP, workers, scheduler, domains, databases, health checks, backups and deploy options in a cipi.yml next to your Laravel code, explained from zero: generate it, edit it, validate it, review it in pull requests, plan and apply it safely.
+- [How Cipi handled the November 2026 PHP and nginx CVEs](https://cipi.sh/guides/php-nginx-cve-patching.md): A real case study of the nginx 1.31.9 and PHP 8.x security releases of November 2026: which CVEs reached a Cipi server, which were closed by default settings, and how servers were patched without downtime.
+- [Put a Laravel server behind Cloudflare Zero Trust, step by step](https://cipi.sh/guides/cloudflare-zero-trust-laravel.md): From zero to a server with no open ports: what a Cloudflare Tunnel and Access are, the token and account you need, routing apps through the tunnel, a login wall for staging and the panel, SSH through Cloudflare, certificates that still renew, closing ports safely, and how to undo every step.
+- [Laravel production security checklist](https://cipi.sh/guides/laravel-security-checklist.md): A practical checklist for a Laravel app on your own server, covering the app, the PHP and nginx stack, access, data and monitoring, with the command that covers each item.
+- [Reach your servers over Tailscale or NetBird, and close SSH to the world](https://cipi.sh/guides/tailscale-netbird-private-server-access.md): Put a Laravel or WordPress server on a private Tailscale or NetBird network, sign in over it, close port 22 (and 80/443 if you like) to the internet without locking yourself out, reach the panel and databases privately, and manage it all from the CLI, the web panel or the API.
+- [Security-test your Laravel apps with Hackly, self-hosted](https://cipi.sh/guides/hackly-security-scanning.md): Install Hackly, a free open-source security scanning platform, as a Cipi app on its own server, prove you own a domain, run DAST scans of your sites and SAST/SCA scans of your repositories, triage findings and export reports, step by step from zero.
+- [Add Laravel security checks (SAST) to CI with Checkpoint](https://cipi.sh/guides/checkpoint-laravel-sast-ci.md): Install Checkpoint, a free Laravel security scanner, run its 33 checks locally, read PASS, WARN and FAIL results, accept known findings, and block risky code in GitHub Actions or GitLab CI before Cipi deploys it, step by step.
+- [Block attackers automatically with CrowdSec on a Laravel server](https://cipi.sh/guides/crowdsec-laravel-server.md): What CrowdSec is and how it differs from Fail2ban and a WAF, enabling it safely on a Cipi server, the allowlists that keep you, your CDN and your Git provider from being banned, checking what it blocks, the break-glass rescue if you lock yourself out, and how to remove it.
 
-### Cipi Agent & AI
+## Guides: Operations
 
-- [Anonymize a Laravel database with Cipi Agent, step by step](https://cipi.sh/guides/anonymized-database-dumps): Give developers, QA, staging and AI assistants a realistic copy of production with every personal field replaced, explained from zero: install the agent, scan the schema, review the rules, request a dump from your laptop, import it, and keep it GDPR-safe.
-- [Monitor a Laravel app's health with the Cipi Agent and any uptime service](https://cipi.sh/guides/cipi-agent-health-monitoring): Expose a token-protected health endpoint covering database, cache, queue, storage and the last deploy, and plug it into UptimeRobot, Better Stack, Grafana or a cron.
-- [Cipi Agent: connect your Laravel app to its server](https://cipi.sh/guides/cipi-agent-laravel-mcp): Install cipi/agent to get push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml validation and GDPR-safe database dumps in any Laravel app.
-- [Push-to-deploy Laravel from GitHub, GitLab, Bitbucket or Gitea](https://cipi.sh/guides/cipi-agent-webhook-deploy): Deploy on every git push with signed webhooks verified inside your app, branch filtering, an audit trail of who pushed, and deploys that never run inside a web request.
-- [Manage Laravel in production with Claude, Cursor and the Cipi MCP](https://cipi.sh/guides/cipi-mcp-ai-agents): Connect Claude Code, Cursor or VS Code to your live Laravel app and to your server through Cipi's two MCP servers, with tokens, guardrails, secret redaction and an audit trail.
-- [Spec-driven development with AI agents in Laravel](https://cipi.sh/guides/spec-driven-development-ai-laravel): Write the spec first, let an agent implement it against tests, and close the loop on production through MCP, with guardrails that keep data and deploys safe.
+- [Back up Laravel apps and databases to S3, and restore them](https://cipi.sh/guides/backup-vps-s3.md): Encrypted, scheduled backups of every app and database to AWS S3 or any S3-compatible storage (Hetzner, DigitalOcean Spaces, Backblaze B2, Wasabi, MinIO), with retention, verification and a tested restore.
+- [Exclude files and folders from backups](https://cipi.sh/guides/exclude-files-from-backups.md): Keep huge uploads, videos, caches and logs out of Cipi's backup archives with --exclude-paths or exclude_paths in cipi.yml, preview what is left out with a dry run, and keep the excluded folders safe another way.
+- [Move Laravel apps to a new server with cipi sync](https://cipi.sh/guides/migrate-server-cipi-sync.md): Migrate one app or a whole server between providers (AWS to Hetzner, an old VPS to a bigger one) with encrypted archives, the same deploy keys, database and storage, and a DNS switch when you're ready.
+- [Back up Laravel and WordPress to a Hetzner Storage Box over SFTP](https://cipi.sh/guides/sftp-backups-hetzner-storage-box.md): Encrypted, scheduled backups of every app and database to a Hetzner Storage Box, a cheap VPS or a NAS over SFTP — an SSH key made on the server, no password stored, a sub-account per server, retention and a tested restore.
+- [Cipi metrics explained: server, application and uptime](https://cipi.sh/guides/cipi-metrics-server-app-uptime.md): What Cipi records every minute for the server and for each app, how uptime is measured, how long it's kept, and how to read the numbers to find the cause of a slowdown, from the CLI, the panel, Prometheus or an AI assistant.
+- [Server monitoring and alerts on Telegram, Slack and e-mail](https://cipi.sh/guides/server-monitoring-alerts.md): Watch CPU, memory, disk, services, certificates and app health on your own server, and get alerted on Telegram, Slack, e-mail or a webhook when something actually breaks.
+- [Server notifications: Telegram, Slack, e-mail and webhooks done right](https://cipi.sh/guides/notifications-alerts.md): Set up Cipi notifications from scratch, explained for beginners: which channels exist, which events trigger them, how to route urgent alerts to your phone and the rest to a quiet channel, how to verify signed webhooks, and how to avoid alert fatigue.
+- [The Cipi web panel and REST API](https://cipi.sh/guides/cipi-gui-and-api.md): Add an optional, self-hosted web panel for your team and clients, a REST API for automation, a CLI client for your laptop, and roles, 2FA and SSO, without giving up the terminal.
+- [When a deploy runs out of time — slow builds, long migrations, npm on a small VPS](https://cipi.sh/guides/deploy-timeouts-slow-builds.md): Find the step that makes a Laravel or Node deploy fail on time, decide whether it needs more time or a fix, and set per-app limits from the CLI, cipi.yml, the web panel or the API — with the previous release serving throughout.
+- [Upgrade PHP for a Laravel app without downtime](https://cipi.sh/guides/php-version-upgrade.md): How PHP versions work on a server, explained from zero: running several versions side by side, checking your code and Composer dependencies, moving one app at a time with zero downtime, rolling back, nightly security patches, end-of-life versions and Octane's own PHP.
+- [Monitor Laravel errors and uptime with Boogle, self-hosted](https://cipi.sh/guides/boogle-laravel-monitoring.md): Run Boogle, a free open-source exception tracker and uptime monitor, as a Cipi app, connect your Laravel apps to it, get e-mail alerts when something breaks or goes offline, and triage issues like a team, step by step from zero.
+- [Your own S3 storage for Laravel with Johnny](https://cipi.sh/guides/johnny-s3-storage.md): Set up Johnny, free self-hosted S3-compatible object storage, on its own VPS, create buckets and scoped access keys, connect Laravel's filesystem, send Cipi backups to it, and import buckets from AWS, Spaces or R2, step by step from zero.
+- [Cloudflare in front of Laravel, explained: DNS, proxy, SSL modes and wildcards](https://cipi.sh/guides/cloudflare-proxy-ssl-wildcard.md): Put a Laravel app on Cipi behind Cloudflare without redirect loops or broken certificates: DNS records, orange vs grey cloud, every SSL/TLS mode explained, wildcard certificates over DNS, real visitor IPs, caching rules, WAF, WebSockets and upload limits, step by step.
+- [Free, privacy-friendly website analytics with IndieStats](https://cipi.sh/guides/indiestats-privacy-analytics.md): Replace Google Analytics with IndieStats, a free self-hosted analytics app without cookies or third parties: install it as a Cipi app, add the snippet to your sites, track events and goals, and configure retention and privacy for GDPR, step by step.
 
-### Security
+## Guides: PHP, WordPress & e-commerce
 
-- [Add Laravel security checks (SAST) to CI with Checkpoint](https://cipi.sh/guides/checkpoint-laravel-sast-ci): Install Checkpoint, a free Laravel security scanner, run its 33 checks locally, read PASS, WARN and FAIL results, accept known findings, and block risky code in GitHub Actions or GitLab CI before Cipi deploys it, step by step.
-- [Put a Laravel server behind Cloudflare Zero Trust, step by step](https://cipi.sh/guides/cloudflare-zero-trust-laravel): From zero to a server with no open ports: what a Cloudflare Tunnel and Access are, the token and account you need, routing apps through the tunnel, a login wall for staging and the panel, SSH through Cloudflare, certificates that still renew, closing ports safely, and how to undo every step.
-- [Block attackers automatically with CrowdSec on a Laravel server](https://cipi.sh/guides/crowdsec-laravel-server): What CrowdSec is and how it differs from Fail2ban and a WAF, enabling it safely on a Cipi server, the allowlists that keep you, your CDN and your Git provider from being banned, checking what it blocks, the break-glass rescue if you lock yourself out, and how to remove it.
-- [Security-test your Laravel apps with Hackly, self-hosted](https://cipi.sh/guides/hackly-security-scanning): Install Hackly, a free open-source security scanning platform, as a Cipi app on its own server, prove you own a domain, run DAST scans of your sites and SAST/SCA scans of your repositories, triage findings and export reports, step by step from zero.
-- [Laravel production security checklist](https://cipi.sh/guides/laravel-security-checklist): A practical checklist for a Laravel app on your own server, covering the app, the PHP and nginx stack, access, data and monitoring, with the command that covers each item.
-- [How Cipi handled the November 2026 PHP and nginx CVEs](https://cipi.sh/guides/php-nginx-cve-patching): A real case study of the nginx 1.31.9 and PHP 8.x security releases of November 2026: which CVEs reached a Cipi server, which were closed by default settings, and how servers were patched without downtime.
-- [Reach your servers over Tailscale or NetBird, and close SSH to the world](https://cipi.sh/guides/tailscale-netbird-private-server-access): Put a Laravel or WordPress server on a private Tailscale or NetBird network, sign in over it, close port 22 (and 80/443 if you like) to the internet without locking yourself out, reach the panel and databases privately, and manage it all from the CLI, the web panel or the API.
-
-### Operations
-
-- [Back up Laravel apps and databases to S3, and restore them](https://cipi.sh/guides/backup-vps-s3): Encrypted, scheduled backups of every app and database to AWS S3 or any S3-compatible storage (Hetzner, DigitalOcean Spaces, Backblaze B2, Wasabi, MinIO), with retention, verification and a tested restore.
-- [Monitor Laravel errors and uptime with Boogle, self-hosted](https://cipi.sh/guides/boogle-laravel-monitoring): Run Boogle, a free open-source exception tracker and uptime monitor, as a Cipi app, connect your Laravel apps to it, get e-mail alerts when something breaks or goes offline, and triage issues like a team, step by step from zero.
-- [The Cipi web panel and REST API](https://cipi.sh/guides/cipi-gui-and-api): Add an optional, self-hosted web panel for your team and clients, a REST API for automation, a CLI client for your laptop, and roles, 2FA and SSO, without giving up the terminal.
-- [Cipi metrics explained: server, application and uptime](https://cipi.sh/guides/cipi-metrics-server-app-uptime): What Cipi records every minute for the server and for each app, how uptime is measured, how long it's kept, and how to read the numbers to find the cause of a slowdown, from the CLI, the panel, Prometheus or an AI assistant.
-- [Cloudflare in front of Laravel, explained: DNS, proxy, SSL modes and wildcards](https://cipi.sh/guides/cloudflare-proxy-ssl-wildcard): Put a Laravel app on Cipi behind Cloudflare without redirect loops or broken certificates: DNS records, orange vs grey cloud, every SSL/TLS mode explained, wildcard certificates over DNS, real visitor IPs, caching rules, WAF, WebSockets and upload limits, step by step.
-- [When a deploy runs out of time — slow builds, long migrations, npm on a small VPS](https://cipi.sh/guides/deploy-timeouts-slow-builds): Find the step that makes a Laravel or Node deploy fail on time, decide whether it needs more time or a fix, and set per-app limits from the CLI, cipi.yml, the web panel or the API — with the previous release serving throughout.
-- [Exclude files and folders from backups](https://cipi.sh/guides/exclude-files-from-backups): Keep huge uploads, videos, caches and logs out of Cipi's backup archives with --exclude-paths or exclude_paths in cipi.yml, preview what is left out with a dry run, and keep the excluded folders safe another way.
-- [Free, privacy-friendly website analytics with IndieStats](https://cipi.sh/guides/indiestats-privacy-analytics): Replace Google Analytics with IndieStats, a free self-hosted analytics app without cookies or third parties: install it as a Cipi app, add the snippet to your sites, track events and goals, and configure retention and privacy for GDPR, step by step.
-- [Your own S3 storage for Laravel with Johnny](https://cipi.sh/guides/johnny-s3-storage): Set up Johnny, free self-hosted S3-compatible object storage, on its own VPS, create buckets and scoped access keys, connect Laravel's filesystem, send Cipi backups to it, and import buckets from AWS, Spaces or R2, step by step from zero.
-- [Move Laravel apps to a new server with cipi sync](https://cipi.sh/guides/migrate-server-cipi-sync): Migrate one app or a whole server between providers (AWS to Hetzner, an old VPS to a bigger one) with encrypted archives, the same deploy keys, database and storage, and a DNS switch when you're ready.
-- [Server notifications: Telegram, Slack, e-mail and webhooks done right](https://cipi.sh/guides/notifications-alerts): Set up Cipi notifications from scratch, explained for beginners: which channels exist, which events trigger them, how to route urgent alerts to your phone and the rest to a quiet channel, how to verify signed webhooks, and how to avoid alert fatigue.
-- [Upgrade PHP for a Laravel app without downtime](https://cipi.sh/guides/php-version-upgrade): How PHP versions work on a server, explained from zero: running several versions side by side, checking your code and Composer dependencies, moving one app at a time with zero downtime, rolling back, nightly security patches, end-of-life versions and Octane's own PHP.
-- [Server monitoring and alerts on Telegram, Slack and e-mail](https://cipi.sh/guides/server-monitoring-alerts): Watch CPU, memory, disk, services, certificates and app health on your own server, and get alerted on Telegram, Slack, e-mail or a webhook when something actually breaks.
-- [Back up Laravel and WordPress to a Hetzner Storage Box over SFTP](https://cipi.sh/guides/sftp-backups-hetzner-storage-box): Encrypted, scheduled backups of every app and database to a Hetzner Storage Box, a cheap VPS or a NAS over SFTP — an SSH key made on the server, no password stored, a sub-account per server, retention and a tested restore.
-
-### PHP, WordPress & e-commerce
-
-- [Host plain PHP, static sites and other CMSs as custom apps](https://cipi.sh/guides/custom-apps-php-static-cms): Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
-- [Deploy a Symfony app on an Ubuntu VPS with Cipi](https://cipi.sh/guides/deploy-symfony): Host Symfony as a custom app with the public/ document root, Composer and cache warm-up after each deploy, a database, Messenger workers via cron, HTTPS and backups.
-- [Host WordPress on your own VPS next to Laravel apps](https://cipi.sh/guides/deploy-wordpress-custom-app): Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
-- [Nginx page cache for WordPress and Laravel, and purging only what changed](https://cipi.sh/guides/nginx-page-cache-purge): Serve public pages without running PHP with Nginx's FastCGI cache, then keep them fresh — purge a single post, a listing or a whole section when content changes, from WordPress with the Cipi Cache plugin, from Laravel with cipi/cache, from a deploy, the CLI or Cloudflare.
-- [Self-host PHP e-commerce on a VPS: Bagisto, Lunar, Sylius, PrestaShop and more](https://cipi.sh/guides/php-ecommerce-vps): A practical map of open-source PHP shop platforms and how to run each on your own server with Cipi, explained for beginners, with full setups for a Laravel-based shop (Bagisto) and a Symfony-based one (Sylius), plus what every shop needs.
-- [WooCommerce on your own VPS, step by step](https://cipi.sh/guides/woocommerce-vps): Host a WooCommerce shop on an Ubuntu VPS from zero, explained for beginners: an isolated app, the database, HTTPS, PHP limits for a shop, real cron for Action Scheduler, caching, frequent backups, a staging copy and security.
-- [Cache WordPress with Cipi, layer by layer](https://cipi.sh/guides/wordpress-cache): Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
-- [Zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys): Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
+- [Host WordPress on your own VPS next to Laravel apps](https://cipi.sh/guides/deploy-wordpress-custom-app.md): Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
+- [Cache WordPress with Cipi, layer by layer](https://cipi.sh/guides/wordpress-cache.md): Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
+- [Deploy a Symfony app on an Ubuntu VPS with Cipi](https://cipi.sh/guides/deploy-symfony.md): Host Symfony as a custom app with the public/ document root, Composer and cache warm-up after each deploy, a database, Messenger workers via cron, HTTPS and backups.
+- [Nginx page cache for WordPress and Laravel, and purging only what changed](https://cipi.sh/guides/nginx-page-cache-purge.md): Serve public pages without running PHP with Nginx's FastCGI cache, then keep them fresh — purge a single post, a listing or a whole section when content changes, from WordPress with the Cipi Cache plugin, from Laravel with cipi/cache, from a deploy, the CLI or Cloudflare.
+- [Zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys.md): Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
+- [Host plain PHP, static sites and other CMSs as custom apps](https://cipi.sh/guides/custom-apps-php-static-cms.md): Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
+- [WooCommerce on your own VPS, step by step](https://cipi.sh/guides/woocommerce-vps.md): Host a WooCommerce shop on an Ubuntu VPS from zero, explained for beginners: an isolated app, the database, HTTPS, PHP limits for a shop, real cron for Action Scheduler, caching, frequent backups, a staging copy and security.
+- [Self-host PHP e-commerce on a VPS: Bagisto, Lunar, Sylius, PrestaShop and more](https://cipi.sh/guides/php-ecommerce-vps.md): A practical map of open-source PHP shop platforms and how to run each on your own server with Cipi, explained for beginners, with full setups for a Laravel-based shop (Bagisto) and a Symfony-based one (Sylius), plus what every shop needs.
 
 ## Comparisons
 
-- [Cipi vs 20i](https://cipi.sh/alternative-to-20i): Cipi on your own VPS vs 20i managed and reseller hosting: what you gain and lose, costs, and how to move a Laravel or PHP site from 20i to a server you control.
-- [The best Laravel Forge alternatives in 2026](https://cipi.sh/best-laravel-forge-alternatives): Free and paid alternatives to Laravel Forge for deploying Laravel, grouped by model (self-hosted panels, SaaS panels, managed platforms, Docker platforms), with prices and who each one suits.
-- [Cipi vs Cleavr](https://cipi.sh/alternative-to-cleavr): Cipi vs Cleavr: two ways to deploy Laravel with zero downtime, compared fairly, with the limits of both and a step-by-step migration to a free, self-hosted Cipi server.
-- [Cipi vs CloudPanel](https://cipi.sh/alternative-to-cloudpanel): Cipi vs CloudPanel: two free server panels compared, one generic and multi-stack, one built for the Laravel lifecycle, with pros, cons and a real migration path using clpctl.
-- [Cipi vs Coolify](https://cipi.sh/alternative-to-coolify): Cipi vs Coolify: two free self-hosted platforms compared fairly, containers for any stack versus native Laravel and PHP, with pros, cons and a step-by-step move from Coolify to Cipi.
-- [Cipi vs cPanel](https://cipi.sh/alternative-to-cpanel): Cipi vs cPanel & WHM: a hosting panel compared with a free app platform, with real licence costs, pros and cons, and a step-by-step migration from a cPanel backup to Cipi.
-- [Cipi vs DirectAdmin](https://cipi.sh/alternative-to-directadmin): Cipi vs DirectAdmin: a lightweight hosting panel compared with a free platform for deploying your own apps, with licence costs, pros and cons, and a step-by-step migration from a DirectAdmin backup.
-- [Cipi vs Dokku](https://cipi.sh/alternative-to-dokku): Cipi vs Dokku: two free, CLI-driven tools compared, git-push containers versus a native Laravel platform with full server management, plus a step-by-step migration.
-- [Cipi vs Easypanel](https://cipi.sh/alternative-to-easypanel): Cipi vs Easypanel: a Docker dashboard compared with a native Laravel platform, with pros, cons and how to move apps from Easypanel to Cipi.
-- [Cipi vs fortrabbit](https://cipi.sh/alternative-to-fortrabbit): Cipi vs fortrabbit: a managed PHP platform compared with a free platform on your own VPS, with pros, cons and how to move a PHP app.
-- [Cipi vs Kamal](https://cipi.sh/alternative-to-kamal): Cipi vs Kamal: a container deploy tool compared with a full Laravel server platform, with the responsibilities each one leaves to you, and how to move a Kamal-deployed Laravel app to Cipi.
-- [Cipi vs Laravel Cloud](https://cipi.sh/alternative-to-laravel-cloud): Cipi vs Laravel Cloud: managed, usage-billed infrastructure compared with a free platform on your own VPS, with honest pros and cons and how to move an app off Laravel Cloud.
-- [Cipi vs Laravel Forge](https://cipi.sh/alternative-to-laravel-forge): Cipi vs Laravel Forge, explained honestly: what each does best, the limits of both, what you pay over three years, and a real step-by-step migration from Forge to a free, self-hosted Cipi server.
-- [Cipi vs moss.sh](https://cipi.sh/alternative-to-moss): Cipi vs moss.sh: a hosted virtual sysadmin compared with a free, self-hosted Laravel platform, with pros and cons of both and a step-by-step migration path.
-- [Cipi vs Plesk](https://cipi.sh/alternative-to-plesk): Cipi vs Plesk: a commercial hosting panel compared with a free app platform, with licence tiers, pros and cons, and a step-by-step migration from Plesk to Cipi.
-- [Cipi vs Ploi Cloud](https://cipi.sh/alternative-to-ploi-cloud): Cipi vs Ploi Cloud: a managed EU platform compared with a free platform on your own VPS, with pros, cons and how to move an app.
-- [Cipi vs Ploi](https://cipi.sh/alternative-to-ploi): Cipi vs Ploi: a fair comparison of two Laravel server tools, their strengths and limits, three-year cost, and a step-by-step migration from Ploi to a free, self-hosted Cipi server.
-- [Cipi vs Render](https://cipi.sh/alternative-to-render): Cipi vs Render: a multi-language managed cloud compared with a free Laravel platform on your own VPS, with pros, cons and how to move a Laravel app off Render.
-- [Cipi vs RunCloud](https://cipi.sh/alternative-to-runcloud): Cipi vs RunCloud: strengths and limits of each, who should pick which, and a step-by-step migration from RunCloud to a free, self-hosted Cipi server.
-- [Cipi vs ServerPilot](https://cipi.sh/alternative-to-serverpilot): Cipi vs ServerPilot: what each is built for, strengths and limits, and a step-by-step move from ServerPilot to a free, self-hosted Cipi server with Laravel-native deploys.
-- [Cipi vs Sevalla](https://cipi.sh/alternative-to-sevalla): Cipi vs Sevalla: Kinsta's managed application platform compared with a free platform on your own VPS, with pros, cons and how to move a Laravel app.
-- [Cipi vs Vito Deploy](https://cipi.sh/alternative-to-vito-deploy): Cipi vs Vito Deploy: two free, open-source, self-hosted tools for Laravel compared by architecture, deploys, configuration as code, security, MCP and dashboards, with a migration path.
+- [Cipi vs 20i](https://cipi.sh/alternative-to-20i.md): Cipi on your own VPS vs 20i managed and reseller hosting: what you gain and lose, costs, and how to move a Laravel or PHP site from 20i to a server you control.
+- [The best Laravel Forge alternatives in 2026](https://cipi.sh/best-laravel-forge-alternatives.md): Free and paid alternatives to Laravel Forge for deploying Laravel, grouped by model (self-hosted panels, SaaS panels, managed platforms, Docker platforms), with prices and who each one suits.
+- [Cipi vs Cleavr](https://cipi.sh/alternative-to-cleavr.md): Cipi vs Cleavr: two ways to deploy Laravel with zero downtime, compared fairly, with the limits of both and a step-by-step migration to a free, self-hosted Cipi server.
+- [Cipi vs CloudPanel](https://cipi.sh/alternative-to-cloudpanel.md): Cipi vs CloudPanel: two free server panels compared, one generic and multi-stack, one built for the Laravel lifecycle, with pros, cons and a real migration path using clpctl.
+- [Cipi vs Coolify](https://cipi.sh/alternative-to-coolify.md): Cipi vs Coolify: two free self-hosted platforms compared fairly, containers for any stack versus native Laravel and PHP, with pros, cons and a step-by-step move from Coolify to Cipi.
+- [Cipi vs cPanel](https://cipi.sh/alternative-to-cpanel.md): Cipi vs cPanel & WHM: a hosting panel compared with a free app platform, with real licence costs, pros and cons, and a step-by-step migration from a cPanel backup to Cipi.
+- [Cipi vs DirectAdmin](https://cipi.sh/alternative-to-directadmin.md): Cipi vs DirectAdmin: a lightweight hosting panel compared with a free platform for deploying your own apps, with licence costs, pros and cons, and a step-by-step migration from a DirectAdmin backup.
+- [Cipi vs Dokku](https://cipi.sh/alternative-to-dokku.md): Cipi vs Dokku: two free, CLI-driven tools compared, git-push containers versus a native Laravel platform with full server management, plus a step-by-step migration.
+- [Cipi vs Easypanel](https://cipi.sh/alternative-to-easypanel.md): Cipi vs Easypanel: a Docker dashboard compared with a native Laravel platform, with pros, cons and how to move apps from Easypanel to Cipi.
+- [Cipi vs fortrabbit](https://cipi.sh/alternative-to-fortrabbit.md): Cipi vs fortrabbit: a managed PHP platform compared with a free platform on your own VPS, with pros, cons and how to move a PHP app.
+- [Cipi vs Kamal](https://cipi.sh/alternative-to-kamal.md): Cipi vs Kamal: a container deploy tool compared with a full Laravel server platform, with the responsibilities each one leaves to you, and how to move a Kamal-deployed Laravel app to Cipi.
+- [Cipi vs Laravel Cloud](https://cipi.sh/alternative-to-laravel-cloud.md): Cipi vs Laravel Cloud: managed, usage-billed infrastructure compared with a free platform on your own VPS, with honest pros and cons and how to move an app off Laravel Cloud.
+- [Cipi vs Laravel Forge](https://cipi.sh/alternative-to-laravel-forge.md): Cipi vs Laravel Forge, explained honestly: what each does best, the limits of both, what you pay over three years, and a real step-by-step migration from Forge to a free, self-hosted Cipi server.
+- [Cipi vs moss.sh](https://cipi.sh/alternative-to-moss.md): Cipi vs moss.sh: a hosted virtual sysadmin compared with a free, self-hosted Laravel platform, with pros and cons of both and a step-by-step migration path.
+- [Cipi vs Plesk](https://cipi.sh/alternative-to-plesk.md): Cipi vs Plesk: a commercial hosting panel compared with a free app platform, with licence tiers, pros and cons, and a step-by-step migration from Plesk to Cipi.
+- [Cipi vs Ploi Cloud](https://cipi.sh/alternative-to-ploi-cloud.md): Cipi vs Ploi Cloud: a managed EU platform compared with a free platform on your own VPS, with pros, cons and how to move an app.
+- [Cipi vs Ploi](https://cipi.sh/alternative-to-ploi.md): Cipi vs Ploi: a fair comparison of two Laravel server tools, their strengths and limits, three-year cost, and a step-by-step migration from Ploi to a free, self-hosted Cipi server.
+- [Cipi vs Render](https://cipi.sh/alternative-to-render.md): Cipi vs Render: a multi-language managed cloud compared with a free Laravel platform on your own VPS, with pros, cons and how to move a Laravel app off Render.
+- [Cipi vs RunCloud](https://cipi.sh/alternative-to-runcloud.md): Cipi vs RunCloud: strengths and limits of each, who should pick which, and a step-by-step migration from RunCloud to a free, self-hosted Cipi server.
+- [Cipi vs ServerPilot](https://cipi.sh/alternative-to-serverpilot.md): Cipi vs ServerPilot: what each is built for, strengths and limits, and a step-by-step move from ServerPilot to a free, self-hosted Cipi server with Laravel-native deploys.
+- [Cipi vs Sevalla](https://cipi.sh/alternative-to-sevalla.md): Cipi vs Sevalla: Kinsta's managed application platform compared with a free platform on your own VPS, with pros, cons and how to move a Laravel app.
+- [Cipi vs Vito Deploy](https://cipi.sh/alternative-to-vito-deploy.md): Cipi vs Vito Deploy: two free, open-source, self-hosted tools for Laravel compared by architecture, deploys, configuration as code, security, MCP and dashboards, with a migration path.
+
+## Optional
+
+- [Everything in one file](https://cipi.sh/llms-full.txt): every docs page, guide, comparison and product page as Markdown
+- [Docs home](https://cipi.sh/docs/index.html.md): the documentation grouped by topic
+- [All guides](https://cipi.sh/guides/index.html.md): guides by category, with an RSS feed at https://cipi.sh/guides/feed.xml
+- [All comparisons](https://cipi.sh/alternatives.md): Cipi next to Forge, Ploi, Vito Deploy, Coolify and more
+- [Source code](https://github.com/cipi-sh/cipi): the Cipi CLI and installer (MIT); changelog in CHANGELOG.md
+- [Cipi on Telegram](https://t.me/cipicloud): releases, security notes and new guides

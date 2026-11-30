@@ -1,5 +1,6 @@
 ---
 title: "Push to deploy or CI pipeline? Agent vs pipeline deploys for Laravel"
+seo_title: "Push-to-deploy or CI pipeline? Laravel deploys compared | Cipi"
 description: How Cipi's two deploy modes work, side by side, with an honest verdict on when to use the agent's push-to-deploy webhook, when to use a CI pipeline, and how to switch between them.
 category: laravel
 order: 17

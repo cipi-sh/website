@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Render"
+seo_title: "Render alternative for Laravel: Cipi vs Render"
 description: "Cipi vs Render: a multi-language managed cloud compared with a free Laravel platform on your own VPS, with pros, cons and how to move a Laravel app off Render."
 lead: "Render runs any language as managed services. Cipi runs Laravel and PHP natively on a server you own."
 name: Render

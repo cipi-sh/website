@@ -1,5 +1,6 @@
 ---
 title: "Cloudflare Zero Trust vs Tailscale vs NetBird for your servers"
+seo_title: "Cloudflare Zero Trust vs Tailscale vs NetBird | Cipi"
 description: What each one is for — Cloudflare Tunnel publishes sites to visitors, a Tailscale or NetBird mesh is the private way in for the people who run the server — how they differ on SSH, the panel, databases, deploys, self-hosting and cost, and how to combine them on one Cipi server.
 category: strategy
 order: 5

@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs Vito Deploy"
+seo_title: "Vito Deploy alternative for Laravel: Cipi vs Vito Deploy"
 description: "Cipi vs Vito Deploy: two free, open-source, self-hosted tools for Laravel compared by architecture, deploys, configuration as code, security, MCP and dashboards, with a migration path."
+seo_description: "Cipi vs Vito Deploy: two free, open-source, self-hosted Laravel tools compared on deploys, config as code, security, MCP and dashboards, with a migration path."
 lead: "Both are free, open source and self-hosted. Vito is a dashboard you host separately; Cipi lives on each server and adds a panel only if you want one."
 name: Vito Deploy
 site: https://vitodeploy.com

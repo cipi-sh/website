@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs RunCloud"
+seo_title: "RunCloud alternative, free and self-hosted: Cipi vs RunCloud"
 description: "Cipi vs RunCloud: strengths and limits of each, who should pick which, and a step-by-step migration from RunCloud to a free, self-hosted Cipi server."
+seo_description: "Cipi vs RunCloud: strengths and limits of each, who should pick which, and a step-by-step move from RunCloud to a free, self-hosted Cipi server."
 lead: "RunCloud is a hosted panel loved by WordPress and PHP users. Cipi is a free, Laravel-first platform that runs on the server itself."
 name: RunCloud
 site: https://runcloud.io

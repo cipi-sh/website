@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs fortrabbit"
+seo_title: "fortrabbit alternative for PHP: Cipi vs fortrabbit"
 description: "Cipi vs fortrabbit: a managed PHP platform compared with a free platform on your own VPS, with pros, cons and how to move a PHP app."
 lead: "fortrabbit hosts PHP apps for you. Cipi turns your own VPS into the same kind of platform."
 name: fortrabbit

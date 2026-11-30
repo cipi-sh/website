@@ -25,6 +25,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import docmd  # noqa: E402
+import seo  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "_source")
@@ -56,6 +57,14 @@ def strip_tags(s: str) -> str:
     s = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", s, flags=re.S | re.I)
     s = re.sub(r"<[^>]+>", " ", s)
     return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+
+def nice_date(iso: str) -> str:
+    try:
+        from datetime import datetime
+        return datetime.strptime(iso, "%Y-%m-%d").strftime("%B %-d, %Y")
+    except ValueError:
+        return iso
 
 
 def slugify(s: str) -> str:
@@ -201,19 +210,29 @@ def doc_foot(edit_slug: str | None) -> str:
 
 def page_shell(*, slug: str, title: str, desc: str, body: str, foot: str, crumbs: list[tuple[str, str]],
                uses: set[str], extra_body_attrs: str = "", robots: str = "index, follow",
-               canonical: str | None = None, pager: str = "", meta: str = "", lead: str | None = None) -> str:
-    url = canonical or (f"{SITE}/docs/" if slug == "index" else f"{SITE}/docs/{slug}")
-    full_title = "Cipi documentation" if slug == "index" else f"{title} — Cipi docs"
-    crumb_ld = [{"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + h} for i, (n, h) in enumerate(crumbs)]
-    ld = [
-        {"@context": "https://schema.org", "@type": "TechArticle", "headline": title, "description": desc,
-         "url": url, "dateModified": TODAY, "inLanguage": "en",
-         "author": {"@type": "Person", "name": "Andrea Pollastri", "url": "https://github.com/andreapollastri"},
-         "isPartOf": {"@type": "WebSite", "name": "Cipi", "url": SITE + "/"},
-         "about": {"@type": "SoftwareApplication", "name": "Cipi", "url": SITE + "/"}},
-        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumb_ld},
-    ]
-    ld_html = "\n".join(f'    <script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
+               canonical: str | None = None, pager: str = "", meta: str = "", lead: str | None = None,
+               seo_title: str | None = None, seo_desc: str | None = None, sources: tuple[str, ...] = (),
+               updated: str | None = None) -> str:
+    path = "/docs/" if slug == "index" else f"/docs/{slug}"
+    url = canonical or SITE + path
+    if slug == "index":
+        full_title = seo_title or "Cipi documentation"
+    else:
+        full_title = f"{seo_title or title} — Cipi docs"
+    meta_desc = seo_desc or desc
+    modified = updated or (seo.modified(*sources) if sources else TODAY)
+    published = seo.published(*sources) if sources else modified
+    og_key = "docs" if slug == "index" else f"docs-{slug}"
+    og_img = og_url(og_key)
+    article = {
+        "@type": "TechArticle", "@id": f"{url}#article", "headline": title, "name": full_title, "description": meta_desc,
+        "url": url, "mainEntityOfPage": url, "datePublished": published, "dateModified": modified, "inLanguage": "en",
+        "image": og_img, "author": {"@id": seo.PERSON_ID}, "publisher": {"@id": seo.ORG_ID},
+        "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": seo.SOFTWARE_ID}, "breadcrumb": {"@id": f"{url}#breadcrumb"},
+    }
+    if crumbs and len(crumbs) > 2:
+        article["articleSection"] = crumbs[2][0]
+    ld_html = seo.jsonld([article, seo.breadcrumb(url, crumbs)])
     crumbs_html = "".join(
         f'<li><a href="{h}">{esc(n)}</a></li>' for n, h in crumbs[:-1]
     ) + f'<li aria-current="page">{esc(crumbs[-1][0])}</li>'
@@ -226,26 +245,35 @@ def page_shell(*, slug: str, title: str, desc: str, body: str, foot: str, crumbs
     if "term" in uses:
         js.append('<script src="/assets/js/term.js" defer></script>')
     lead_html = f'<p class="docs-lead">{esc(lead if lead is not None else desc)}</p>' if (lead is not None or desc) else ""
-    og_key = "docs" if slug == "index" else f"docs-{slug}"
-    og_img = og_url(og_key)
+    if meta and "noindex" not in robots:  # docs pages show when they last changed; hub pages don't
+        meta = meta.replace("</div>", f'<span>Updated <time datetime="{modified}">{nice_date(modified)}</time></span></div>', 1)
+    md_alt = seo.md_link(path) + "\n" if "noindex" not in robots else ""
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-follow-system>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{esc(full_title)}</title>
-    <meta name="description" content="{esc(desc)}">
-    <meta name="robots" content="{robots}">
+    <meta name="description" content="{esc(seo.meta_desc(meta_desc))}">
+    <meta name="robots" content="{robots}{", max-image-preview:large, max-snippet:-1" if "noindex" not in robots else ""}">
+    <meta name="author" content="Andrea Pollastri">
     <link rel="canonical" href="{url}">
-    <meta property="og:type" content="article">
+{md_alt}    <meta property="og:type" content="article">
     <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{url}">
     <meta property="og:title" content="{esc(full_title)}">
-    <meta property="og:description" content="{esc(desc)}">
+    <meta property="og:description" content="{esc(meta_desc)}">
     <meta property="og:image" content="{og_img}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{esc(title)} — Cipi documentation">
+    <meta property="article:published_time" content="{published}">
+    <meta property="article:modified_time" content="{modified}">
+    <meta property="article:section" content="{esc(crumbs[2][0] if len(crumbs) > 2 else "Documentation")}">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{esc(full_title)}">
+    <meta name="twitter:description" content="{esc(meta_desc)}">
     <meta name="twitter:image" content="{og_img}">
 {PARTIALS["head"].rstrip()}
     {chr(10).join("    " + c if i else c for i, c in enumerate(css))}
@@ -356,9 +384,11 @@ def build_docs() -> list[dict]:
         if p["slug"] in ANCHORS:  # cli-client / php-sdk keep their old URL
             attrs = f' data-legacy-page="{p["slug"]}"'
         meta = f'<div class="docs-meta"><span>{esc(g["title"])}</span></div>'
+        src = os.path.join(SRC, "docs", "pages", f"{p['slug']}{src_ext(p['slug'])}")
         out = page_shell(slug=p["slug"], title=p["title"], desc=p["desc"], body=body,
                          foot=doc_foot(p["slug"]), crumbs=crumbs, uses=uses,
-                         extra_body_attrs=attrs, pager=guides_box(gmap.get(p["slug"], [])) + pager_html(p["slug"]), meta=meta)
+                         extra_body_attrs=attrs, pager=guides_box(gmap.get(p["slug"], [])) + pager_html(p["slug"]), meta=meta,
+                         seo_title=p.get("seo_title"), seo_desc=p.get("seo_desc"), sources=(src,))
         write(os.path.join(ROOT, "docs", f"{p['slug']}.html"), out)
         written.append(p["slug"])
 
@@ -387,7 +417,8 @@ def build_docs() -> list[dict]:
         attrs = f' data-legacy-page="{slug}"' if slug in ANCHORS else ""
         out = page_shell(slug=slug, title=g["title"], desc=g["intro"], body=body, foot=doc_foot(None),
                          crumbs=[("Home", "/"), ("Docs", "/docs/"), (g["title"], f"/docs/{slug}")], uses=set(),
-                         extra_body_attrs=attrs)
+                         extra_body_attrs=attrs, seo_title=g.get("seo_title"), seo_desc=g.get("seo_desc"),
+                         sources=(os.path.join(SRC, "docs", "nav.json"),))
         write(os.path.join(ROOT, "docs", f"{slug}.html"), out)
         written.append(slug)
         search.append({"u": f"/docs/{slug}", "t": g["title"], "g": g["title"], "h": g["title"], "d": g["intro"], "x": ""})
@@ -417,6 +448,9 @@ def build_docs() -> list[dict]:
         groups_html.append(f'<section class="dh-group"><h2 id="{slugify(g["title"])}"><a href="/docs/{g["landing"]}">{esc(g["title"])}</a></h2><p>{esc(g["intro"])}</p><ul>{links}</ul></section>')
     body = start + '<div class="docs-home-grid">' + "".join(groups_html) + "</div>"
     out = page_shell(slug="index", title="Documentation",
+                     seo_title="Cipi docs: deploy Laravel & PHP apps on your own VPS",
+                     seo_desc="Cipi docs: install it on an Ubuntu VPS, deploy Laravel, WordPress and PHP apps, then domains and SSL, backups, security, the web panel and the API.",
+                     sources=(os.path.join(SRC, "docs", "nav.json"),),
                      desc="Everything about Cipi: install it, create and deploy apps, domains and SSL, backups, security, the web panel and the API.",
                      lead="Install Cipi, create and deploy apps, and run them in production. Commands are written the way the cipi user types them, sudo cipi …; from a root shell, leave out sudo. Press / anywhere to search.",
                      body=body, foot=doc_foot(None), crumbs=[("Home", "/"), ("Docs", "/docs/")], uses=set(),
@@ -437,11 +471,21 @@ def build_docs() -> list[dict]:
 
 # --------------------------------------------------------------------------- home + chrome sync
 
+def home_jsonld() -> str:
+    """The home page's graph: the full software node, its FAQ and install HowTo, plus the shared entities."""
+    src = os.path.join(SRC, "pages", "home.jsonld.json")
+    modified = seo.modified(os.path.join(SRC, "pages", "index.html"), src)
+    raw = read(src).replace("{{MODIFIED}}", modified).replace("{{OG}}", og_url("home"))
+    nodes = json.loads(raw)
+    nodes = [{**seo.SOFTWARE, **n} if n.get("@id") == seo.SOFTWARE_ID else n for n in nodes]
+    return seo.jsonld(nodes)
+
+
 def build_home() -> None:
     tpl = read(SRC, "pages", "index.html")
     body, _ = expand_components(tpl)
     out = (body.replace("{{HEAD}}", PARTIALS["head"].rstrip())
-           .replace("{{JSONLD}}", read(SRC, "pages", "home-jsonld.html").rstrip())
+           .replace("{{JSONLD}}", home_jsonld())
            .replace("{{NAV}}", "<!-- site:nav -->\n" + chrome("nav") + "<!-- /site:nav -->")
            .replace("{{FOOTER}}", "<!-- site:footer -->\n" + chrome("footer") + "<!-- /site:footer -->")
            .replace("{{SEARCH}}", PARTIALS["search"].rstrip())
@@ -484,22 +528,26 @@ def build_landings() -> None:
         body, uses = expand_components(body)
         key = path.strip("/")
         og = og_url(key)
+        modified = seo.modified(os.path.join(d, f))
         ld = [
-            {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": meta["app_name"],
+            {"@type": "WebPage", "@id": f"{url}#webpage", "url": url, "name": meta["seo_title"], "description": meta["description"],
+             "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": f"{url}#software"},
+             "breadcrumb": {"@id": f"{url}#breadcrumb"}, "datePublished": seo.published(os.path.join(d, f)), "dateModified": modified,
+             "primaryImageOfPage": {"@type": "ImageObject", "url": og, "width": 1200, "height": 630}},
+            {"@type": "SoftwareApplication", "@id": f"{url}#software", "name": meta["app_name"],
              "applicationCategory": "DeveloperApplication", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04",
              "description": meta["description"], "url": url, "isAccessibleForFree": True,
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-             "license": "https://opensource.org/licenses/MIT", "isPartOf": {"@type": "WebSite", "name": "Cipi", "url": SITE + "/"}},
-            {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
-                {"@type": "ListItem", "position": 2, "name": meta["crumb"], "item": url}]},
+             "license": "https://opensource.org/licenses/MIT", "isPartOf": {"@id": seo.SOFTWARE_ID},
+             "author": {"@id": seo.PERSON_ID}, "publisher": {"@id": seo.ORG_ID}},
+            seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)]),
         ]
         if meta.get("faq"):
-            ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            ld.append({"@type": "FAQPage", "@id": f"{url}#faq", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", a).replace("`", "")}} for q, a in meta["faq"]]})
             body = body.replace("{{FAQ}}", '<div class="faq faq--wide">' + "".join(
                 f"<details><summary>{esc(q)}</summary><p>{docmd.inline(a)}</p></details>" for q, a in meta["faq"]) + "</div>")
-        ld_html = "\n".join(f'    <script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)
+        ld_html = seo.jsonld(ld)
         css = ["/assets/css/base.css", "/assets/css/home.css", "/assets/css/landing.css"]
         js = ["/assets/js/site.js", "/assets/js/search.js", "/assets/js/landing.js"]
         if "clips" in uses:
@@ -512,18 +560,23 @@ def build_landings() -> None:
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{esc(meta["seo_title"])}</title>
-    <meta name="description" content="{esc(meta["description"])}">
+    <meta name="description" content="{esc(seo.meta_desc(meta["description"]))}">
     <meta name="keywords" content="{esc(meta.get("keywords", ""))}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
     <link rel="canonical" href="{url}">
+{seo.md_link(path)}
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="{url}">
     <meta property="og:title" content="{esc(meta["og_title"])}">
     <meta property="og:description" content="{esc(meta["description"])}">
     <meta property="og:image" content="{og}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="{esc(meta["og_title"])}">
+    <meta property="og:updated_time" content="{modified}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{esc(meta["og_title"])}">
     <meta name="twitter:description" content="{esc(meta["description"])}">

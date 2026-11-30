@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs Laravel Cloud"
+seo_title: "Laravel Cloud alternative on your VPS: Cipi vs Laravel Cloud"
 description: "Cipi vs Laravel Cloud: managed, usage-billed infrastructure compared with a free platform on your own VPS, with honest pros and cons and how to move an app off Laravel Cloud."
+seo_description: "Cipi vs Laravel Cloud: usage-billed managed hosting versus a free platform on your own VPS, with honest pros and cons and how to move an app off Laravel Cloud."
 lead: "Laravel Cloud runs your app on managed infrastructure and bills usage. Cipi turns a VPS you own into a Laravel platform with a fixed bill."
 name: Laravel Cloud
 site: https://cloud.laravel.com

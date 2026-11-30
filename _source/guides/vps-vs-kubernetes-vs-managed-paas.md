@@ -1,5 +1,6 @@
 ---
 title: "Cipi on a VPS, Kubernetes or a managed platform: how to choose"
+seo_title: "VPS, Kubernetes or managed PaaS: how to choose | Cipi"
 description: "Self-hosted on a VPS with Cipi, Kubernetes, or a managed PaaS like Laravel Cloud, Ploi Cloud or Sevalla: what each really costs, what a variable bill must buy you to be worth it, and when a fixed bill wins."
 lead: "A fixed bill or a variable one, your server or someone else's. The honest way to choose is to put numbers on what the managed option buys you, then check whether you need it."
 category: strategy

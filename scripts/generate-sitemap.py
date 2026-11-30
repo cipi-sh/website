@@ -1,13 +1,23 @@
 #!/usr/bin/env python3
-"""Generate sitemap.xml from English HTML pages at the site root."""
+"""Generate sitemap.xml from English HTML pages at the site root.
+
+<lastmod> is the page's own modification date (article:modified_time, or the dateModified of its
+JSON-LD), which the build takes from the Git history of the page's sources: it changes only when
+the content does, so search engines can trust it. Screenshots shown on a page are listed as
+<image:image> entries.
+"""
 from __future__ import annotations
 
-from datetime import date
+import html
+import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import seo  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://cipi.sh"
-TODAY = date.today().isoformat()
 SKIP_DIRS = {".git", "scripts", "netlify", "css", "_source", "assets", "img", "brand"}
 
 
@@ -50,32 +60,54 @@ def priority_for(canon: str) -> tuple[str, str]:
     return "0.8", "monthly"
 
 
-def url_entry(canon: str, priority: str, freq: str, image: bool = False) -> str:
+def lastmod_of(path: Path) -> str:
+    head = path.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r'<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})', head) or \
+        re.search(r'<meta property="og:updated_time" content="(\d{4}-\d{2}-\d{2})', head) or \
+        re.search(r'"dateModified": "(\d{4}-\d{2}-\d{2})', head)
+    return m.group(1) if m else seo.modified(str(path))
+
+
+def images_of(path: Path) -> list[tuple[str, str]]:
+    """Content screenshots in <main> (light-theme copy only), as (absolute URL, alt)."""
+    page = path.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r"<main\b.*?</main>", page, re.S)
+    out, seen = [], set()
+    for tag in re.findall(r"<img\b[^>]*>", m.group(0) if m else ""):
+        if 'class="shot-dark"' in tag:
+            continue
+        src = re.search(r'\ssrc="([^"]+)"', tag)
+        alt = re.search(r'\salt="([^"]*)"', tag)
+        if not src or not src.group(1).startswith("/img/"):
+            continue
+        u = BASE + src.group(1)
+        if u not in seen:
+            seen.add(u)
+            out.append((u, html.unescape(alt.group(1)) if alt else ""))
+    return out[:50]
+
+
+def url_entry(canon: str, priority: str, freq: str, lastmod: str, images: list[tuple[str, str]]) -> str:
     loc = href(canon)
     lines = [
         "  <url>",
         f"    <loc>{loc}</loc>",
-        f"    <lastmod>{TODAY}</lastmod>",
+        f"    <lastmod>{lastmod}</lastmod>",
         f"    <changefreq>{freq}</changefreq>",
         f"    <priority>{priority}</priority>",
     ]
-    if image:
-        lines += [
-            "    <image:image>",
-            f"      <image:loc>{BASE}/og.png</image:loc>",
-            "      <image:title>Cipi — the self-hosted deploy platform for Laravel and every PHP app</image:title>",
-            "    </image:image>",
-        ]
+    for u, _alt in images:  # image:title/caption are deprecated by Google: the loc is enough
+        lines += ["    <image:image>", f"      <image:loc>{html.escape(u)}</image:loc>", "    </image:image>"]
     lines.append("  </url>")
     return "\n".join(lines)
 
 
 def main() -> None:
-    canons: set[str] = set()
+    canons: dict[str, Path] = {}
     for path in sorted(ROOT.rglob("*.html")):
         c = file_to_canon(path)
         if c is not None:
-            canons.add(c)
+            canons[c] = path
 
     def sort_key(c: str):
         pri, _ = priority_for(c)
@@ -88,14 +120,17 @@ def main() -> None:
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
         '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
     ]
+    n_img = 0
     for canon in ordered:
         pri, freq = priority_for(canon)
-        chunks.append(url_entry(canon, pri, freq, image=(canon == "/")))
+        imgs = images_of(canons[canon])
+        n_img += len(imgs)
+        chunks.append(url_entry(canon, pri, freq, lastmod_of(canons[canon]), imgs))
     chunks.append("</urlset>")
     chunks.append("")
     out = ROOT / "sitemap.xml"
     out.write_text("\n".join(chunks), encoding="utf-8")
-    print(f"Wrote {out} ({len(ordered)} URLs)")
+    print(f"Wrote {out} ({len(ordered)} URLs, {n_img} images)")
 
 
 if __name__ == "__main__":

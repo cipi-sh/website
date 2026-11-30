@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs Coolify"
+seo_title: "Coolify alternative for Laravel & PHP: Cipi vs Coolify"
 description: "Cipi vs Coolify: two free self-hosted platforms compared fairly, containers for any stack versus native Laravel and PHP, with pros, cons and a step-by-step move from Coolify to Cipi."
+seo_description: "Cipi vs Coolify: two free self-hosted platforms, Docker containers for any stack versus native Laravel and PHP, with pros, cons and a move from Coolify."
 lead: "Both are free and self-hosted. Coolify is container-first for any stack; Cipi is a native Laravel and PHP platform."
 name: Coolify
 site: https://coolify.io

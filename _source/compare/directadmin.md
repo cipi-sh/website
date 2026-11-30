@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs DirectAdmin"
+seo_title: "DirectAdmin alternative for Laravel: Cipi vs DirectAdmin"
 description: "Cipi vs DirectAdmin: a lightweight hosting panel compared with a free platform for deploying your own apps, with licence costs, pros and cons, and a step-by-step migration from a DirectAdmin backup."
 lead: "DirectAdmin is a lighter, cheaper cPanel-style hosting panel. Cipi is a free platform built for deploying your own apps."
 name: DirectAdmin

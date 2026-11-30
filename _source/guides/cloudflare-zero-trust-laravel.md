@@ -1,5 +1,6 @@
 ---
 title: Put a Laravel server behind Cloudflare Zero Trust, step by step
+seo_title: "Laravel behind Cloudflare Zero Trust, step by step | Cipi"
 description: From zero to a server with no open ports: what a Cloudflare Tunnel and Access are, the token and account you need, routing apps through the tunnel, a login wall for staging and the panel, SSH through Cloudflare, certificates that still renew, closing ports safely, and how to undo every step.
 category: security
 order: 2

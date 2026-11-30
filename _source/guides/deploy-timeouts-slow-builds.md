@@ -1,5 +1,6 @@
 ---
 title: When a deploy runs out of time — slow builds, long migrations, npm on a small VPS
+seo_title: "Deploy timeouts: slow builds and long migrations on a VPS | Cipi"
 description: Find the step that makes a Laravel or Node deploy fail on time, decide whether it needs more time or a fix, and set per-app limits from the CLI, cipi.yml, the web panel or the API — with the previous release serving throughout.
 category: ops
 order: 4

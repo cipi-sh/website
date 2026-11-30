@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Cleavr"
+seo_title: "Cleavr alternative: Cipi vs Cleavr, free and self-hosted"
 description: "Cipi vs Cleavr: two ways to deploy Laravel with zero downtime, compared fairly, with the limits of both and a step-by-step migration to a free, self-hosted Cipi server."
 lead: "Cleavr is a hosted panel with Laravel support. Cipi does the same jobs from the server itself, for free."
 name: Cleavr

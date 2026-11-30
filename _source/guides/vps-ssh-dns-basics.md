@@ -1,5 +1,6 @@
 ---
 title: VPS, SSH and DNS for Laravel developers who never ran a server
+seo_title: "VPS, SSH and DNS basics for Laravel developers | Cipi"
 description: The words and the three skills you need before deploying to your own server, explained from zero: what a VPS is, choosing one, creating an SSH key, logging in, pointing a domain with DNS records, checking it worked, and what Cipi takes care of so you don't have to.
 category: start
 order: 1

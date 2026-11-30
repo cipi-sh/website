@@ -1,6 +1,8 @@
 ---
 title: "Cipi vs Laravel Forge"
+seo_title: "Free Laravel Forge alternative: Cipi vs Forge, self-hosted"
 description: "Cipi vs Laravel Forge, explained honestly: what each does best, the limits of both, what you pay over three years, and a real step-by-step migration from Forge to a free, self-hosted Cipi server."
+seo_description: "Cipi vs Laravel Forge: what each does best, the limits of both, three-year cost, and a step-by-step move from Forge to a free, self-hosted Cipi server."
 lead: "Both deploy Laravel to a VPS with zero downtime. Forge is a polished SaaS from the Laravel team; Cipi is free software that lives on the server it manages."
 name: Laravel Forge
 site: https://forge.laravel.com

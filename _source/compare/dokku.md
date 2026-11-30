@@ -1,5 +1,6 @@
 ---
 title: "Cipi vs Dokku"
+seo_title: "Dokku alternative for Laravel & PHP: Cipi vs Dokku"
 description: "Cipi vs Dokku: two free, CLI-driven tools compared, git-push containers versus a native Laravel platform with full server management, plus a step-by-step migration."
 lead: "Both are free and CLI-driven. Dokku builds containers on git push; Cipi provisions and runs a native stack."
 name: Dokku

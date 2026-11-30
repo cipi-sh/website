@@ -1,5 +1,6 @@
 ---
 title: Push-to-deploy Laravel from GitHub, GitLab, Bitbucket or Gitea
+seo_title: "Push-to-deploy Laravel from GitHub, GitLab or Bitbucket | Cipi"
 description: Deploy on every git push with signed webhooks verified inside your app, branch filtering, an audit trail of who pushed, and deploys that never run inside a web request.
 category: agent
 order: 3

@@ -1,5 +1,6 @@
 ---
 title: A Laravel API with a Next.js or Nuxt front end on one server
+seo_title: "Laravel API + Next.js or Nuxt front end on one server | Cipi"
 description: Run a Laravel API and a server-rendered Next.js or Nuxt front end side by side, each with its own domain, zero-downtime deploys and HTTPS, plus Sanctum for authentication.
 category: laravel
 order: 9

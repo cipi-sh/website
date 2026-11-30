@@ -1,0 +1,23 @@
+# Server & runtime
+
+> The runtime Cipi manages on your VPS: several PHP versions side by side, Node.js, MariaDB and PostgreSQL, Valkey, Meilisearch, services, packages and upgrades.
+
+URL: https://cipi.sh/docs/infrastructure
+
+PHP, Node, databases and the services that run on the server.
+
+- [PHP versions & php.ini](https://cipi.sh/docs/php): Run several PHP versions side by side on one server, give each app its own, tune php.ini and keep every version patched from packages.sury.org.
+- [Node.js](https://cipi.sh/docs/nodejs): Official, checksum-verified Node.js LTS builds for Node apps and Laravel asset builds: pick a version per app and upgrade every app on a major at once.
+- [Databases](https://cipi.sh/docs/databases): Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
+- [Valkey](https://cipi.sh/docs/valkey): Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
+- [Search (Meilisearch)](https://cipi.sh/docs/search): Opt-in, self-hosted Meilisearch for Laravel Scout: localhost only, one key per app that touches only its own indexes, no Algolia account, no per-record billing.
+- [Services](https://cipi.sh/docs/services): See, start, stop and restart every service Cipi runs on the server, such as Nginx, PHP-FPM, MariaDB, Valkey and Supervisor, from the CLI, the API or the panel.
+- [Packages](https://cipi.sh/docs/packages): Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
+- [Stack upgrades](https://cipi.sh/docs/stack-upgrades): Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
+- [Server commands & updates](https://cipi.sh/docs/server-commands): Everyday commands for a Cipi server: cipi status, credentials export, the nightly self-update and shell completion, with every sensitive action logged.
+- [Safer self-updates](https://cipi.sh/docs/self-update): Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
+- [Uninstall](https://cipi.sh/docs/uninstall): Why there is no uninstall command, how to move apps to a fresh server with cipi sync or backups, and how to remove Cipi when you must keep the machine.
+
+---
+
+Index of every page: https://cipi.sh/llms.txt · Everything in one file: https://cipi.sh/llms-full.txt · Source: https://github.com/cipi-sh/cipi (MIT)
