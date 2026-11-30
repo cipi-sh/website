@@ -40,6 +40,10 @@
     function copy(text, btn) {
         if (window.cipiCopy) return window.cipiCopy(text, btn);
         if (navigator.clipboard) navigator.clipboard.writeText(text);
+        if (btn && btn.setAttribute) {
+            btn.setAttribute('data-copied', '');
+            setTimeout(function () { btn.removeAttribute('data-copied'); }, 1400);
+        }
     }
     document.addEventListener('click', function (e) {
         var b = e.target.closest('[data-copy]');
