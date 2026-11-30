@@ -4,7 +4,7 @@ description: Run WordPress as an isolated custom app with its own PHP pool, data
 category: php
 order: 1
 published: 2026-04-09
-updated: 2026-11-29
+updated: 2026-11-30
 howto: yes
 keywords: wordpress vps hosting, wordpress nginx php-fpm, wordpress and laravel same server, self-hosted wordpress
 related:
@@ -106,6 +106,8 @@ What the page cache is next to OPcache, what it never caches and how to check a 
 ## 7. Purge only what changed: the Cipi Cache plugin {#plugin}
 
 The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress: a post you update takes its own page, its categories and tags, its author, the home page, the feeds and the sitemaps along — and nothing else. The rest of the site stays cached.
+
+> [!note] `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@203.0.113.10

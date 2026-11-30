@@ -2,7 +2,7 @@
 
 > Set up Cipi notifications from scratch, explained for beginners: which channels exist, which events trigger them, how to route urgent alerts to your phone and the rest to a quiet channel, how to verify signed webhooks, and how to avoid alert fatigue.
 
-URL: https://cipi.sh/guides/notifications-alerts · Last updated: 2026-11-25 · By Andrea Pollastri · 3 min read · Category: Operations
+URL: https://cipi.sh/guides/notifications-alerts · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Operations
 
 A server that fails quietly is the worst kind. Cipi can tell you when something needs your attention (a failed deploy, a backup that didn't run, a full disk, an SSH login) on the channels you already use. This guide explains how notifications work and how to set them up so they help instead of becoming noise.
 
@@ -121,7 +121,7 @@ $ sudo cipi notification triggers disable deploy_success
 
 ## 7. Send each channel what it's for
 
-Since Cipi 5.15.0 a channel takes everything (the default) or only some events: categories (`deploy`, `backup`, `security`, `monitor`…), single triggers, or `urgent` — failures and security events, the ones that need someone now.
+A channel takes everything (the default) or only some events: categories (`deploy`, `backup`, `security`, `monitor`…), single triggers, or `urgent` — failures and security events, the ones that need someone now.
 
 ```bash
 $ sudo cipi notification events oncall urgent           # the phone: only what needs action
@@ -164,7 +164,7 @@ Wrap a job in a root cron file with `cipi-cron-notify <label> <command…>`:
 0 4 * * * root /usr/local/bin/cipi-cron-notify daily-report sudo -u shop php /home/shop/current/artisan report:daily
 ```
 
-A non-zero exit sends `cron_fail` with the label and the output, through the same channels (every channel that takes it since Cipi 5.15.0; e-mail only before). Cipi wraps its own nightly jobs the same way.
+A non-zero exit sends `cron_fail` with the label and the output, through every channel that takes it. Cipi wraps its own nightly jobs the same way.
 
 ## A setup that works for small teams
 
@@ -217,7 +217,7 @@ No. Every event is written to `/var/log/cipi/events.log` (kept a year) whatever 
 
 ### Can different events go to different channels?
 
-Yes, since Cipi 5.15.0: each channel takes everything or only the events you give it — `sudo cipi notification events oncall urgent` sends failures and security events alone to the phone, `events team deploy` only deploys to the team's chat. Triggers still decide which events notify at all.
+Yes: each channel takes everything or only the events you give it — `sudo cipi notification events oncall urgent` sends failures and security events alone to the phone, `events team deploy` only deploys to the team's chat. Triggers still decide which events notify at all.
 
 ### How do I get alerts for my own cron jobs?
 
@@ -225,7 +225,7 @@ Wrap them with `cipi-cron-notify`: when the command exits non-zero you get a `cr
 
 ### Can I see who logged in to the server?
 
-Yes. SSH logins as root or a sudoer, `sudo` and `su` are security triggers with source IP and key fingerprint, delivered through PAM in the background to every channel that takes them (e-mail only before Cipi 5.15.0).
+Yes. SSH logins as root or a sudoer, `sudo` and `su` are security triggers with source IP and key fingerprint, delivered through PAM in the background to every channel that takes them.
 
 ---
 

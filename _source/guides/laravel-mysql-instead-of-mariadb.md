@@ -4,7 +4,7 @@ description: Replace MariaDB with MySQL 8.4 on port 3306 with one command, befor
 category: laravel
 order: 12
 published: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 howto: yes
 keywords: laravel mysql vps, mysql instead of mariadb, switch mariadb to mysql ubuntu, mysql 8.4 laravel, cipi db switch mysql
 related:
@@ -25,7 +25,7 @@ docs:
   - backups
   - design-decisions
 ---
-MariaDB is Cipi's default and fits most Laravel apps without friction. Some teams need **MySQL itself**: a vendor that only certifies MySQL, parity with a managed MySQL in another environment, or a team standard. Since Cipi 5.13 one command puts MySQL on port 3306 instead, on a server that has no databases yet.
+MariaDB is Cipi's default and fits most Laravel apps without friction. Some teams need **MySQL itself**: a vendor that only certifies MySQL, parity with a managed MySQL in another environment, or a team standard. One command puts MySQL on port 3306 instead, on a server that has no databases yet.
 
 <cipi-term name="db-switch"></cipi-term>
 
@@ -41,7 +41,7 @@ MariaDB is Cipi's default and fits most Laravel apps without friction. Some team
 
 ```flow
 Decide | MySQL, MariaDB or PostgreSQL | #decide
-New server | Ubuntu 26.04, Cipi 5.13.1+ | #server
+New server | Ubuntu 24.04 or 26.04, no databases yet | #server
 Switch | before the first app | #switch
 Check | engines, client, tuning | #check
 Create apps | as usual | #apps
@@ -77,7 +77,7 @@ A switch never converts data, so it belongs at the very beginning of a server's 
 | Choose | Because |
 | --- | --- |
 | **Ubuntu 26.04** | Its archive ships **MySQL 8.4 LTS**. On 24.04 you get 8.0, which Oracle stopped supporting on April 30, 2026; Ubuntu still publishes security updates for it, but a new server should start on the current LTS line |
-| **Cipi 5.13.1 or later** | 5.13.0 could stop silently right after "Checking the MySQL packages…" (nothing was changed). `sudo cipi self-update` if in doubt |
+| **An up-to-date Cipi** | Servers update every night; `sudo cipi self-update` if the server was off or the nightly update is delayed |
 | **A fresh VPS** | Same sizing as for MariaDB: 2 GB of RAM is comfortable for a few apps. Cipi sizes MySQL's buffer pool from the RAM |
 
 Install Cipi as usual ([VPS, SSH and DNS basics](/guides/vps-ssh-dns-basics)):
@@ -236,6 +236,6 @@ Schema::table('orders', function (Blueprint $table) {
 | *No mysql-server package available from apt* | Run `sudo apt-get update` and check `apt-cache policy mysql-server`: a source list is missing or broken. Nothing was changed |
 | *Removing MariaDB would also remove: …* | Another package depends on MariaDB's client libraries. Remove it first, or stay on MariaDB. Nothing was changed |
 | *A database dump is running* | A backup is in progress. Try again when `sudo cipi backup status` shows it finished |
-| Stops after "Checking the MySQL packages…" with no message | Cipi 5.13.0: `sudo cipi self-update` to 5.13.1 or later and run it again |
+| Stops after "Checking the MySQL packages…" with no message | An old Cipi: `sudo cipi self-update`, then run it again |
 | `sudo cipi db install mysql` doesn't switch | By design: `install` never replaces a server. Use `sudo cipi db switch mysql` |
 | App says `Access denied` after a move | `sudo cipi db password <app>` sets a new password in the database and `.env` together |

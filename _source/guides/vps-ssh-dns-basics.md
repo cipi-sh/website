@@ -5,7 +5,7 @@ description: The words and the three skills you need before deploying to your ow
 category: start
 order: 1
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-11-30
 howto: yes
 keywords: what is a vps, ssh key for beginners, point domain to server, dns a record tutorial, first vps laravel, ssh ed25519 key mac windows
 docs:
@@ -15,6 +15,7 @@ docs:
   - firewall
 related:
   - deploy-laravel-ubuntu-vps
+  - ssh-security-best-practices
   - cipi-hetzner
   - cipi-digitalocean
 faq:

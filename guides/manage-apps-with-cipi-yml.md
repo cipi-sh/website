@@ -2,7 +2,7 @@
 
 > Keep PHP, workers, scheduler, domains, databases, health checks, backups and deploy options in a cipi.yml next to your Laravel code, explained from zero: generate it, edit it, validate it, review it in pull requests, plan and apply it safely.
 
-URL: https://cipi.sh/guides/manage-apps-with-cipi-yml · Last updated: 2026-11-23 · By Andrea Pollastri · 3 min read · Category: cipi.yml
+URL: https://cipi.sh/guides/manage-apps-with-cipi-yml · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: cipi.yml
 
 Most panels keep an app's server settings in a database you can't review. Cipi lets you put them in **`cipi.yml`**, a file at the root of your repository. It travels with each release: you review it in a pull request, see exactly what it would change, and apply it in one step.
 
@@ -89,7 +89,7 @@ backup:
 | `workers`, `schedule` | `sudo cipi worker`, `sudo cipi app reverb`, the scheduler cron |
 | `search` | `sudo cipi search enable` |
 | `health` | `sudo cipi health set` |
-| `deploy` | `cipi deploy-config` |
+| `deploy` | `sudo cipi app deploy-config` |
 | `backup.profiles` | `sudo cipi backup profile` |
 
 The full list, with routes, proxies, crons and Node apps, is in the [cipi.yml reference](https://cipi.sh/docs/yml).

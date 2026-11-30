@@ -9,13 +9,14 @@ the generated pages are committed.
 | --- | --- |
 | `_source/pages/index.html` | Home page template |
 | `_source/pages/home.jsonld.json` | Home page structured data (software, FAQ, install HowTo) |
+| `_source/quickstart/paths.json` | The `/quickstart` page: Cipi for dummies and the guided paths (steps, commands, links to docs and guides). Built by `build.py`, also into `quickstart.md` and llms.txt |
 | `_source/docs/nav.json` | Docs structure: groups, pages, titles, descriptions, and `seo_title` / `seo_desc` for search results |
 | `_source/docs/pages/<slug>.html` | Content of each docs page (HTML fragment) |
 | `_source/docs/terms.json` | Scripts for the animated terminals used in the docs |
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
 | `assets/` | CSS and JS for the whole site |
-| `scripts/build.py` | Builds `index.html`, `docs/*.html`, the search index, and syncs header/footer on every other page |
+| `scripts/build.py` | Builds `index.html`, `quickstart.html`, `docs/*.html`, the docs search index, and syncs header/footer on every other page |
 | `scripts/content.py` | Builds guides (`_source/guides/*.md` → `guides/`, index, RSS), comparisons (`_source/compare/*.md` → `alternative-to-*.html`, `alternatives.html`) and `_source/pages/*.md` (e.g. `/cipi-yml`) |
 | `scripts/llms.py` | Writes a Markdown copy of every page (`/docs/quickstart.md`, `/index.html.md`…), `llms.txt` and `llms-full.txt` |
 | `scripts/seo.py` | Shared by the builders: page dates from Git, the schema.org entity graph, meta descriptions, Markdown URLs |
@@ -75,4 +76,10 @@ page (`/docs/reverb#cli-app-reverb`) by `assets/js/docs.js` using `assets/js/doc
 - **Crawlers.** `robots.txt` welcomes search and AI crawlers and declares `Content-Signal: search=yes, ai-input=yes,
   ai-train=yes`. After each push to `main` that changes `sitemap.xml`, `.github/workflows/indexnow.yml` waits for
   Netlify to publish it and sends the changed URLs to IndexNow (key file: `aca1f6b3875c39c4fb4ff3835fc81019.txt`).
+
+## Search
+
+The search dialog (`assets/js/search.js`) has two scopes. The docs sidebar's box and `/` on a docs page search
+the docs (`docs/search-index.json`, written by `build.py`); the nav bar's box, `Ctrl/Cmd+K` and `/` elsewhere search
+the docs **and** the guides (`guides/search-index.json`, written by `content.py`). The dialog can switch between the two.
 

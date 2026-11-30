@@ -5,10 +5,11 @@ description: Put a Laravel or WordPress server on a private Tailscale or NetBird
 category: security
 order: 3
 published: 2026-11-28
-updated: 2026-11-28
+updated: 2026-11-30
 howto: yes
 keywords: tailscale vps ssh, netbird server access, close ssh port tailscale, tailscale laravel server, private network vps, headscale server, wireguard mesh ssh
 related:
+  - ssh-security-best-practices
   - cloudflare-zero-trust-vs-tailscale-netbird
   - cloudflare-zero-trust-laravel
   - laravel-security-checklist

@@ -2,7 +2,7 @@
 
 > Install Hackly, a free open-source security scanning platform, as a Cipi app on its own server, prove you own a domain, run DAST scans of your sites and SAST/SCA scans of your repositories, triage findings and export reports, step by step from zero.
 
-URL: https://cipi.sh/guides/hackly-security-scanning · Last updated: 2026-11-26 · By Andrea Pollastri · 5 min read · Category: Security
+URL: https://cipi.sh/guides/hackly-security-scanning · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Security
 
 Patching servers (which Cipi does for you) is half of security. The other half is checking **your own** sites and code for weaknesses: exposed paths, weak TLS, missing headers, vulnerable dependencies, leaked secrets. [Hackly](https://hackly.web.ap.it) runs the industry's open-source scanners for you, safely, from one panel.
 
@@ -173,7 +173,7 @@ Export a scan as **PDF or Markdown**, copy a finding as Markdown or as an AI pro
    PHP and services patched by Cipi; Hackly covers what's yours: code, config, dependencies.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](https://cipi.sh/docs/gui-connectors#hackly).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](https://cipi.sh/docs/gui-connectors#hackly).
 
 ## Troubleshooting
 

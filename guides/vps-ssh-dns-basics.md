@@ -2,7 +2,7 @@
 
 > The words and the three skills you need before deploying to your own server, explained from zero: what a VPS is, choosing one, creating an SSH key, logging in, pointing a domain with DNS records, checking it worked, and what Cipi takes care of so you don't have to.
 
-URL: https://cipi.sh/guides/vps-ssh-dns-basics · Last updated: 2026-11-23 · By Andrea Pollastri · 3 min read · Category: Get started
+URL: https://cipi.sh/guides/vps-ssh-dns-basics · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Get started
 
 Deploying to your own server sounds harder than it is. You need three skills: **get a server**, **log in with SSH**, and **point a domain at it**. This guide explains each from zero, then hands over to the [first deploy guide](https://cipi.sh/guides/deploy-laravel-ubuntu-vps).
 

@@ -4,7 +4,7 @@ description: Host a WooCommerce shop on an Ubuntu VPS from zero, explained for b
 category: php
 order: 3
 published: 2026-11-23
-updated: 2026-11-29
+updated: 2026-11-30
 howto: yes
 keywords: woocommerce vps hosting, woocommerce nginx php-fpm, woocommerce performance server, self-hosted woocommerce, woocommerce cron action scheduler
 docs:
@@ -159,7 +159,7 @@ Install an SMTP plugin (WP Mail SMTP, FluentSMTP…) and enter your provider's S
 A shop changes every few minutes, so back up the database often and everything nightly, to another place:
 
 ```bash
-$ sudo cipi backup configure          # once: your S3-compatible bucket
+$ sudo cipi backup configure          # once: backups on this server, then add your bucket and name it s3
 $ sudo cipi backup profile add shop-db --scope=db --databases=shop --every=30m --keep=48 --dest=local
 $ sudo cipi backup profile add shop-nightly --scope=all --cron='0 3 * * *' --keep-days=30 --dest=s3 --encrypt
 $ sudo cipi backup verify

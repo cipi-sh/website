@@ -2,7 +2,7 @@
 
 > What each one is for — Cloudflare Tunnel publishes sites to visitors, a Tailscale or NetBird mesh is the private way in for the people who run the server — how they differ on SSH, the panel, databases, deploys, self-hosting and cost, and how to combine them on one Cipi server.
 
-URL: https://cipi.sh/guides/cloudflare-zero-trust-vs-tailscale-netbird · Last updated: 2026-11-28 · By Andrea Pollastri · 3 min read · Category: Choosing Cipi
+URL: https://cipi.sh/guides/cloudflare-zero-trust-vs-tailscale-netbird · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Choosing Cipi
 
 "Zero Trust" covers two different jobs, and the three tools Cipi manages split along that line:
 

@@ -2,7 +2,7 @@
 
 > Set up Johnny, free self-hosted S3-compatible object storage, on its own VPS, create buckets and scoped access keys, connect Laravel's filesystem, send Cipi backups to it, and import buckets from AWS, Spaces or R2, step by step from zero.
 
-URL: https://cipi.sh/guides/johnny-s3-storage · Last updated: 2026-11-26 · By Andrea Pollastri · 4 min read · Category: Operations
+URL: https://cipi.sh/guides/johnny-s3-storage · Last updated: 2026-11-30 · By Andrea Pollastri · 4 min read · Category: Operations
 
 Laravel apps store uploads, exports and backups in **object storage**: S3 and its compatibles. [Johnny](https://johnny.web.ap.it) gives you that on your own VPS, with a clean panel. Your Cipi apps then use it exactly like AWS S3.
 
@@ -137,7 +137,7 @@ Every night at 03:00 Johnny copies every bucket to the SFTP targets in `/etc/joh
 | Expiring share links | Links to private files expire in an hour, a day or a week |
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](https://cipi.sh/docs/gui-connectors#johnny).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](https://cipi.sh/docs/gui-connectors#johnny).
 
 ## Troubleshooting
 

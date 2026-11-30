@@ -2,7 +2,7 @@
 
 > Put a Laravel app on Cipi behind Cloudflare without redirect loops or broken certificates: DNS records, orange vs grey cloud, every SSL/TLS mode explained, wildcard certificates over DNS, real visitor IPs, caching rules, WAF, WebSockets and upload limits, step by step.
 
-URL: https://cipi.sh/guides/cloudflare-proxy-ssl-wildcard · Last updated: 2026-11-26 · By Andrea Pollastri · 5 min read · Category: Operations
+URL: https://cipi.sh/guides/cloudflare-proxy-ssl-wildcard · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Operations
 
 Cloudflare sits between your visitors and your server. Used well, it adds a CDN, DDoS protection and a firewall for free. Used wrong, it causes the two classic problems: **redirect loops** and **certificate errors**. This guide sets it up correctly for an app on Cipi, and explains every setting so you know why.
 
@@ -113,7 +113,7 @@ Every Cloudflare setting for wildcards, with checks and errors: [Wildcard domain
 
 Behind the orange cloud, every request comes from a Cloudflare IP. Two layers must know that:
 
-1. **Nginx** must take the visitor's IP from Cloudflare's header. `sudo cipi nginx real-ip cloudflare` configures exactly that (Cloudflare's ranges, refreshed every night, believed only from those ranges) and teaches Fail2ban and CrowdSec the same ranges; with the [web panel](https://cipi.sh/docs/nginx#real-ip-panel) it is one button in the server's Firewall tab (Cipi 5.15.0+). A [Zero Trust](https://cipi.sh/guides/cloudflare-zero-trust-laravel) tunnel sets the same thing.
+1. **Nginx** must take the visitor's IP from Cloudflare's header. `sudo cipi nginx real-ip cloudflare` configures exactly that (Cloudflare's ranges, refreshed every night, believed only from those ranges) and teaches Fail2ban and CrowdSec the same ranges; with the [web panel](https://cipi.sh/docs/nginx#real-ip-panel) it is one button in the server's Firewall tab. A [Zero Trust](https://cipi.sh/guides/cloudflare-zero-trust-laravel) tunnel sets the same thing.
 2. **Laravel**: on PHP-FPM, Nginx already hands it the visitor as `REMOTE_ADDR`, so `$request->ip()` and rate limiting work with no change. Octane and Node apps get it in `X-Forwarded-For`, and HTTPS detection reads `X-Forwarded-Proto`: there Laravel must trust the proxy. In `bootstrap/app.php`:
 
 ```php
@@ -148,7 +148,7 @@ After a deploy, Vite's hashed file names make purging unnecessary.
 Git webhooks hit `/cipi/webhook` on your domain: don't challenge that path.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](https://cipi.sh/docs/gui-connectors#cloudflare).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](https://cipi.sh/docs/gui-connectors#cloudflare).
 
 ## Troubleshooting
 

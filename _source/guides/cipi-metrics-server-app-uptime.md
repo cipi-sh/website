@@ -5,14 +5,14 @@ lead: "Alerts tell you that something broke. Metrics tell you when it started, w
 category: ops
 order: 3
 published: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 keywords: laravel server metrics, php-fpm max_children monitoring, laravel uptime history, vps metrics without prometheus, laravel 5xx monitoring, openmetrics laravel
 related:
   - server-monitoring-alerts
   - cipi-agent-health-monitoring
   - boogle-laravel-monitoring
 faq:
-  - Which version do I need? | Cipi 5.11.0 or later for metrics, uptime and the heartbeat; panel 4.3.0 for the Metrics tab. `sudo cipi self-update`.
+  - Do I have to install anything? | No. Metrics are recorded on every Cipi server, with nothing listening on a port; the web panel draws them in each app's and server's Metrics tab.
   - Does it slow the server down? | One cron job a minute, about 0.2 seconds of CPU, and a database of 20–30 MB for ten apps on the default retention. Nothing listens on a port unless you turn OpenMetrics on.
   - Does any data leave the server? | No. The heartbeat calls a URL of yours, and OpenMetrics is served only if you enable it, behind an IP allowlist and a token.
   - Is the uptime the same as an external monitor's? | Not exactly: the probe runs on the server itself, so it can't see a network or DNS problem between your users and the server. Pair it with the heartbeat and, for public services, an external monitor.

@@ -2,7 +2,7 @@
 
 > A practical checklist for a Laravel app on your own server, covering the app, the PHP and nginx stack, access, data and monitoring, with the command that covers each item.
 
-URL: https://cipi.sh/guides/laravel-security-checklist · Last updated: 2026-11-25 · By Andrea Pollastri · 2 min read · Category: Security
+URL: https://cipi.sh/guides/laravel-security-checklist · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Security
 
 Security on your own server is a list of boring things done every time. Here's the list, split between what's yours (the app) and what the server should do for you.
 
@@ -40,6 +40,7 @@ Security on your own server is a list of boring things done every time. Here's t
 | Check | How |
 | --- | --- |
 | Per-person SSH keys, removed when people leave | `sudo cipi ssh add`, `sudo cipi ssh remove` |
+| Port 22 closed to the internet, an alert on every login | [SSH security guide](https://cipi.sh/guides/ssh-security-best-practices) |
 | Panel with 2FA or SSO, least-privilege roles | [Web panel](https://cipi.sh/docs/gui-sso) |
 | API tokens scoped and expiring | `sudo cipi api token create --abilities=… --expires=…` |
 | Staging and admin behind a login | [Cloudflare Access](https://cipi.sh/guides/cloudflare-zero-trust-laravel) or basic auth |

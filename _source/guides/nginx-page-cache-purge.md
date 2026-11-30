@@ -5,7 +5,7 @@ description: Serve public pages without running PHP with Nginx's FastCGI cache, 
 category: php
 order: 2
 published: 2026-11-28
-updated: 2026-11-29
+updated: 2026-11-30
 howto: yes
 keywords: nginx fastcgi cache wordpress, nginx cache purge single url, wordpress nginx cache plugin, laravel full page cache nginx, purge nginx cache by url, fastcgi_cache_purge without module
 related:
@@ -72,6 +72,8 @@ How it works without a purge module: Nginx writes the request — scheme, method
 ## 3. WordPress: let the plugin decide {#wordpress}
 
 Which pages does an edited post appear on? Its own, its categories and tags, its author's archive, the home page and its pagination, the blog page, the feeds, the sitemaps. The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin knows, and purges those — the way the purge plugins of other hosts do, through the command above.
+
+> [!note] `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@your-server

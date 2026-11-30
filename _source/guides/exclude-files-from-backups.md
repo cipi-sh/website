@@ -4,7 +4,7 @@ description: Keep huge uploads, videos, caches and logs out of Cipi's backup arc
 category: ops
 order: 1
 published: 2026-11-24
-updated: 2026-11-24
+updated: 2026-11-30
 howto: yes
 keywords: exclude folder from backup laravel, backup exclude uploads, cipi backup exclude-paths, cipi.yml backup exclude, laravel storage backup s3
 related:
@@ -12,7 +12,7 @@ related:
   - cipi-yml-recipes
   - johnny-s3-storage
 faq:
-  - Which Cipi version do I need? | 5.13.0 or later on the server (`sudo cipi self-update`). The web panel needs cipi/api 1.43 and cipi/gui 4.5 to show the field.
+  - Does it work from the web panel? | Yes: the profile form of a server's Backups tab has the field. Keep the panel and each server's API current (`sudo cipi gui update`, `sudo cipi api update`) so the forms match what the server offers.
   - Can I exclude a database or a table too? | Yes, with other flags: `--exclude-databases` leaves whole databases out, `--exclude-tables` skips tables such as `*.jobs` or `*.telescope_*`. `--exclude-paths` is only for files.
   - Is `.env` safe from an exclusion? | Only if no pattern matches it. Don't write patterns like `.env*` or `*.env`: without `.env` (and its `APP_KEY`) a restored app can't read its own encrypted data.
   - Does `--exclude-paths` add to the list or replace it? | It replaces it. Pass every pattern you want each time, or `--exclude-paths=` to empty it.
@@ -25,7 +25,7 @@ docs:
   - cli-client
   - disk
 ---
-A nightly backup should take minutes, not hours. When one app keeps hundreds of gigabytes of uploads or videos, archiving them every night makes runs slow, buckets expensive and restores painful. Since Cipi 5.13 a backup profile can **leave paths out** of the app archives, from the CLI, from `cipi.yml`, from your laptop or from the panel.
+A nightly backup should take minutes, not hours. When one app keeps hundreds of gigabytes of uploads or videos, archiving them every night makes runs slow, buckets expensive and restores painful. A backup profile can **leave paths out** of the app archives, from the CLI, from `cipi.yml`, from your laptop or from the panel.
 
 <cipi-term name="backup-exclude"></cipi-term>
 
@@ -232,7 +232,7 @@ $ cipi-cli backup status
 | --- | --- |
 | [cipi-cli](/docs/cli-client#backup) | `backup profile add|edit --exclude-paths` |
 | [REST API](/docs/api) | Backup profile fields, ability `backups-manage` |
-| [Web panel](/docs/gui) | Server → Backups → profile form (cipi/gui 4.5+) |
+| [Web panel](/docs/gui) | Server → Backups → profile form |
 
 Destinations are not part of a profile: they are set up with `sudo cipi backup configure` and `sudo cipi backup destination add`, or from the [panel](/docs/backups#panel).
 

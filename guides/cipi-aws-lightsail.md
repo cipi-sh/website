@@ -2,7 +2,7 @@
 
 > Create an AWS Lightsail instance for Laravel step by step (OS-only Ubuntu blueprint, plan, static IP, IPv4 and IPv6 firewall), install Cipi, point DNS and know when to move to EC2.
 
-URL: https://cipi.sh/guides/cipi-aws-lightsail · Last updated: 2026-11-26 · By Andrea Pollastri · 2 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-aws-lightsail · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Cloud providers
 
 Lightsail is AWS with a fixed monthly price: a good fit for one to a handful of apps. Use the **OS-only** Ubuntu blueprint so Cipi can own the stack.
 
@@ -63,7 +63,7 @@ Point an `A` record at the static IP (Lightsail DNS zones work), then create and
 > Lightsail's own snapshots copy the whole disk. Keep Cipi's [S3 backups](https://cipi.sh/guides/backup-vps-s3) too: they're per app, encrypted and restorable on any server.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **AWS** connector covers every kind of Lightsail resource — instances with each Cipi server named, static IPs, firewall ports, snapshots, disks, DNS zones — next to EC2, S3, Route 53, SES and CloudWatch. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers every kind of Lightsail resource — instances with each Cipi server named, static IPs, firewall ports, snapshots, disks, DNS zones — next to EC2, S3, Route 53, SES and CloudWatch. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
 
 ## Troubleshooting
 

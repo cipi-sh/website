@@ -1,26 +1,49 @@
-/* Cipi — docs search. Opens with "/", Ctrl/Cmd+K or any [data-search-open]; loads the index on first use. */
+/* Cipi — search. Two scopes: "all" (the docs and the guides: the nav bar's button, Ctrl/Cmd+K, "/" outside the docs)
+   and "docs" (the docs sidebar's button, "/" on a docs page). Indexes load on first use. */
 (function () {
     'use strict';
     var modal = document.getElementById('searchModal');
     if (!modal) return;
     var input = document.getElementById('searchInput');
     var list = document.getElementById('searchResults');
-    var index = null, loading = null, hits = [], sel = 0, lastFocus = null;
+    var hits = [], sel = 0, lastFocus = null, scope = 'all';
+    var SOURCES = { docs: '/docs/search-index.json', guides: '/guides/search-index.json' };
+    var data = {}, pending = {};
+    var index = null;
+    var scopeBtns = modal.querySelectorAll('[data-scope]');
+    var PLACEHOLDER = { all: 'Search the docs and the guides…', docs: 'Search the docs: commands, options…' };
 
     if (!document.querySelector('link[href="/assets/css/search.css"]')) {
         var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/search.css'; document.head.appendChild(l);
     }
 
-    function load() {
-        if (index) return Promise.resolve(index);
-        if (!loading) loading = fetch('/docs/search-index.json').then(function (r) { return r.json(); }).then(function (d) {
-            index = d.map(function (e) {
+    function fetchIndex(name) {
+        if (data[name]) return Promise.resolve(data[name]);
+        if (!pending[name]) pending[name] = fetch(SOURCES[name]).then(function (r) { return r.json(); }).then(function (d) {
+            data[name] = d.map(function (e) {
                 e._t = (e.t || '').toLowerCase(); e._h = (e.h || '').toLowerCase(); e._x = (e.x || '').toLowerCase();
-                e._d = (e.d || '').toLowerCase(); e._n = e._h.replace(/[^a-z0-9]/g, ''); return e;
+                e._d = (e.d || '').toLowerCase(); e._n = e._h.replace(/[^a-z0-9]/g, ''); e._guide = name === 'guides'; return e;
             });
+            return data[name];
+        }).catch(function () { pending[name] = null; return []; });
+        return pending[name];
+    }
+
+    function load() {
+        var names = scope === 'all' ? ['docs', 'guides'] : ['docs'];
+        return Promise.all(names.map(fetchIndex)).then(function (lists) {
+            index = [].concat.apply([], lists);
             return index;
         });
-        return loading;
+    }
+
+    function setScope(s) {
+        scope = s === 'docs' ? 'docs' : 'all';
+        input.placeholder = PLACEHOLDER[scope];
+        modal.setAttribute('aria-label', scope === 'all' ? 'Search the documentation and the guides' : 'Search the documentation');
+        Array.prototype.forEach.call(scopeBtns, function (b) {
+            b.setAttribute('aria-pressed', String(b.getAttribute('data-scope') === scope));
+        });
     }
 
     function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -61,23 +84,28 @@
     function render(q) {
         q = q.trim().toLowerCase();
         if (!q) {
-            list.innerHTML = '<div class="search-empty">Search ' + (index ? index.length : '') + ' sections of the docs.</div>';
+            var nd = index ? index.filter(function (e) { return !e._guide; }).length : 0;
+            var ng = index ? index.length - nd : 0;
+            list.innerHTML = '<div class="search-empty">' + (scope === 'all'
+                ? 'Search ' + nd + ' sections of the docs and ' + ng + ' of the guides.'
+                : 'Search ' + nd + ' sections of the docs.') + '</div>';
             hits = []; return;
         }
         var terms = q.split(/\s+/).filter(Boolean);
         hits = index.map(function (e) { return { e: e, s: score(e, terms, q) }; })
             .filter(function (r) { return r.s > 0; })
             .sort(function (a, b) { return b.s - a.s; })
-            .slice(0, 14);
+            .slice(0, scope === 'all' ? 18 : 14);
         if (!hits.length) {
-            list.innerHTML = '<div class="search-empty">No results for “' + esc(q) + '”. Try a command name such as <code>deploy</code> or <code>ssl</code>.</div>';
+            list.innerHTML = '<div class="search-empty">No results for “' + esc(q) + '”. Try a command name such as <code>deploy</code> or <code>ssl</code>' +
+                (scope === 'docs' ? ', or <button type="button" data-scope="all">search the guides too</button>' : '') + '.</div>';
             return;
         }
         var html = '';
         hits.forEach(function (r, i) {
             var e = r.e;
             var title = e.a ? esc(e.h) + ' <small>in ' + esc(e.t) + '</small>' : esc(e.t);
-            html += '<a class="search-hit" role="option" id="sh' + i + '" href="' + e.u + (e.a ? '#' + e.a : '') + '" aria-selected="' + (i === 0) + '"><b><em>' + esc(e.g) + '</em>' + title + '</b><span>' + snippet(e, terms) + '</span></a>';
+            html += '<a class="search-hit' + (e._guide ? ' is-guide' : '') + '" role="option" id="sh' + i + '" href="' + e.u + (e.a ? '#' + e.a : '') + '" aria-selected="' + (i === 0) + '"><b><em>' + esc(e.g) + '</em>' + title + '</b><span>' + snippet(e, terms) + '</span></a>';
         });
         list.innerHTML = html;
         sel = 0;
@@ -94,7 +122,8 @@
         input.setAttribute('aria-activedescendant', hits[sel].id);
     }
 
-    function open(q) {
+    function open(q, s) {
+        setScope(s);
         lastFocus = document.activeElement;
         modal.hidden = false;
         document.body.style.overflow = 'hidden';
@@ -108,8 +137,17 @@
         if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 
+    var onDocs = document.body.classList.contains('docs');
+
     document.addEventListener('click', function (e) {
-        if (e.target.closest('[data-search-open]')) { e.preventDefault(); open(); }
+        var opener = e.target.closest('[data-search-open]');
+        var sc = e.target.closest('[data-scope]');
+        if (opener) { e.preventDefault(); open(undefined, opener.getAttribute('data-search-open') || 'docs'); }
+        else if (sc && modal.contains(sc)) {
+            setScope(sc.getAttribute('data-scope'));
+            load().then(function () { render(input.value); });
+            input.focus();
+        }
         else if (e.target.closest('[data-search-close]')) close();
         else if (e.target.closest('[data-q]')) { input.value = e.target.closest('[data-q]').getAttribute('data-q'); render(input.value); input.focus(); }
         else if (e.target.closest('.search-hit')) close();
@@ -124,11 +162,13 @@
         if (e.key === 'Escape' && !modal.hidden) { close(); return; }
         var tag = (e.target.tagName || '').toLowerCase();
         var typing = tag === 'input' || tag === 'textarea' || e.target.isContentEditable;
-        if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
-            e.preventDefault(); modal.hidden ? open() : close();
+        if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault(); modal.hidden ? open(undefined, 'all') : close();
+        } else if (e.key === '/' && !typing) {
+            e.preventDefault(); modal.hidden ? open(undefined, onDocs ? 'docs' : 'all') : close();
         }
     });
 
     var m = /[?&]q=([^&]+)/.exec(location.search);
-    if (m) open(decodeURIComponent(m[1].replace(/\+/g, ' ')));
+    if (m) open(decodeURIComponent(m[1].replace(/\+/g, ' ')), onDocs ? 'docs' : 'all');
 })();

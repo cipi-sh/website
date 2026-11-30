@@ -2,7 +2,7 @@
 
 > How Cipi's two deploy modes work, side by side, with an honest verdict on when to use the agent's push-to-deploy webhook, when to use a CI pipeline, and how to switch between them.
 
-URL: https://cipi.sh/guides/agent-vs-pipeline-deploys · Last updated: 2026-11-24 · By Andrea Pollastri · 5 min read · Category: Laravel
+URL: https://cipi.sh/guides/agent-vs-pipeline-deploys · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Laravel
 
 Every Cipi deploy runs on your server and does the same thing: pull the branch from Git, build a new release, migrate, switch to it with zero downtime, check it. The only question is **who presses the button**: your Git provider, every time you push (agent mode), or your CI, when the tests pass (pipeline mode).
 
@@ -162,7 +162,7 @@ Then remove the deploy job from your pipeline (keep the tests: they still protec
 | Push doesn't deploy (agent mode) | Wrong branch, or no webhook: `sudo cipi git status`, then `sudo cipi app webhook recreate shop` |
 | 404 on `/cipi/webhook` | The agent isn't deployed yet: `sudo cipi deploy shop` once after adding it |
 | Two deploys per push | Turn the webhook off for the app that uses a pipeline |
-| *A deploy of 'shop' is running* in CI | Limit your CI to one deploy at a time and keep one trigger per app; a stale lock is removed by the next deploy (Cipi 5.13.0+) |
+| *A deploy of 'shop' is running* in CI | Limit your CI to one deploy at a time and keep one trigger per app; a stale lock is removed by the next deploy |
 | Pipeline green, site broken | Add the health check step from the [recipes](https://cipi.sh/docs/ci-pipelines#recipes) |
 
 ## Reference docs

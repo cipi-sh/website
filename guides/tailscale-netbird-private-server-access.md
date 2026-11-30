@@ -2,7 +2,7 @@
 
 > Put a Laravel or WordPress server on a private Tailscale or NetBird network, sign in over it, close port 22 (and 80/443 if you like) to the internet without locking yourself out, reach the panel and databases privately, and manage it all from the CLI, the web panel or the API.
 
-URL: https://cipi.sh/guides/tailscale-netbird-private-server-access · Last updated: 2026-11-28 · By Andrea Pollastri · 5 min read · Category: Security
+URL: https://cipi.sh/guides/tailscale-netbird-private-server-access · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Security
 
 Port 22 open to the internet is knocked on thousands of times a day. Fail2ban and key-only logins keep those knocks harmless, but the simplest attack surface is none: **SSH that answers only your own devices**. A mesh network — **Tailscale** or **NetBird** — gives the server a private address your laptop, your colleagues and your CI runner can reach, wherever they are, and nobody else can route to. Then the public port can close.
 

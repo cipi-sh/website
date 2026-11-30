@@ -338,6 +338,35 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         full.append("\n---\n\n" + text.replace(FOOTER, "\n"))
         product.append((meta["title"], seo.md_url(path), meta["description"]))
 
+    # the Quickstart: guided paths, from their data
+    qs_src = os.path.join(B.SRC, "quickstart", "paths.json")
+    if os.path.exists(qs_src):
+        q = json.loads(B.read(qs_src))
+        url = SITE + "/quickstart"
+        d = q["dummies"]
+        where = {"laptop": "on your laptop", "server": "on the server", "browser": "in the browser", "panel": "in the web panel", "repo": "in your repository"}
+        parts = [f"## {d['title']}\n\n{d['intro']}\n\n" + "\n".join(f"{i + 1}. **{it['title']}.** {it['text']}" for i, it in enumerate(d["items"])),
+                 "How it fits: " + " → ".join(f"{n['label']} ({n['sub']})" for n in d["flow"]) + ".",
+                 "Your first hour: " + " → ".join(f"[{j['label']}]({url}#{j['path']})" for j in d["journey"]) + ".",
+                 "## Paths\n\n" + "\n".join(f"- [{p['title']}]({url}#{p['id']}): {p['summary']} ({p['time']}, {p['level'].lower()})" for p in q["paths"])]
+        for p in q["paths"]:
+            out = [f"## {p['title']}", p["summary"], f"Time: {p['time']} · Level: {p['level']}",
+                   "**You need:**\n\n" + "\n".join(f"- {x}" for x in p["need"])]
+            for i, st in enumerate(p["steps"]):
+                block = f"### {i + 1}. {st['title']} ({where.get(st.get('where', 'server'), '')})\n\n{st['text']}"
+                if st.get("cmd"):
+                    lang = {"crontab": "text"}.get(st.get("lang", "bash"), st.get("lang", "bash"))
+                    block += f"\n\n```{lang}\n{st['cmd']}\n```"
+                out.append(block)
+            out.append(f"**What you'll have:** {p['done']}")
+            out.append("**Docs:** " + ", ".join(f"[{t}]({SITE}{h})" for t, h in p["docs"]) +
+                       "\n\n**Guides:** " + ", ".join(f"[{t}]({SITE}{h})" for t, h in p["guides"]))
+            parts.append("\n\n".join(out))
+        text = twin("Cipi Quickstart: guided paths", q["description"], url, q["lead"] + "\n\n" + "\n\n".join(parts), seo.modified(qs_src))
+        w.put("/quickstart", text)
+        full.append("\n---\n\n" + text.replace(FOOTER, "\n"))
+        qs_entry = ("Quickstart", seo.md_url("/quickstart"), q["description"])
+
     # hand-built pages: product landings and the home page, converted from their HTML
     ld = os.path.join(B.SRC, "landings")
     for f in sorted(os.listdir(ld)):
@@ -352,6 +381,8 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         w.put(path, text)
         full.append("\n---\n\n" + text.replace(FOOTER, "\n"))
         product.insert(0, (meta["crumb"], seo.md_url(path), meta["description"]))
+    if os.path.exists(qs_src):
+        product.insert(0, qs_entry)
     page = B.read(ROOT, "index.html")
     body = demote(htmlmd.convert(htmlmd.main_of(page), site=SITE, base=SITE + "/"))
     w.put("/", twin("Cipi — Laravel & PHP? Consider it deployed.", SUMMARY, SITE + "/", body,

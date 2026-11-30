@@ -4,7 +4,7 @@ description: Host Symfony as a custom app with the public/ document root, Compos
 category: php
 order: 2
 published: 2026-11-23
-updated: 2026-11-29
+updated: 2026-11-30
 howto: yes
 keywords: deploy symfony vps, symfony nginx php-fpm ubuntu, symfony hosting self-hosted, symfony git deploy
 related:
@@ -32,11 +32,11 @@ Cipi is Laravel-first, but any PHP framework runs as a **custom app**: Nginx ser
 
 ```bash
 $ sudo cipi app create --custom --user=billing --domain=billing.example.com \
-    --repository=git@github.com:acme/billing.git --branch=main --docroot=public --php=8.4
-$ sudo cipi db create --name=billing                 # or --engine=pgsql
+    --repository=git@github.com:acme/billing.git --branch=main --docroot=public --php=8.4 \
+    --db=billing                                     # add --engine=pgsql for PostgreSQL
 ```
 
-Add the deploy key from the summary to the repository (read-only).
+`--db=billing` makes the database, a user of the same name and its password with the app, shown once in the summary (save it). On an app that already exists: `sudo cipi db create --name=billing --app=billing`. Add the deploy key from the summary to the repository (read-only) — or let Cipi add it for you with a [provider token](/docs/git).
 
 ## 2. Configure the environment
 

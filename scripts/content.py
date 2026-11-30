@@ -311,8 +311,11 @@ def build_guides() -> list[str]:
     guides = load_guides()
     by = {g["slug"]: g for g in guides}
     written = []
+    search: list[dict] = []
     for g in guides:
         body, toc, uses = render_md(g["md"])
+        search.extend(B.search_entries(f"/guides/{g['slug']}", g["title"], "Guide · " + CAT_NAME.get(g.get("category", "start"), "Guides"),
+                                       g["description"], body, section_chars=900))
         cat = g.get("category", "start")
         path = f"/guides/{g['slug']}"
         url = SITE + path
@@ -418,6 +421,8 @@ def build_guides() -> list[str]:
 </rss>
 """
     B.write(os.path.join(ROOT, "guides", "feed.xml"), rss)
+    # The nav bar's search looks in the docs and in the guides (assets/js/search.js)
+    B.write(os.path.join(ROOT, "guides", "search-index.json"), json.dumps(search, ensure_ascii=False, separators=(",", ":")))
     print(f"guides: {len(guides)} articles")
     return written
 

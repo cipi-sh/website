@@ -2,9 +2,12 @@
 
 > Encrypted, scheduled backups of every app and database to AWS S3 or any S3-compatible storage (Hetzner, DigitalOcean Spaces, Backblaze B2, Wasabi, MinIO), with retention, verification and a tested restore.
 
-URL: https://cipi.sh/guides/backup-vps-s3 · Last updated: 2026-11-24 · By Andrea Pollastri · 2 min read · Category: Operations
+URL: https://cipi.sh/guides/backup-vps-s3 · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Operations
 
 A backup you haven't restored is a hope. This guide sets up encrypted backups to S3-compatible storage, checks them automatically and walks through a restore.
+
+> [!TIP]
+> **Not only S3.** Backups always start on the server itself (`local`); S3 buckets and SFTP servers are destinations on a par, and a profile can send to several. For a Hetzner Storage Box, a NAS or another VPS over SFTP, follow [Back up to a Hetzner Storage Box over SFTP](https://cipi.sh/guides/sftp-backups-hetzner-storage-box): the profiles and restores below are the same.
 
 ## Key ideas, in plain words
 
@@ -62,7 +65,7 @@ $ sudo cipi backup status
 
 `sudo cipi backup status` flags apps and databases that **no enabled profile covers**, so a new app can't silently go unprotected.
 
-A very large uploads folder (hundreds of GB) is better copied with `rsync` than archived every night. Leave it out of a profile (Cipi 5.13.0+):
+A very large uploads folder (hundreds of GB) is better copied with `rsync` than archived every night. Leave it out of a profile:
 
 ```bash
 $ sudo cipi backup profile edit nightly --exclude-paths='storage/app/uploads,*.mp4'

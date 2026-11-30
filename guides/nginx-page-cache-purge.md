@@ -2,7 +2,7 @@
 
 > Serve public pages without running PHP with Nginx's FastCGI cache, then keep them fresh — purge a single post, a listing or a whole section when content changes, from WordPress with the Cipi Cache plugin, from Laravel with cipi/cache, from a deploy, the CLI or Cloudflare.
 
-URL: https://cipi.sh/guides/nginx-page-cache-purge · Last updated: 2026-11-29 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/nginx-page-cache-purge · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page takes a few hundred milliseconds to build: PHP starts, WordPress loads its plugins and theme, the database answers its queries. For a visitor who isn't signed in, it is the same page as for the visitor before. **Nginx's page cache** keeps it and answers the next visitors from disk in about a millisecond, without starting PHP. The hard part has always been the other half: making an edit show up, without throwing away every page of the site.
 
@@ -51,6 +51,9 @@ How it works without a purge module: Nginx writes the request — scheme, method
 ## 3. WordPress: let the plugin decide
 
 Which pages does an edited post appear on? Its own, its categories and tags, its author's archive, the home page and its pagination, the blog page, the feeds, the sitemaps. The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin knows, and purges those — the way the purge plugins of other hosts do, through the command above.
+
+> [!NOTE]
+> `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@your-server

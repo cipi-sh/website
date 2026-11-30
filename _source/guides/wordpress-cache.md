@@ -4,7 +4,7 @@ description: Make a WordPress or WooCommerce site fast on your own server — Ng
 category: php
 order: 2
 published: 2026-11-29
-updated: 2026-11-29
+updated: 2026-11-30
 howto: yes
 keywords: wordpress cache nginx, wordpress object cache valkey redis, redis object cache plugin vps, wordpress fastcgi cache tmpfs, woocommerce object cache, wordpress cache utm fbclid, wordpress caching self-hosted
 related:
@@ -117,6 +117,8 @@ The same choice is in the panel — the app's **Cache** tab, *Keep the pages* �
 ## 3. Purge only what changed {#purge}
 
 The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress. Update a post and its own page goes, with its categories and tags, its author's archive, the home page, the feeds and the sitemaps — and nothing else: the rest of the site stays cached.
+
+> [!note] `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
 
 ```bash
 $ ssh blog@your-server

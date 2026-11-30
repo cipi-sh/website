@@ -2,7 +2,7 @@
 
 > Create a DigitalOcean Droplet for Laravel step by step (image, size, SSH key, cloud firewall, reserved IP), install Cipi, point DNS, and use Spaces for off-site backups.
 
-URL: https://cipi.sh/guides/cipi-digitalocean · Last updated: 2026-11-26 · By Andrea Pollastri · 2 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-digitalocean · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: Cloud providers
 
 A Droplet is a full KVM virtual machine: exactly what Cipi needs.
 
@@ -77,7 +77,7 @@ $ sudo cipi backup destination test
 [Full backup guide](https://cipi.sh/guides/backup-vps-s3).
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) (cipi/gui 4.8.0+), the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](https://cipi.sh/docs/gui-connectors#digitalocean).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](https://cipi.sh/docs/gui-connectors#digitalocean).
 
 ## Troubleshooting
 
