@@ -54,7 +54,8 @@
         }
     });
 
-    // Telegram chip (dismissible)
+    // Telegram chip: a small pill that shows up once you've scrolled past the first screen,
+    // steps aside when the footer (which has its own Telegram link) is in view, and can be dismissed for good.
     (function () {
         try { if (localStorage.getItem('cipi-tg-chip') === 'off') return; } catch (e) {}
         if (document.body.hasAttribute('data-no-chip')) return;
@@ -63,11 +64,27 @@
         chip.setAttribute('aria-label', 'Cipi on Telegram');
         chip.innerHTML = '<a href="https://t.me/cipicloud" target="_blank" rel="noopener">' +
             '<svg class="tg" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.94 0A12 12 0 1 0 24 12 12 12 0 0 0 11.94 0zm4.97 7.22c.1 0 .32.02.46.14a.5.5 0 0 1 .17.33c.02.09.04.3.02.47-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.22-.46-1.9-.9-1.05-.7-1.65-1.13-2.68-1.8-1.18-.78-.41-1.21.26-1.91.18-.19 3.25-2.98 3.3-3.23 0-.03.02-.15-.05-.21s-.17-.04-.25-.03c-.1.03-1.8 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43 0-1.25-.24-1.87-.44-.75-.25-1.35-.38-1.3-.79.03-.22.33-.44.9-.66 3.5-1.53 5.83-2.53 7-3.02 3.33-1.38 4.02-1.62 4.48-1.63z"/></svg>' +
-            '<span><strong>Release notes on Telegram</strong><small>t.me/cipicloud</small></span></a>' +
-            '<button type="button" aria-label="Dismiss">✕</button>';
+            '<span>Release notes on <b>Telegram</b></span></a>' +
+            '<button type="button" aria-label="Hide the Telegram link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>';
         document.body.appendChild(chip);
+
+        var scrolled = false, footerSeen = false;
+        function update() { chip.classList.toggle('is-in', scrolled && !footerSeen); }
+        function onScroll() {
+            var s = window.scrollY > Math.min(window.innerHeight * 0.6, 520);
+            if (s !== scrolled) { scrolled = s; update(); }
+        }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        var footer = document.querySelector('.site-footer');
+        if (footer && 'IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                footerSeen = entries[0].isIntersecting; update();
+            }).observe(footer);
+        }
         chip.querySelector('button').addEventListener('click', function () {
-            chip.remove();
+            chip.classList.remove('is-in');
+            setTimeout(function () { chip.remove(); }, 250);
             try { localStorage.setItem('cipi-tg-chip', 'off'); } catch (e) {}
         });
     })();
