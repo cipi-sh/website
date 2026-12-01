@@ -2,7 +2,7 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-11-29 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-01 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -24,7 +24,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony, Laravel Rust, Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
 | Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy |
 | `cipi.yml` | The file of the live release, whether it's valid, what applying would change, apply as a job, toggle auto-apply |
 | Routing | Whole-app and path redirects, prefix reverse proxies; for server managers, the app's [own Nginx directives](https://cipi.sh/docs/nginx#custom) — headers, caching, limits, `location` blocks — tested with `nginx -t` before the reload |

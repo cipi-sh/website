@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-11-29 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-01 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -136,7 +136,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony` or `laravel-rust` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps) or [a Laravel Rust](https://cipi.sh/docs/laravel-rust) app: `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database, and `queue` / `scheduler` (`false` turns one off) for Laravel Rust. The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
 
 `PUT /api/apps/{name}/env` takes `set` (keys and values), `unset` (keys) and `order`: every key of the file after `set`/`unset`, each once, in the order they should be in (comments above a key move with it; an `order` alone is enough). It answers `vars` in file order. `GET /api/apps/{name}/basicauth` returns `enabled`, `users` and `agent` (`mode`, `public_prefix`).
 

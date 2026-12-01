@@ -59,7 +59,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue=on\|off` and `--scheduler=on\|off` on a Laravel Rust app |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -83,7 +83,10 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--engine` | `mariadb` or `pgsql` |
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
-| `--custom`, `--docroot` | Non-Laravel app |
+| `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
+| `--wordpress`, `--symfony`, `--rust` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps) or [Laravel Rust](/docs/laravel-rust) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--db`, `--no-db` | A database with another name, or none (WordPress and Laravel Rust get one named after the app) |
+| `--no-queue`, `--no-scheduler` | Laravel Rust without its queue worker or its scheduler |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](/docs/node-apps) |
 
 ```bash
@@ -93,6 +96,12 @@ $ cipi-cli apps create --user=shop-stg --domain=staging.shop.com \
     --repository=git@github.com:acme/shop.git --branch=develop --env=staging
 $ cipi-cli apps create --user=web --domain=web.acme.com --node=ssr --framework=next \
     --repository=git@github.com:acme/web.git
+$ cipi-cli apps create --user=blog --domain=blog.acme.com --wordpress \
+    --repository=git@github.com:acme/blog.git
+$ cipi-cli apps create --user=api --domain=api.acme.com --symfony --db=api --engine=pgsql \
+    --repository=git@github.com:acme/api.git
+$ cipi-cli apps create --user=fast --domain=fast.acme.com --rust --no-scheduler \
+    --repository=git@github.com:acme/fast.git
 $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL

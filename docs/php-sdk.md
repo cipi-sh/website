@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-11-29 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-01 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -66,6 +66,18 @@ $cipi->wait($cipi->apps()->create([
     'env'        => 'production',
     'node_build' => 'npm ci && npm run build',
 ]));
+
+// WordPress from Git ('docroot' => 'web' for Bedrock); its database is made with it
+$cipi->apps()->create(['user' => 'blog', 'domain' => 'blog.example.com',
+    'repository' => 'git@github.com:acme/blog.git', 'framework' => 'wordpress']);
+// Symfony with a PostgreSQL database
+$cipi->apps()->create(['user' => 'api', 'domain' => 'api.example.com',
+    'repository' => 'git@github.com:acme/api.git', 'framework' => 'symfony',
+    'db' => 'api', 'engine' => 'pgsql']);
+// Laravel Rust, without the scheduler
+$cipi->apps()->create(['user' => 'fast', 'domain' => 'fast.example.com',
+    'repository' => 'git@github.com:acme/fast.git', 'framework' => 'laravel-rust',
+    'scheduler' => false]);
 
 $cipi->apps()->update('shop', ['php' => '8.6']);
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
