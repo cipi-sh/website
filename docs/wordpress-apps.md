@@ -92,7 +92,7 @@ Each release gets links to the three shared entries. Bedrock shares `.env` and `
 
 ## Configuration
 
-Everything WordPress is told lives in `~/shared/.env`. Change it with `sudo cipi app env blog` or from the panel's editor; it applies to the next request.
+Everything WordPress is told lives in `~/shared/.env`. Cipi writes it when the app is created, so the first deploy shows WordPress's own installer with nothing left to configure. Change it with `sudo cipi app env blog` or from the panel's editor; it applies to the next request.
 
 | Variable | Value |
 | --- | --- |
@@ -102,7 +102,9 @@ Everything WordPress is told lives in `~/shared/.env`. Change it with `sudo cipi
 | `WP_ENVIRONMENT_TYPE` | From `--env`: `production`, `staging`, `development` or `local` |
 | `DISALLOW_FILE_MODS`, `AUTOMATIC_UPDATER_DISABLED` | `true`: the code comes from Git |
 | `DISABLE_WP_CRON` | `true`: [cron](https://cipi.sh/docs/wordpress-apps#cron) runs from the crontab |
-| `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_MEMORY_LIMIT`, `FORCE_SSL_ADMIN`, `WP_CACHE` | Yours to set |
+| `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY` | `false`: errors are neither shown to visitors nor written to `debug.log`. To look into a problem set the first two to `true` and leave `WP_DEBUG_DISPLAY` off |
+| `CIPI_APP_USER`, `CIPI_ENV`, `CIPI_PHP_VERSION`, `CIPI_DEPLOY_BRANCH` | What Cipi knows about the app, for your own code |
+| `WP_MEMORY_LIMIT`, `FORCE_SSL_ADMIN`, `WP_CACHE` | Yours to set |
 
 Constants that are not in the list go between the two comments at the end of `~/shared/wp-config.php` (*Add any custom values…*).
 

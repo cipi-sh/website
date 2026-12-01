@@ -338,16 +338,16 @@ Time: 15 min · Level: Intermediate
 
 ### 1. Create the app from the repository (on the server)
 
-The Symfony app type: releases from Git, public/ as the document root, and with --db a database whose DATABASE_URL is written for you. Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path. Save the summary: it's shown once.
+The Symfony app type: releases from Git, public/ as the document root, and a database named like the app whose DATABASE_URL is written for you (--engine=pgsql for PostgreSQL). Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path. Save the summary: it's shown once.
 
 ```bash
 sudo cipi app create --symfony --user=billing --domain=billing.example.com \
-  --repository=git@github.com:acme/billing.git --branch=main --php=8.4 --db
+  --repository=git@github.com:acme/billing.git --branch=main --php=8.4
 ```
 
 ### 2. Check the environment (on the server)
 
-~/shared/.env is every release's .env.local: APP_ENV=prod, an APP_SECRET and DATABASE_URL are already there. Add your own keys (MAILER_DSN, API tokens).
+~/shared/.env is every release's .env.local: APP_ENV=prod, an APP_SECRET, DATABASE_URL, a Messenger transport on that database and REDIS_URL for a Valkey instance of the app's own are already there. Set MAILER_DSN and add your own keys.
 
 ```bash
 sudo cipi app env billing
@@ -370,7 +370,16 @@ sudo cipi ssl install billing
 sudo cipi health set billing --url=https://billing.example.com/ --expect=200
 ```
 
-### 5. Push to deploy, and roll back (in your repository)
+### 5. Messenger workers, if the app has them (on the server)
+
+One worker per transport, under Supervisor: each deploy lets it finish its message and starts it again on the new release. The Scheduler component is one more worker.
+
+```bash
+sudo cipi worker add billing --queue=async
+sudo cipi worker add billing --queue=scheduler_default
+```
+
+### 6. Push to deploy, and roll back (in your repository)
 
 Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.
 
@@ -476,7 +485,17 @@ APP_URL was written with https:// from the start.
 sudo cipi ssl install blog
 ```
 
-### 5. Run commands, restart, read logs (on the server)
+### 5. Optional: Inertia SSR, Reverb, a pinned Rust (on the server)
+
+SSR runs a Node process beside the app (one app per server). Reverb is the binary's own WebSocket server: add the reverb feature in Cargo.toml first. A rust-toolchain.toml in the repository is followed at the next deploy.
+
+```bash
+sudo cipi app edit blog --ssr=on
+sudo cipi app reverb enable blog
+sudo cipi deploy blog
+```
+
+### 6. Run commands, restart, read logs (on the server)
 
 The app's commands are compiled into its binary. A restart after changing the .env has no downtime.
 

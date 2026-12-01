@@ -241,7 +241,7 @@ $ sudo cipi nginx wildcards
   None held — every name under a wildcard is on the same sockets as the wildcard.
 ```
 
-`sudo cipi nginx wildcards` lists the names held this way, the wildcard above each and the app it belongs to; `--json` for scripts. With none, it says so. The list is kept by itself: a name leaves it when its app gets HTTPS, and nothing is held on a server with no wildcard.
+`sudo cipi nginx wildcards` lists the names held this way, the wildcard above each and the app it belongs to; `--json` for scripts. The same list is on the **Firewall** tab of [the panel](https://cipi.sh/docs/gui-overview), at `GET /api/nginx/wildcards` of [the API](https://cipi.sh/docs/api#endpoints-wildcards) and in `cipi-cli nginx wildcards`. With none, it says so. The list is kept by itself: a name leaves it when its app gets HTTPS, and nothing is held on a server with no wildcard.
 
 | Situation | What happens |
 | --- | --- |

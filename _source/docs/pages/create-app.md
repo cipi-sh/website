@@ -48,9 +48,9 @@ $ sudo cipi app create --user=myapp-stg --domain=staging.myapp.com \
 $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
     --repository=git@github.com:you/blog.git
 
-# Symfony with a PostgreSQL database
+# Symfony on PostgreSQL, with a Messenger worker
 $ sudo cipi app create --symfony --user=crm --domain=crm.example.com \
-    --repository=git@github.com:you/crm.git --db --engine=pgsql
+    --repository=git@github.com:you/crm.git --engine=pgsql --worker
 
 # A WordPress run from its dashboard: a custom app, files over SFTP
 $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
@@ -68,12 +68,14 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | `mariadb` |
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](/docs/deploying#time-limits) to finish unless the app is given more | none |
-| `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress and Laravel Rust apps get one by default | none |
+| `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony and Laravel Rust apps get one by default | none |
+| `--worker`, `--scheduler` | **Symfony**: [Messenger workers](/docs/symfony-apps#workers) made with the app | none |
+| `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust**: [Inertia SSR](/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
 | `--env` | Environment label: sets `APP_ENV` and picks `cipi-<env>.yml` | `production` |
 
 ## A database with the other types {#database}
 
-A Laravel app is created with its own database, named like the app and already written to its `.env`. So are a WordPress and a Laravel Rust app (unless `--no-db`). A Symfony, a custom or a Node app has none unless you ask:
+A Laravel app is created with its own database, named like the app and already written to its `.env`. So are a WordPress, a Symfony and a Laravel Rust app (unless `--no-db`). A custom or a Node app has none unless you ask:
 
 ```bash
 $ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog

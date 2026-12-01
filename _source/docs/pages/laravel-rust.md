@@ -21,6 +21,10 @@ $ sudo cipi app create --rust --user=api --domain=api.example.com \
 # An API with no database of its own
 $ sudo cipi app create --rust --user=edge --domain=edge.example.com \
     --repository=git@github.com:you/edge.git --no-db
+
+# Inertia with server-side rendering
+$ sudo cipi app create --rust --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --ssr
 ```
 
 | Flag | Meaning | Default |
@@ -31,7 +35,8 @@ $ sudo cipi app create --rust --user=edge --domain=edge.example.com \
 | `--engine` | `mariadb` or `pgsql` | the server's default |
 | `--no-queue` | No queue worker | a worker runs |
 | `--no-scheduler` | No scheduler | it runs every minute |
-| `--build` | The frontend build | `npm run build` |
+| `--ssr` | [Inertia server-side rendering](#ssr) | off |
+| `--build` | The frontend build | `npm run build`; `npm run build:ssr` with `--ssr` |
 | `--node-version` | The Node major of the frontend build: `22` or `24` | the server's default |
 | `--health-path` | The route a new release must answer on | `/up` |
 | `--branch`, `--env` | As for [every app](/docs/create-app#flags) | |
@@ -163,12 +168,53 @@ $ laravel key:generate --show
 | Queue worker | `bin/app queue:work` under Supervisor, in the live release | `sudo cipi app edit blog --queue=on\|off` |
 | Scheduler | `bin/app schedule:run`, every minute from the app's crontab | `sudo cipi app edit blog --scheduler=on\|off` |
 
-The worker is restarted on the new release after every deploy, once Nginx has moved. Its log is `~/logs/queue.log`. [`sudo cipi worker`](/docs/workers) is for Laravel's PHP workers and refuses a Laravel Rust app.
+The worker is restarted on the new release after every deploy, once Nginx has moved. Its log is `~/logs/queue.log`. [`sudo cipi worker`](/docs/workers) is for Laravel's PHP workers and Symfony's Messenger, and refuses a Laravel Rust app.
+
+## Inertia server-side rendering {#ssr}
+
+With SSR on, a Node process beside the app renders the first page on the server. Cipi runs it for you, in the release that is serving.
+
+```bash
+$ sudo cipi app edit blog --ssr=on      # or --ssr at create
+$ sudo cipi deploy blog
+```
+
+| What changes | |
+| --- | --- |
+| The `.env` | `INERTIA_SSR=true` |
+| The frontend build | `npm run build:ssr`, which also writes `bootstrap/ssr/app.js`. A build command of your own is left as it is: it has to write that file |
+| A new program | `node bootstrap/ssr/app.js` under Supervisor, on the app's Node version, restarted on each new release |
+| Its log | `~/logs/ssr.log` |
+
+A deploy that finds no bundle says so: without it Laravel renders every page in the browser, with no error.
+
+> [!warning] **One app per server.** Laravel Rust reaches the SSR process on `127.0.0.1:13714` and has no setting for another port. A second app asking for SSR is refused, with the name of the one that has it.
+
+## Reverb {#reverb}
+
+Laravel Rust has a Reverb WebSocket server in its binary. Cipi can run it beside the app, with the same command a Laravel app uses:
+
+```bash
+$ sudo cipi app reverb enable blog
+$ sudo cipi deploy blog
+$ sudo cipi app reverb status blog
+$ sudo cipi app reverb disable blog
+```
+
+| What `enable` does | |
+| --- | --- |
+| `Cargo.toml` | Nothing: add the `reverb` feature of `laravel-rust` yourself, and commit |
+| The `.env` | `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, the public host, port and scheme. They follow the certificate and the domain |
+| A new program | `bin/app reverb:start` on a localhost port, started by the next deploy |
+| Nginx | `/app` and `/apps` of the app's domain go to it, WebSocket upgrades included |
+| Its log | `~/logs/reverb.log` |
+
+> [!warning] Laravel documents this server as **one for local development**: a single process, with connections and channels kept in memory. On one server with a moderate number of clients it does the job. Every deploy and every restart drops the open connections; Laravel Echo reconnects. For more than that, point `REVERB_*` in the `.env` at another Reverb server.
 
 ## Status, restart, logs {#operate}
 
 ```bash
-$ sudo cipi node status blog      # the two slots and the worker
+$ sudo cipi node status blog      # the two slots, the worker, SSR, Reverb
 $ sudo cipi node restart blog     # zero-downtime restart
 $ sudo cipi node logs blog        # what the server wrote to stderr
 ```
@@ -180,22 +226,41 @@ A Laravel Rust app shares the blue/green machinery of [Node server apps](/docs/n
 One stable Rust for the server, in `/opt/cipi/rust`, installed by rustup (Rust's official installer, checked against its published checksum). Apps build with it as their own user; none can change it.
 
 ```bash
-$ sudo cipi rust status           # version, and the apps that build with it
+$ sudo cipi rust status           # version, pinned toolchains, the apps
 $ sudo cipi rust update           # the latest stable
 $ sudo cipi rust clean blog       # remove one app's build cache
+$ sudo cipi rust prune            # remove pinned toolchains no app uses
 $ sudo cipi rust remove           # only when no app uses it
 ```
 
 After an update the apps keep running the binary they have. Each is rebuilt, from the start, by its next deploy.
 
-## What is not there yet {#limits}
+### A toolchain of the app's own {#rust-toolchain}
+
+A `rust-toolchain.toml` in the repository is followed. The deploy reads its `channel`, installs that toolchain beside the server's stable the first time, and builds the app with it.
+
+```toml
+# rust-toolchain.toml
+[toolchain]
+channel = "1.99.0"
+```
 
 | | |
 | --- | --- |
-| Inertia server-side rendering | The SSR process is not started. Leave `INERTIA_SSR=false`: pages render in the browser |
-| Reverb | The WebSocket server of the app is not run for you. The vhost does pass WebSocket upgrades to the app |
-| A toolchain per app | `rust-toolchain.toml` is not read: every app builds with the server's stable |
-| [Server sync](/docs/sync) | Laravel Rust apps are left out, with a message |
+| Channels | `stable`, `beta`, `nightly`, a version (`1.99` or `1.99.0`), a dated nightly (`nightly-2026-11-30`) |
+| Anything else | The deploy stops and says which channels it takes |
+| `components`, `targets`, `path` | Not used: a toolchain is installed with `rustc`, `cargo` and the standard library |
+| How many | Six beside stable. `sudo cipi rust prune` removes the ones no app builds with any more |
+| No file | The server's stable |
+
+## Limits {#limits}
+
+| | |
+| --- | --- |
+| Inertia SSR | [One app per server](#ssr) |
+| Reverb | The binary's own server, which Laravel calls [a development one](#reverb) |
+| `rust-toolchain.toml` | The channel is followed; components and targets are not installed |
+| [Server sync](/docs/sync) | Laravel Rust apps are moved like the others. On the new server Reverb is turned on again by hand, and the first deploy compiles every crate |
 
 ## Common problems {#problems}
 
@@ -205,7 +270,9 @@ After an update the apps keep running the binary they have. Each is rebuilt, fro
 | `400 Bad Request` on an alias | Laravel answers for `APP_URL`'s host only: list the others with `trust_hosts` |
 | URLs start with `http://` | `trust_proxies(["127.0.0.1"])` is missing |
 | The build is killed after minutes | The server ran out of memory while linking. Add swap, or build with fewer jobs: `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
-| *requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy |
+| *requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy. With a `rust-toolchain.toml`, raise its `channel` |
+| Pages are not rendered on the server | SSR needs `--ssr=on`, a build that writes `bootstrap/ssr/app.js`, and no other app holding port 13714: `sudo cipi node status blog` shows the `ssr` program |
+| The Reverb program does not stay up | The `reverb` feature is missing in `Cargo.toml`: `~/logs/reverb.log` says the command is unknown |
 | *Cargo.toml builds several binaries* | Set `default-run` in `Cargo.toml`, or `sudo cipi app edit blog --rust-bin=<name>` |
 | The deploy times out during the first build | `sudo cipi app deploy-config blog --build-timeout=3600`, and deploy again: what was compiled is kept |
 

@@ -1,8 +1,8 @@
 # Deploy Laravel Rust on your own VPS with zero downtime
 
-> Run Laravel for Rust on an Ubuntu VPS with Cipi — the Rust toolchain, cargo build on every deploy, blue/green releases behind Nginx, migrations, a queue worker, the scheduler, HTTPS and rollback.
+> Run Laravel for Rust on an Ubuntu VPS with Cipi — the Rust toolchain, cargo build on every deploy, blue/green releases behind Nginx, migrations, a queue worker, the scheduler, Inertia SSR, Reverb, HTTPS and rollback.
 
-URL: https://cipi.sh/guides/deploy-laravel-rust · Last updated: 2026-12-01 · By Andrea Pollastri · 4 min read · Category: Laravel
+URL: https://cipi.sh/guides/deploy-laravel-rust · Last updated: 2026-12-01 · By Andrea Pollastri · 6 min read · Category: Laravel
 
 Laravel for Rust compiles your application to a single binary that serves HTTP by itself: no PHP-FPM, no Octane. On a VPS that leaves three jobs for whoever runs it — build the binary, keep it running behind a web server, and replace it without dropping requests.
 
@@ -179,7 +179,41 @@ $ sudo cipi app edit blog --queue=off
 $ sudo cipi app edit blog --scheduler=on
 ```
 
-## 8. Roll back
+## 8. Inertia SSR, Reverb, a pinned Rust
+
+Three things you may want next. Each is one command, or one file.
+
+**Server-side rendering with Inertia.** A Node process beside the app renders the first page:
+
+```bash
+$ sudo cipi app edit blog --ssr=on
+$ sudo cipi deploy blog
+```
+
+Cipi sets `INERTIA_SSR=true`, builds with `npm run build:ssr` and runs `node bootstrap/ssr/app.js` of the live release under Supervisor. One app per server can have it: Laravel Rust reaches that process on port 13714, and nothing lets an app pick another.
+
+**Reverb.** The binary has a WebSocket server of its own. Add the `reverb` feature to `laravel-rust` in `Cargo.toml`, then:
+
+```bash
+$ sudo cipi app reverb enable blog
+$ sudo cipi deploy blog
+```
+
+Cipi writes the `REVERB_*` variables, runs `reverb:start` beside the app and sends `/app` and `/apps` of your domain to it.
+
+> [!WARNING]
+> Laravel documents this server as one for local development: a single process, with connections kept in memory. It is fine on one server with a moderate number of clients, and every deploy drops the open connections (Echo reconnects). For more, point `REVERB_*` at another Reverb server.
+
+**A Rust version of your own.** Commit a `rust-toolchain.toml`:
+
+```toml
+[toolchain]
+channel = "1.99.0"
+```
+
+The next deploy installs that toolchain beside the server's stable and builds with it. `sudo cipi rust status` shows which app builds with which.
+
+## 9. Roll back
 
 ```bash
 $ sudo cipi deploy blog --rollback
@@ -190,10 +224,11 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 > [!WARNING]
 > The database does not go back. Laravel Rust migrations move forward only: add a column in one release and drop the old one in a later release, so the release before still works. The same pattern as [zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations).
 
-## 9. Keep the server healthy
+## 10. Keep the server healthy
 
 - **Rust updates.** `sudo cipi rust update` moves to the latest stable. Apps keep running; each is rebuilt by its next deploy.
-- **Disk.** The build cache grows. `sudo cipi rust clean blog` removes it; the next deploy compiles from the start.
+- **Disk.** The build cache grows. `sudo cipi rust clean blog` removes it; the next deploy compiles from the start. `sudo cipi rust prune` removes pinned toolchains no app uses.
+- **A new server.** [`sudo cipi sync`](https://cipi.sh/docs/sync) moves the app with its database and `storage/`; the first deploy there compiles it.
 - **Backups.** `~/shared` (the `.env`, `storage/`) and the database: `sudo cipi backup profile add blog-nightly --scope=all --cron='0 2 * * *' --keep-days=14 --dest=s3 --encrypt`.
 - **Uptime.** `sudo cipi health set blog --url=https://blog.example.com/up --expect=200`.
 
@@ -203,15 +238,21 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 | --- | --- |
 | The build succeeds, the release never becomes healthy, the log shows a database error | The driver for `DATABASE_URL` is not enabled in `Cargo.toml` (step 1). The deploy warns about it before the build |
 | The build is killed after a few minutes | Out of memory while linking. Add swap (2–4 GB), or set `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
-| *package requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy again |
+| *package requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy again. With a `rust-toolchain.toml`, raise its `channel` |
 | The deploy times out on the first build | `sudo cipi app deploy-config blog --build-timeout=3600` and deploy again: what was compiled is kept |
 | `400 Bad Request` on a second domain | In production Laravel answers for the host of `APP_URL` and its subdomains. List the others with `middleware.trust_hosts([…])` |
 | Links are generated with `http://` | `trust_proxies(["127.0.0.1"])` is missing (step 1) |
 | *Cargo.toml builds several binaries* | Set `default-run` in `Cargo.toml`, or `sudo cipi app edit blog --rust-bin=<name>` |
 
-## What Cipi does not do yet
+## Limits to know
 
-Inertia server-side rendering (leave `INERTIA_SSR=false`: pages render in the browser), a managed Reverb server, and a Rust toolchain per app. The reference page keeps the list current: [Laravel Rust apps](https://cipi.sh/docs/laravel-rust).
+| | |
+| --- | --- |
+| Inertia SSR | One app per server |
+| Reverb | The binary's own server: one process, state in memory |
+| `rust-toolchain.toml` | The channel is followed; `components` and `targets` are not installed |
+
+The reference page keeps the list current: [Laravel Rust apps](https://cipi.sh/docs/laravel-rust#limits).
 
 ## Reference docs
 
@@ -245,6 +286,14 @@ Yes. Enable the `database-mysql` feature of `laravel-rust` in `Cargo.toml`; Cipi
 ### Does the queue worker restart on deploy?
 
 Yes. A worker runs the code it was compiled with, so Cipi restarts it on the new release right after Nginx has moved.
+
+### Can I use Inertia server-side rendering?
+
+Yes: `--ssr` at create, or `sudo cipi app edit blog --ssr=on`. Cipi builds the SSR bundle and runs the Node process beside the app. One app per server can have it, because Laravel Rust reaches that process on a fixed port.
+
+### Can I pin the Rust version?
+
+Yes. Commit a `rust-toolchain.toml` with the channel: Cipi installs that toolchain beside the server's stable and builds your app with it.
 
 ### How is this different from Laravel Cloud?
 

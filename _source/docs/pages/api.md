@@ -125,7 +125,7 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony` or `laravel-rust` creates [a WordPress](/docs/wordpress-apps), [a Symfony](/docs/symfony-apps) or [a Laravel Rust](/docs/laravel-rust) app: `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database, and `queue` / `scheduler` (`false` turns one off) for Laravel Rust. The same rules as [`sudo cipi app create`](/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony` or `laravel-rust` creates [a WordPress](/docs/wordpress-apps), [a Symfony](/docs/symfony-apps) or [a Laravel Rust](/docs/laravel-rust) app: `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
 
 `PUT /api/apps/{name}/env` takes `set` (keys and values), `unset` (keys) and `order`: every key of the file after `set`/`unset`, each once, in the order they should be in (comments above a key move with it; an `order` alone is enough). It answers `vars` in file order. `GET /api/apps/{name}/basicauth` returns `enabled`, `users` and `agent` (`mode`, `public_prefix`).
 
@@ -157,6 +157,7 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/proxies` | `proxies-view` / `proxies-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/nginx` ([an app's own directives](#endpoints-nginx)) | `nginx-view` / `nginx-manage` |
+| `GET`, `POST` | `/api/nginx/wildcards`, `/nginx/wildcards/sync` ([names under another app's wildcard](#endpoints-wildcards)) | `nginx-view` / `nginx-manage` |
 
 Redirects and proxies use the CLI's own validation, regenerate the vhost and revert if `nginx -t` fails. The loopback guard on proxies is **never bypassed from the API**.
 
@@ -214,6 +215,8 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT` | `/api/notifications/settings` ([time zone and server name](#endpoints-notification-settings)) | `notifications-view` / `notifications-manage`, or the `smtp-*` pair |
 | `GET` | `/api/health` | `health-view` |
 | `GET`, `POST`, `PUT`, `DELETE` | `/api/node`, `/node/install`, `/node/upgrade`, `/node/default`, `/node/{major}` | `node-view` / `node-runtimes-manage` |
+| `GET`, `POST` | `/api/rust`, `/rust/install`, `/rust/update`, `/rust/prune` ([the Rust toolchain](#endpoints-rust)) | `node-view` / `node-runtimes-manage` |
+| `POST` | `/api/apps/{name}/rust/clean` (a Laravel Rust app's build cache) | `node-manage` |
 | `GET`, `POST` | `/api/apps/{name}/node`, `/node/restart` (blue/green) | `node-view` / `node-manage` |
 | `GET`, `POST` | `/api/search`, `/api/apps/{name}/search/enable`, `/disable` | `search-view` / `search-manage` |
 | `GET` | `/api/disk`, `/api/disk/dbs` | `disk-view` |
@@ -332,6 +335,25 @@ $ curl -X PUT https://api.example.com/api/notifications/channels/oncall \
 `GET /api/apps/{name}/nginx` answers `{app, config, bytes, max_bytes, active, suspended}`: `config` is the text an app adds to [its own server block](/docs/nginx#custom), empty when it has none. `PUT` with `{"config": "…"}` replaces it (an empty one removes it), `DELETE` removes it. Both are **synchronous**: `nginx -t` runs before Nginx reloads.
 
 A text that is refused changes nothing and answers `422` with `reasons`, one per line — `line 2: unknown directive "boom"` from Nginx, or the directive the API doesn't take. From the API only [a subset of Nginx's language](/docs/nginx#custom-api) is accepted: no log path, `include`, `listen`, `server_name`, `*_pass` or certificates, `root` and `alias` under the app's home.
+
+### Names under a wildcard {#endpoints-wildcards}
+
+`GET /api/nginx/wildcards` answers `{active, file, names}`. Each of `names` is a name under another app's wildcard that the server [holds until it has HTTPS of its own](/docs/wildcard-domains#exact-names): `name`, `wildcard`, `app`, `wildcard_app`, `https` and `http3` (where it is refused) and `sockets`. An empty list is the normal state; `POST /api/apps/{name}/ssl` for the app takes its name off it.
+
+`POST /api/nginx/wildcards/sync` has the server write its guard again from what Nginx loads, for a vhost changed by hand, and answers the same report. Both are synchronous.
+
+### The Rust toolchain {#endpoints-rust}
+
+`GET /api/rust` answers what [Laravel Rust apps](/docs/laravel-rust#toolchain) are compiled with: `installed`, `version`, `cargo`, `min_version` and `meets_minimum`; `toolchains`, the ones a repository pins with `rust-toolchain.toml`, each with the `apps` that build with it; and `apps`, every Laravel Rust app with `queue`, `scheduler`, `ssr`, `reverb` and its `toolchain`.
+
+| Job | Route |
+| --- | --- |
+| `rust-install` | `POST /api/rust/install` |
+| `rust-update` | `POST /api/rust/update`: the latest stable. Nothing restarts |
+| `rust-prune` | `POST /api/rust/prune`: toolchains no app builds with |
+| `rust-clean` | `POST /api/apps/{name}/rust/clean`: `409` for an app that is not a Laravel Rust app |
+
+No route removes Rust: that is `sudo cipi rust remove`, on the server.
 
 ### Page cache {#endpoints-cache}
 
@@ -494,7 +516,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server {#mcp}
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

@@ -256,6 +256,9 @@ $cipi->notifications()->add('telegram', 'oncall', ['token' => $bot, 'chat_id' =>
 $cipi->notifications()->update('oncall', ['chat_id' => '-1009999']);   // the token is kept
 $cipi->notifications()->setTriggers(['deploy_success' => false]);
 $cipi->wait($cipi->node()->upgrade(24, restart: true));
+$cipi->rust()->status()['data']['toolchains'];      // what a rust-toolchain.toml pins, and which apps
+$cipi->wait($cipi->rust()->update());              // also install(), prune(), clean('fast')
+$cipi->nginx()->wildcards()['data']['names'];      // names held under another app's wildcard
 $cipi->wait($cipi->packages()->install('browsershot'));
 $cipi->ipWhitelist()->replace(['203.0.113.10'], ensureClientIp: true);
 $cipi->request('GET', '/apps/shop');               // any endpoint not wrapped yet

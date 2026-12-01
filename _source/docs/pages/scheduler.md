@@ -2,7 +2,7 @@
 
 Every Laravel app runs `schedule:run` every minute, as its own user, with its own PHP version. You only turn it on or off.
 
-> [!note] Other app types: a [WordPress app](/docs/wordpress-apps#cron) runs `wp-cron.php` every minute, a [Laravel Rust app](/docs/laravel-rust#queue) its own `schedule:run`, and a [Symfony app](/docs/symfony-apps#workers) uses the app's crontab.
+> [!note] Other app types: a [WordPress app](/docs/wordpress-apps#cron) runs `wp-cron.php` every minute, a [Laravel Rust app](/docs/laravel-rust#queue) its own `schedule:run`, and a [Symfony app](/docs/symfony-apps#workers) runs its Scheduler as a worker: `sudo cipi worker add api --queue=scheduler_default`.
 
 ```bash
 $ sudo cipi schedule status myapp
