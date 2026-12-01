@@ -14,6 +14,8 @@ $ sudo cipi app create --symfony --user=billing --domain=billing.example.com \
     --db                                             # add --engine=pgsql for PostgreSQL
 ```
 
+What the command prints, here for an app named `api` on PostgreSQL:
+
 A Symfony app with PostgreSQL:
 
 ```console

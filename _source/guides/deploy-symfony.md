@@ -37,6 +37,8 @@ $ sudo cipi app create --symfony --user=billing --domain=billing.example.com \
     --db                                             # add --engine=pgsql for PostgreSQL
 ```
 
+What the command prints, here for an app named `api` on PostgreSQL:
+
 <cipi-term name="create-symfony"></cipi-term>
 
 `--db` makes a database named like the app, a user of the same name and a password, and writes `DATABASE_URL` for you. The summary is shown once: save the SSH password and the database password. Add the deploy key from the summary to the repository, read-only — or let Cipi add it with a [provider token](/docs/git).
