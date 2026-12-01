@@ -93,6 +93,17 @@ In one command you get the Linux user, a PHP-FPM pool, the Nginx site, a MySQL/M
 └── wp-content/uploads/
 ```
 
+The `.env` is ready, as a Laravel app's is: nothing to edit before the first deploy.
+
+| In the `.env` | |
+| --- | --- |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PREFIX` | The database made with the app |
+| `AUTH_KEY` … `NONCE_SALT` | The eight keys and salts, generated |
+| `WP_HOME`, `WP_SITEURL`, `WP_ENVIRONMENT_TYPE` | The domain, on `https://`, and the environment |
+| `DISALLOW_FILE_MODS`, `AUTOMATIC_UPDATER_DISABLED` | `true`: the code comes from Git |
+| `DISABLE_WP_CRON` | `true`: cron runs from the crontab, every minute |
+| `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY` | `false`: errors are neither shown nor logged until you ask |
+
 Save the summary: it is shown once. Add the deploy key to the repository as a read-only key, or let Cipi do it with a [provider token](https://cipi.sh/docs/git).
 
 A theme with a build step takes one more flag: `--node-build='npm ci && npm run build'`.
