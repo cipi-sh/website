@@ -22,7 +22,7 @@ $ sudo cipi app create --symfony --user=api --domain=api.example.com --repositor
 → Creating 'api' (symfony)...
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database api (PostgreSQL)
-✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey (own instance, 127.0.0.1:6401), var/log,var/sessions
+✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
 ✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
 ✓ Deploy trigger   ✓ Deployer   ✓ Permissions
 
