@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WordPress from Git with zero-downtime deploys — Cipi docs</title>
+    <meta name="description" content="Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/wordpress-apps">
+    <link rel="alternate" type="text/markdown" href="/docs/wordpress-apps.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/wordpress-apps">
+    <meta property="og:title" content="WordPress from Git with zero-downtime deploys — Cipi docs">
+    <meta property="og:description" content="Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WordPress apps — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:section" content="Apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WordPress from Git with zero-downtime deploys — Cipi docs">
+    <meta name="twitter:description" content="Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/wordpress-apps#article", "headline": "WordPress apps", "name": "WordPress from Git with zero-downtime deploys — Cipi docs", "description": "Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.", "url": "https://cipi.sh/docs/wordpress-apps", "mainEntityOfPage": "https://cipi.sh/docs/wordpress-apps", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/wordpress-apps#breadcrumb"}, "articleSection": "Apps"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/wordpress-apps#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Apps", "item": "https://cipi.sh/docs/apps"}, {"@type": "ListItem", "position": 4, "name": "WordPress apps", "item": "https://cipi.sh/docs/wordpress-apps"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group" open><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps" aria-current="page">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group"><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/apps">Apps</a></li><li aria-current="page">WordPress apps</li></ol>
+<h1>WordPress apps</h1>
+<p class="docs-lead">WordPress from Git with zero-downtime releases: classic or Bedrock, shared uploads, WP-CLI.</p>
+<div class="docs-meta"><span>Apps</span><span>Updated <time datetime="2026-12-01">December 1, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-app-wordpress">
+<p>A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.</p>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(15 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A WordPress app from Git</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A WordPress app from Git">$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git</pre><script type="application/json" class="term-script">[{"c": "sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git"}, {"o": [["→ ", "info"], ["Creating 'blog' (wordpress)...", ""]], "d": 400}, {"o": [["✓ ", "ok"], ["User   ", ""], ["✓ ", "ok"], ["Directories   ", ""], ["✓ ", "ok"], ["Deploy key", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy key can read acme/blog (main)", ""]], "d": 400}, {"o": [["✓ ", "ok"], ["Database blog (MariaDB)", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["shared/: .env, wp-config.php, wp-content/uploads", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["PHP-FPM 8.5 (+ Git webhook)   ", ""], ["✓ ", "ok"], ["Nginx → blog.example.com", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy trigger + WordPress cron   ", ""], ["✓ ", "ok"], ["Deployer   ", ""], ["✓ ", "ok"], ["Permissions", ""]], "d": 300}, {"o": "", "d": 200}, {"o": [["  Runtime:    ", ""], ["WordPress — PHP-FPM, zero-downtime releases", "hl"]], "d": 300}, {"o": [["  Docroot:    ", ""], ["/home/blog/current", "hl"], ["  (the release being served)", "dim"]], "d": 300}, {"o": [["  Database    ", ""], ["blog", "hl"], [" / ", ""], ["kT4…", "key"], ["  (MariaDB)", "dim"]], "d": 300}, {"o": [["  Shared      ", ""], ["~/shared/.env — DB, salts, WP_HOME; uploads in ~/shared/wp-content/uploads", "dim"]], "d": 300}, {"o": [["  Next: ", ""], ["cipi deploy blog", "hl"], ["   then ", ""], ["cipi ssl install blog", "hl"]], "d": 500}]</script></div>
+<h2 id="compare">WordPress app or custom app?<a class="anchor" href="#compare" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th>WordPress app (<code>--wordpress</code>)</th><th>Custom app (<code>--custom</code>)</th></tr></thead><tbody><tr><td>The code</td><td>In Git: core, themes and plugins, committed or required with Composer</td><td>Uploaded over SFTP, or pulled into <code>~/htdocs</code></td></tr><tr><td>Deploy</td><td>Zero-downtime releases with rollback</td><td>In place</td></tr><tr><td>Plugins and updates</td><td>In Git, then a deploy. wp-admin does not install or update</td><td>From wp-admin, as usual</td></tr><tr><td>Database, salts, <code>wp-config.php</code></td><td>Created and written for you</td><td>A database on request; the configuration is yours</td></tr><tr><td>For</td><td>Sites built by developers, with a repository and reviews</td><td>A WordPress run from its dashboard</td></tr></tbody></table></div>
+<p>Both are fine. A site whose plugins are installed from wp-admin is a <a href="/docs/custom-apps">custom app</a>: a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.</p>
+<h2 id="create">Create one<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># WordPress at the root of the repository</span>
+<span class="p"></span>sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+<span class="c"># Bedrock (roots.io): served from web/, WordPress in web/wp</span>
+<span class="p"></span>sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --docroot=web
+
+<span class="c"># A theme built with Vite, on PHP 8.4</span>
+<span class="p"></span>sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
+    --repository=git@github.com:you/mag.git --php=8.4 \
+    --node-build='npm ci &amp;&amp; npm run build'</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Flag</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>--wordpress</code></td><td>The app type. Also <code>--framework=wordpress</code>, or <em>WordPress</em> in the wizard</td><td></td></tr><tr><td><code>--repository</code></td><td>Git URL over SSH. Required</td><td>asked</td></tr><tr><td><code>--docroot=web</code></td><td>A <a href="#repository">Bedrock</a> project</td><td>the repository's root</td></tr><tr><td><code>--db=NAME</code></td><td>The database's name. <code>--no-db</code> makes none</td><td>the app's name</td></tr><tr><td><code>--node-build</code></td><td>Asset build run in every deploy</td><td>none</td></tr><tr><td><code>--php</code>, <code>--branch</code>, <code>--env</code></td><td>As for <a href="/docs/create-app#flags">every app</a></td><td></td></tr></tbody></table></div>
+<p>The database is on MySQL or MariaDB, the engines WordPress runs on: <code>--engine=pgsql</code> is refused.</p>
+<h2 id="repository">What the repository holds<a class="anchor" href="#repository" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Layout</th><th>In Git</th><th>Not in Git</th></tr></thead><tbody><tr><td><strong>Classic</strong></td><td>WordPress itself (<code>index.php</code>, <code>wp-settings.php</code>, <code>wp-admin/</code>, <code>wp-includes/</code>), <code>wp-content/themes</code>, <code>wp-content/plugins</code></td><td><code>wp-config.php</code>, <code>wp-content/uploads</code></td></tr><tr><td><strong>Bedrock</strong></td><td><code>composer.json</code> and <code>composer.lock</code>, <code>config/</code>, <code>web/app/themes</code>, your own plugins</td><td><code>.env</code>, <code>web/wp</code> and the plugins Composer installs, <code>web/app/uploads</code></td></tr></tbody></table></div>
+<p>A <code>wp-config.php</code> committed to a classic repository is harmless: Cipi's own takes its place in every release. A <code>composer.json</code> at the root is installed on every deploy, so plugins from <a href="https://wpackagist.org">wpackagist</a> work in a classic layout too.</p>
+<p>Before a release goes live, the deploy checks that it has a WordPress to serve (<code>index.php</code> and <code>wp-settings.php</code>). A repository that holds only a theme stops there, with the site as it was.</p>
+<h2 id="layout">Where things live<a class="anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+<div class="tree-block"><pre>/home/blog/
+├── current -&gt; releases/12        <span class="tree-comment"># what Nginx serves</span>
+├── releases/11/ 12/              <span class="tree-comment"># one folder per deploy</span>
+└── shared/
+    ├── .env                      <span class="tree-comment"># database, salts, WP_HOME…</span>
+    ├── wp-config.php             <span class="tree-comment"># reads that .env (classic layout)</span>
+    └── wp-content/uploads/       <span class="tree-comment"># the media library</span></pre></div>
+<p>Each release gets links to the three shared entries. Bedrock shares <code>.env</code> and <code>web/app/uploads</code> and reads the <code>.env</code> itself.</p>
+<h2 id="env">Configuration<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<p>Everything WordPress is told lives in <code>~/shared/.env</code>. Change it with <code>sudo cipi app env blog</code> or from the panel's editor; it applies to the next request.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>DB_NAME</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_HOST</code>, <code>DB_PREFIX</code></td><td>The database made with the app</td></tr><tr><td><code>AUTH_KEY</code> … <code>NONCE_SALT</code></td><td>The eight keys and salts, generated</td></tr><tr><td><code>WP_HOME</code>, <code>WP_SITEURL</code></td><td><code>https://</code> and the app's domain (<code>/wp</code> added for Bedrock). They follow <code>sudo cipi app edit blog --domain=…</code></td></tr><tr><td><code>WP_ENVIRONMENT_TYPE</code></td><td>From <code>--env</code>: <code>production</code>, <code>staging</code>, <code>development</code> or <code>local</code></td></tr><tr><td><code>DISALLOW_FILE_MODS</code>, <code>AUTOMATIC_UPDATER_DISABLED</code></td><td><code>true</code>: the code comes from Git</td></tr><tr><td><code>DISABLE_WP_CRON</code></td><td><code>true</code>: <a href="#cron">cron</a> runs from the crontab</td></tr><tr><td><code>WP_DEBUG</code>, <code>WP_DEBUG_LOG</code>, <code>WP_MEMORY_LIMIT</code>, <code>FORCE_SSL_ADMIN</code>, <code>WP_CACHE</code></td><td>Yours to set</td></tr></tbody></table></div>
+<p>Constants that are not in the list go between the two comments at the end of <code>~/shared/wp-config.php</code> (<em>Add any custom values…</em>).</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>With <code>DISALLOW_FILE_MODS=true</code>, wp-admin hides the plugin and theme installers and the update buttons. That is the point: add a plugin to the repository (or to <code>composer.json</code>) and deploy.</p></div></div>
+<h2 id="deploy">Deploy<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy blog
+<span class="p"></span>sudo cipi deploy blog --rollback</pre></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Clone</b><span>releases/13</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Shared</b><span>.env, uploads</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Composer</b><span>when there is a composer.json</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Assets</b><span>--node-build</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="4"><b>Check</b><span>index.php, wp-settings.php</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="5"><b>Switch</b><span>current → releases/13</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 6</span><b>Clone</b></div><p>The commit of the branch, in a folder of its own. The live release is not touched.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 6</span><b>Shared</b></div><p><code>wp-config.php</code> (or Bedrock's <code>.env</code>) and the uploads folder are linked in.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 6</span><b>Composer</b></div><p><code>composer install --no-dev</code>. Nothing for a WordPress committed whole.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 6</span><b>Assets</b></div><p>The build command of the app, if it has one.</p></div><div class="fx-pane" role="tabpanel" data-i="4" hidden><div class="fx-head"><span class="fx-n">Step 5 of 6</span><b>Check</b></div><p>A release without a WordPress to serve stops here.</p></div><div class="fx-pane" role="tabpanel" data-i="5" hidden><div class="fx-head"><span class="fx-n">Step 6 of 6</span><b>Switch</b></div><p>One step. A request is answered by the old release or by the new one, never by half of each.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<p>Pushes deploy by themselves: the webhook is Cipi's own, with nothing to install in WordPress (<a href="/docs/auto-deploy">auto-deploy</a>). Keep releases, the build's time limit and the database snapshot before a deploy are in <code>sudo cipi app deploy-config blog</code>.</p>
+<p>A rollback moves the code back. The database is not part of a release: for a deploy that changes it, turn on the <a href="/docs/safe-deploy">snapshot before deploy</a>.</p>
+<h2 id="wp-cli">WP-CLI<a class="anchor" href="#wp-cli" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi package install wp-cli
+<span class="p"></span>sudo su - blog
+<span class="p"></span>wp plugin list
+<span class="p"></span>wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run</pre></div>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(11 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">WP-CLI on the app&#x27;s own PHP</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: WP-CLI on the app&#x27;s own PHP">$ sudo cipi package install wp-cli
+$ sudo su - blog
+$ wp option get siteurl
+$ wp --info | grep &#x27;PHP binary&#x27;
+$ wp cache flush</pre><script type="application/json" class="term-script">[{"c": "sudo cipi package install wp-cli"}, {"o": [["→ ", "info"], ["Downloading wp-cli-3.0.0.phar...", ""]], "d": 600}, {"o": [["✓ ", "ok"], ["wp-cli 3.0.0 installed — wp available", ""]], "d": 500}, {"c": "sudo su - blog"}, {"c": "wp option get siteurl", "p": "blog@vps:~$"}, {"o": "https://blog.example.com", "d": 400}, {"c": "wp --info | grep 'PHP binary'", "p": "blog@vps:~$"}, {"o": [["PHP binary:    ", ""], ["/usr/bin/php8.5", "hl"]], "d": 400}, {"c": "wp cache flush", "p": "blog@vps:~$"}, {"o": [["Success: ", "ok"], ["The cache was flushed.", ""]], "d": 400}]</script></div>
+<p>As the app's user, <code>wp</code> works on the live release from any folder, on the PHP version the app runs on. After a deploy it is on the new release.</p>
+<h2 id="cron">Cron<a class="anchor" href="#cron" aria-label="Link to this section">#</a></h2>
+<p>WordPress's scheduled events run every minute from the app's crontab (<code>wp-cron.php</code>, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.</p>
+<h2 id="cache">Caching<a class="anchor" href="#cache" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Layer</th><th>Command</th></tr></thead><tbody><tr><td>Pages, for anonymous visitors</td><td><a href="/docs/page-cache"><code>sudo cipi cache blog on</code></a></td></tr><tr><td>Objects, in a Valkey of the app's own</td><td><code>sudo cipi cache blog object on</code> writes the <code>WP_REDIS_*</code> lines into <code>~/shared/wp-config.php</code> (classic layout). On Bedrock, add them to <code>config/application.php</code></td></tr></tbody></table></div>
+<p>Step by step: <a href="/guides/wordpress-cache">caching WordPress with Cipi</a>.</p>
+<h2 id="nginx">What Nginx does<a class="anchor" href="#nginx" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Permalinks</td><td>Every path that is not a file goes to <code>index.php</code></td></tr><tr><td>Uploads</td><td>No PHP runs from the uploads folder, classic or Bedrock</td></tr><tr><td><code>robots.txt</code></td><td>WordPress's own answer when the repository has no file</td></tr><tr><td>During a deploy</td><td>The path of the release is resolved per request (<code>$realpath_root</code>), so OPcache never mixes two releases</td></tr></tbody></table></div>
+<h2 id="problems">Common problems<a class="anchor" href="#problems" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>The deploy stops at <em>wp-settings.php not found</em></td><td>The repository has no WordPress core. Commit it, or require it with Composer (Bedrock does)</td></tr><tr><td><em>Error establishing a database connection</em></td><td>Check <code>DB_*</code> in <code>sudo cipi app env blog</code>. A new password: <code>sudo cipi db password blog</code>, then put it in the <code>.env</code></td></tr><tr><td>A plugin installed from wp-admin is missing</td><td>It was added to a release that is gone. Add it to the repository and deploy</td></tr><tr><td>Images are missing after moving the site</td><td>Copy the old <code>wp-content/uploads</code> into <code>~/shared/wp-content/uploads</code> (as the app's user)</td></tr><tr><td>Redirect loop behind Cloudflare</td><td>Use <em>Full (strict)</em> on Cloudflare and install a certificate on the app: <a href="/guides/cloudflare-proxy-ssl-wildcard">the guide</a></td></tr></tbody></table></div>
+<h2 id="questions">Questions<a class="anchor" href="#questions" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Can I update WordPress from the dashboard?</td><td>Not in this app type: updates come from Git. For a WordPress run from its dashboard, create a <a href="/docs/custom-apps">custom app</a>.</td></tr><tr><td>Does it work with WooCommerce?</td><td>Yes. Orders are in the database and uploads in <code>shared/</code>: neither is touched by a deploy. See <a href="/guides/woocommerce-vps">WooCommerce on a VPS</a>.</td></tr><tr><td>Multisite?</td><td>Yes: add the <code>MULTISITE</code> constants to <code>~/shared/wp-config.php</code>, and for subdomains a <a href="/docs/wildcard-domains">wildcard alias</a>.</td></tr><tr><td>How do I move an existing site in?</td><td>Put its code in a repository, create the app, import the database (<code>wp db import</code>) and copy the uploads into <code>shared/</code>. <a href="/guides/wordpress-git-zero-downtime">The guide</a> walks through it.</td></tr><tr><td>Is it backed up?</td><td><code>shared/</code> (uploads, <code>.env</code>) and the database are in <a href="/docs/backups">backups</a>. The code comes back from Git.</td></tr><tr><td>Can a custom app become a WordPress app?</td><td>Not by a switch. Create the new app next to it and move the database and the uploads; the guide above has the steps.</td></tr></tbody></table></div>
+</section>
+
+</div>
+<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/wordpress-git-zero-downtime"><b>WordPress from Git with zero-downtime deploys on your own VPS</b><span>Run WordPress like an application — code in Git, atomic releases with rollback, uploads and wp-config.php kept outside the releases, Bedrock, WP-CLI, real cron and caching, with Cipi.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/node-apps" rel="prev"><small>Previous</small><b>Node apps</b></a><a class="next" href="/docs/symfony-apps" rel="next"><small>Next</small><b>Symfony apps</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/wordpress-apps.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/best-laravel-forge-alternatives">Best Forge alternatives</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/zero-downtime-php-deploys">Zero-downtime for any PHP app</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+<script src="/assets/js/term.js" defer></script>
+
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-URL: https://cipi.sh/ · Last updated: 2026-11-30
+URL: https://cipi.sh/ · Last updated: 2026-12-01
 
 The self-hosted deploy platform for PHP
 
@@ -73,22 +73,22 @@ The full treatment. Cipi knows the framework, so the release, the `.env`, the qu
 Fast, and walled off. A plugin that gets hacked can't read the app next door: its own Linux user, PHP pool and database.
 
 - Nginx page cache: public pages answered without PHP
-- Git or SFTP, updates from the dashboard as usual
+- From Git with zero-downtime releases (Bedrock too), or by SFTP with updates from the dashboard as usual
 - A database with the app, backups as often as every 30 minutes
 - Nightly malware scans, PHP patched overnight
 
-[WordPress](https://cipi.sh/guides/deploy-wordpress-custom-app) [WooCommerce](https://cipi.sh/guides/woocommerce-vps)
+[WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) [WordPress by SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app) [WooCommerce](https://cipi.sh/guides/woocommerce-vps)
 
 #### Symfony & any PHP
 
 Your framework, your rules. Pick the PHP version and the document root: Cipi serves it and stays out of the way.
 
 - Symfony, Drupal, Joomla, PrestaShop, plain PHP
-- Composer and build steps after every deploy, from `cipi.yml`
-- Zero-downtime releases with Deployer, GitHub Actions or GitLab CI
+- Symfony with zero-downtime releases: Composer, cache, Doctrine migrations
+- Any other PHP app: build steps from `cipi.yml`, releases with a recipe of a few lines
 - Cron, PHP settings and limits per app
 
-[Zero-downtime for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys) [Symfony](https://cipi.sh/guides/deploy-symfony)
+[Symfony](https://cipi.sh/guides/deploy-symfony) [Zero-downtime for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
 
 #### Node & static sites
 
@@ -96,12 +96,12 @@ The frontend lives here too: built on the server at every deploy, served by Ngin
 
 - React, Vue, Svelte, Astro: SPA and static builds
 - Next.js, Nuxt, SvelteKit, Remix: SSR with blue/green restarts
-- Its own Node version per app
-- Plain HTML over SFTP works too
+- Laravel Rust (beta): compiled on deploy, switched blue/green
+- Its own Node version per app; plain HTML over SFTP works too
 
-[Node apps](https://cipi.sh/docs/node-apps) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
+[Node apps](https://cipi.sh/docs/node-apps) [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
 
-Zero-downtime releases are built in for Laravel and Node apps. WordPress, Symfony and plain PHP deploy from Git or SFTP into their folder, and get atomic releases too with [a recipe of a few lines](https://cipi.sh/guides/zero-downtime-php-deploys).
+Zero-downtime releases are built in for Laravel, WordPress, Symfony and Node apps. Any other PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with [a recipe of a few lines](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 Configuration as code
 
@@ -333,7 +333,7 @@ Cipi is a free, open-source deploy platform you run on your own Ubuntu VPS. It i
 
 #### Is Cipi only for Laravel?
 
-No. Laravel apps get the most automation, but a [custom app](https://cipi.sh/docs/custom-apps) hosts [WordPress](https://cipi.sh/guides/deploy-wordpress-custom-app), [Symfony](https://cipi.sh/guides/deploy-symfony) or any PHP site with its own Linux user, PHP pool, database, HTTPS, page cache and backups, and a [Node app](https://cipi.sh/docs/node-apps) builds and serves a frontend. Zero-downtime releases are built in for Laravel and Node apps; for the other PHP apps, [a short guide](https://cipi.sh/guides/zero-downtime-php-deploys) sets them up with Deployer, GitHub Actions or GitLab CI.
+No. Laravel apps get the most automation, and [WordPress](https://cipi.sh/docs/wordpress-apps) and [Symfony](https://cipi.sh/docs/symfony-apps) have app types of their own, deployed from Git with zero-downtime releases. A [custom app](https://cipi.sh/docs/custom-apps) hosts any other PHP site — or a WordPress uploaded over SFTP — with its own Linux user, PHP pool, database, HTTPS, page cache and backups, and a [Node app](https://cipi.sh/docs/node-apps) builds and serves a frontend. For custom apps, [a short guide](https://cipi.sh/guides/zero-downtime-php-deploys) sets up atomic releases with Deployer, GitHub Actions or GitLab CI.
 
 #### Is Cipi free?
 

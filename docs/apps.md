@@ -1,17 +1,20 @@
 # Apps
 
-> Create isolated apps: Laravel on PHP-FPM or Octane, WordPress, Symfony, any PHP site and Node frontends, each with its own Linux user, PHP pool and vhost.
+> Create isolated apps: Laravel on PHP-FPM or Octane, WordPress, Symfony, Laravel Rust, any PHP site and Node frontends, each with its own Linux user and vhost.
 
 URL: https://cipi.sh/docs/apps
 
-Laravel, WordPress, Symfony, any PHP app, Node frontends: each gets its own Linux user, PHP pool and vhost. Create, change and operate them here.
+Laravel, WordPress, Symfony, Laravel Rust, any PHP app, Node frontends: each gets its own Linux user, PHP pool and vhost. Create, change and operate them here.
 
 - [Create an app](https://cipi.sh/docs/create-app): One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 - [Laravel Octane](https://cipi.sh/docs/octane): Run Laravel on Octane with FrankenPHP: create Octane apps, convert existing PHP-FPM apps, pin FrankenPHP builds and run both kinds side by side on one server.
 - [PHP JIT per app](https://cipi.sh/docs/php-jit): Turn PHP's OPcache JIT on or off for a single app, on PHP-FPM or Octane, with checks before and after, and learn when JIT actually helps a Laravel or PHP app.
 - [Page cache](https://cipi.sh/docs/page-cache): Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 - [Node apps](https://cipi.sh/docs/node-apps): Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): Custom apps host WordPress, Symfony, plain PHP and static sites from Git or SFTP: how Cipi serves them, creates their database and deploys code into ~/htdocs.
+- [WordPress apps](https://cipi.sh/docs/wordpress-apps): Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
+- [Symfony apps](https://cipi.sh/docs/symfony-apps): Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
+- [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
+- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 - [Manage apps](https://cipi.sh/docs/manage-apps): After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 - [Environment variables](https://cipi.sh/docs/environment): Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 - [Queues & Horizon](https://cipi.sh/docs/workers): Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.

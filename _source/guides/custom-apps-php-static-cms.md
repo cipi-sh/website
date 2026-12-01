@@ -4,7 +4,7 @@ description: Run a legacy PHP site, a static site built by Hugo, Astro or Eleven
 category: php
 order: 3
 published: 2026-11-28
-updated: 2026-11-29
+updated: 2026-12-01
 howto: yes
 keywords: host php site vps, static site nginx vps, host drupal joomla vps, legacy php hosting, sftp only website vps, astro hugo static hosting nginx
 related:
@@ -26,6 +26,8 @@ docs:
   - databases
 ---
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
+
+> [!note] WordPress and Symfony projects kept in Git have app types of their own, with zero-downtime releases: [WordPress from Git](/guides/wordpress-git-zero-downtime), [Symfony](/guides/deploy-symfony). A custom app is for everything else — and the one type that works with no repository at all, over SFTP.
 
 ## Key ideas, in plain words {#ideas}
 

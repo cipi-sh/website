@@ -2,9 +2,12 @@
 
 > Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
 
-URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-11-29 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-01 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
+
+> [!NOTE]
+> WordPress and Symfony projects kept in Git have app types of their own, with zero-downtime releases: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [Symfony](https://cipi.sh/guides/deploy-symfony). A custom app is for everything else — and the one type that works with no repository at all, over SFTP.
 
 ## Key ideas, in plain words
 

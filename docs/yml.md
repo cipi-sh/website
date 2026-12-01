@@ -2,7 +2,7 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-01 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -111,7 +111,7 @@ backup:
 | `app.aliases` | [cipi alias](https://cipi.sh/docs/domains) | Authoritative: a removed alias is removed |
 | `app.limits` | [cipi app limits](https://cipi.sh/docs/limits) | Out-of-range values block the plan instead of being clamped |
 | `databases` | [cipi db](https://cipi.sh/docs/databases) | Credentials go to `shared/cipi-databases.env`, never to the repo |
-| `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel apps only |
+| `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel (PHP) apps only |
 | `search` | [cipi search](https://cipi.sh/docs/search) | Needs `sudo cipi search install` by root first |
 | `health` | [Health checks](https://cipi.sh/docs/health-checks) | Probed every 5 minutes and after every deploy |
 | `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan |

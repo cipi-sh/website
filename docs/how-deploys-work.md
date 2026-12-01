@@ -2,12 +2,12 @@
 
 > A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 
-URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-11-29 · Section: Deploy
+URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-01 · Section: Deploy
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
 > [!NOTE]
-> **Releases are for Laravel and Node apps.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)) and for a [Node app](https://cipi.sh/docs/node-apps). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
+> **Releases are for every app type but custom.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)), a [WordPress](https://cipi.sh/docs/wordpress-apps) or [Symfony](https://cipi.sh/docs/symfony-apps) app, a [Node app](https://cipi.sh/docs/node-apps) and a [Laravel Rust app](https://cipi.sh/docs/laravel-rust). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — plain PHP, a site uploaded over SFTP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 What changes from one setup to another is only **who says "deploy now"**. There are two main ways to say it, plus a few manual ones:
 

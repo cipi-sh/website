@@ -1,6 +1,6 @@
 @section cli-package
 
-Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](#upstream) pinned by version and SHA-256. The catalog has twenty entries, Browsershot's and the [security scanners](#sec) of Hackly included, and the [web panel](#panel) installs and removes them too.
+Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](#upstream) pinned by version and SHA-256. The catalog covers what apps need (Browsershot's libraries, ffmpeg, OCR), the [security scanners](#sec) of Hackly and three [developer tools](#dev-tools): WP-CLI, Claude Code and OpenClaw. The [web panel](#panel) installs and removes them too.
 
 ## Commands {#commands}
 
@@ -61,6 +61,32 @@ A command name works as well (`sudo cipi package install nuclei`). Hackly finds 
 > [!warning] Scan only what you're allowed to. Hackly checks DNS ownership before a scan; the tools themselves don't.
 
 Each scanner keeps its own licence. WPScan's isn't an open-source one: testing your own systems and penetration testing are free, selling it as a service needs a commercial licence from its authors. Nmap has its own too (the NPSL: the GPL with extra terms).
+
+## Developer tools {#dev-tools}
+
+Three commands an operator runs in an app's shell. Cipi installs each on request, as a command and nothing more: it starts no service, opens no port and keeps no credentials.
+
+```bash
+$ sudo cipi package install wp-cli
+$ sudo cipi package install claude-code
+$ sudo cipi package install openclaw
+```
+
+| Package | Command | Where it comes from | Updates |
+| --- | --- | --- | --- |
+| `wp-cli` | `wp` | WP-CLI's released `.phar`, pinned by version and SHA-256 | With Cipi: `wp` does not update itself |
+| `claude-code` | `claude` | Anthropic's own signed apt repository, stable channel. The key is checked against a pinned fingerprint before anything is written | With the server's unattended upgrades, or `sudo cipi package install claude-code` again |
+| `openclaw` | `openclaw` | npm, pinned by version, in a folder of its own on a Node that Cipi manages | With Cipi |
+
+<cipi-term name="package-tools"></cipi-term>
+
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+
+**`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
+
+**`openclaw` is the CLI only.** Its Gateway is a daemon, and not Cipi's to start: `openclaw onboard --install-daemon`, as a user of its own, sets it up as that user's service. Removing a Node version it runs on is refused until the package is removed.
+
+> [!security] These tools act with the rights of whoever runs them. Run them as the app's user (`sudo su - myapp`), never as root: the [isolation between apps](/docs/security-model) is then theirs too.
 
 ## Upstream releases {#upstream}
 

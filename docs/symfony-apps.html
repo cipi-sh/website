@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy Symfony with zero downtime on a VPS — Cipi docs</title>
+    <meta name="description" content="Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/symfony-apps">
+    <link rel="alternate" type="text/markdown" href="/docs/symfony-apps.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/symfony-apps">
+    <meta property="og:title" content="Deploy Symfony with zero downtime on a VPS — Cipi docs">
+    <meta property="og:description" content="Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Symfony apps — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:section" content="Apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deploy Symfony with zero downtime on a VPS — Cipi docs">
+    <meta name="twitter:description" content="Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/symfony-apps#article", "headline": "Symfony apps", "name": "Deploy Symfony with zero downtime on a VPS — Cipi docs", "description": "Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.", "url": "https://cipi.sh/docs/symfony-apps", "mainEntityOfPage": "https://cipi.sh/docs/symfony-apps", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/symfony-apps#breadcrumb"}, "articleSection": "Apps"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/symfony-apps#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Apps", "item": "https://cipi.sh/docs/apps"}, {"@type": "ListItem", "position": 4, "name": "Symfony apps", "item": "https://cipi.sh/docs/symfony-apps"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group" open><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps" aria-current="page">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group"><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/apps">Apps</a></li><li aria-current="page">Symfony apps</li></ol>
+<h1>Symfony apps</h1>
+<p class="docs-lead">Symfony with zero-downtime releases: Composer, AssetMapper, a warm cache and Doctrine migrations.</p>
+<div class="docs-meta"><span>Apps</span><span>Updated <time datetime="2026-12-01">December 1, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-app-symfony">
+<p>A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.</p>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(13 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A Symfony app with PostgreSQL</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A Symfony app with PostgreSQL">$ sudo cipi app create --symfony --user=api --domain=api.example.com --repository=git@github.com:acme/api.git --db --engine=pgsql</pre><script type="application/json" class="term-script">[{"c": "sudo cipi app create --symfony --user=api --domain=api.example.com --repository=git@github.com:acme/api.git --db --engine=pgsql"}, {"o": [["→ ", "info"], ["Creating 'api' (symfony)...", ""]], "d": 400}, {"o": [["✓ ", "ok"], ["User   ", ""], ["✓ ", "ok"], ["Directories   ", ""], ["✓ ", "ok"], ["Deploy key", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Database api (PostgreSQL)", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["shared/: .env (the release's .env.local), var/log,var/sessions", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["PHP-FPM 8.5 (+ Git webhook)   ", ""], ["✓ ", "ok"], ["Nginx → api.example.com", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy trigger   ", ""], ["✓ ", "ok"], ["Deployer   ", ""], ["✓ ", "ok"], ["Permissions", ""]], "d": 300}, {"o": "", "d": 200}, {"o": [["  Runtime:    ", ""], ["Symfony — PHP-FPM, zero-downtime releases", "hl"]], "d": 300}, {"o": [["  Docroot:    ", ""], ["/home/api/current/public", "hl"]], "d": 300}, {"o": [["  Shared      ", ""], ["~/shared/.env — each release's .env.local; ~/shared/var/log, ~/shared/var/sessions", "dim"]], "d": 300}, {"o": [["  Next: ", ""], ["cipi deploy api", "hl"], ["   then ", ""], ["cipi ssl install api", "hl"]], "d": 500}]</script></div>
+<h2 id="create">Create one<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># With a database on the server's default engine</span>
+<span class="p"></span>sudo cipi app create --symfony --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git --db
+
+<span class="c"># PostgreSQL, a named database, Webpack Encore</span>
+<span class="p"></span>sudo cipi app create --symfony --user=crm --domain=crm.example.com \
+    --repository=git@github.com:you/crm.git --db=crm_prod --engine=pgsql \
+    --node-build='npm ci &amp;&amp; npm run build'</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Flag</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>--symfony</code></td><td>The app type. Also <code>--framework=symfony</code>, or <em>Symfony</em> in the wizard</td><td></td></tr><tr><td><code>--repository</code></td><td>Git URL over SSH. Required</td><td>asked</td></tr><tr><td><code>--db[=NAME]</code></td><td>A database made with the app, and its <code>DATABASE_URL</code> written for you</td><td>none (the wizard asks)</td></tr><tr><td><code>--engine</code></td><td><code>mariadb</code> or <code>pgsql</code></td><td>the server's default</td></tr><tr><td><code>--docroot</code></td><td>The folder of the front controller</td><td><code>public</code></td></tr><tr><td><code>--node-build</code></td><td>Asset build run in every deploy (Encore, Vite)</td><td>none</td></tr><tr><td><code>--php</code>, <code>--branch</code>, <code>--env</code></td><td>As for <a href="/docs/create-app#flags">every app</a></td><td></td></tr></tbody></table></div>
+<h2 id="layout">Where things live<a class="anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+<div class="tree-block"><pre>/home/api/
+├── current -&gt; releases/8         <span class="tree-comment"># Nginx serves current/public</span>
+├── releases/7/ 8/                <span class="tree-comment"># one folder per deploy</span>
+└── shared/
+    ├── .env                      <span class="tree-comment"># linked into each release as .env.local</span>
+    ├── var/log/                  <span class="tree-comment"># the app's log</span>
+    └── var/sessions/             <span class="tree-comment"># file sessions survive a deploy</span></pre></div>
+<p><code>var/cache</code> is each release's own: the new cache is built before the release goes live, and the old one keeps serving until the switch.</p>
+<h2 id="env">Environment<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<p><code>~/shared/.env</code> is linked into every release as <strong><code>.env.local</code></strong>. The <code>.env</code> committed in your repository keeps its defaults, and what the server says wins, as Symfony's own loading order has it.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>APP_ENV</code></td><td><code>prod</code></td></tr><tr><td><code>APP_DEBUG</code></td><td><code>0</code></td></tr><tr><td><code>APP_SECRET</code></td><td>Generated</td></tr><tr><td><code>DEFAULT_URI</code></td><td><code>https://</code> and the app's domain. It follows <code>sudo cipi app edit api --domain=…</code></td></tr><tr><td><code>DATABASE_URL</code></td><td>With <code>--db</code>: <code>mysql://…?charset=utf8mb4</code> or <code>postgresql://…?charset=utf8</code> on <code>127.0.0.1</code></td></tr></tbody></table></div>
+<p>Change it with <code>sudo cipi app env api</code>. Symfony reads the file at every request, so a value used through <code>%env(…)%</code> applies at once; one the container resolved when it was compiled needs <code>console cache:clear</code> or a new deploy.</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>A <code>.env.local.php</code> in the repository is read by Symfony <strong>instead of</strong> <code>.env</code> and <code>.env.local</code>, so the server's values would be ignored. The deploy says so when it finds one: remove it from Git.</p></div></div>
+<h2 id="deploy">Deploy<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy api
+<span class="p"></span>sudo cipi deploy api --rollback</pre></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Clone</b><span>releases/9</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Shared</b><span>.env.local, var/log, var/sessions</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Composer</b><span>--no-dev</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Assets</b><span>--node-build, AssetMapper</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="4"><b>Cache</b><span>cache:clear</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="5"><b>Migrations</b><span>doctrine:migrations:migrate</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="6"><b>Switch</b><span>current → releases/9</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 7</span><b>Clone</b></div><p>The commit of the branch, in a folder of its own.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 7</span><b>Shared</b></div><p>Linked in before anything runs, so Composer's scripts already see the production environment.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 7</span><b>Composer</b></div><p><code>composer install --no-dev --optimize-autoloader</code>.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 7</span><b>Assets</b></div><p>Your build command, then <code>importmap:install</code> and <code>asset-map:compile</code> when AssetMapper is installed.</p></div><div class="fx-pane" role="tabpanel" data-i="4" hidden><div class="fx-head"><span class="fx-n">Step 5 of 7</span><b>Cache</b></div><p>The production cache of this release, warmed before it serves a request.</p></div><div class="fx-pane" role="tabpanel" data-i="5" hidden><div class="fx-head"><span class="fx-n">Step 6 of 7</span><b>Migrations</b></div><p>When <code>doctrine/doctrine-migrations-bundle</code> is installed. Off with <code>--no-migrate</code>.</p></div><div class="fx-pane" role="tabpanel" data-i="6" hidden><div class="fx-head"><span class="fx-n">Step 7 of 7</span><b>Switch</b></div><p>One step, with the lock released if anything above failed.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app deploy-config api --no-migrate
+<span class="p"></span>sudo cipi app deploy-config api --keep-releases=8 --build-timeout=2700</pre></div>
+<p>Pushes deploy by themselves through Cipi's own webhook, with nothing to install in the project (<a href="/docs/auto-deploy">auto-deploy</a>).</p>
+<div class="callout success"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><p>Migrations run before the switch, while the old release is still serving. Write them so that the previous code works on the new schema: add first, remove in a later release. <a href="/guides/laravel-zero-downtime-migrations">Zero-downtime migrations</a> has the pattern; it is the same for Doctrine.</p></div></div>
+<h2 id="console">Console<a class="anchor" href="#console" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo su - api
+<span class="p"></span>console about
+<span class="p"></span>console doctrine:migrations:status
+<span class="p"></span>console messenger:failed:show</pre></div>
+<p><code>console</code> is an alias for <code>php ~/current/bin/console</code>, on the app's PHP.</p>
+<h2 id="logs">Logs<a class="anchor" href="#logs" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app logs api --type=laravel</pre></div>
+<p>reads <code>~/shared/var/log</code>, the app's own log. PHP-FPM and Nginx logs are the other <a href="/docs/artisan-logs">log types</a>.</p>
+<h2 id="workers">Messenger and the scheduler<a class="anchor" href="#workers" aria-label="Link to this section">#</a></h2>
+<p>Cipi's <a href="/docs/workers">queue workers</a> and <a href="/docs/scheduler">scheduler</a> are Laravel's. For Symfony, add them yourself:</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Scheduled commands</td><td>The app's crontab: <code>sudo su - api</code>, <code>crontab -e</code>, with <code>php /home/api/current/bin/console …</code></td></tr><tr><td>Messenger workers</td><td>A Supervisor program of your own, or a cron line with <code>messenger:consume --time-limit=55</code>. Restart them after a deploy with <code>messenger:stop-workers</code> in <code>deploy.post</code> of <a href="/docs/yml">cipi.yml</a></td></tr></tbody></table></div>
+<h2 id="nginx">What Nginx does<a class="anchor" href="#nginx" aria-label="Link to this section">#</a></h2>
+<p>Symfony's front controller as its documentation writes it: a path that is a file is served, everything else goes to <code>index.php</code>, and no other <code>.php</code> file runs.</p>
+<h2 id="problems">Common problems<a class="anchor" href="#problems" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>The deploy stops at <em>bin/console not found</em></td><td>The repository is not a Symfony project at its root</td></tr><tr><td><code>An exception occurred in the driver</code> during the deploy</td><td><code>DATABASE_URL</code> is missing or wrong: <code>sudo cipi app env api</code>. An app created without <code>--db</code> has none</td></tr><tr><td>A value changed in the <code>.env</code> has no effect</td><td>It was resolved when the container was compiled: <code>console cache:clear</code> as the app's user, or deploy again</td></tr><tr><td>Sessions are lost at every deploy</td><td>Keep them in <code>var/sessions</code> (the default file handler), the database or Valkey, not in <code>var/cache</code></td></tr></tbody></table></div>
+<h2 id="questions">Questions<a class="anchor" href="#questions" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Which Symfony versions?</td><td>Any that runs on the PHP versions Cipi installs: pick the PHP with <code>--php</code>.</td></tr><tr><td>API Platform, EasyAdmin, Sylius?</td><td>They are Symfony apps: the same type. Sylius builds its admin assets with <code>--node-build</code>.</td></tr><tr><td>Can I keep my own Deployer recipe?</td><td>Yes, on a <a href="/docs/custom-apps#deploys">custom app</a>. This type is for when you would rather not maintain one.</td></tr><tr><td>Is it backed up?</td><td><code>shared/</code> (the <code>.env</code>, logs, sessions) and the database are in <a href="/docs/backups">backups</a>. The code comes back from Git.</td></tr><tr><td>Step by step?</td><td><a href="/guides/deploy-symfony">Deploy Symfony on a VPS</a>.</td></tr></tbody></table></div>
+</section>
+
+</div>
+<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/deploy-symfony"><b>Deploy a Symfony app on an Ubuntu VPS with Cipi</b><span>Deploy Symfony from Git with zero downtime — releases, Composer, AssetMapper, a warm cache, Doctrine migrations, a shared .env.local, HTTPS, Messenger workers and backups.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/wordpress-apps" rel="prev"><small>Previous</small><b>WordPress apps</b></a><a class="next" href="/docs/laravel-rust" rel="next"><small>Next</small><b>Laravel Rust apps</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/symfony-apps.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/best-laravel-forge-alternatives">Best Forge alternatives</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/zero-downtime-php-deploys">Zero-downtime for any PHP app</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+<script src="/assets/js/term.js" defer></script>
+
+</body>
+</html>

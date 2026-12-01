@@ -1,10 +1,10 @@
 # Deploy
 
-> Zero-downtime Git releases and instant rollback for Laravel and Node apps, push-to-deploy webhooks and CI/CD pipelines, and how custom PHP apps deploy.
+> Zero-downtime Git releases and instant rollback for Laravel, WordPress, Symfony and Node apps, push-to-deploy webhooks, CI/CD pipelines, and custom apps.
 
 URL: https://cipi.sh/docs/deploy
 
-Zero-downtime releases from Git for Laravel and Node apps, triggered by you, a push or your CI — and how a custom PHP app deploys.
+Zero-downtime releases from Git for Laravel, WordPress, Symfony, Node and Laravel Rust apps, triggered by you, a push or your CI — and how a custom PHP app deploys.
 
 - [How deploys work](https://cipi.sh/docs/how-deploys-work): A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 - [Deploy & roll back](https://cipi.sh/docs/deploying): How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.

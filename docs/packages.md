@@ -2,9 +2,9 @@
 
 > Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
 
-URL: https://cipi.sh/docs/packages · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/packages · Last updated: 2026-12-01 · Section: Server & runtime
 
-Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog has twenty entries, Browsershot's and the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly included, and the [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
+Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog covers what apps need (Browsershot's libraries, ffmpeg, OCR), the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly and three [developer tools](https://cipi.sh/docs/packages#dev-tools): WP-CLI, Claude Code and OpenClaw. The [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
 
 ## Commands
 
@@ -66,6 +66,46 @@ A command name works as well (`sudo cipi package install nuclei`). Hackly finds 
 > Scan only what you're allowed to. Hackly checks DNS ownership before a scan; the tools themselves don't.
 
 Each scanner keeps its own licence. WPScan's isn't an open-source one: testing your own systems and penetration testing are free, selling it as a service needs a commercial licence from its authors. Nmap has its own too (the NPSL: the GPL with extra terms).
+
+## Developer tools
+
+Three commands an operator runs in an app's shell. Cipi installs each on request, as a command and nothing more: it starts no service, opens no port and keeps no credentials.
+
+```bash
+$ sudo cipi package install wp-cli
+$ sudo cipi package install claude-code
+$ sudo cipi package install openclaw
+```
+
+| Package | Command | Where it comes from | Updates |
+| --- | --- | --- | --- |
+| `wp-cli` | `wp` | WP-CLI's released `.phar`, pinned by version and SHA-256 | With Cipi: `wp` does not update itself |
+| `claude-code` | `claude` | Anthropic's own signed apt repository, stable channel. The key is checked against a pinned fingerprint before anything is written | With the server's unattended upgrades, or `sudo cipi package install claude-code` again |
+| `openclaw` | `openclaw` | npm, pinned by version, in a folder of its own on a Node that Cipi manages | With Cipi |
+
+WP-CLI on the app's own PHP:
+
+```console
+$ sudo cipi package install wp-cli
+→ Downloading wp-cli-3.0.0.phar...
+✓ wp-cli 3.0.0 installed — wp available
+$ sudo su - blog
+$ wp option get siteurl
+https://blog.example.com
+$ wp --info | grep 'PHP binary'
+PHP binary:    /usr/bin/php8.5
+$ wp cache flush
+Success: The cache was flushed.
+```
+
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+
+**`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
+
+**`openclaw` is the CLI only.** Its Gateway is a daemon, and not Cipi's to start: `openclaw onboard --install-daemon`, as a user of its own, sets it up as that user's service. Removing a Node version it runs on is refused until the package is removed.
+
+> [!IMPORTANT]
+> These tools act with the rights of whoever runs them. Run them as the app's user (`sudo su - myapp`), never as root: the [isolation between apps](https://cipi.sh/docs/security-model) is then theirs too.
 
 ## Upstream releases
 

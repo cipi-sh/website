@@ -2,7 +2,7 @@
 
 > Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 
-URL: https://cipi.sh/docs/nginx · Last updated: 2026-11-29 · Section: Domains & SSL
+URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-01 · Section: Domains & SSL
 
 Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
 
@@ -59,6 +59,15 @@ $ sudo cipi nginx default-server status|on|off
 ```
 
 On by default: requests for unknown hostnames, on HTTP and HTTPS, get an empty reply (444) instead of reaching one of your apps or a tenant resolver.
+
+## Names under another app's wildcard
+
+```bash
+$ sudo cipi nginx wildcards [--json]
+$ sudo cipi nginx wildcards sync
+```
+
+With `*.example.com` on one app and `crm.example.com` on another, Nginx prefers the exact name only among the sites that listen on the same socket. Until `crm` has a certificate its site is not on 443, and HTTPS for it would be answered by the wildcard's app. Cipi holds such names on 443 — the handshake is refused — and this command lists them, each with the wildcard above it and the command that gives it HTTPS. `sync` writes the list again after a vhost was edited by hand. More, with examples: [another app on a name under the wildcard](https://cipi.sh/docs/wildcard-domains#exact-names).
 
 ## HTTP/2 and HTTP/3
 
