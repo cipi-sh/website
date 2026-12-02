@@ -47,7 +47,7 @@ Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch, PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags
 
@@ -82,9 +82,9 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | --- | --- | --- |
 | `--user` | Linux user and app name: unique, lowercase, alphanumeric | asked |
 | `--domain` | Primary domain; sets the vhost and `APP_URL` | asked |
-| `--repository` | Git URL over **SSH** (`git@…`) | asked (required for every type but custom) |
+| `--repository` | Git URL over **SSH** (`git@…`), read with the app's deploy key. A public repository can be given by its `https://` address, which needs no key | asked (required for every type but custom) |
 | `--wordpress`, `--symfony`, `--rust` | The app type: [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) | Laravel |
-| `--branch` | Branch to deploy | `main` |
+| `--branch` | Branch to deploy | `main` when the repository has it, otherwise the repository's default branch: [how](https://cipi.sh/docs/create-app#branch) |
 | `--php` | An installed PHP version (8.3–8.6) | server default |
 | `--octane` | Serve with Octane (FrankenPHP) instead of PHP-FPM | off |
 | `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | The server's default: `mariadb`. A Laravel Rust app: [PostgreSQL where the server has it](https://cipi.sh/docs/laravel-rust#database) |
@@ -137,6 +137,24 @@ The summary shows the server IP for DNS, the deploy key, the database credential
 > [!TIP]
 > With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git).
 
+## The branch
+
+`--branch=develop` deploys `develop`. Without the flag, Cipi does not guess: it asks the repository.
+
+| The repository | The app deploys |
+| --- | --- |
+| Has a `main` branch | `main` |
+| Has no `main` | The repository's default branch, the one `git clone` checks out: `master`, `0.x`, `trunk`… |
+| Cannot be read yet, because the deploy key is not on it | `main` for now. The first deploy that can read the repository settles it, and says which branch it took |
+
+A branch you chose, with the flag, at the wizard's question or in the panel, is never changed for you. To change it yourself:
+
+```bash
+$ sudo cipi app edit myapp --branch=release
+```
+
+If the branch is not in the repository, Cipi says so and names the ones that are: when the app is created or edited, and under *Deploy failed*, with the command to run.
+
 ## In the web panel
 
 Create an app from the browser: the same wizard, with a server picker. The [web panel](https://cipi.sh/docs/gui) is optional; everything here also works from the CLI.
@@ -145,7 +163,8 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 
 | Problem | Fix |
 | --- | --- |
-| `--repository` refused | Use the SSH form: `git@github.com:you/app.git`, not `https://` |
+| `--repository` refused | An address Git can clone: `git@github.com:you/app.git` (SSH, with the deploy key), or `https://github.com/you/app.git` for a public repository |
+| The first deploy ends at *not a valid object name: main* | The app is on a branch the repository does not have. The deploy names the branches it has: `sudo cipi app edit myapp --branch=<name>`, then deploy. See [the branch](https://cipi.sh/docs/create-app#branch) |
 | Name refused | Lowercase letters and numbers only, unique on the server |
 | `--engine=pgsql` refused | Install PostgreSQL first: `sudo cipi db install pgsql` |
 | Domain already used | Each hostname belongs to one app; remove it from the other app first |

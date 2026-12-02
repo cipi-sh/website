@@ -80,6 +80,8 @@ $ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository
   Next: cipi deploy blog  (the first build compiles every crate: several minutes)
 ```
 
+No `--branch` here: Cipi deploys `main` when the repository has it, and otherwise the repository's default branch. A copy of Laravel's skeleton has `0.x` alone, and that is what gets deployed.
+
 The first Laravel Rust app on a server installs the toolchain: stable Rust through rustup, a C compiler, and the Node version for the frontend build. Then the app itself:
 
 | | |
@@ -247,6 +249,8 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 
 | Problem | Fix |
 | --- | --- |
+| The deploy ends at *not a valid object name: main* | The app is on a branch the repository does not have: `sudo cipi app edit blog --branch=0.x` (the deploy names the branches it found), then deploy again |
+| `502 Bad Gateway` before the first deploy | Expected: no release is running yet. It goes with the first deploy that succeeds |
 | The deploy stops at `rust:driver` | The driver of the app's database is not in the binary the repository builds (step 1). Add the feature the message names, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move) |
 | *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build. `postgres` is the name of Laravel's default connection, not the engine: the driver of `DATABASE_URL` is missing in `Cargo.toml` |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it. A public repository needs none when given by its `https://` address |

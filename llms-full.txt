@@ -460,7 +460,7 @@ Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch, PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags
 
@@ -495,9 +495,9 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | --- | --- | --- |
 | `--user` | Linux user and app name: unique, lowercase, alphanumeric | asked |
 | `--domain` | Primary domain; sets the vhost and `APP_URL` | asked |
-| `--repository` | Git URL over **SSH** (`git@…`) | asked (required for every type but custom) |
+| `--repository` | Git URL over **SSH** (`git@…`), read with the app's deploy key. A public repository can be given by its `https://` address, which needs no key | asked (required for every type but custom) |
 | `--wordpress`, `--symfony`, `--rust` | The app type: [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) | Laravel |
-| `--branch` | Branch to deploy | `main` |
+| `--branch` | Branch to deploy | `main` when the repository has it, otherwise the repository's default branch: [how](https://cipi.sh/docs/create-app#branch) |
 | `--php` | An installed PHP version (8.3–8.6) | server default |
 | `--octane` | Serve with Octane (FrankenPHP) instead of PHP-FPM | off |
 | `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | The server's default: `mariadb`. A Laravel Rust app: [PostgreSQL where the server has it](https://cipi.sh/docs/laravel-rust#database) |
@@ -550,6 +550,24 @@ The summary shows the server IP for DNS, the deploy key, the database credential
 > [!TIP]
 > With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git).
 
+## The branch
+
+`--branch=develop` deploys `develop`. Without the flag, Cipi does not guess: it asks the repository.
+
+| The repository | The app deploys |
+| --- | --- |
+| Has a `main` branch | `main` |
+| Has no `main` | The repository's default branch, the one `git clone` checks out: `master`, `0.x`, `trunk`… |
+| Cannot be read yet, because the deploy key is not on it | `main` for now. The first deploy that can read the repository settles it, and says which branch it took |
+
+A branch you chose, with the flag, at the wizard's question or in the panel, is never changed for you. To change it yourself:
+
+```bash
+$ sudo cipi app edit myapp --branch=release
+```
+
+If the branch is not in the repository, Cipi says so and names the ones that are: when the app is created or edited, and under *Deploy failed*, with the command to run.
+
 ## In the web panel
 
 Create an app from the browser: the same wizard, with a server picker. The [web panel](https://cipi.sh/docs/gui) is optional; everything here also works from the CLI.
@@ -558,7 +576,8 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 
 | Problem | Fix |
 | --- | --- |
-| `--repository` refused | Use the SSH form: `git@github.com:you/app.git`, not `https://` |
+| `--repository` refused | An address Git can clone: `git@github.com:you/app.git` (SSH, with the deploy key), or `https://github.com/you/app.git` for a public repository |
+| The first deploy ends at *not a valid object name: main* | The app is on a branch the repository does not have. The deploy names the branches it has: `sudo cipi app edit myapp --branch=<name>`, then deploy. See [the branch](https://cipi.sh/docs/create-app#branch) |
 | Name refused | Lowercase letters and numbers only, unique on the server |
 | `--engine=pgsql` refused | Install PostgreSQL first: `sudo cipi db install pgsql` |
 | Domain already used | Each hostname belongs to one app; remove it from the other app first |
@@ -1900,6 +1919,11 @@ $ sudo cipi app create --rust --user=shop --domain=shop.example.com \
 
 The first Laravel Rust app installs the toolchain: [Rust](https://cipi.sh/docs/laravel-rust#toolchain), a C compiler and the Node version of the build.
 
+> [!NOTE]
+> **Trying Laravel's own skeleton?** It has one branch, `0.x`, and builds the PostgreSQL driver only. Without `--branch` Cipi deploys the repository's [default branch](https://cipi.sh/docs/create-app#branch), and without `--engine` it gives the app a [PostgreSQL database](https://cipi.sh/docs/laravel-rust#database) where the server has one: a copy of the skeleton deploys as it is.
+
+Until the first deploy has gone through, the domain answers `502`: nothing runs behind Nginx before a release has started.
+
 ## The database
 
 A Laravel Rust app does not choose its database driver when it runs: the driver is **compiled into the binary**, as a Cargo feature of `laravel-rust`. The skeleton Laravel publishes enables PostgreSQL's alone. So the engine of the app's database and one line of `Cargo.toml` have to agree.
@@ -2186,6 +2210,8 @@ channel = "1.99.0"
 
 | Problem | Fix |
 | --- | --- |
+| The deploy ends at *not a valid object name: main* | The repository has no `main`: Laravel's skeleton has `0.x` alone. `sudo cipi app edit blog --branch=0.x`, then deploy. An app created without `--branch` [takes the repository's default](https://cipi.sh/docs/create-app#branch) by itself |
+| `502 Bad Gateway` right after creating the app | No release yet: the first successful deploy starts the app. After that, `sudo cipi node status blog` shows the two slots |
 | The deploy stops at `rust:driver` | The app's database has no driver in the binary the repository builds. Add the feature the message names to `Cargo.toml`, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move) |
 | *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build: `postgres` is the name of the connection, not the engine. See [the database](https://cipi.sh/docs/laravel-rust#database) |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address: `sudo cipi app edit blog --repository=https://github.com/you/blog.git` |
@@ -3144,7 +3170,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-11-29 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-02 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
@@ -3326,6 +3352,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 | Problem | Fix |
 | --- | --- |
 | `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi deploy myapp --key` |
+| *fatal: not a valid object name: main* | The repository has no such branch. Under *Deploy failed* Cipi names the branches it has and the command: `sudo cipi app edit myapp --branch=<name>`. [How an app gets its branch](https://cipi.sh/docs/create-app#branch) |
 | *A deploy of 'myapp' is running* | One is in flight: `sudo cipi deploy myapp --status`. A push waits in the queue by itself |
 | A push did not deploy | The same commit failed before and is [paused](https://cipi.sh/docs/deploying#paused): push a fix, or `--unlock` to let it build again |
 | Composer fails on PHP version | Align `--php` with what `composer.lock` needs |
@@ -9789,7 +9816,7 @@ Every app of every server in one list, with server and type filters, search and 
 
 ![Apps of three servers in one list, with a server column and filter](https://cipi.sh/img/gui/apps-light.webp)
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database).
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database). The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
 ![Create app dialog with the server picker and the Node type selected](https://cipi.sh/img/gui/create-app.webp)
 
@@ -16006,6 +16033,8 @@ $ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository
   Next: cipi deploy blog  (the first build compiles every crate: several minutes)
 ```
 
+No `--branch` here: Cipi deploys `main` when the repository has it, and otherwise the repository's default branch. A copy of Laravel's skeleton has `0.x` alone, and that is what gets deployed.
+
 The first Laravel Rust app on a server installs the toolchain: stable Rust through rustup, a C compiler, and the Node version for the frontend build. Then the app itself:
 
 | | |
@@ -16173,6 +16202,8 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 
 | Problem | Fix |
 | --- | --- |
+| The deploy ends at *not a valid object name: main* | The app is on a branch the repository does not have: `sudo cipi app edit blog --branch=0.x` (the deploy names the branches it found), then deploy again |
+| `502 Bad Gateway` before the first deploy | Expected: no release is running yet. It goes with the first deploy that succeeds |
 | The deploy stops at `rust:driver` | The driver of the app's database is not in the binary the repository builds (step 1). Add the feature the message names, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move) |
 | *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build. `postgres` is the name of Laravel's default connection, not the engine: the driver of `DATABASE_URL` is missing in `Cargo.toml` |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it. A public repository needs none when given by its `https://` address |

@@ -43,6 +43,10 @@ $ sudo cipi app create --rust --user=shop --domain=shop.example.com \
 
 The first Laravel Rust app installs the toolchain: [Rust](#toolchain), a C compiler and the Node version of the build.
 
+> [!note] **Trying Laravel's own skeleton?** It has one branch, `0.x`, and builds the PostgreSQL driver only. Without `--branch` Cipi deploys the repository's [default branch](/docs/create-app#branch), and without `--engine` it gives the app a [PostgreSQL database](#database) where the server has one: a copy of the skeleton deploys as it is.
+
+Until the first deploy has gone through, the domain answers `502`: nothing runs behind Nginx before a release has started.
+
 ## The database {#database}
 
 A Laravel Rust app does not choose its database driver when it runs: the driver is **compiled into the binary**, as a Cargo feature of `laravel-rust`. The skeleton Laravel publishes enables PostgreSQL's alone. So the engine of the app's database and one line of `Cargo.toml` have to agree.
@@ -306,6 +310,8 @@ channel = "1.99.0"
 
 | Problem | Fix |
 | --- | --- |
+| The deploy ends at *not a valid object name: main* | The repository has no `main`: Laravel's skeleton has `0.x` alone. `sudo cipi app edit blog --branch=0.x`, then deploy. An app created without `--branch` [takes the repository's default](/docs/create-app#branch) by itself |
+| `502 Bad Gateway` right after creating the app | No release yet: the first successful deploy starts the app. After that, `sudo cipi node status blog` shows the two slots |
 | The deploy stops at `rust:driver` | The app's database has no driver in the binary the repository builds. Add the feature the message names to `Cargo.toml`, or [move the app to PostgreSQL](#database-move) |
 | *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build: `postgres` is the name of the connection, not the engine. See [the database](#database) |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address: `sudo cipi app edit blog --repository=https://github.com/you/blog.git` |

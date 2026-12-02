@@ -62,7 +62,7 @@ Every app of every server in one list, with server and type filters, search and 
 
 ![Apps of three servers in one list, with a server column and filter](https://cipi.sh/img/gui/apps-light.webp)
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database).
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database). The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
 ![Create app dialog with the server picker and the Node type selected](https://cipi.sh/img/gui/create-app.webp)
 

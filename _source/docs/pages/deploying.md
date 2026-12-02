@@ -163,6 +163,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 | Problem | Fix |
 | --- | --- |
 | `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi deploy myapp --key` |
+| *fatal: not a valid object name: main* | The repository has no such branch. Under *Deploy failed* Cipi names the branches it has and the command: `sudo cipi app edit myapp --branch=<name>`. [How an app gets its branch](/docs/create-app#branch) |
 | *A deploy of 'myapp' is running* | One is in flight: `sudo cipi deploy myapp --status`. A push waits in the queue by itself |
 | A push did not deploy | The same commit failed before and is [paused](#paused): push a fix, or `--unlock` to let it build again |
 | Composer fails on PHP version | Align `--php` with what `composer.lock` needs |
