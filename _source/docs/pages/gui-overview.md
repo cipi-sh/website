@@ -324,8 +324,8 @@ The providers around your servers, from the same panel: [28 connectors](/docs/gu
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1027" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1027" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Cloudflare: a zone&rsquo;s records, <code>203.0.113.24 → production</code>.</figcaption>
 </figure>

@@ -5,8 +5,8 @@ The providers around your servers, driven from the panel: **28 connectors** for 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1027" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1027" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1069" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1069" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
 </div>
 <figcaption>Cloudflare, a zone&rsquo;s DNS records: every address that is a server of the panel says which one (<code>203.0.113.24 → production</code>). Two Cloudflare accounts, in the menu above the list.</figcaption>
 </figure>
