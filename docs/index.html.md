@@ -52,7 +52,7 @@ Zero-downtime releases from Git for Laravel, WordPress, Symfony, Node and Larave
 - [Customize the pipeline](https://cipi.sh/docs/deploy-script): Deploy options for Laravel apps, kept safely across updates, and how to add your own Deployer tasks and Artisan hooks to the deploy recipe.
 - [Safe deploy & DB snapshots](https://cipi.sh/docs/safe-deploy): Take a restore point before every Laravel release: a backup before the deploy and a database snapshot before migrations, so a bad release is easy to undo.
 - [Deploy audit ledger](https://cipi.sh/docs/deploy-audit): Every deploy, rollback and failure is written to a hash-chained, tamper-evident ledger, whoever started it: CLI, panel, webhook, AI agent, cron or SSH.
-- [Preview environments](https://cipi.sh/docs/preview-environments): A live copy of your app for each pull request, with its own URL, HTTPS, database and workers, from GitHub, GitLab, Bitbucket, Jenkins or your laptop.
+- [Preview environments](https://cipi.sh/docs/preview-environments): A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 - [Deploy notifications](https://cipi.sh/docs/deploy-notifications): Get notified about every successful or failed deploy on Slack, Telegram, email or a webhook, with app, branch, commit, author, duration and health verdict.
 
 ## [Domains & SSL](https://cipi.sh/docs/domains-ssl)
@@ -62,6 +62,7 @@ Domains, aliases, certificates, redirects and Nginx.
 - [Domains & aliases](https://cipi.sh/docs/domains): Give an app a primary domain and any number of aliases, redirect www to the apex or the other way round, and cover every name with one certificate.
 - [SSL certificates](https://cipi.sh/docs/ssl): Free Let's Encrypt certificates for every app, renewed automatically: HTTP and Cloudflare DNS validation, every alias in one certificate, and how renewals work.
 - [Wildcard domains](https://cipi.sh/docs/wildcard-domains): Serve tenant subdomains from one Laravel app with a wildcard domain and a wildcard Let's Encrypt certificate issued through Cloudflare DNS validation.
+- [Server domain](https://cipi.sh/docs/server-domain): Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 - [Redirects & proxies](https://cipi.sh/docs/redirects-proxies): Move pages or whole sites with redirects in one hop and route a path to another service with prefix reverse proxies, kept across every vhost change.
 - [Nginx](https://cipi.sh/docs/nginx): Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 

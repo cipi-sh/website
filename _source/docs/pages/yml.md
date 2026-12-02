@@ -127,6 +127,7 @@ Each app has an environment label (`production` by default; set with `--env` on 
 | File | Read by | Typically |
 | --- | --- | --- |
 | `cipi-staging.yml` | apps with `--env=staging` | `deploy: { branch: develop }` |
+| `cipi-preview.yml` | the [preview of a branch](/docs/preview-environments#yml) | fewer workers, no scheduled jobs |
 | `cipi.yml` (or `cipi-production.yml`) | production apps | `deploy: { branch: main }` |
 
 ```bash

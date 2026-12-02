@@ -4,6 +4,8 @@
 
 `POST /cipi/webhook` verifies the push, checks the branch and drops a trigger file; within a minute the server deploys as the app user. The HTTP answer is instant, and the deploy never runs inside a web request. Full flow: [Auto-deploy on push](/docs/auto-deploy).
 
+> **You don't need the agent just to deploy on push.** A server with [its own domain](/docs/server-domain) answers every app's webhook itself. Where the agent is installed, its endpoint is the one Cipi registers on your Git provider — so adding or removing the package needs no change on the repository.
+
 | Provider | Authentication | Event |
 | --- | --- | --- |
 | GitHub | `X-Hub-Signature-256` (HMAC-SHA256, secret = `CIPI_WEBHOOK_TOKEN`) | `push` (`ping` answers `pong`) |
@@ -12,7 +14,14 @@
 | Gitea / Forgejo | `X-Gitea-Signature` (HMAC) | `push` |
 | Azure DevOps | `X-Gitlab-Token` (set by Cipi's service hook) | `git.push` |
 
-Only pushes to `CIPI_DEPLOY_BRANCH` deploy (others answer `skipped`); other events answer `202 ignored`. Get URL and token with `sudo cipi deploy myapp --webhook`.
+Only pushes to `CIPI_DEPLOY_BRANCH` deploy (others answer `skipped`); other events answer `202 ignored`. Get URL and secret with `sudo cipi app webhook show myapp`.
+
+Two more pushes are answered `202` and are not a deploy:
+
+| Push | Answer |
+| --- | --- |
+| While automatic deploys are off for the app (`sudo cipi app webhook auto myapp off`) | `skipped`: *automatic deploys are off for this app* |
+| One that **deletes** the branch the app deploys | `skipped`: *branch deleted*. For the [preview of a branch](/docs/preview-environments) Cipi then removes the preview |
 
 Each trigger records what the push claimed (provider, pusher, commit, delivery ID, IP) for the [deploy audit](/docs/deploy-audit):
 

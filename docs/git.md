@@ -2,7 +2,7 @@
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-02 · Section: Deploy
 
 Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
 
@@ -21,6 +21,13 @@ The provider is recognised from the SSH clone URL.
 | Anything else (Gitea, Forgejo…) | Manual | Manual |
 
 No lock-in: any server that accepts SSH deploy keys works.
+
+A **public repository that is not yours** works too, without a key: Cipi reads it over `https`. It has no webhook — only the owner of a repository can add one — so it deploys when you ask, not on push. See [a public repository that is not yours](https://cipi.sh/docs/auto-deploy#public).
+
+```bash
+$ sudo cipi app create --user=docs --domain=docs.example.com \
+    --repository=https://github.com/laravel/docs.git --public
+```
 
 ## Save a token
 

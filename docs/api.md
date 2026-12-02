@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-01 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-02 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -352,6 +352,62 @@ A text that is refused changes nothing and answers `422` with `reasons`, one per
 `GET /api/nginx/wildcards` answers `{active, file, names}`. Each of `names` is a name under another app's wildcard that the server [holds until it has HTTPS of its own](https://cipi.sh/docs/wildcard-domains#exact-names): `name`, `wildcard`, `app`, `wildcard_app`, `https` and `http3` (where it is refused) and `sockets`. An empty list is the normal state; `POST /api/apps/{name}/ssl` for the app takes its name off it.
 
 `POST /api/nginx/wildcards/sync` has the server write its guard again from what Nginx loads, for a vhost changed by hand, and answers the same report. Both are synchronous.
+
+### The server's domain
+
+`GET /api/server/domain` (ability `apps-view`) answers the [server's own domain](https://cipi.sh/docs/server-domain): `configured`, `domain`, `wildcard`, `webhooks` (`host`, `url`, `certificate`, the `apps` that answer there), `api_suggestion`, `preview_pattern` and `previews`.
+
+| Route | Ability | What it does |
+| --- | --- | --- |
+| `PUT /api/server/domain` | `nginx-manage` | Body `{"domain": "*.example.com"}`, optional `"ssl": false`, `"skip_dns_check": true`. Job `server-domain-set`: the DNS check, the webhook address, its certificate |
+| `DELETE /api/server/domain` | `nginx-manage` | Job `server-domain-remove`. `422` while previews live under the domain |
+| `POST /api/server/domain/sync` | `nginx-manage` | Writes every app's webhook address again. Answers at once |
+
+What can't work is refused with `422` before a job is queued: a value that is not a domain, or another domain while previews exist. A record that doesn't reach the server fails the job, with the reason in its output.
+
+### The webhook of an app
+
+For every type of app (ability `apps-edit` — the answer contains the secret):
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/apps/{name}/webhook` | `mode` (`agent`, `server`, `app`: [who answers](https://cipi.sh/docs/auto-deploy#receivers)), `url`, `token`, `branch`, `auto`, `ready`, `needs`, and what the provider has: `registered`, `in_sync` |
+| `PUT /api/apps/{name}/webhook/auto` | Body `{"auto": false}`: pushes are ignored. `true`: they deploy (the default) |
+| `POST /api/apps/{name}/webhook/rotate` | A new secret. `registered` says whether the Git provider already has it |
+| `POST /api/apps/{name}/webhook/recreate` | Makes the webhook again on the provider (a job) |
+
+An app with no webhook — no repository, or a public repository that is not yours — answers `available: false` with the `reason`.
+
+### Previews of a branch
+
+| Route | Ability | What it does |
+| --- | --- | --- |
+| `GET /api/previews` | `apps-view` | Every [preview](https://cipi.sh/docs/preview-environments#builtin) on the server |
+| `GET /api/apps/{name}/previews` | `apps-view` | The previews of one app |
+| `POST /api/apps/{name}/previews` | `apps-create` | Body `{"branch": "feature/new-cart"}`, optional `"db": "empty"`, `"copy"` or `"none"`, `"keep": true`, `"deploy": false`, `"ssl": false`. Job `preview-create`; its result has the `preview` name and its `url` |
+| `PUT /api/previews/{name}/keep` | `apps-edit` | Body `{"keep": true}`: the preview stays when its branch is deleted |
+| `DELETE /api/previews/{name}` | `apps-delete` | Job `preview-delete`. `422` for an app that is not a preview |
+
+Refused with `422` before a job is queued: a custom app, the app's own branch, a branch that already has a preview. A preview is an app: every other route works on it by its name, and `GET /api/apps` reports `preview_of`.
+
+```bash
+$ curl -fsS -X POST https://api.example.com/api/apps/myapp/previews \
+    -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d '{"branch":"feature/new-cart","db":"copy"}'
+{"job_id":"8d2f…","status":"pending"}
+```
+
+### Every type of app
+
+| Route | What changes by type |
+| --- | --- |
+| `GET|PUT /api/apps/{name}/env` | Works for Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app has no `.env` |
+| `GET|PUT /api/apps/{name}/deploy-config` | Each type takes the options its deploy has: migrations for Symfony and Laravel Rust, the asset build for WordPress and Symfony |
+| `GET /api/apps/{name}/run-commands` | `type` and `suggested`: the commands worth running in that app (WP-CLI, the Symfony console, npm) |
+| `GET /api/apps/{name}/logs?type=app` | The app's own log, whatever the app is. `available_types` lists the logs it has |
+| `POST /api/apps`, `PUT /api/apps/{name}` | `"public": true` for [a public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) |
+
+`GET /api/apps` and `GET /api/apps/{name}` report `kind` (`laravel`, `wordpress`, `symfony`, `laravel-rust`, `node`, `custom`), `public_repository` and `webhook_auto`.
 
 ### The Rust toolchain
 

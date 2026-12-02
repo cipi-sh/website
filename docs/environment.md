@@ -2,9 +2,20 @@
 
 > Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 
-URL: https://cipi.sh/docs/environment · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/environment · Last updated: 2026-12-02 · Section: Apps
 
-Each Laravel app has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
+Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
+
+| App | Has a `.env`? | A change applies |
+| --- | --- | --- |
+| Laravel | Yes | After `config:cache`, or the next deploy |
+| WordPress | Yes: `wp-config.php` reads it | At once, on the next request |
+| Symfony | Yes | After `cache:clear`, or the next deploy |
+| Node | Yes | When the app is built and when its process starts: deploy, or restart it |
+| Laravel Rust | Yes | When the app starts: deploy, or restart it |
+| Custom PHP | No | — a custom app reads its settings from its own files |
+
+The commands below are the same for all of them, from the server, the [panel](https://cipi.sh/docs/gui-overview) (the app's **Environment** section) and the [API](https://cipi.sh/docs/api).
 
 ## Edit
 
@@ -20,7 +31,7 @@ $ sudo cipi app env myapp --stdin < new.env        # the whole file, written as 
 $ sudo cipi worker restart myapp              # after changing queue or cache drivers
 ```
 
-Deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
+For a Laravel app, deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. For a Symfony app: `sudo cipi app run myapi php bin/console cache:clear`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
 
 ## The whole file, as text
 

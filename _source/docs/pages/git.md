@@ -18,6 +18,13 @@ The provider is recognised from the SSH clone URL.
 
 No lock-in: any server that accepts SSH deploy keys works.
 
+A **public repository that is not yours** works too, without a key: Cipi reads it over `https`. It has no webhook — only the owner of a repository can add one — so it deploys when you ask, not on push. See [a public repository that is not yours](/docs/auto-deploy#public).
+
+```bash
+$ sudo cipi app create --user=docs --domain=docs.example.com \
+    --repository=https://github.com/laravel/docs.git --public
+```
+
 @section git-auto-setup
 
 ## Save a token {#tokens}

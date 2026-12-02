@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-01 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-02 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -420,6 +420,43 @@ $ cipi-cli ip-whitelist allow-all
 ```
 
 Your current IP is kept when tightening the list (`--no-ensure-client-ip` to skip).
+
+## `server domain` and `previews`
+
+The [server's own domain](https://cipi.sh/docs/server-domain) — one wildcard record — and the [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) that live under it:
+
+```bash
+$ cipi-cli server domain                           # the domain, the webhook address, the previews
+$ cipi-cli server domain set '*.example.com'       # checks the DNS, issues the certificate (a job)
+$ cipi-cli server domain sync                      # write every app's webhook address again
+$ cipi-cli server domain remove -y
+
+$ cipi-cli previews                                # every preview on the server
+$ cipi-cli previews myapp                          # those of one app
+$ cipi-cli previews create myapp feature/new-cart  # --db empty|copy|none, --keep
+$ cipi-cli previews keep myappfeaturenewc7asfy     # stays when its branch is deleted
+$ cipi-cli previews delete myappfeaturenewc7asfy -y
+```
+
+The [webhook of an app](https://cipi.sh/docs/auto-deploy), for every type:
+
+```bash
+$ cipi-cli apps webhook show myapp                 # URL, who answers, automatic deploys
+$ cipi-cli apps webhook show myapp --show-secret
+$ cipi-cli apps webhook auto myapp off             # pushes are ignored; on: they deploy
+$ cipi-cli apps webhook rotate myapp               # a new secret
+```
+
+By type of app:
+
+```bash
+$ cipi-cli run-commands myblog                     # what is worth running in this app
+$ cipi-cli apps run myblog wp plugin list          # WordPress (WP-CLI)
+$ cipi-cli apps run myapi php bin/console about    # Symfony
+$ cipi-cli apps logs myapp --type app              # the app's own log, whatever the app is
+$ cipi-cli apps create --user docs --domain docs.example.com \
+    --repository https://github.com/laravel/docs.git --public   # a public repository that is not yours
+```
 
 ## Server insights
 

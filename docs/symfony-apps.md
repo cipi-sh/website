@@ -2,7 +2,7 @@
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-02 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -147,10 +147,19 @@ $ console messenger:failed:show
 ## Logs
 
 ```bash
-$ sudo cipi app logs api --type=laravel
+$ sudo cipi app logs api --type=app        # or --type=symfony
 ```
 
-reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](https://cipi.sh/docs/artisan-logs).
+reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](https://cipi.sh/docs/artisan-logs#logs).
+
+> Symfony sends its production log to `stderr` by default, so `var/log` can be empty. Point Monolog at a file (`var/log/prod.log`) to read it here; until then the lines are under `--type=php`.
+
+Without a shell, run the console through Cipi — it is what the panel's **Commands** section does:
+
+```bash
+$ sudo cipi app run api php bin/console cache:clear
+$ sudo cipi app run --commands api         # the commands worth running in this app
+```
 
 ## Messenger and the Scheduler
 

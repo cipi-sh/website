@@ -124,6 +124,21 @@ $ wp plugin list
 $ wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run
 ```
 
+Without a shell, run WP-CLI through Cipi — it is what the panel's **Commands** section does, with a list of one-click commands made for WordPress:
+
+```bash
+$ sudo cipi app run blog wp plugin list
+$ sudo cipi app run blog wp cache flush
+$ sudo cipi app run --commands blog        # the commands worth running in this app
+```
+
+WordPress writes a log only when asked. To read it with `sudo cipi app logs blog --type=app`, set in the app's [`.env`](/docs/environment):
+
+```bash
+WP_DEBUG=true
+WP_DEBUG_LOG=/home/blog/logs/wordpress.log
+```
+
 <cipi-term name="package-tools"></cipi-term>
 
 As the app's user, `wp` works on the live release from any folder, on the PHP version the app runs on. After a deploy it is on the new release.

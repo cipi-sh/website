@@ -10,6 +10,8 @@ $ php artisan cipi:status        # after the next deploy
 
 On a Cipi server, `sudo cipi app create` already wrote the `.env` variables the agent needs; the service provider auto-discovers. Health, MCP, `cipi.yml` validation and the anonymizer also work on any Laravel host.
 
+> **The agent is optional.** Deploys, rollbacks, `cipi.yml` and everything else in these docs work without it. Push-to-deploy works without it too, once the server has [its own domain](/docs/server-domain). Install the agent for the features in the table below.
+
 ## What you get {#features}
 
 | Feature | Endpoint / command | Read |

@@ -1431,7 +1431,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 > Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-02 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -1573,6 +1573,21 @@ $ wp plugin list
 $ wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run
 ```
 
+Without a shell, run WP-CLI through Cipi — it is what the panel's **Commands** section does, with a list of one-click commands made for WordPress:
+
+```bash
+$ sudo cipi app run blog wp plugin list
+$ sudo cipi app run blog wp cache flush
+$ sudo cipi app run --commands blog        # the commands worth running in this app
+```
+
+WordPress writes a log only when asked. To read it with `sudo cipi app logs blog --type=app`, set in the app's [`.env`](https://cipi.sh/docs/environment):
+
+```bash
+WP_DEBUG=true
+WP_DEBUG_LOG=/home/blog/logs/wordpress.log
+```
+
 WP-CLI on the app's own PHP:
 
 ```console
@@ -1638,7 +1653,7 @@ Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cac
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-02 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -1783,10 +1798,19 @@ $ console messenger:failed:show
 ## Logs
 
 ```bash
-$ sudo cipi app logs api --type=laravel
+$ sudo cipi app logs api --type=app        # or --type=symfony
 ```
 
-reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](https://cipi.sh/docs/artisan-logs).
+reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](https://cipi.sh/docs/artisan-logs#logs).
+
+> Symfony sends its production log to `stderr` by default, so `var/log` can be empty. Point Monolog at a file (`var/log/prod.log`) to read it here; until then the lines are under `--type=php`.
+
+Without a shell, run the console through Cipi — it is what the panel's **Commands** section does:
+
+```bash
+$ sudo cipi app run api php bin/console cache:clear
+$ sudo cipi app run --commands api         # the commands worth running in this app
+```
 
 ## Messenger and the Scheduler
 
@@ -2466,9 +2490,20 @@ Also available as a button in the [web panel](https://cipi.sh/docs/gui-overview)
 
 > Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 
-URL: https://cipi.sh/docs/environment · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/environment · Last updated: 2026-12-02 · Section: Apps
 
-Each Laravel app has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
+Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
+
+| App | Has a `.env`? | A change applies |
+| --- | --- | --- |
+| Laravel | Yes | After `config:cache`, or the next deploy |
+| WordPress | Yes: `wp-config.php` reads it | At once, on the next request |
+| Symfony | Yes | After `cache:clear`, or the next deploy |
+| Node | Yes | When the app is built and when its process starts: deploy, or restart it |
+| Laravel Rust | Yes | When the app starts: deploy, or restart it |
+| Custom PHP | No | — a custom app reads its settings from its own files |
+
+The commands below are the same for all of them, from the server, the [panel](https://cipi.sh/docs/gui-overview) (the app's **Environment** section) and the [API](https://cipi.sh/docs/api).
 
 ## Edit
 
@@ -2484,7 +2519,7 @@ $ sudo cipi app env myapp --stdin < new.env        # the whole file, written as 
 $ sudo cipi worker restart myapp              # after changing queue or cache drivers
 ```
 
-Deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
+For a Laravel app, deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. For a Symfony app: `sudo cipi app run myapi php bin/console cache:clear`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
 
 ## The whole file, as text
 
@@ -2951,7 +2986,7 @@ Not to be confused with `sudo cipi auth`, which manages Composer credentials for
 
 > Run Artisan, Tinker and shell commands as the app user with the app's PHP version, and read the app's logs from the CLI, the API or the web panel.
 
-URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-12-02 · Section: Apps
 
 Run commands as the app user, with the app's PHP version and restrictions, exactly as a deploy would. No need to switch users.
 
@@ -2962,35 +2997,90 @@ $ sudo cipi app artisan myapp cache:clear
 $ sudo cipi app tinker myapp
 ```
 
+Artisan is for Laravel and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. Every other type has its own tool, below.
+
 ## Other commands: `sudo cipi app run`
 
-A safe, non-interactive runner used by the CLI, the API and the panel's "App commands".
+A safe, non-interactive runner used by the CLI, the API and the panel's **Commands** section. It works for every type of app, and each type has its own tool:
+
+| App | Its tool | Example |
+| --- | --- | --- |
+| Laravel | Composer, npm | `sudo cipi app run myapp composer install --no-dev` |
+| WordPress | WP-CLI (`wp`) | `sudo cipi app run myblog wp plugin list` |
+| Symfony | The console | `sudo cipi app run myapi php bin/console cache:clear` |
+| Node, Laravel Rust | npm, node | `sudo cipi app run myfront npm run build` |
+| Custom PHP | Composer, git, php | `sudo cipi app run mysite git status` |
+
+Not sure what to run? Ask for the commands that fit an app:
 
 ```bash
-$ sudo cipi app run myapp composer install --no-dev
-$ sudo cipi app run myapp npm ci
-$ sudo cipi app run myapp ls -la shared
-$ sudo cipi app run --commands     # what is allowed
+$ sudo cipi app run --commands myblog   # what is worth running in this app
+$ sudo cipi app run --commands          # every program that is allowed
 ```
+
+```bash
+# WordPress
+$ sudo cipi app run myblog wp core version
+$ sudo cipi app run myblog wp plugin update --all
+$ sudo cipi app run myblog wp cache flush
+# Symfony
+$ sudo cipi app run myapi php bin/console about
+$ sudo cipi app run myapi php bin/console doctrine:migrations:status
+$ sudo cipi app run myapi php bin/console messenger:stats
+```
+
+| Good to know | |
+| --- | --- |
+| Where a command runs | In the release being served (`~/current`). For a custom app: in its folder (`~/htdocs`) |
+| Which PHP | The app's own version, not the server's default |
+| WP-CLI | Install it once per server: `sudo cipi package install wp-cli` ([Packages](https://cipi.sh/docs/packages)) |
+| `git` | Works in a custom app's folder. A release is a copy of the code without the repository, so `git status` has nothing to show there |
 
 | Allowed | Blocked |
 | --- | --- |
-| `composer`, `npm`, `npx`, `yarn`, `pnpm`, `php`, `node`, `git`, `ls`, `cat`, `head`, `tail`, `find`, archive and file tools | Shells, editors, pagers, REPLs (`bash`, `vim`, `less`, `tinker`), and interactive flags (`tail -f`, `php -a`) |
+| `composer`, `npm`, `npx`, `yarn`, `pnpm`, `php`, `node`, `wp`, `git`, `ls`, `cat`, `head`, `tail`, `find`, `du`, archive and file tools | Shells, editors, pagers, REPLs (`bash`, `vim`, `less`, `tinker`, `wp shell`, `wp db cli`), and interactive flags (`tail -f`, `php -a`, `wp --prompt`) |
 
-REST: `POST /api/apps/{name}/run` (ability `apps-run`). MCP: `AppRun`.
+REST: `POST /api/apps/{name}/run`, and `GET /api/apps/{name}/run-commands` for the commands that fit an app (ability `apps-run`). MCP: `AppRun`, `AppRunCommands`.
+
+In the panel each type of app has **its own list of one-click commands** in the Commands section: WP-CLI for WordPress, the console for Symfony, npm for Node. An admin can edit each list.
 
 ## Logs
 
 ```bash
-$ sudo cipi app logs myapp             # everything
-$ sudo cipi app logs myapp --type=laravel  # storage/logs/laravel.log
+$ sudo cipi app logs myapp             # everything, the app's own log first
+$ sudo cipi app logs myapp --type=app  # the app's own log, whatever the app is
 $ sudo cipi app logs myapp --type=nginx  # access and errors
 $ sudo cipi app logs myapp --type=php  # PHP-FPM errors
 $ sudo cipi app logs myapp --type=worker  # queue workers
 $ sudo cipi app logs myapp --type=deploy  # every deploy, timestamped
 ```
 
+`--type=app` follows **the log that belongs to the app**, so you don't have to remember where each framework writes:
+
+| App | Its own log | By name |
+| --- | --- | --- |
+| Laravel | `shared/storage/logs/*.log` | `--type=laravel` |
+| Symfony | `shared/var/log/*.log` | `--type=symfony` |
+| WordPress | `wp-content/debug.log`, or the file you name | `--type=wordpress` |
+| Node | what the process prints (`logs/node-*.log`) | `--type=node` |
+| Laravel Rust | what the process prints, and `storage/logs` | `--type=rust` |
+| Custom PHP | none of its own: nginx and PHP-FPM | — |
+
+```bash
+$ sudo cipi app logs myapp --types     # the logs this app has
+```
+
+Asking for the log of another kind of app — `--type=symfony` on a WordPress site — is refused, with the types the app does have. One exception, for scripts written before each kind had its name: `--type=laravel` still reads the app's own log on any app.
+
+| Log is empty? | Why | What to do |
+| --- | --- | --- |
+| Symfony | Monolog writes to `stderr` by default in production | Send it to a file (`var/log/prod.log`), or read `--type=php` |
+| WordPress | WordPress logs only when asked | In the app's `.env`: `WP_DEBUG=true` and `WP_DEBUG_LOG=/home/myblog/logs/wordpress.log` ([Environment](https://cipi.sh/docs/environment)) |
+| PHP-FPM | The file appears at the first error | Nothing: no file means no errors |
+
 Laravel writes a single `laravel.log` (`LOG_CHANNEL=single`); logrotate rotates it daily, compresses it and keeps a year, like every other app log. See [Log retention](https://cipi.sh/docs/log-retention).
+
+The panel's **Logs** section shows the same: the tabs are the logs the app has, its own first.
 
 
 # SSH as the app user
@@ -3382,7 +3472,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-02 · Section: Deploy
 
 Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
 
@@ -3401,6 +3491,13 @@ The provider is recognised from the SSH clone URL.
 | Anything else (Gitea, Forgejo…) | Manual | Manual |
 
 No lock-in: any server that accepts SSH deploy keys works.
+
+A **public repository that is not yours** works too, without a key: Cipi reads it over `https`. It has no webhook — only the owner of a repository can add one — so it deploys when you ask, not on push. See [a public repository that is not yours](https://cipi.sh/docs/auto-deploy#public).
+
+```bash
+$ sudo cipi app create --user=docs --domain=docs.example.com \
+    --repository=https://github.com/laravel/docs.git --public
+```
 
 ## Save a token
 
@@ -3489,9 +3586,9 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 
 > Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
 
-URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-02 · Section: Deploy
 
-Push to your branch and the app is live a minute later. The Git provider calls a signed webhook on your app; the deploy itself runs on the server as the app user. CI needs no SSH key and the server opens no extra port.
+Push to your branch and the app is live a minute later. The Git provider calls a signed webhook; the deploy itself runs on the server as the app user. CI needs no SSH key and the server opens no extra port.
 
 A push deploys:
 
@@ -3507,10 +3604,10 @@ Deploy history — shop
 
 1. **git push** — to the deploy branch
    You push commits to the app's deploy branch (`main` by default). Pushes to other branches are acknowledged and ignored.
-2. **Provider → /cipi/webhook** — signed request over HTTPS
+2. **Provider → webhook** — signed request over HTTPS
    GitHub, GitLab, Bitbucket, Gitea or Azure DevOps call the app's webhook URL over HTTPS, signed with the app's secret.
-3. **Verify & queue** — signature, branch; answers 200 at once
-   Cipi checks the signature and the branch. If both are right it leaves a small trigger and answers 200 immediately, so the provider never times out.
+3. **Verify & queue** — signature, branch; answers at once
+   Cipi checks the signature and the branch. If both are right it leaves a small trigger and answers immediately, so the provider never times out.
 4. **Cron, within a minute** — starts the deploy as the app user
    A cron job checks for triggers every minute and starts the deploy as the app's own Linux user, never as root.
 5. **Deploy** — the normal zero-downtime pipeline
@@ -3518,28 +3615,55 @@ Deploy history — shop
 
 The webhook only drops a trigger file; it never runs the deploy itself. That keeps the HTTP answer instant (providers time out after ~10 s) and the deploy in the same safe context as `sudo cipi deploy`.
 
-| Receiver | Used by | Verifies |
+## Who answers the webhook
+
+Every type of app can deploy on push. What differs is the address the provider calls:
+
+| The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| [Cipi Agent](https://cipi.sh/docs/agent-install) (`cipi/agent`) | Laravel apps | GitHub/Bitbucket HMAC, GitLab/Azure token, Gitea/Forgejo signature |
-| Built-in receiver | Node apps | GitHub/Bitbucket HMAC, GitLab/Azure token |
+| Any app, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
+| WordPress, Symfony, Node, Laravel Rust, custom — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
+| Laravel with [`cipi/agent`](https://cipi.sh/docs/agent-install) | `https://myapp.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
+| Laravel without the agent, no server domain | none | Nobody: set a server domain, or install the agent |
+
+Both receivers verify the same things: the HMAC signature of GitHub, Bitbucket and Gitea, the secret token of GitLab and Azure DevOps.
+
+```bash
+$ sudo cipi app webhook show myapp
+```
+
+tells you which row an app is in: the URL, who answers, the branch, whether pushes deploy, and whether your Git provider has the webhook.
 
 ## Set it up
+
+**With a server domain** (recommended: it works for every app, with nothing to add to the code):
+
+```bash
+# once per server
+$ sudo cipi server domain set '*.example.com'
+# then, for each app: is the webhook registered?
+$ sudo cipi app webhook show myapp
+```
+
+With a [Git token](https://cipi.sh/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab or Gitea by itself when the app is created. Without one, add it by hand with the URL and the secret that `show` prints.
+
+**With the agent** (a Laravel app on a server without its own domain):
 
 ```bash
 # in your Laravel project
 $ composer require cipi/agent && git commit -am "Add Cipi Agent" && git push
 # on the server: one manual deploy, so the route exists
 $ sudo cipi deploy myapp
-$ sudo cipi git status            # webhook already created?
-$ sudo cipi deploy myapp --webhook  # if not: URL and secret to add by hand
+$ sudo cipi app webhook show myapp
 ```
 
-| Provider | Payload URL | Secret | Events |
-| --- | --- | --- | --- |
-| GitHub | `https://myapp.com/cipi/webhook` | the token from `--webhook` | push |
-| GitLab | same | Secret token: same value | Push events |
+| Provider | Payload URL | Secret | Events | Content type |
+| --- | --- | --- | --- | --- |
+| GitHub | the URL from `show` | the secret from `show` | push | `application/json` |
+| GitLab | same | Secret token: same value | Push events | — |
+| Bitbucket, Gitea | same | same | push | `application/json` |
 
-Only pushes to `CIPI_DEPLOY_BRANCH` deploy; others get `skipped`. Cipi keeps it in step with `sudo cipi app edit --branch`. Use HTTPS ([cipi ssl install](https://cipi.sh/docs/ssl)) so the secret never travels in clear text.
+Only pushes to the app's branch deploy; others are ignored. Cipi keeps the branch in step with `sudo cipi app edit --branch`.
 
 Verify with a small commit:
 
@@ -3549,6 +3673,55 @@ $ sudo cipi app logs myapp --type=deploy
 ```
 
 Every webhook deploy lands in the [audit ledger](https://cipi.sh/docs/deploy-audit) with pusher, commit, delivery ID and source IP.
+
+## Turn automatic deploys off and on
+
+Automatic deploys are **on by default**. Turn them off when you want to choose the moment yourself — a release that needs a maintenance window, a branch that receives many small pushes:
+
+```bash
+$ sudo cipi app webhook auto myapp off   # a push is ignored
+$ sudo cipi app webhook auto myapp on    # a push deploys (the default)
+```
+
+| With automatic deploys off | |
+| --- | --- |
+| A push to the branch | Answered, and ignored. The deploy log says why |
+| `sudo cipi deploy myapp`, the panel, the API | Deploy as always |
+| The webhook on your Git provider | Stays where it is: turning deploys on again needs nothing else |
+
+## Change the secret
+
+```bash
+$ sudo cipi app webhook rotate myapp
+```
+
+The old secret stops working at once. With a Git token on the server Cipi sets the new one on the provider too; otherwise it prints the new secret for you to paste into the repository's webhook. It works for every type of app.
+
+To make the webhook again on the provider — after deleting it by mistake, or after moving the repository:
+
+```bash
+$ sudo cipi app webhook recreate myapp
+```
+
+## A public repository that is not yours
+
+You can deploy a public repository you don't own — an open-source project, a demo, a template:
+
+```bash
+$ sudo cipi app create --user=docs --domain=docs.example.com \
+    --repository=https://github.com/laravel/docs.git --public
+```
+
+| | A repository of yours | A public repository that is not yours |
+| --- | --- | --- |
+| How Cipi reads it | SSH, with the app's deploy key | `https`, with no key |
+| Webhook | Registered on the provider | **None**: only the owner of a repository can add one |
+| Deploy on push | Yes | **No** |
+| `sudo cipi deploy docs` | Yes | Yes: it takes the latest commit of the branch |
+
+Cipi notices by itself when the repository is public and the server's Git token can't manage it, and says so when the app is created. To get new commits, deploy by hand, or schedule it: [Scheduler & cron](https://cipi.sh/docs/scheduler).
+
+Switch an existing app either way with `sudo cipi app edit myapp --public` and `--no-public`.
 
 ## From any tool, not only Git
 
@@ -3567,24 +3740,30 @@ It queues the deploy and answers at once; it doesn't wait for the result. When a
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| 404 | Agent not deployed yet | `sudo cipi deploy myapp` after adding `cipi/agent` |
-| 403, invalid signature | Secret mismatch | Copy the token from `sudo cipi deploy myapp --webhook` again |
-| 200 but no deploy | Another branch was pushed | Check `CIPI_DEPLOY_BRANCH` |
+| 404 on `/cipi/webhook` | A Laravel app with no agent and no server domain | `sudo cipi server domain set '*.example.com'`, or add `cipi/agent` and deploy once |
+| 403, invalid signature | Secret mismatch | Copy the secret from `sudo cipi app webhook show myapp` again |
+| Answered, but no deploy | Another branch was pushed | `sudo cipi app webhook show myapp` shows the branch that deploys |
+| Answered, *automatic deploys are off* | They were turned off for this app | `sudo cipi app webhook auto myapp on` |
+| The provider calls an old address | The webhook was added by hand | Set the URL from `sudo cipi app webhook show myapp` |
+| The provider can't connect | The webhook address has no certificate yet | `sudo cipi server domain`: it says so. Set the domain again to issue it |
 | Push queued, deploys later | A deploy was running | Nothing: it deploys when that one ends (`sudo cipi deploy myapp --status` says *queued*) |
-| 200 but the same commit doesn't deploy again | It failed before and is [paused](https://cipi.sh/docs/deploying#paused) | Push a fix, or `sudo cipi deploy myapp` |
+| The same commit doesn't deploy again | It failed before and is [paused](https://cipi.sh/docs/deploying#paused) | Push a fix, or `sudo cipi deploy myapp` |
 | Two deploys per push | Webhook and pipeline both active | Keep [one trigger](https://cipi.sh/docs/how-deploys-work) |
 
 ## Common problems
 
 | Problem | Fix |
 | --- | --- |
-| Push doesn't deploy | Pushed to another branch, or the webhook was removed: `sudo cipi deploy myapp --webhook` |
+| Push doesn't deploy | `sudo cipi app webhook show myapp` says why: another branch, automatic deploys off, no webhook on the provider, a public repository that is not yours |
 
 ## Questions
 
 | Question | Answer |
 | --- | --- |
 | Webhook or CI? | Webhook for most apps; CI when tests must pass first. [Guide](https://cipi.sh/guides/laravel-ci-cd-git-workflow). |
+| Do I still need `cipi/agent`? | Not to deploy on push, once the server has [its own domain](https://cipi.sh/docs/server-domain). Install it for the health endpoint, the MCP server and the anonymizer |
+| I install the agent later. Do I change the webhook? | No. The next deploy finds the agent and moves the webhook to its address |
+| Can a preview deploy on push too? | Yes: a [preview](https://cipi.sh/docs/preview-environments) is an app with a webhook of its own, on its branch |
 
 
 # CI/CD pipelines
@@ -4494,7 +4673,7 @@ Step by step from an empty AWS account: [Deploy Laravel with AWS CodeDeploy](htt
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-01 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-02 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -4639,6 +4818,7 @@ Each app has an environment label (`production` by default; set with `--env` on 
 | File | Read by | Typically |
 | --- | --- | --- |
 | `cipi-staging.yml` | apps with `--env=staging` | `deploy: { branch: develop }` |
+| `cipi-preview.yml` | the [preview of a branch](https://cipi.sh/docs/preview-environments#yml) | fewer workers, no scheduled jobs |
 | `cipi.yml` (or `cipi-production.yml`) | production apps | `deploy: { branch: main }` |
 
 ```bash
@@ -4906,24 +5086,140 @@ The panel shows the ledger on each app's Deploy tab; the API serves it at `GET /
 
 # Preview environments
 
-> A live copy of your app for each pull request, with its own URL, HTTPS, database and workers, from GitHub, GitLab, Bitbucket, Jenkins or your laptop.
+> A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-02 · Section: Deploy
 
-A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You open a pull request, a link appears; you push again, the preview updates; you merge or close it, the preview disappears with its data.
+A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
-For Cipi, a preview is simply **one more app on a server**, created and deleted by a short script. No special mode, no container platform: the same isolation, deploys and rollback as production.
+For Cipi, a preview is simply **one more app on a server**, made like the app it comes from. No special mode, no container platform: the same isolation, deploys and rollback as production.
 
-1. **Prepare a server** — DNS, Git token, API
-   One time: a server for previews, a wildcard DNS record, a Git token and an API token.
-2. **Add the script** — .cipi/preview.sh
-   Commit one script to the repository. It creates, updates and deletes the preview of a branch.
-3. **Try it locally** — from your laptop
-   Run it once from your laptop to see a preview come up.
-4. **Automate** — GitHub, GitLab, Bitbucket…
-   Call the same script from your CI when a pull request opens and closes.
-5. **Clean up** — merged and deleted branches
-   Previews of closed pull requests are deleted; a nightly sweep removes the ones nobody closed.
+There are two ways to get one:
+
+| | Built in: `sudo cipi preview` | From your pipeline: a script |
+| --- | --- | --- |
+| Start here if | You want a preview of a branch now, from the server, the panel or the API | You want one **created automatically** for every pull request |
+| Set up | One wildcard DNS record ([server domain](https://cipi.sh/docs/server-domain)) | A script in the repository and a CI job |
+| Created | When you ask | When the pull request opens |
+| Updated | At every push to the branch | At every push to the branch |
+| Removed | **When the branch is deleted**, or when you ask | When the pull request closes |
+| Read | [Just below](https://cipi.sh/docs/preview-environments#builtin) | [From step 1](https://cipi.sh/docs/preview-environments#setup) |
+
+## The built-in way: `sudo cipi preview`
+
+It needs one thing: the server's [own domain](https://cipi.sh/docs/server-domain), a wildcard DNS record that points at the server.
+
+```bash
+# once per server
+$ sudo cipi server domain set '*.example.com'
+
+# the preview of a branch
+$ sudo cipi preview create myapp feature/new-cart
+```
+
+A few minutes later the branch is live:
+
+```bash
+  Preview    myappfeaturenewc7asfy
+  URL        https://myapp-feature-new-cart-7asfy.example.com
+  Branch     feature/new-cart
+  Database   myappfeaturenewc7asfy (new, empty)
+  Removed    when 'feature/new-cart' is deleted from the repository
+```
+
+1. **Name it** — readable, and unique
+   The address is `<app>-<branch>-<random>.<domain>`: the app, the branch, and five random characters so that two previews never collide. The database and the Linux user carry the same name without the dashes.
+2. **Create it** — an app like the one it comes from
+   Same type (Laravel, WordPress, Symfony, Node, Laravel Rust), same PHP, same build, same deploy options. A deploy key and a webhook of its own.
+3. **Give it data** — its own database
+   A new, empty database by default — migrated by the first deploy. Or a copy of the app's. Never the app's own database.
+4. **HTTPS and first deploy** — a few minutes
+   A Let's Encrypt certificate for its address, then the first deploy of the branch.
+5. **Update** — at every push
+   A push to the branch deploys the preview, like any app.
+6. **Remove** — when the branch is deleted
+   Delete the branch on your Git provider — after a merge, for example — and Cipi removes the preview: address, certificate, database, files.
+
+### Create
+
+```bash
+$ sudo cipi preview create myapp feature/new-cart
+$ sudo cipi preview create myapp feature/new-cart --db=copy   # with a copy of the app's database
+$ sudo cipi preview create myapp feature/new-cart --keep      # not removed when the branch is deleted
+```
+
+| Option | What it does |
+| --- | --- |
+| `--db=empty` | A new, empty database: the first deploy runs the migrations. **The default** |
+| `--db=copy` | A copy of the app's database, taken now. Takes as long as the database is large |
+| `--db=none` | No database. Not for a Laravel app, which always has one |
+| `--keep` | The preview stays when its branch is deleted. Remove it yourself |
+| `--no-deploy` | Create it without deploying: useful to change its `.env` first |
+| `--no-ssl` | No certificate now |
+
+You can write it from the app too: `sudo cipi app feature-branch myapp feature/new-cart` does the same.
+
+### What a preview copies from the app
+
+| From the app | In the preview |
+| --- | --- |
+| Type, PHP version, Node version, build command, document root | The same |
+| Deploy options, [`cipi.yml`](https://cipi.sh/docs/yml) auto-apply | The same |
+| The `.env` | Copied, **without what belongs to the app**: its key, its URL, its database, its cache prefix, its webhook secret. The preview gets its own |
+| Database | Its own: empty, or a copy |
+| Domain, aliases, certificate | Its own address and certificate |
+| Environment label | `preview` — see [a configuration just for previews](https://cipi.sh/docs/preview-environments#yml) |
+| Backups, basic auth, redirects | Not copied. Add what you need |
+
+> A copied `.env` still holds the app's third-party keys: payment, mail, storage. Read [e-mails, payments, third parties](https://cipi.sh/docs/preview-environments#side-effects) before a preview sends real mail.
+
+### List, keep, delete
+
+```bash
+$ sudo cipi preview list              # every preview on the server
+$ sudo cipi preview list myapp        # those of one app
+$ sudo cipi preview keep myappfeaturenewc7asfy on    # stays when its branch is deleted
+$ sudo cipi preview delete myappfeaturenewc7asfy     # remove it now
+```
+
+**A preview is an app.** Everything in these docs works on it by its name: `sudo cipi deploy`, `sudo cipi app logs`, `sudo cipi app env`, `sudo cipi basicauth`.
+
+### When is a preview removed?
+
+| What happens | The preview |
+| --- | --- |
+| The branch is **deleted** on the Git provider | Removed within a few minutes. Cipi asks the repository itself before it deletes anything |
+| The branch is merged, and **not** deleted | Stays. Turn on "delete branch after merge" on your provider, or delete it yourself |
+| The pull request is closed, the branch kept | Stays |
+| You run `sudo cipi preview delete` | Removed now |
+| It was created with `--keep` | Stays until you delete it |
+| The repository can't be reached | Stays: a network error is never read as a deleted branch |
+
+Removing a preview removes its address, its certificate, its database and its files, and its deploy key and webhook on the repository.
+
+### From the panel, the API and the CLI client
+
+| Where | How |
+| --- | --- |
+| [Web panel](https://cipi.sh/docs/gui-overview) | The app's **Previews** section: type a branch, pick the database, create. The list shows each preview with its address and a delete button |
+| [REST API](https://cipi.sh/docs/api#previews) | `POST /api/apps/{name}/previews` with `{"branch": "feature/new-cart"}`; `GET /api/previews`; `DELETE /api/previews/{name}` |
+| [CLI client](https://cipi.sh/docs/cli-client) | `cipi-cli previews create myapp feature/new-cart`, `cipi-cli previews`, `cipi-cli previews delete <preview>` |
+| [PHP SDK](https://cipi.sh/docs/php-sdk) | `$cipi->previews()->create('myapp', 'feature/new-cart')` |
+
+A pipeline that should open a preview for every pull request can simply call the API: one `POST` when the pull request opens. Deleting the branch does the rest.
+
+### Good to know
+
+| | |
+| --- | --- |
+| Which apps | Laravel, WordPress, Symfony, Node and Laravel Rust. A custom app has no releases to preview |
+| The app's own branch | Is not a preview: `sudo cipi preview create myapp main` is refused when `main` is what the app deploys |
+| One preview per branch | A second one for the same branch is refused, with the name of the first |
+| A public repository that is not yours | The preview is created, and deploys when you ask: it has no webhook |
+| Disk and memory | Each preview is a full app. Delete the ones you no longer look at |
+| Changing the server's domain | Refused while previews exist under it |
+
+The rest of this page is the second way: previews opened and closed **by your pipeline**, with a script you keep in the repository. It also explains things that are true for both, such as [a configuration just for previews](https://cipi.sh/docs/preview-environments#yml) and [keeping previews private](https://cipi.sh/docs/preview-environments#private).
 
 ## How a preview works
 
@@ -5369,7 +5665,7 @@ It only touches apps that are labelled `preview`, named `pv…` and built from t
 
 ### A configuration just for previews
 
-Previews are created with `--env preview`, so they read **`cipi-preview.yml`** first and fall back to `cipi.yml`. The script turns on automatic apply, so the file is applied after every deploy.
+Previews are created with the environment `preview` — by `sudo cipi preview create` and by the script alike — so they read **`cipi-preview.yml`** first and fall back to `cipi.yml`. Where the app applies its `cipi.yml` after every deploy, so does its preview; the script turns that on too.
 
 ```yaml
 # cipi-preview.yml
@@ -5892,6 +6188,148 @@ $ sudo cipi nginx wildcards
 | The parent domain sends `Strict-Transport-Security` with `includeSubDomains` | Browsers will not fall back to HTTP: the name is unreachable until it has its certificate. Install it right after creating the app |
 | [HTTP/3](https://cipi.sh/docs/nginx#protocols) is on | The same rule holds for QUIC: a name whose site does not answer HTTP/3 is refused there, and the browser uses HTTP/2 |
 | A vhost you edited by hand | It needs both `listen 443 ssl;` and `listen [::]:443 ssl;`, as Cipi writes them. With one missing, the name is held on that address family and `sudo cipi nginx wildcards` says which |
+
+
+# Server domain
+
+> Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
+
+URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-02 · Section: Domains & SSL
+
+Give the server **a domain of its own** — one wildcard DNS record — and Cipi makes the names it needs under it: an address that answers every app's Git webhook, a name for the API, and a URL for the preview of any branch. Your apps keep the domains they have.
+
+```bash
+$ sudo cipi server domain set '*.example.com'
+```
+
+| Under the domain | What it is | Why you want it |
+| --- | --- | --- |
+| `webhooks.example.com/<app>` | The Git webhook of every app, answered by Cipi | [Deploy on push](https://cipi.sh/docs/auto-deploy) with nothing to install in the app |
+| `<app>-<branch>-<random>.example.com` | The [preview of a branch](https://cipi.sh/docs/preview-environments) | A live copy of a branch, with its own database, gone when the branch is deleted |
+| `api.example.com` | The name `sudo cipi api` suggests | One less name to invent when you install the [REST API](https://cipi.sh/docs/api) |
+
+The domain is optional. A server without one works as it always did.
+
+## 1. Create the DNS record
+
+At your DNS provider, add **one wildcard record** that points at the server:
+
+| Type | Name | Value |
+| --- | --- | --- |
+| `A` | `*` | the server's IPv4 address |
+| `AAAA` | `*` | the server's IPv6 address, if it has one |
+
+That makes every name under `example.com` reach the server. You can also keep it a level down, so that nothing else under your domain is touched:
+
+| Type | Name | Value | Cipi's domain |
+| --- | --- | --- | --- |
+| `A` | `*.cipi` | the server's IPv4 address | `*.cipi.example.com` |
+
+Both forms work the same way. Use the second when `example.com` already has other subdomains you don't want Cipi near.
+
+> A wildcard record does not override the records you already have: `www.example.com` or `mail.example.com` keep pointing where they point. It only answers for names nobody defined.
+
+## 2. Set the domain
+
+```bash
+$ sudo cipi server domain set '*.example.com'
+# a level down works the same way
+$ sudo cipi server domain set '*.cipi.example.com'
+```
+
+Write the record with or without its `*.`: `example.com` means the same. Quote it, so the shell doesn't expand the `*`.
+
+1. **Check the DNS** — before anything changes
+   Cipi asks the DNS for `webhooks.example.com` and for a random name nobody created. Both must reach this server: that proves the record is a wildcard and that it points here. If not, it stops and tells you which record is missing.
+2. **Save the domain** — on the server
+   The domain is saved in the server's own configuration.
+3. **Webhook address** — one vhost, one certificate
+   Cipi creates `webhooks.example.com`, with one location per app, and asks Let's Encrypt for its certificate.
+4. **Move the webhooks** — on your Git provider
+   Webhooks Cipi registered on GitHub, GitLab or Gitea are moved to the new address. Webhooks you added by hand are listed, with the URL to set.
+5. **Watch for deleted branches** — every five minutes
+   A small job starts checking whether the branch of a preview still exists.
+
+| Option | When to use it |
+| --- | --- |
+| `--skip-dns-check` | The server sits behind a proxy or a load balancer and can't see its own public address |
+| `--no-ssl` | You want to set the domain now and get the certificate later. Git providers call `https`, so run the command again without it before you rely on the webhooks |
+
+Check the result at any time:
+
+```bash
+$ sudo cipi server domain
+```
+
+It shows the domain, the webhook address with the state of its certificate, the apps that answer there, and the previews under the domain.
+
+The installer asks for the domain too, as an optional step. You can leave it empty and set it later.
+
+## What changes for your apps
+
+Nothing changes in how an app is served. What changes is **who answers the Git webhook**:
+
+| App | Without a server domain | With a server domain |
+| --- | --- | --- |
+| Laravel, **without** `cipi/agent` | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>` |
+| Laravel, **with** `cipi/agent` | The agent answers at `https://<app domain>/cipi/webhook` | The same: the agent comes first wherever it is installed |
+| WordPress, Symfony, Node, Laravel Rust, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+
+So the [Cipi Agent](https://cipi.sh/docs/agent-install) becomes **optional**: install it for what only it does — the health endpoint, the MCP server, the database anonymizer — not to deploy on push.
+
+Cipi keeps the webhook on your Git provider in step by itself. Add the agent to an app, or remove it, and the next deploy moves the webhook to the right address.
+
+```bash
+$ sudo cipi app webhook show myapp
+```
+
+shows where the webhook of an app is, who answers it and its secret. See [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
+
+## Change or remove the domain
+
+```bash
+# move to another domain: set the new one
+$ sudo cipi server domain set '*.other-domain.com'
+# write every app's webhook address again (after editing nginx by hand)
+$ sudo cipi server domain sync
+# remove it
+$ sudo cipi server domain remove
+```
+
+| When you | What happens |
+| --- | --- |
+| Set another domain | The webhook address moves, with a new certificate. Refused while previews live under the present domain: delete them first |
+| Remove the domain | The webhook address and its certificate are removed. Webhooks go back to each app's own domain — where a Laravel app needs `cipi/agent` again to deploy on push. Refused while previews exist |
+
+## From the panel, the API and the CLI client
+
+| Where | How |
+| --- | --- |
+| [Web panel](https://cipi.sh/docs/gui-overview) | **Server → Domain**: type the wildcard record, save. The job shows the DNS check and the certificate as they happen |
+| [REST API](https://cipi.sh/docs/api#server-domain) | `GET`, `PUT`, `DELETE /api/server/domain`, `POST /api/server/domain/sync` |
+| [CLI client](https://cipi.sh/docs/cli-client) | `cipi-cli server domain`, `server domain set '*.example.com'`, `server domain remove` |
+| [PHP SDK](https://cipi.sh/docs/php-sdk) | `$cipi->serverDomain()->show()`, `->set('*.example.com')`, `->remove()` |
+
+## Common problems
+
+| Problem | Cause | Fix |
+| --- | --- | --- |
+| *does not resolve yet* | The record was just created, or has a typo | Wait a few minutes and run the command again. Check with `dig +short webhooks.example.com` |
+| *is not a wildcard* | You created `webhooks.example.com` only | Create the `*` record: previews need any name to reach the server |
+| *resolves to another address* | The record points elsewhere, or a proxy answers for it | Point it at this server. Behind a proxy that hides the server: `--skip-dns-check` |
+| *is a domain of app …* | An app already uses `webhooks.example.com` | Give that app another domain, or use a level down: `*.cipi.example.com` |
+| No certificate yet | Let's Encrypt couldn't reach the server when the domain was set | Run `sudo cipi server domain set` again with the same domain |
+| The provider still calls the old address | You created the webhook by hand | `sudo cipi app webhook show myapp` gives the URL to set on the provider |
+
+## Questions
+
+| Question | Answer |
+| --- | --- |
+| Do I need a wildcard certificate? | No. Cipi asks one normal certificate for `webhooks.example.com`, and one for each preview when it is created. No DNS API token is needed |
+| Can two servers share one domain? | Not the same record: a name reaches one server. Give each its own level: `*.eu.example.com`, `*.us.example.com` |
+| Does it expose anything new? | One HTTPS address that accepts signed pushes and nothing else. Every app has its own secret, and a request with a wrong signature is refused |
+| Is this the same as an app with a [wildcard domain](https://cipi.sh/docs/wildcard-domains)? | No. That is one app answering every subdomain (tenants). This is the server's own domain, used by Cipi |
+| Can I still use the agent's webhook? | Yes. Where `cipi/agent` is installed, its address is the one Cipi registers |
 
 
 # Redirects & proxies
@@ -9171,7 +9609,7 @@ For the wider picture (SSO, roles, scoped tokens, the audit trail and what to ad
 
 > Add cipi/agent to a Laravel app with Composer: push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml tooling and a database anonymizer.
 
-URL: https://cipi.sh/docs/agent-install · Last updated: 2026-11-28 · Section: Cipi Agent & AI
+URL: https://cipi.sh/docs/agent-install · Last updated: 2026-12-02 · Section: Cipi Agent & AI
 
 **Cipi Agent** (`cipi/agent`) is a Laravel package that connects your app to the server it runs on. Install it once and the app gains push-to-deploy, a health endpoint, an MCP server for AI assistants, `cipi.yml` tooling and a GDPR-friendly database anonymizer.
 
@@ -9182,6 +9620,8 @@ $ php artisan cipi:status        # after the next deploy
 ```
 
 On a Cipi server, `sudo cipi app create` already wrote the `.env` variables the agent needs; the service provider auto-discovers. Health, MCP, `cipi.yml` validation and the anonymizer also work on any Laravel host.
+
+> **The agent is optional.** Deploys, rollbacks, `cipi.yml` and everything else in these docs work without it. Push-to-deploy works without it too, once the server has [its own domain](https://cipi.sh/docs/server-domain). Install the agent for the features in the table below.
 
 ## What you get
 
@@ -9225,11 +9665,13 @@ $ php artisan vendor:publish --tag=cipi-agent-config    # only for custom defaul
 
 > The /cipi/webhook deploy endpoint and /cipi/health check Cipi Agent adds to a Laravel app: how they verify requests, which branch deploys, what they return.
 
-URL: https://cipi.sh/docs/agent-webhook · Last updated: 2026-11-28 · Section: Cipi Agent & AI
+URL: https://cipi.sh/docs/agent-webhook · Last updated: 2026-12-02 · Section: Cipi Agent & AI
 
 ## Push-to-deploy webhook
 
 `POST /cipi/webhook` verifies the push, checks the branch and drops a trigger file; within a minute the server deploys as the app user. The HTTP answer is instant, and the deploy never runs inside a web request. Full flow: [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
+
+> **You don't need the agent just to deploy on push.** A server with [its own domain](https://cipi.sh/docs/server-domain) answers every app's webhook itself. Where the agent is installed, its endpoint is the one Cipi registers on your Git provider — so adding or removing the package needs no change on the repository.
 
 | Provider | Authentication | Event |
 | --- | --- | --- |
@@ -9239,7 +9681,14 @@ URL: https://cipi.sh/docs/agent-webhook · Last updated: 2026-11-28 · Section: 
 | Gitea / Forgejo | `X-Gitea-Signature` (HMAC) | `push` |
 | Azure DevOps | `X-Gitlab-Token` (set by Cipi's service hook) | `git.push` |
 
-Only pushes to `CIPI_DEPLOY_BRANCH` deploy (others answer `skipped`); other events answer `202 ignored`. Get URL and token with `sudo cipi deploy myapp --webhook`.
+Only pushes to `CIPI_DEPLOY_BRANCH` deploy (others answer `skipped`); other events answer `202 ignored`. Get URL and secret with `sudo cipi app webhook show myapp`.
+
+Two more pushes are answered `202` and are not a deploy:
+
+| Push | Answer |
+| --- | --- |
+| While automatic deploys are off for the app (`sudo cipi app webhook auto myapp off`) | `skipped`: *automatic deploys are off for this app* |
+| One that **deletes** the branch the app deploys | `skipped`: *branch deleted*. For the [preview of a branch](https://cipi.sh/docs/preview-environments) Cipi then removes the preview |
 
 Each trigger records what the push claimed (provider, pusher, commit, delivery ID, IP) for the [deploy audit](https://cipi.sh/docs/deploy-audit):
 
@@ -9784,6 +10233,10 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | --- | --- |
 | Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony (with its Messenger worker and Scheduler), Laravel Rust (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
 | Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy |
+| Git webhook | For every type of app: who answers a push, the payload URL, the secret (shown on request), [automatic deploys on or off](https://cipi.sh/docs/auto-deploy#auto), a new secret with one click, and whether your Git provider has it. A [public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) is a checkbox in the create and edit forms |
+| Previews | An app's **Previews** section: the [preview of a branch](https://cipi.sh/docs/preview-environments#builtin) with its own address and database — create (empty database, or a copy), keep, delete. Removed by itself when the branch is deleted |
+| Server domain | **Server → Domain**: the [wildcard record of the server](https://cipi.sh/docs/server-domain), set as a job that checks the DNS and issues the certificate; the webhook address, the apps that answer there, the previews |
+| By type of app | Each type has its own: [one-click commands](https://cipi.sh/docs/artisan-logs#run) (WP-CLI for WordPress, the console for Symfony, npm for Node), [logs](https://cipi.sh/docs/artisan-logs#logs) (the app's own log first), the `.env` editor and the deploy options of WordPress, Symfony, Node and Laravel Rust apps |
 | `cipi.yml` | The file of the live release, whether it's valid, what applying would change, apply as a job, toggle auto-apply |
 | Routing | Whole-app and path redirects, prefix reverse proxies; for server managers, the app's [own Nginx directives](https://cipi.sh/docs/nginx#custom) — headers, caching, limits, `location` blocks — tested with `nginx -t` before the reload |
 | Cache | An app's [Nginx page cache](https://cipi.sh/docs/page-cache#panel): on and off, how long a page is kept, how much room, [on disk or in memory](https://cipi.sh/docs/page-cache#memory) with the RAM it takes, the [paths that are never cached](https://cipi.sh/docs/page-cache#exclude), **Empty the cache now**, [**Purge some pages**](https://cipi.sh/docs/page-cache#purge) — only those, the rest stays warm — with what it is next to OPcache (which is on already), what it gives WordPress and content sites, what is never cached, the command for a deploy recipe of your own, and how to install the [WordPress plugin](https://cipi.sh/docs/page-cache#wordpress) and the [PHP package](https://cipi.sh/docs/page-cache#php) that purge what a change touches. Next to it, a WordPress app's [object cache](https://cipi.sh/docs/page-cache#object-cache) — on with its memory, emptied, off, and the step left in WordPress — and a Laravel app's [Valkey](https://cipi.sh/docs/valkey#panel): its own instance or the shared one, isolated, restarted or shared again |
@@ -10928,7 +11381,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-01 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-02 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -11279,6 +11732,62 @@ A text that is refused changes nothing and answers `422` with `reasons`, one per
 
 `POST /api/nginx/wildcards/sync` has the server write its guard again from what Nginx loads, for a vhost changed by hand, and answers the same report. Both are synchronous.
 
+### The server's domain
+
+`GET /api/server/domain` (ability `apps-view`) answers the [server's own domain](https://cipi.sh/docs/server-domain): `configured`, `domain`, `wildcard`, `webhooks` (`host`, `url`, `certificate`, the `apps` that answer there), `api_suggestion`, `preview_pattern` and `previews`.
+
+| Route | Ability | What it does |
+| --- | --- | --- |
+| `PUT /api/server/domain` | `nginx-manage` | Body `{"domain": "*.example.com"}`, optional `"ssl": false`, `"skip_dns_check": true`. Job `server-domain-set`: the DNS check, the webhook address, its certificate |
+| `DELETE /api/server/domain` | `nginx-manage` | Job `server-domain-remove`. `422` while previews live under the domain |
+| `POST /api/server/domain/sync` | `nginx-manage` | Writes every app's webhook address again. Answers at once |
+
+What can't work is refused with `422` before a job is queued: a value that is not a domain, or another domain while previews exist. A record that doesn't reach the server fails the job, with the reason in its output.
+
+### The webhook of an app
+
+For every type of app (ability `apps-edit` — the answer contains the secret):
+
+| Route | What it does |
+| --- | --- |
+| `GET /api/apps/{name}/webhook` | `mode` (`agent`, `server`, `app`: [who answers](https://cipi.sh/docs/auto-deploy#receivers)), `url`, `token`, `branch`, `auto`, `ready`, `needs`, and what the provider has: `registered`, `in_sync` |
+| `PUT /api/apps/{name}/webhook/auto` | Body `{"auto": false}`: pushes are ignored. `true`: they deploy (the default) |
+| `POST /api/apps/{name}/webhook/rotate` | A new secret. `registered` says whether the Git provider already has it |
+| `POST /api/apps/{name}/webhook/recreate` | Makes the webhook again on the provider (a job) |
+
+An app with no webhook — no repository, or a public repository that is not yours — answers `available: false` with the `reason`.
+
+### Previews of a branch
+
+| Route | Ability | What it does |
+| --- | --- | --- |
+| `GET /api/previews` | `apps-view` | Every [preview](https://cipi.sh/docs/preview-environments#builtin) on the server |
+| `GET /api/apps/{name}/previews` | `apps-view` | The previews of one app |
+| `POST /api/apps/{name}/previews` | `apps-create` | Body `{"branch": "feature/new-cart"}`, optional `"db": "empty"`, `"copy"` or `"none"`, `"keep": true`, `"deploy": false`, `"ssl": false`. Job `preview-create`; its result has the `preview` name and its `url` |
+| `PUT /api/previews/{name}/keep` | `apps-edit` | Body `{"keep": true}`: the preview stays when its branch is deleted |
+| `DELETE /api/previews/{name}` | `apps-delete` | Job `preview-delete`. `422` for an app that is not a preview |
+
+Refused with `422` before a job is queued: a custom app, the app's own branch, a branch that already has a preview. A preview is an app: every other route works on it by its name, and `GET /api/apps` reports `preview_of`.
+
+```bash
+$ curl -fsS -X POST https://api.example.com/api/apps/myapp/previews \
+    -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    -d '{"branch":"feature/new-cart","db":"copy"}'
+{"job_id":"8d2f…","status":"pending"}
+```
+
+### Every type of app
+
+| Route | What changes by type |
+| --- | --- |
+| `GET|PUT /api/apps/{name}/env` | Works for Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app has no `.env` |
+| `GET|PUT /api/apps/{name}/deploy-config` | Each type takes the options its deploy has: migrations for Symfony and Laravel Rust, the asset build for WordPress and Symfony |
+| `GET /api/apps/{name}/run-commands` | `type` and `suggested`: the commands worth running in that app (WP-CLI, the Symfony console, npm) |
+| `GET /api/apps/{name}/logs?type=app` | The app's own log, whatever the app is. `available_types` lists the logs it has |
+| `POST /api/apps`, `PUT /api/apps/{name}` | `"public": true` for [a public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) |
+
+`GET /api/apps` and `GET /api/apps/{name}` report `kind` (`laravel`, `wordpress`, `symfony`, `laravel-rust`, `node`, `custom`), `public_repository` and `webhook_auto`.
+
 ### The Rust toolchain
 
 `GET /api/rust` answers what [Laravel Rust apps](https://cipi.sh/docs/laravel-rust#toolchain) are compiled with: `installed`, `version`, `cargo`, `min_version` and `meets_minimum`; `toolchains`, the ones a repository pins with `rust-toolchain.toml`, each with the `apps` that build with it; and `apps`, every Laravel Rust app with `queue`, `scheduler`, `ssr`, `reverb` and its `toolchain`.
@@ -11485,7 +11994,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-01 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-02 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -11904,6 +12413,43 @@ $ cipi-cli ip-whitelist allow-all
 
 Your current IP is kept when tightening the list (`--no-ensure-client-ip` to skip).
 
+## `server domain` and `previews`
+
+The [server's own domain](https://cipi.sh/docs/server-domain) — one wildcard record — and the [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) that live under it:
+
+```bash
+$ cipi-cli server domain                           # the domain, the webhook address, the previews
+$ cipi-cli server domain set '*.example.com'       # checks the DNS, issues the certificate (a job)
+$ cipi-cli server domain sync                      # write every app's webhook address again
+$ cipi-cli server domain remove -y
+
+$ cipi-cli previews                                # every preview on the server
+$ cipi-cli previews myapp                          # those of one app
+$ cipi-cli previews create myapp feature/new-cart  # --db empty|copy|none, --keep
+$ cipi-cli previews keep myappfeaturenewc7asfy     # stays when its branch is deleted
+$ cipi-cli previews delete myappfeaturenewc7asfy -y
+```
+
+The [webhook of an app](https://cipi.sh/docs/auto-deploy), for every type:
+
+```bash
+$ cipi-cli apps webhook show myapp                 # URL, who answers, automatic deploys
+$ cipi-cli apps webhook show myapp --show-secret
+$ cipi-cli apps webhook auto myapp off             # pushes are ignored; on: they deploy
+$ cipi-cli apps webhook rotate myapp               # a new secret
+```
+
+By type of app:
+
+```bash
+$ cipi-cli run-commands myblog                     # what is worth running in this app
+$ cipi-cli apps run myblog wp plugin list          # WordPress (WP-CLI)
+$ cipi-cli apps run myapi php bin/console about    # Symfony
+$ cipi-cli apps logs myapp --type app              # the app's own log, whatever the app is
+$ cipi-cli apps create --user docs --domain docs.example.com \
+    --repository https://github.com/laravel/docs.git --public   # a public repository that is not yours
+```
+
 ## Server insights
 
 Read-only, `--json` everywhere: `search status`, `node list`, `monitor`, `packages`, `zt` (Zero Trust: the status of both sides — the [mesh network](https://cipi.sh/docs/cli-client#zt) is managed too), `run-commands`.
@@ -12082,7 +12628,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-01 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-02 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -12318,6 +12864,39 @@ $cipi->wait($cipi->backups()->prune(dryRun: true));     // what the retention wo
 ```
 
 Every bucket is reached with its keys before it is saved: a wrong key is a `ValidationException` and changes nothing. A secret key goes to the server's CLI on its standard input — never on a command line, never in a job — and no answer carries a credential back. Downloading a run stays on the server. See [Backups from the panel](https://cipi.sh/docs/backups#panel) and [SFTP destinations](https://cipi.sh/docs/backups#sftp).
+
+## Server domain, webhooks and previews
+
+The [server's own domain](https://cipi.sh/docs/server-domain), the [webhook of an app](https://cipi.sh/docs/auto-deploy) and the [previews of a branch](https://cipi.sh/docs/preview-environments#builtin):
+
+```php
+// One wildcard record for the server. set() and remove() are jobs.
+$cipi->wait($cipi->serverDomain()->set('*.example.com'));
+$cipi->serverDomain()->show()['data']['webhooks']['url'];   // "https://webhooks.example.com/<app>"
+
+// The webhook of an app, of any type.
+$hook = $cipi->webhooks()->show('myapp')['data'];
+$hook['mode'];                              // "agent", "server" or "app": who answers a push
+$cipi->webhooks()->disableAuto('myapp');    // pushes are ignored; enableAuto() is the default
+$cipi->webhooks()->rotate('myapp');         // a new secret
+
+// The preview of a branch: an app of its own, removed when the branch is deleted.
+$job = $cipi->wait($cipi->previews()->create('myapp', 'feature/new-cart', ['db' => 'copy']));
+$job['data']['result']['url'];              // "https://myapp-feature-new-cart-7asfy.example.com"
+$cipi->previews()->list('myapp');
+$cipi->wait($cipi->previews()->delete('myappfeaturenewc7asfy'));
+```
+
+By type of app:
+
+```php
+$cipi->run()->commandsFor('myblog')['data']['suggested'];   // ["wp core version", "wp plugin list", …]
+$cipi->logs()->get('myapp', 'app');                         // the app's own log, whatever the app is
+$cipi->apps()->create(['user' => 'docs', 'domain' => 'docs.example.com',
+    'repository' => 'https://github.com/laravel/docs.git', 'public' => true]);   // a public repository that is not yours
+```
+
+`env()` and `deployConfig()` work on WordPress, Symfony, Node and Laravel Rust apps as on Laravel ones.
 
 ## Server
 
