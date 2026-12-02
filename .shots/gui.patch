@@ -1,0 +1,827 @@
+diff --git a/dev/demo/api/fixtures.php b/dev/demo/api/fixtures.php
+index db216e1..c62fa67 100644
+--- a/dev/demo/api/fixtures.php
++++ b/dev/demo/api/fixtures.php
+@@ -91,6 +91,92 @@ $laravelEnv = function (string $app, string $domain, string $engine = 'mariadb',
+     ], $extra);
+ };
+ 
++/** The first .env of a WordPress app (`fw_wordpress_env` in Cipi): shared/.env, read by Cipi's wp-config.php. */
++$wordpressEnv = function (string $app, string $domain, array $extra = []): array {
++    $secret = fn (string $name): string => substr(strtr(base64_encode(hash('sha512', $name.$app, true)), '+/=', 'xyz'), 0, 64);
++
++    return array_merge([
++        'WP_ENV' => 'production',
++        'WP_ENVIRONMENT_TYPE' => 'production',
++        'WP_HOME' => 'https://'.$domain,
++        'WP_SITEURL' => 'https://'.$domain,
++        'DB_NAME' => $app,
++        'DB_USER' => $app,
++        'DB_PASSWORD' => substr(hash('sha256', 'db'.$app), 0, 24),
++        'DB_HOST' => '127.0.0.1:3306',
++        'DB_PREFIX' => 'wp_',
++        'AUTH_KEY' => $secret('auth'),
++        'SECURE_AUTH_KEY' => $secret('secure-auth'),
++        'LOGGED_IN_KEY' => $secret('logged-in'),
++        'NONCE_KEY' => $secret('nonce'),
++        'AUTH_SALT' => $secret('auth-salt'),
++        'SECURE_AUTH_SALT' => $secret('secure-auth-salt'),
++        'LOGGED_IN_SALT' => $secret('logged-in-salt'),
++        'NONCE_SALT' => $secret('nonce-salt'),
++        'DISALLOW_FILE_MODS' => 'true',
++        'AUTOMATIC_UPDATER_DISABLED' => 'true',
++        'DISABLE_WP_CRON' => 'true',
++        'WP_DEBUG' => 'false',
++        'WP_DEBUG_LOG' => 'false',
++        'WP_DEBUG_DISPLAY' => 'false',
++        'CIPI_APP_USER' => $app,
++        'CIPI_PHP_VERSION' => '8.5',
++        'CIPI_DEPLOY_BRANCH' => 'main',
++        'CIPI_ENV' => 'production',
++    ], $extra);
++};
++
++/** The first .env of a Symfony app (`fw_symfony_env`): shared/.env, linked into each release as .env.local. */
++$symfonyEnv = function (string $app, string $domain, string $engine = 'mariadb', array $extra = []): array {
++    $password = substr(hash('sha256', 'db'.$app), 0, 24);
++
++    return array_merge([
++        'APP_ENV' => 'prod',
++        'APP_DEBUG' => '0',
++        'APP_SECRET' => substr(hash('sha512', 'secret'.$app), 0, 64),
++        'DEFAULT_URI' => 'https://'.$domain,
++        'DATABASE_URL' => $engine === 'pgsql'
++            ? "postgresql://{$app}:{$password}@127.0.0.1:5432/{$app}?serverVersion=18&charset=utf8"
++            : "mysql://{$app}:{$password}@127.0.0.1:3306/{$app}?serverVersion=11.8.3-MariaDB&charset=utf8mb4",
++        'MESSENGER_TRANSPORT_DSN' => 'doctrine://default',
++        'REDIS_HOST' => '127.0.0.1',
++        'REDIS_PASSWORD' => substr(hash('sha256', 'valkey'.$app), 0, 32),
++        'REDIS_PORT' => '6391',
++        'REDIS_URL' => 'redis://${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}',
++        'MAILER_DSN' => 'null://null',
++        'CIPI_APP_USER' => $app,
++        'CIPI_PHP_VERSION' => '8.5',
++        'CIPI_DEPLOY_BRANCH' => 'main',
++        'CIPI_ENV' => 'production',
++    ], $extra);
++};
++
++/** The first .env of a Laravel Rust app (`rust_env`): shared/.env, read by the binary when it starts. */
++$rustEnv = function (string $app, string $domain, string $engine = 'pgsql', array $extra = []): array {
++    $password = substr(hash('sha256', 'db'.$app), 0, 24);
++
++    return array_merge([
++        'APP_NAME' => $app,
++        'APP_ENV' => 'production',
++        'APP_KEY' => 'base64:'.base64_encode(hash('sha256', $app, true)),
++        'APP_DEBUG' => 'false',
++        'APP_URL' => 'https://'.$domain,
++        'CIPI_ENV' => 'production',
++        'LOG_CHANNEL' => 'stderr',
++        'LOG_LEVEL' => 'info',
++        'DATABASE_URL' => $engine === 'pgsql'
++            ? "postgres://{$app}:{$password}@127.0.0.1:5432/{$app}"
++            : "mariadb://{$app}:{$password}@127.0.0.1:3306/{$app}",
++        'SESSION_DRIVER' => 'database',
++        'CACHE_STORE' => 'database',
++        'QUEUE_CONNECTION' => 'database',
++        'BROADCAST_CONNECTION' => 'log',
++        'FILESYSTEM_DISK' => 'local',
++        'MAIL_MAILER' => 'log',
++        'INERTIA_SSR' => 'false',
++    ], $extra);
++};
++
+ $deployConfig = fn (array $overrides = []): array => array_merge([
+     'keep_releases' => 5,
+     'migrate' => true,
+@@ -208,7 +294,7 @@ $diskReport = function (string $mount, float $sizeGb, float $usedGb, array $apps
+     ];
+ };
+ 
+-return [
++$servers = [
+     'fra1' => [
+         'status' => [
+             'system' => [
+@@ -253,6 +339,9 @@ return [
+             ['engine' => 'mariadb', 'name' => 'blog', 'user' => 'blog', 'size' => '96.40 MB'],
+             ['engine' => 'mariadb', 'name' => 'analytics', 'user' => 'analytics', 'size' => '1.93 GB'],
+             ['engine' => 'pgsql', 'name' => 'shopapi', 'user' => 'shopapi', 'size' => '311.52 MB'],
++            ['engine' => 'mariadb', 'name' => 'magazine', 'user' => 'magazine', 'size' => '148.06 MB'],
++            ['engine' => 'pgsql', 'name' => 'backoffice', 'user' => 'backoffice', 'size' => '87.31 MB'],
++            ['engine' => 'pgsql', 'name' => 'pulse', 'user' => 'pulse', 'size' => '12.44 MB'],
+         ],
+         'backups' => [
+             'shop' => '/home/cipi/backups/shop_'.$date($now - $day).'_0300.sql.gz',
+@@ -359,14 +448,23 @@ return [
+         ],
+         'node' => [
+             ['major' => '22', 'version' => '22.20.0', 'default' => false, 'apps' => ['docs']],
+-            ['major' => '24', 'version' => '24.9.0', 'default' => true, 'apps' => ['console', 'launch', 'shop']],
+-        ],
++            ['major' => '24', 'version' => '24.9.0', 'default' => true, 'apps' => ['console', 'launch', 'pulse', 'shop']],
++        ],
++        // The server's own domain (Cipi 5.24): a wildcard record that points here. Cipi answers every app's
++        // Git webhook at webhooks.example.com/<app>, and the previews of a branch live under it.
++        'server_domain' => 'example.com',
++        'server_domain_cert' => true,
++        // `cipi rust status --json`: one stable Rust for the server, and the toolchains a repository's
++        // rust-toolchain.toml pinned beside it — one of them left behind by a pin that changed.
++        'rust' => ['installed' => true, 'version' => '1.101.0', 'cargo' => '1.101.0', 'toolchains' => ['1.100.0', 'nightly-2026-11-30']],
+         'apps' => [
+             'shop' => [
+                 'info' => $app([
+                     'app' => 'shop', 'domain' => 'shop.example.com', 'repository' => 'git@github.com:example-org/shop.git',
+                     'aliases' => ['www.shop.example.com', 'store.example.com'], 'engine' => 'mariadb', 'www_redirect' => 'from-root',
+                     'octane' => 'frankenphp', 'octane_port' => 8100, 'node_version' => '24', 'created_at' => '2026-03-05',
++                    // cipi/agent is in the project: its own webhook comes first, with or without a server domain.
++                    'agent' => true,
+                     'redirects' => [
+                         ['from' => '/blog/', 'to' => 'https://blog.example.com/', 'code' => 301, 'keep_path' => true],
+                         ['from' => '/black-friday', 'to' => 'https://shop.example.com/collections/sale', 'code' => 302, 'keep_path' => false],
+@@ -489,6 +587,78 @@ return [
+                 'basic_auth' => ['enabled' => false, 'users' => []],
+                 'health' => ['enabled' => true, 'url' => 'https://blog.example.com/', 'expect' => 200, 'state' => 'fail', 'failcount' => 2],
+             ],
++            // The app types that deploy in releases without being Laravel (`framework`, API 1.52+):
++            // a WordPress and a Symfony app from Git — custom apps to the server — and two Laravel
++            // Rust apps, which are Node servers to it (blue/green, the build command).
++            'magazine' => [
++                'info' => $app([
++                    'app' => 'magazine', 'domain' => 'magazine.example.com', 'repository' => 'git@github.com:example-org/magazine.git',
++                    'custom' => true, 'framework' => 'wordpress', 'docroot' => null, 'aliases' => ['www.magazine.example.com'], 'www_redirect' => 'to-root',
++                    'created_at' => '2026-11-18', 'databases' => [['name' => 'magazine', 'engine' => 'mariadb']],
++                ]),
++                'env' => $wordpressEnv('magazine', 'magazine.example.com', ['WP_MEMORY_LIMIT' => '256M']),
++                'auth' => null,
++                'deploy_config' => ['keep_releases' => 5, 'predeploy_snapshot' => true, 'node_build' => 'npm ci && npm run build'],
++                'audit' => $audit('magazine', [
++                    ['at' => $now - 8 * $day, 'release' => '21', 'commit' => '1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d', 'subject' => 'Add the newsletter block to the theme', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                    ['at' => $now - 3 * $day, 'release' => '22', 'commit' => '7e9a1c3b5d2f4a6c8e0b2d4f6a8c1e3b5d7f9a2c', 'subject' => 'Update WooCommerce to 10.4 (composer.lock)', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                    ['at' => $now - 7 * 3600, 'release' => '23', 'commit' => 'c4e6b8d0f1a3c5e7b9d2f4a6c8e0b1d3f5a7c9e2', 'subject' => 'Lazy-load the gallery images', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                ]),
++                'basic_auth' => ['enabled' => false, 'users' => []],
++                'health' => ['enabled' => true, 'url' => 'https://magazine.example.com/', 'expect' => 200, 'state' => 'ok', 'failcount' => 0],
++            ],
++            'backoffice' => [
++                'info' => $app([
++                    'app' => 'backoffice', 'domain' => 'backoffice.example.com', 'repository' => 'git@github.com:example-org/backoffice.git',
++                    'custom' => true, 'framework' => 'symfony', 'docroot' => 'public', 'created_at' => '2026-11-20',
++                    'databases' => [['name' => 'backoffice', 'engine' => 'pgsql']],
++                ]),
++                'env' => $symfonyEnv('backoffice', 'backoffice.example.com', 'pgsql', ['MAILER_DSN' => 'smtp://postmark:'.substr(hash('sha256', 'postmark'), 0, 36).'@smtp.postmarkapp.com:587']),
++                'auth' => null,
++                'deploy_config' => ['keep_releases' => 5, 'migrate' => true, 'predeploy_snapshot' => false, 'node_build' => 'npm ci && npm run build'],
++                'audit' => $audit('backoffice', [
++                    ['at' => $now - 6 * $day, 'release' => '14', 'commit' => '2c4e6a8b0d1f3a5c7e9b2d4f6a8c0e1b3d5f7a9c', 'subject' => 'Invoices: export to CSV', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                    ['at' => $now - 2 * $day, 'release' => '15', 'commit' => '9f1b3d5a7c2e4f6b8d0a2c4e6f8b1d3a5c7e9f2b', 'subject' => 'Messenger: retry failed webhooks three times', 'origin' => 'panel', 'trigger' => 'manual', 'operator' => 'alice', 'ip' => '203.0.113.10'],
++                    ['at' => $now - 5 * 3600, 'release' => '16', 'commit' => '4a6c8e0b2d1f3b5d7f9a1c3e5b7d9f0a2c4e6b8d', 'subject' => 'Upgrade to Symfony 8.0', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                ]),
++                'basic_auth' => ['enabled' => false, 'users' => []],
++                'health' => ['enabled' => true, 'url' => 'https://backoffice.example.com/healthz', 'expect' => 200, 'state' => 'ok', 'failcount' => 0],
++            ],
++            'pulse' => [
++                'info' => $app([
++                    'app' => 'pulse', 'domain' => 'pulse.example.com', 'repository' => 'git@github.com:example-org/pulse.git',
++                    'node' => true, 'node_mode' => 'ssr', 'node_version' => '24', 'framework' => 'laravel-rust', 'php' => null,
++                    'build' => 'npm run build', 'start' => 'bin/app', 'health_path' => '/up', 'created_at' => '2026-11-28',
++                    'databases' => [['name' => 'pulse', 'engine' => 'pgsql']],
++                    // What `cipi rust status --json` says of the app: its worker, its scheduler, SSR, Reverb, its toolchain.
++                    'rust' => ['queue' => true, 'scheduler' => true, 'ssr' => true, 'reverb' => true, 'toolchain' => 'stable'],
++                ]),
++                'env' => $rustEnv('pulse', 'pulse.example.com', 'pgsql', ['INERTIA_SSR' => 'true', 'BROADCAST_CONNECTION' => 'reverb']),
++                'deploy_config' => ['keep_releases' => 5, 'migrate' => true, 'predeploy_snapshot' => false],
++                'audit' => $audit('pulse', [
++                    ['at' => $now - 4 * $day, 'release' => '5', 'commit' => '6b8d0f2a4c1e3b5d7f9a2c4e6b8d1f3a5c7e9b0d', 'subject' => 'Dashboard: live counters over Reverb', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                    ['at' => $now - 30 * 3600, 'release' => '6', 'commit' => 'e1a3c5b7d9f2a4c6e8b0d2f4a6c8e1b3d5f7a9c2', 'subject' => 'Bump laravel-rust to 0.1.3', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                    ['at' => $now - 2 * 3600, 'release' => '7', 'commit' => '3d5f7a9c1e2b4d6f8a0c2e4b6d8f1a3c5e7b9d0f', 'subject' => 'Queue the weekly report', 'operator' => 'github', 'ip' => '140.82.115.14'],
++                ]),
++                'basic_auth' => ['enabled' => false, 'users' => []],
++                'health' => ['enabled' => true, 'url' => 'https://pulse.example.com/up', 'expect' => 200, 'state' => 'ok', 'failcount' => 0],
++            ],
++            'edge' => [
++                'info' => $app([
++                    'app' => 'edge', 'domain' => 'edge.example.com', 'repository' => 'git@github.com:example-org/edge.git',
++                    'node' => true, 'node_mode' => 'ssr', 'node_version' => '24', 'framework' => 'laravel-rust', 'php' => null,
++                    'build' => null, 'start' => 'bin/app', 'health_path' => '/up', 'created_at' => '2026-11-30',
++                    // An API with no database of its own, on the toolchain its rust-toolchain.toml pins.
++                    'rust' => ['queue' => false, 'scheduler' => false, 'ssr' => false, 'reverb' => false, 'toolchain' => '1.100.0'],
++                ]),
++                'env' => array_merge(array_diff_key($rustEnv('edge', 'edge.example.com'), ['DATABASE_URL' => true]), ['SESSION_DRIVER' => 'cookie', 'CACHE_STORE' => 'memory', 'QUEUE_CONNECTION' => 'sync']),
++                'deploy_config' => ['keep_releases' => 3, 'migrate' => false, 'predeploy_snapshot' => false, 'build_timeout' => 3600],
++                'audit' => $audit('edge', [
++                    ['at' => $now - 26 * 3600, 'release' => '2', 'commit' => 'a9c1e3b5d7f0a2c4e6b8d1f3a5c7e9b2d4f6a8c0', 'subject' => 'Rate-limit the public endpoints', 'origin' => 'panel', 'trigger' => 'manual', 'operator' => 'alice', 'ip' => '203.0.113.10'],
++                ]),
++                'basic_auth' => ['enabled' => false, 'users' => []],
++                'health' => ['enabled' => true, 'url' => 'https://edge.example.com/up', 'expect' => 200, 'state' => 'ok', 'failcount' => 0],
++            ],
+         ],
+     ],
+ 
+@@ -767,3 +937,57 @@ return [
+         ],
+     ],
+ ];
++
++/**
++ * Previews of a branch (`cipi preview create <app> <branch>`): an app of its own, made like the one
++ * it comes from, on <app>-<branch>-<random>.<server domain>. Its name is the same three parts
++ * without what a Linux user and a database cannot have in theirs (`_preview_name` in Cipi).
++ */
++$preview = function (string $server, string $of, string $branch, string $rand, array $attrs = [], array $events = []) use (&$servers, $audit): void {
++    $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower($branch)), '-');
++    $name = substr($of, 0, 12).substr(str_replace('-', '', $slug), 0, 10).$rand;
++    $host = "{$of}-{$slug}-{$rand}.{$servers[$server]['server_domain']}";
++    $record = $servers[$server]['apps'][$of];
++    $record['info'] = array_merge($record['info'], [
++        'app' => $name, 'domain' => $host, 'branch' => $branch, 'env' => 'preview', 'aliases' => [], 'www_redirect' => null,
++        'redirects' => [], 'proxies' => [], 'preview_of' => $of, 'preview_keep' => false,
++    ], $attrs);
++    if (isset($record['info']['databases'])) {
++        $record['info']['databases'] = [['name' => $name] + $record['info']['databases'][0]];
++    }
++    foreach (['APP_URL', 'WP_HOME', 'WP_SITEURL', 'DEFAULT_URI'] as $key) {
++        if (isset($record['env'][$key])) {
++            $record['env'][$key] = 'https://'.$host;
++        }
++    }
++    foreach (['DB_DATABASE', 'DB_USERNAME', 'DB_NAME', 'DB_USER', 'CIPI_APP_USER'] as $key) {
++        if (isset($record['env'][$key])) {
++            $record['env'][$key] = $name;
++        }
++    }
++    if (isset($record['env']['APP_ENV'])) {
++        $record['env']['APP_ENV'] = 'preview';
++    }
++    if (isset($record['env']['CIPI_ENV'])) {
++        $record['env']['CIPI_ENV'] = 'preview';
++    }
++    $record['audit'] = $audit($name, $events);
++    $record['health'] = ['enabled' => false, 'url' => null, 'expect' => null, 'state' => null, 'failcount' => 0];
++    $record['basic_auth'] = ['enabled' => false, 'users' => []];
++    unset($record['yml']);
++    $servers[$server]['apps'][$name] = $record;
++};
++
++// Two branches of shop under review — one kept past its branch — and a redesign of the magazine.
++$preview('fra1', 'shop', 'feature/new-cart', '7asfy', ['created_at' => $date($now - 2 * $day), 'octane_port' => 8101], [
++    ['at' => $now - 2 * $day, 'release' => '1', 'commit' => '5e7b9d1f3a2c4e6b8d0f2a4c6e8b1d3f5a7c9e0b', 'subject' => 'New cart: line items as a drawer', 'origin' => 'cli', 'trigger' => 'manual', 'operator' => 'root', 'ip' => '198.51.100.7'],
++    ['at' => $now - 4 * 3600, 'release' => '2', 'commit' => 'b0d2f4a6c8e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9', 'subject' => 'New cart: keep it across devices', 'operator' => 'github', 'ip' => '140.82.115.14'],
++]);
++$preview('fra1', 'shop', 'fix/tax-rounding', 'k2m9x', ['created_at' => $date($now - 6 * $day), 'preview_keep' => true, 'octane_port' => 8102], [
++    ['at' => $now - 6 * $day, 'release' => '1', 'commit' => '8c0e2b4d6f1a3c5e7b9d0f2a4c6e8b1d3f5a7c9e', 'subject' => 'Round tax per line, not per order', 'origin' => 'panel', 'trigger' => 'manual', 'operator' => 'alice', 'ip' => '203.0.113.10'],
++]);
++$preview('fra1', 'magazine', 'redesign/home', 'p4c1e', ['created_at' => $date($now - 1 * $day)], [
++    ['at' => $now - 1 * $day, 'release' => '1', 'commit' => 'd2f4a6c8e0b1d3f5a7c9e2b4d6f8a0c1e3b5d7f9', 'subject' => 'Home: a grid of the latest issues', 'origin' => 'panel', 'trigger' => 'manual', 'operator' => 'alice', 'ip' => '203.0.113.10'],
++]);
++
++return $servers;
+diff --git a/dev/demo/api/index.php b/dev/demo/api/index.php
+index 65db383..a8843c5 100644
+--- a/dev/demo/api/index.php
++++ b/dev/demo/api/index.php
+@@ -250,6 +250,14 @@ function handle(string $method, string $route, array $body, array $query, string
+         return [200, ['data' => $s['node']]];
+     }
+ 
++    // The Rust toolchain of Laravel Rust apps (API 1.52 / Cipi 5.23): `cipi rust status|install|update|prune`
++    if ($method === 'GET' && $r('/rust')) {
++        return [200, ['data' => rustView($s)]];
++    }
++    if ($method === 'POST' && $r('/rust/(install|update|prune)')) {
++        return [202, dispatchJob($state, $profile, 'rust-'.$p(1), [])];
++    }
++
+     // SSH keys
+     if ($method === 'GET' && $r('/ssh/keys')) {
+         return [200, ['data' => $s['ssh_keys']]];
+@@ -430,6 +438,9 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+     $isNode = ! empty($info['node']);
+     $isCustom = ! empty($info['custom']);
+     $isLaravel = ! $isNode && ! $isCustom;
++    // What a person calls the app: a WordPress or a Symfony app is a custom app to the server, a
++    // Laravel Rust app a Node server — its type decides its .env, its log, its commands, its recipe.
++    $kind = appKind($info);
+     $job = function (string $type, array $params = []) use (&$state, $profile, $name): array {
+         return [202, dispatchJob($state, $profile, $type, ['app' => $name] + $params)];
+     };
+@@ -438,6 +449,13 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+             throw new DemoHttpError(422, $isNode ? 'Not available for Node apps' : 'Not available for custom apps');
+         }
+     };
++    // Every app deployed in releases has a .env of its own (shared/.env); a custom app has none.
++    $hasEnv = function () use ($kind, $name, &$a) {
++        if ($kind === 'custom') {
++            throw new DemoHttpError(422, "'{$name}' is a custom app: it has no .env of Cipi's");
++        }
++        $a['env'] ??= [];
++    };
+ 
+     switch (true) {
+         case $sub === '' && $method === 'GET':
+@@ -504,9 +522,13 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+ 
+             return $job('preview-create', ['branch' => $branch, 'keep' => (bool) ($body['keep'] ?? false), 'db' => (string) ($body['db'] ?? 'empty')]);
+         case $sub === '/run-commands' && $method === 'GET':
+-            $type = $isNode ? 'node' : ($isCustom ? 'custom' : 'laravel');
++            $type = $kind;
+ 
+-            return [200, ['data' => ['app' => $name, 'type' => $type, 'commands' => ['composer', 'npm', 'php', 'node', 'wp', 'git', 'ls', 'du'], 'suggested' => match ($type) {
++            // `_app_run_suggested` in Cipi: the commands worth a click for each type of app.
++            return [200, ['data' => ['app' => $name, 'type' => $type, 'commands' => ['composer', 'npm', 'php', 'node', 'wp', 'git', 'ls', 'du'], 'wp_cli' => true, 'suggested' => match ($type) {
++                'wordpress' => ['wp core version', 'wp plugin list', 'wp theme list', 'wp cache flush', 'wp rewrite flush', 'wp cron event list', 'wp core verify-checksums', 'wp db check', 'composer install --no-dev --no-interaction', 'du -sh .'],
++                'symfony' => ['php bin/console about', 'php bin/console cache:clear', 'php bin/console cache:warmup', 'php bin/console doctrine:migrations:status', 'php bin/console doctrine:migrations:migrate --no-interaction', 'php bin/console messenger:stats', 'php bin/console debug:router', 'composer install --no-dev --no-interaction', 'npm ci', 'npm run build', 'du -sh .'],
++                'laravel-rust' => ['npm ci', 'npm run build', 'ls -al bin', 'du -sh .'],
+                 'node' => ['npm ci', 'npm run build', 'npm ls --depth=0', 'node --version', 'du -sh .'],
+                 'custom' => ['ls -al', 'du -sh .', 'git status', 'composer install --no-dev --no-interaction', 'php -v'],
+                 default => ['composer install --no-dev --no-interaction', 'composer dump-autoload --optimize', 'npm ci', 'npm run build', 'ls -al', 'du -sh .'],
+@@ -538,11 +560,11 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+ 
+         // .env
+         case $sub === '/env' && $method === 'GET':
+-            $laravelOnly();
++            $hasEnv();
+ 
+             return [200, ['data' => ['app' => $name, 'vars' => $a['env']]]];
+         case $sub === '/env' && $method === 'PUT':
+-            $laravelOnly();
++            $hasEnv();
+             foreach ((array) ($body['set'] ?? []) as $k => $v) {
+                 if (! preg_match('/^[A-Z][A-Z0-9_]*$/', (string) $k)) {
+                     throw new DemoHttpError(422, "Invalid key: {$k}");
+@@ -558,7 +580,7 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+ 
+         // The .env as text (API 1.49.1 / Cipi 5.19.2): kept as written.
+         case $sub === '/env/raw' && $method === 'GET':
+-            $laravelOnly();
++            $hasEnv();
+             require_once dirname(__DIR__, 3).'/src/Support/EnvText.php';
+             $rows = [];
+             foreach ($a['env'] as $k => $v) {
+@@ -567,7 +589,7 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+ 
+             return [200, ['data' => ['app' => $name, 'text' => $a['env_raw'] ?? \CipiGui\Support\EnvText::dump($rows)."\n"]]];
+         case $sub === '/env/raw' && $method === 'PUT':
+-            $laravelOnly();
++            $hasEnv();
+             require_once dirname(__DIR__, 3).'/src/Support/EnvText.php';
+             $text = $body['text'] ?? null;
+             if (! is_string($text) || $text === '') {
+@@ -631,18 +653,21 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+         // Deploy config
+         case $sub === '/deploy-config' && $method === 'GET':
+         case $sub === '/deploy-config' && $method === 'PUT':
+-            // A Node app has deploy options too: the releases kept, the snapshot, the two clocks.
+-            if ($isNode) {
+-                $nodeKeys = ['keep_releases' => 5, 'predeploy_snapshot' => false, 'build_timeout' => 1800, 'step_timeout' => 300];
++            // Every recipe has the releases kept, the snapshot and the two clocks. What each type adds:
++            // migrations for Symfony (Doctrine) and Laravel Rust, the asset build for WordPress and Symfony.
++            if ($kind !== 'laravel' && $kind !== 'custom') {
++                $nodeKeys = ['keep_releases' => 5, 'predeploy_snapshot' => false, 'build_timeout' => 1800, 'step_timeout' => 300]
++                    + (in_array($kind, ['symfony', 'laravel-rust'], true) ? ['migrate' => true] : [])
++                    + (in_array($kind, ['wordpress', 'symfony'], true) ? ['node_build' => ''] : []);
+                 $a['deploy_config'] = array_intersect_key(($a['deploy_config'] ?? []) + $nodeKeys, $nodeKeys);
+                 if ($method === 'PUT') {
+                     if (array_diff_key(array_filter($body, fn ($v) => $v !== null), $nodeKeys) !== []) {
+-                        return [422, ['error' => "'{$name}' is a Node app: its recipe has no artisan hooks."]];
++                        return [422, ['error' => "'{$name}' is ".['node' => 'a Node', 'laravel-rust' => 'a Laravel Rust', 'wordpress' => 'a WordPress', 'symfony' => 'a Symfony'][$kind].' app: its recipe has no artisan hooks.']];
+                     }
+                     $a['deploy_config'] = array_merge($a['deploy_config'], array_intersect_key($body, $nodeKeys));
+                 }
+ 
+-                return [200, ['data' => ['app' => $name, 'runtime' => 'node'] + $a['deploy_config']]];
++                return [200, ['data' => ['app' => $name, 'runtime' => $isNode ? 'node' : 'php'] + ($kind === 'node' ? [] : ['framework' => $kind]) + $a['deploy_config']]];
+             }
+             $laravelOnly();
+             $a['deploy_config'] += ['build_timeout' => 1800, 'step_timeout' => 300];
+@@ -922,6 +947,12 @@ function appRoute(string $method, string $sub, string $name, array $body, array
+                 'version' => $info['node_version'], 'build' => $info['build'], 'start' => $info['start'],
+                 'health_path' => $info['health_path'], 'output' => $info['output'],
+             ], fn ($v) => $v !== null)]];
++        case $sub === '/rust/clean' && $method === 'POST':
++            if ($kind !== 'laravel-rust') {
++                throw new DemoHttpError(422, "'{$name}' is not a Laravel Rust app");
++            }
++
++            return $job('rust-clean');
+         case $sub === '/node/restart' && $method === 'POST':
+             if (($info['node_mode'] ?? null) !== 'ssr') {
+                 throw new DemoHttpError(409, 'Only SSR Node apps run a process to restart');
+@@ -1945,6 +1976,7 @@ function liveOutput(string $type, float $seconds): string
+     $steps = match (true) {
+         $type === 'sync-push' => ['→ Exporting the apps…', '→ Encrypting the archive (AES-256)…', '→ Sending it over SSH…', '→ Importing on the target…'],
+         $type === 'app-deploy' => ['→ Deploying…', 'task deploy:info', 'task deploy:lock', 'task deploy:release', 'task deploy:update_code', 'task deploy:vendors', 'task artisan:migrate', 'task deploy:symlink'],
++        str_starts_with($type, 'rust-') => ['→ Rust toolchain…'],
+         str_contains($type, 'install') => ['→ Reading package lists…', '→ Downloading…', '→ Unpacking…', '→ Setting up…'],
+         default => ['→ Running…'],
+     };
+@@ -2102,19 +2134,50 @@ function runJob(array &$s, string $type, array $p): array
+             $commit = bin2hex(random_bytes(20));
+             $s['apps'][$app]['audit'][] = auditRecord($s['apps'][$app]['audit'], $app, 'published', (string) $release, $commit);
+             $isNode = ! empty($a['info']['node']);
+-            $steps = $isNode
+-                ? ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'node:install', 'node:build', 'deploy:symlink', $a['info']['node_mode'] === 'ssr' ? 'node:switch (blue → green)' : 'deploy:publish_static', 'deploy:unlock', 'deploy:cleanup']
+-                : ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'deploy:shared', 'deploy:writable', 'deploy:vendors', 'artisan:storage:link', 'artisan:optimize', 'artisan:migrate', 'npm:build', 'deploy:symlink', 'artisan:queue:restart', 'deploy:unlock', 'deploy:cleanup'];
++            $kind = appKind($a['info']);
++            // The tasks of each recipe (lib/deployer/*.php in Cipi), in the order Deployer runs them.
++            $steps = match ($kind) {
++                'laravel-rust' => ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'deploy:shared', 'rust:config', 'rust:driver', 'rust:assets', 'rust:build', 'rust:migrate', 'rust:switch', 'deploy:symlink', 'deploy:unlock', 'deploy:cleanup'],
++                'wordpress' => ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'deploy:shared', 'wordpress:vendors', 'cipi:node_build', 'wordpress:verify', 'deploy:symlink', 'deploy:unlock', 'deploy:cleanup'],
++                'symfony' => ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'deploy:shared', 'symfony:verify', 'deploy:vendors', 'cipi:node_build', 'symfony:assets', 'symfony:cache', 'symfony:migrate', 'deploy:symlink', 'symfony:workers', 'deploy:unlock', 'deploy:cleanup'],
++                'node' => ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'node:install', 'node:build', 'deploy:symlink', $a['info']['node_mode'] === 'ssr' ? 'node:switch (blue → green)' : 'deploy:publish_static', 'deploy:unlock', 'deploy:cleanup'],
++                default => ['deploy:info', 'deploy:setup', 'deploy:lock', 'deploy:release', 'deploy:update_code', 'deploy:shared', 'deploy:writable', 'deploy:vendors', 'artisan:storage:link', 'artisan:optimize', 'artisan:migrate', 'npm:build', 'deploy:symlink', 'artisan:queue:restart', 'deploy:unlock', 'deploy:cleanup'],
++            };
++            $rust = ($a['info']['rust'] ?? []) + ['queue' => false, 'ssr' => false, 'reverb' => false, 'toolchain' => 'stable'];
++            $slot = $release % 2 === 0 ? 'green' : 'blue';
+             $out = ["→ Deploying '{$app}' ({$a['info']['branch']})...", "task deploy:info\n[{$app}] info deploying {$a['info']['branch']} (release {$release})"];
+             foreach (array_slice($steps, 1) as $step) {
+                 $out[] = "task {$step}";
+-                if ($step === 'deploy:vendors') {
++                if ($step === 'deploy:vendors' || $step === 'wordpress:vendors') {
+                     $out[] = "[{$app}] run composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader";
+                     $out[] = "[{$app}] Installing dependencies from lock file\n[{$app}] Package operations: 0 installs, 3 updates, 0 removals\n[{$app}] Generating optimized autoload files";
+                 } elseif ($step === 'artisan:migrate') {
+                     $out[] = "[{$app}]   INFO  Nothing to migrate.";
+-                } elseif ($step === 'npm:build' || $step === 'node:build') {
++                } elseif ($step === 'npm:build' || $step === 'node:build' || $step === 'cipi:node_build') {
+                     $out[] = "[{$app}] vite v7.1.4 building for production...\n[{$app}] ✓ 412 modules transformed.\n[{$app}] ✓ built in 6.18s";
++                } elseif ($step === 'wordpress:verify') {
++                    $out[] = "[{$app}] WordPress to serve: index.php, wp-settings.php";
++                } elseif ($step === 'symfony:cache') {
++                    $out[] = "[{$app}] run php bin/console cache:clear --no-debug\n[{$app}]  [OK] Cache for the \"prod\" environment (debug=false) was successfully cleared.";
++                } elseif ($step === 'symfony:migrate') {
++                    $out[] = "[{$app}] run php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration\n[{$app}]  [OK] Already at the latest version (\"DoctrineMigrations\\Version20261128093012\")";
++                } elseif ($step === 'symfony:workers') {
++                    $out[] = "[{$app}] Messenger workers restarted on release {$release}";
++                } elseif ($step === 'rust:config' && $rust['toolchain'] !== 'stable') {
++                    $out[] = "Rust {$rust['toolchain']} (rust-toolchain.toml)";
++                } elseif ($step === 'rust:driver') {
++                    $url = (string) ($s['apps'][$app]['env']['DATABASE_URL'] ?? '');
++                    $out[] = $url === '' ? 'No DATABASE_URL — no database driver to check' : 'Database driver '.(str_starts_with($url, 'postgres') ? 'database-postgres' : 'database-mysql');
++                } elseif ($step === 'rust:assets') {
++                    $out[] = empty($a['info']['build']) ? 'No package.json — no frontend build' : "[{$app}] run npm ci\n[{$app}] run {$a['info']['build']}\n[{$app}] vite v7.1.4 building for production...\n[{$app}] ✓ built in 5.42s";
++                } elseif ($step === 'rust:build') {
++                    $out[] = "[{$app}] run nice -n 10 cargo build --release --locked\n[{$app}]    Compiling {$app} v0.1.0 (/home/{$app}/releases/{$release})\n[{$app}]     Finished `release` profile [optimized] target(s) in 48.20s\nbin/app ← {$app}";
++                } elseif ($step === 'rust:migrate') {
++                    $out[] = "[{$app}] run ./bin/app migrate --force\n[{$app}]   INFO  Nothing to migrate.";
++                } elseif ($step === 'rust:switch') {
++                    $port = 3100 + $release % 2;
++                    $out[] = "[cipi-node] starting release {$release} on {$slot} (127.0.0.1:{$port})\n[cipi-node] healthy on {$slot} (HTTP 200 on {$a['info']['health_path']})\n[cipi-node] nginx now proxies to {$slot}\n[cipi-node] stopped ".($slot === 'green' ? 'blue' : 'green')
++                        .($rust['queue'] ? "\n[cipi-node] queue worker on release {$release}" : '').($rust['ssr'] ? "\n[cipi-node] ssr on release {$release}" : '').($rust['reverb'] ? "\n[cipi-node] reverb on release {$release}" : '');
+                 }
+             }
+             $out[] = "[{$app}] info successfully deployed!";
+@@ -2346,6 +2409,26 @@ function runJob(array &$s, string $type, array $p): array
+ 
+             return [true, "→ Restarting {$p['service']}...\n  ✓ {$p['service']} active (running)", ['service' => $p['service'], 'restarted' => true]];
+ 
++        // `cipi rust install|update|prune` and `cipi rust clean <app>`
++        case 'rust-install':
++        case 'rust-update':
++            $before = $s['rust']['version'] ?? null;
++            $s['rust'] = ['installed' => true, 'version' => '1.101.0', 'cargo' => '1.101.0', 'toolchains' => $s['rust']['toolchains'] ?? []];
++
++            return $before === null
++                ? [true, "→ Build tools (build-essential, pkg-config)...\n✓ Build tools\n→ Downloading rustup (x86_64-unknown-linux-gnu)...\n→ Installing Rust (stable, minimal profile) in /opt/cipi/rust...\n✓ Rust 1.101.0", ['installed' => true, 'version' => '1.101.0']]
++                : [true, "→ Updating Rust (stable)...\n✓ Rust {$before} is the latest stable", ['installed' => true, 'version' => '1.101.0']];
++
++        case 'rust-prune':
++            $used = array_column(rustView($s)['apps'], 'toolchain');
++            $gone = array_values(array_diff((array) ($s['rust']['toolchains'] ?? []), $used));
++            $s['rust']['toolchains'] = array_values(array_intersect((array) ($s['rust']['toolchains'] ?? []), $used));
++
++            return [true, $gone === [] ? 'Nothing to remove: every toolchain beside stable is built with by an app' : implode("\n", array_map(fn ($t) => "✓ Rust {$t} removed", $gone)), ['removed' => $gone]];
++
++        case 'rust-clean':
++            return [true, "✓ Build cache of '{$app}' removed (2148 MB) — the next deploy compiles from the start", ['app' => $app, 'cleaned' => true]];
++
+         case 'server-domain-set':
+             $s['server_domain'] = $p['domain'];
+             $s['server_domain_cert'] = (bool) $p['ssl'];
+@@ -2365,10 +2448,20 @@ function runJob(array &$s, string $type, array $p): array
+             $host = "{$app}-{$slug}-{$rand}.{$s['server_domain']}";
+             $record = $a;
+             $record['info'] = array_merge($a['info'], ['app' => $pname, 'domain' => $host, 'branch' => $p['branch'], 'env' => 'preview', 'aliases' => [], 'preview_of' => $app, 'preview_keep' => (bool) $p['keep'], 'created_at' => gmdate('Y-m-d H:i:s'), 'webhook_token' => bin2hex(random_bytes(20))]);
+-            $record['audit'] = [];
++            if (isset($record['info']['databases'])) {
++                $record['info']['databases'] = $p['db'] === 'none' ? [] : [['name' => $pname] + $record['info']['databases'][0]];
++            }
++            unset($record['info']['agent'], $record['yml']);
++            $record['audit'] = [auditRecord([], $pname, 'published', '1', bin2hex(random_bytes(20)))];
+             $s['apps'][$pname] = $record;
+ 
+-            return [true, "→ Preview of '{$p['branch']}' for {$app}...\n  ✓ App {$pname} created\n  ✓ Database {$pname}\n  ✓ Certificate for {$host}\n  ✓ Deployed\n\n  PREVIEW_NAME: {$pname}\n  PREVIEW_URL: https://{$host}", ['preview' => $pname, 'url' => "https://{$host}"]];
++            // The summary `cipi preview create` ends with (lib/preview.sh).
++            $dbLine = $p['db'] === 'none' ? '' : "  Database   {$pname} (".engineLabel($a['info']['engine'] ?? ($a['info']['databases'][0]['engine'] ?? 'mariadb')).($p['db'] === 'copy' ? ", a copy of {$app}'s" : ', empty').")\n";
++            $removed = $p['keep'] ? "by hand only (--keep): cipi preview delete {$pname}" : "when '{$p['branch']}' is deleted from the repository, or: cipi preview delete {$pname}";
++
++            return [true, "→ Preview of '{$app}', branch '{$p['branch']}' → {$pname} (https://{$host})\n\n  ✓ App {$pname} created like {$app}\n  ✓ Deploy key and webhook registered on the repository\n  ✓ Certificate for {$host}\n  ✓ Deployed\n\n"
++                ."━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n  PREVIEW: {$pname}  of {$app}, branch {$p['branch']}\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"
++                ."  URL        https://{$host}\n{$dbLine}  Deploy     released ✓\n  Push       a push to '{$p['branch']}' deploys it (https://webhooks.{$s['server_domain']}/{$pname})\n  Removed    {$removed}\n  PREVIEW_NAME: {$pname}\n  PREVIEW_URL: https://{$host}", ['preview' => $pname, 'url' => "https://{$host}"]];
+ 
+         case 'preview-delete':
+             unset($s['apps'][$app]);
+@@ -2557,8 +2650,8 @@ function serverDomainView(array $s): array
+     return [
+         'configured' => true, 'domain' => $base, 'wildcard' => '*.'.$base,
+         'webhooks' => ['host' => 'webhooks.'.$base, 'url' => "https://webhooks.{$base}/<app>", 'certificate' => (bool) ($s['server_domain_cert'] ?? true), 'https' => (bool) ($s['server_domain_cert'] ?? true),
+-            'apps' => array_keys(array_filter($s['apps'], fn ($a) => ! empty($a['info']['repository']) && empty($a['info']['public_repository'])))],
+-        'api_suggestion' => 'api.'.$base, 'api_domain' => null, 'preview_pattern' => "<app>-<branch>-<random>.{$base}",
++            'apps' => array_keys(array_filter($s['apps'], fn ($a) => ! empty($a['info']['repository']) && empty($a['info']['public_repository']) && empty($a['info']['agent'])))],
++        'api_suggestion' => 'api.'.$base, 'api_domain' => $s['zt']['details']['api']['domain'] ?? null, 'preview_pattern' => "<app>-<branch>-<random>.{$base}",
+         'previews' => array_map(fn ($r) => array_intersect_key($r, array_flip(['name', 'app', 'branch', 'domain'])), previewRows($s)),
+     ];
+ }
+@@ -2574,7 +2667,7 @@ function previewRows(array $s, ?string $of = null): array
+         }
+         $rows[] = ['name' => $name, 'app' => $info['preview_of'], 'branch' => $info['branch'] ?? '', 'domain' => $info['domain'] ?? '', 'url' => 'https://'.($info['domain'] ?? ''),
+             'php' => $info['php'] ?? null, 'created_at' => $info['created_at'] ?? null, 'keep' => (bool) ($info['preview_keep'] ?? false), 'auto' => (bool) ($info['webhook_auto'] ?? true),
+-            'webhook' => true, 'database' => empty($info['engine']) ? null : $name];
++            'webhook' => true, 'database' => $info['databases'][0]['name'] ?? (empty($info['engine']) ? null : $name)];
+     }
+ 
+     return $rows;
+@@ -2593,7 +2686,9 @@ function webhookView(array &$s, string $name): array
+             'hook_id' => null, 'registered_url' => null, 'in_sync' => true, 'public' => $public];
+     }
+     $info['webhook_token'] ??= bin2hex(random_bytes(20));
+-    $mode = $base !== '' ? 'server' : ($laravel ? 'agent' : 'app');
++    // Where cipi/agent is installed its own webhook comes first; otherwise the server's domain
++    // when there is one, otherwise the app's own (where a Laravel app needs the agent).
++    $mode = $laravel && ! empty($info['agent']) ? 'agent' : ($base !== '' ? 'server' : ($laravel ? 'agent' : 'app'));
+     $url = $mode === 'server' ? "https://webhooks.{$base}/{$name}" : 'https://'.($info['domain'] ?? '').'/cipi/webhook';
+ 
+     return ['app' => $name, 'available' => true, 'reason' => null, 'mode' => $mode, 'url' => $url, 'token' => $info['webhook_token'], 'branch' => $info['branch'] ?? 'main',
+@@ -2601,6 +2696,45 @@ function webhookView(array &$s, string $name): array
+         'registered' => true, 'hook_id' => '412345678', 'registered_url' => $url, 'in_sync' => true, 'public' => false];
+ }
+ 
++/** The framework of an app made with one: wordpress, symfony or laravel-rust. Null for every other app. */
++function appFramework(array $info): ?string
++{
++    $framework = $info['framework'] ?? null;
++
++    return in_array($framework, ['wordpress', 'symfony', 'laravel-rust'], true) ? $framework : null;
++}
++
++/** laravel | wordpress | symfony | laravel-rust | node | custom — `app_kind` in Cipi. */
++function appKind(array $info): string
++{
++    return appFramework($info) ?? (! empty($info['node']) ? 'node' : (! empty($info['custom']) ? 'custom' : 'laravel'));
++}
++
++/** `cipi rust status --json`: the server's stable Rust, the pinned toolchains and each Laravel Rust app. */
++function rustView(array $s): array
++{
++    $rust = $s['rust'] ?? ['installed' => false];
++    $apps = [];
++    foreach ($s['apps'] as $name => $a) {
++        if (appFramework($a['info']) === 'laravel-rust') {
++            $apps[] = ['app' => $name] + array_intersect_key(($a['info']['rust'] ?? []) + ['queue' => false, 'scheduler' => false, 'ssr' => false, 'reverb' => false, 'toolchain' => 'stable'],
++                array_flip(['queue', 'scheduler', 'ssr', 'reverb', 'toolchain']));
++        }
++    }
++    $installed = ! empty($rust['installed']);
++    $toolchains = [];
++    foreach ($installed ? (array) ($rust['toolchains'] ?? []) : [] as $toolchain) {
++        $toolchains[] = ['name' => $toolchain, 'apps' => array_values(array_column(array_filter($apps, fn ($x) => $x['toolchain'] === $toolchain), 'app'))];
++    }
++
++    return [
++        'installed' => $installed, 'version' => $installed ? $rust['version'] : null, 'cargo' => $installed ? $rust['cargo'] : null,
++        'channel' => 'stable', 'root' => '/opt/cipi/rust', 'min_version' => '1.99',
++        'meets_minimum' => $installed && version_compare((string) $rust['version'], '1.99', '>='),
++        'apps' => $apps, 'toolchains' => $toolchains, 'toolchains_max' => 6,
++    ];
++}
++
+ function publicApp(array $info, bool $show): array
+ {
+     $keys = ['app', 'domain', 'php', 'branch', 'env', 'repository', 'aliases', 'engine', 'octane', 'octane_port', 'node', 'node_mode', 'node_version', 'www_redirect', 'redirect', 'redirects', 'proxies', 'force_https', 'suspended', 'basic_auth', 'created_at'];
+@@ -2612,6 +2746,11 @@ function publicApp(array $info, bool $show): array
+         $out[$key] = $info[$key] ?? null;
+     }
+     $out['user'] = $out['app']; // the Linux user of an app is named after it
++    // wordpress | symfony | laravel-rust (API 1.52+): null for Laravel, custom and Node apps — a Node preset is not a type.
++    $out['framework'] = appFramework($info);
++    if (! empty($info['databases'])) {
++        $out['databases'] = $info['databases'];
++    }
+     $out['preview_of'] = $info['preview_of'] ?? null;
+     $out['public_repository'] = ! empty($info['public_repository']);
+     $out['webhook_auto'] = (bool) ($info['webhook_auto'] ?? true);
+@@ -2872,19 +3011,32 @@ function appLogs(string $name, array $info, array $query, array $audit = []): ar
+     $type = $query['type'] ?? 'all';
+     $page = max(1, (int) ($query['page'] ?? 1));
+     $perPage = max(1, min(1000, (int) ($query['per_page'] ?? 50)));
+-    $isLaravel = empty($info['node']) && empty($info['custom']);
+-    $isSsr = ($info['node_mode'] ?? null) === 'ssr';
+-    $available = match (true) {
+-        $isLaravel => ['nginx', 'php', 'laravel', 'worker', 'deploy'],
+-        ! empty($info['node']) => $isSsr ? ['nginx', 'worker', 'deploy'] : ['nginx', 'deploy'],
+-        default => ['nginx', 'php'],
+-    };
++    // `app_log_types` in Cipi: the app's own log first — its framework's, or its process's — then
++    // what the server writes. A Node app has no PHP of its own, a WordPress app no worker, an app
++    // without a repository no deploys.
++    $kind = appKind($info);
++    $own = ['laravel' => 'laravel', 'symfony' => 'symfony', 'wordpress' => 'wordpress', 'node' => 'node', 'laravel-rust' => 'rust'][$kind] ?? null;
++    $available = array_values(array_filter([
++        $own,
++        'nginx',
++        in_array($kind, ['node', 'laravel-rust'], true) ? null : 'php',
++        in_array($kind, ['laravel', 'symfony', 'laravel-rust'], true) ? 'worker' : null,
++        $kind === 'custom' && empty($info['repository']) ? null : 'deploy',
++    ]));
+ 
+     $sources = [
++        'laravel' => ["/home/{$name}/shared/storage/logs/laravel.log", 'laravelLine', 312],
++        'symfony' => ["/home/{$name}/shared/var/log/prod.log", 'symfonyLine', 486],
++        'wordpress' => ["/home/{$name}/logs/wordpress.log", 'wordpressLine', 74],
++        'node' => ["/home/{$name}/logs/node-blue.log", 'nodeLine', 640],
++        'rust' => ["/home/{$name}/logs/node-green.log", 'rustLine', 912],
+         'nginx' => ["/home/{$name}/logs/nginx-access.log", 'nginxLine', 1840],
+         'php' => ["/home/{$name}/logs/php-fpm-error.log", 'phpLine', 46],
+-        'laravel' => ["/home/{$name}/shared/storage/logs/laravel.log", 'laravelLine', 312],
+-        'worker' => $isSsr ? ["/home/{$name}/logs/node-ssr.log", 'nodeLine', 640] : ["/home/{$name}/logs/worker-default.log", 'workerLine', 2210],
++        'worker' => match ($kind) {
++            'symfony' => ["/home/{$name}/logs/worker-async.log", 'messengerLine', 1320],
++            'laravel-rust' => ["/home/{$name}/logs/queue.log", 'workerLine', 418],
++            default => ["/home/{$name}/logs/worker-default.log", 'workerLine', 2210],
++        },
+         'deploy' => ["/home/{$name}/logs/deploy.log", 'deployLine', 388],
+     ];
+ 
+@@ -2914,7 +3066,7 @@ function appLogs(string $name, array $info, array $query, array $audit = []): ar
+         $files[] = ['path' => $file, 'total_lines' => $total, 'page' => $page, 'per_page' => $n, 'total_pages' => $pages, 'lines' => $lines];
+     }
+ 
+-    return ['app' => $name, 'type' => $type, 'page' => $page, 'per_page' => $perPage, 'available_types' => $available, 'app_log' => $isLaravel ? 'laravel' : null, 'files' => $files, 'warnings' => []];
++    return ['app' => $name, 'type' => $type, 'page' => $page, 'per_page' => $perPage, 'available_types' => $available, 'app_log' => $own, 'files' => $files, 'warnings' => []];
+ }
+ 
+ function seededPick(array $items, int $seed): mixed
+@@ -3047,6 +3199,65 @@ function deployLine(string $app, array $info, int $i): string
+     return '['.gmdate('Y-m-d H:i:s', time() - 3 * 3600 - $i * 4).'] '.$steps[$i % count($steps)];
+ }
+ 
++/** Monolog's line, as a Symfony app that logs to var/log/prod.log writes it. */
++function symfonyLine(string $app, array $info, int $i): string
++{
++    $at = '['.gmdate('Y-m-d\TH:i:s', time() - $i * 240).'.'.sprintf('%06d', ($i * 7919) % 1000000).'+00:00] ';
++    $entries = [
++        'request.INFO: Matched route "invoice_show". {"route":"invoice_show","route_parameters":{"_route":"invoice_show","id":"'.(18420 - $i).'"},"request_uri":"https://'.$info['domain'].'/invoices/'.(18420 - $i).'","method":"GET"} []',
++        'security.INFO: User has been authenticated successfully. {"username":"ops@example.com"} []',
++        'messenger.INFO: Message App\\Message\\SendInvoice handled by App\\MessageHandler\\SendInvoiceHandler::__invoke {"class":"App\\Message\\SendInvoice"} []',
++        'doctrine.WARNING: Slow query (1.31 s) {"sql":"SELECT i0_.id FROM invoice i0_ WHERE i0_.status = ? ORDER BY i0_.issued_at DESC"} []',
++        'app.ERROR: Webhook delivery failed, will retry {"endpoint":"https://hooks.partner.example.net/invoices","attempt":2,"status":503} []',
++        'cache.INFO: Lock acquired, now computing item "dashboard.totals" {"key":"dashboard.totals"} []',
++    ];
++
++    return $at.seededPick($entries, $i);
++}
++
++/** WordPress's debug log: what PHP reports while WP_DEBUG and WP_DEBUG_LOG are on. */
++function wordpressLine(string $app, array $info, int $i): string
++{
++    $release = "/home/{$app}/current";
++    $entries = [
++        'PHP Warning:  Undefined array key "columns" in '.$release.'/wp-content/themes/'.$app.'/blocks/grid.php on line 41',
++        'PHP Deprecated:  Creation of dynamic property Newsletter_Block::$endpoint is deprecated in '.$release.'/wp-content/plugins/newsletter-block/block.php on line 27',
++        'PHP Notice:  Function wp_enqueue_script was called incorrectly. Scripts and styles should not be registered or enqueued until the wp_enqueue_scripts hook. in '.$release.'/wp-includes/functions.php on line 6131',
++        'WordPress database error Deadlock found when trying to get lock; try restarting transaction for query UPDATE `wp_options` SET `option_value` = \'1\' WHERE `option_name` = \'_transient_doing_cron\'',
++    ];
++
++    return '['.gmdate('d-M-Y H:i:s', time() - $i * 2700).' UTC] '.seededPick($entries, $i);
++}
++
++/** What a Messenger worker prints (`messenger:consume async -vv`). */
++function messengerLine(string $app, array $info, int $i): string
++{
++    $messages = ['App\\Message\\SendInvoice', 'App\\Message\\SyncCustomer', 'App\\Message\\DeliverWebhook', 'Symfony\\Component\\Mailer\\Messenger\\SendEmailMessage'];
++    $message = seededPick($messages, $i);
++    $at = gmdate('H:i:s', time() - $i * 30);
++
++    return $i % 2 === 0
++        ? "{$at} INFO      [messenger] Message {$message} handled by its handler [\"class\" => \"{$message}\"]"
++        : "{$at} INFO      [messenger] Received message {$message} [\"class\" => \"{$message}\"]";
++}
++
++/** What a Laravel Rust app writes to stderr (LOG_CHANNEL=stderr): the log of the blue/green slot it runs in. */
++function rustLine(string $app, array $info, int $i): string
++{
++    $at = '['.gmdate('Y-m-d H:i:s', time() - $i * 90).'] production.';
++    $entries = [
++        'INFO: GET /dashboard 200 in 3ms',
++        'INFO: GET /up 200 in 0ms',
++        'INFO: POST /reports 302 in 11ms',
++        'INFO: Job App\\Jobs\\WeeklyReport dispatched {"queue":"default"}',
++        'WARNING: Slow query (412 ms) {"sql":"select count(*) from events where occurred_at > $1"}',
++        'INFO: Broadcasting counters.updated on dashboard {"connections":18}',
++        'ERROR: Mail transport refused the message {"mailer":"log","reason":"recipient list is empty"}',
++    ];
++
++    return $at.seededPick($entries, $i);
++}
++
+ function nodeLine(string $app, array $info, int $i): string
+ {
+     $lines = ['▲ Next.js 16.0.1', '- Local: http://127.0.0.1:3104', '✓ Ready in 1.2s', 'GET /dashboard 200 in 84ms', 'GET /api/health 200 in 3ms', 'POST /api/projects 201 in 142ms'];
+diff --git a/dev/screenshots.mjs b/dev/screenshots.mjs
+index 62d99b1..88c0591 100644
+--- a/dev/screenshots.mjs
++++ b/dev/screenshots.mjs
+@@ -108,6 +108,30 @@ const wireOf = (name) => `window.Livewire.all().find((c) => c.name.endsWith(${JS
+ async function callOn(name, method, ...args) { await evaluate(`${wireOf(name)}.call(${JSON.stringify(method)}${args.map((a) => ',' + JSON.stringify(a)).join('')})`); await ready(); }
+ async function setOn(name, prop, value) { await evaluate(`${wireOf(name)}.set(${JSON.stringify(prop)}, ${JSON.stringify(value)})`); await ready(); }
+ 
++// Both themes of one shot. prepare() opens the page and fills what the shot shows — again for the light
++// theme, which reloads the page; take(name) is shoot, or shootElement on one part of it.
++async function both(name, prepare, take = shoot) {
++  if (!want(name, name + '-light')) return;
++  await prepare(); await take(name);
++  await theme('light'); await prepare(); await take(name + '-light'); await theme('dark');
++}
++const part = (selector, pad) => (name) => shootElement(name, selector, pad);
++// The create form, filled: the dialog can be taller than the window, which grows to hold it.
++async function createForm(name, kind, fields) {
++  await both(name, async () => {
++    await goto('/apps'); await ready();
++    await call('openCreate'); await call('setAppKind', kind);
++    for (const [prop, value] of Object.entries(fields)) await set(prop, value);
++    await sleep(300);
++  }, async (shot) => {
++    const bottom = await evaluate(`document.querySelector('.modal-content').getBoundingClientRect().bottom`);
++    const h = Math.max(900, Math.ceil(bottom + 36));
++    if (h !== 900) await viewport({ height: h });
++    await shoot(shot, { full: false, height: h });
++    if (h !== 900) await viewport({ height: 900 });
++  });
++}
++
+ try {
+   await viewport({});
+   // ── sign in, make production the current server ──
+@@ -196,6 +220,45 @@ try {
+   }
+   if (want('settings-2fa')) { await goto('/settings'); await ready(); await call('startTwoFactorSetup'); await waitFor(`!!document.querySelector('.qr-box')`); await sleep(300); await shoot('settings-2fa'); }
+ 
++  // ── the app types that deploy in releases without being Laravel (production): magazine is a WordPress
++  //    from Git, backoffice a Symfony app, pulse a Laravel Rust app. Each has its own .env, its own
++  //    commands, its own log and the deploy options of its recipe. ──
++  const openApp = (app, tab) => async () => { await goto(`/apps/${app}?server=1${tab ? '&tab=' + tab : ''}`); await ready(); };
++  const ownLog = (app, label) => async () => {
++    await openApp(app, 'logs')();
++    await evaluate(`[...document.querySelectorAll('button[role=tab]')].find((b) => b.textContent.trim() === ${JSON.stringify(label)}).click()`); await sleep(800); await ready();
++  };
++  for (const [type, app, log] of [['wordpress', 'magazine', 'WordPress'], ['symfony', 'backoffice', 'Symfony'], ['rust', 'pulse', 'Rust']]) {
++    await both(`app-${type}`, openApp(app));
++    await both(`app-${type}-env`, openApp(app, 'env'));
++    await both(`app-${type}-deploy`, openApp(app, 'deploy'));
++    await both(`app-${type}-pipeline`, openApp(app, 'deploy'), part('[data-deploy-pipeline]'));
++    await both(`app-${type}-commands`, openApp(app, 'run'), part('.card:has([data-run-type])'));
++    await both(`app-${type}-logs`, ownLog(app, log));
++  }
++  // The Rust toolchain of the server: its stable, what a rust-toolchain.toml pinned, each Laravel Rust app.
++  await both('server-rust', async () => { await goto('/server/1?tab=node'); await ready(); }, part('[data-rust-toolchain]'));
++
++  // ── the server's own domain, and what lives under it ──
++  await both('server-domain', async () => { await goto('/server/1?tab=domain'); await ready(); });
++  // Deploy → Git webhook, on a Laravel app without the cipi/agent package: Cipi answers on the server's domain.
++  await both('app-webhook', openApp('shopapi', 'deploy'), part('.card:has([data-webhook])'));
++  // Previews of shop: two branches under review, and the form for a third with a copy of the database.
++  await both('app-previews', async () => {
++    await openApp('shop', 'previews')();
++    await setOn('app-detail', 'previewBranch', 'feature/gift-wrap'); await setOn('app-detail', 'previewDb', 'copy');
++    await sleep(300);
++  });
++  // A preview is an app: its page says whose preview it is.
++  await both('app-preview', openApp('shopfeaturenew7asfy'));
++
++  // ── the create form of each of the three types ──
++  await createForm('create-app-wordpress', 'wordpress', { user: 'journal', domain: 'journal.example.com', repository: 'git@github.com:example-org/journal.git', assetBuild: 'npm ci && npm run build' });
++  await createForm('create-app-symfony', 'symfony', { user: 'billing', domain: 'billing.example.com', repository: 'git@github.com:example-org/billing.git', engine: 'pgsql', symfonyWorker: true, symfonyScheduler: true });
++  await createForm('create-app-rust', 'rust', { user: 'reports', domain: 'reports.example.com', repository: 'git@github.com:example-org/reports.git' });
++  // On MariaDB the form says what the deploy does about the database driver.
++  await createForm('create-app-rust-mariadb', 'rust', { user: 'reports', domain: 'reports.example.com', repository: 'git@github.com:example-org/reports.git', engine: 'mariadb' });
++
+   // ── from here on the demo state changes ──
+   // The mesh network: clients (server 2) has none — the join form, then the server right after joining,
+   // where nobody has signed in over the mesh yet and the panel comes from the public address.
+@@ -301,6 +364,15 @@ try {
+     await call('createApp'); await jobDone(); await shoot('job-credentials', { full: false });
+   }
+   if (want('job-deploy')) { await goto('/apps/shop?server=1'); await ready(); await call('deploy'); await jobDone(); await shoot('job-deploy', { full: false }); }
++  // A Laravel Rust deploy: the driver checked, the frontend, cargo, migrations, the blue/green switch.
++  await both('job-deploy-rust', async () => { await goto('/apps/pulse?server=1'); await ready(); await call('deploy'); await jobDone(); }, (name) => shoot(name, { full: false }));
++  // A preview made from the panel. The second one (light) is of another branch: one preview per branch.
++  let previewBranches = ['feature/gift-wrap', 'feature/wishlist'];
++  await both('job-preview', async () => {
++    await goto('/apps/shop?server=1&tab=previews'); await ready();
++    await setOn('app-detail', 'previewBranch', previewBranches.shift()); await setOn('app-detail', 'previewDb', 'copy');
++    await callOn('app-detail', 'createPreview'); await jobDone();
++  }, (name) => shoot(name, { full: false }));
+ } finally {
+   ws.close(); bye();
+ }
