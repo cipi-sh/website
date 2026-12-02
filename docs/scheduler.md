@@ -2,9 +2,12 @@
 
 > Every Laravel app runs schedule:run every minute as its own user, with its own PHP version. Turn the scheduler on or off and add cron jobs to the app's crontab.
 
-URL: https://cipi.sh/docs/scheduler · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-01 · Section: Apps
 
 Every Laravel app runs `schedule:run` every minute, as its own user, with its own PHP version. You only turn it on or off.
+
+> [!NOTE]
+> Other app types: a [WordPress app](https://cipi.sh/docs/wordpress-apps#cron) runs `wp-cron.php` every minute, a [Laravel Rust app](https://cipi.sh/docs/laravel-rust#queue) its own `schedule:run`, and a [Symfony app](https://cipi.sh/docs/symfony-apps#workers) runs its Scheduler as a worker: `sudo cipi worker add api --queue=scheduler_default`.
 
 ```bash
 $ sudo cipi schedule status myapp

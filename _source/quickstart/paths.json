@@ -1,7 +1,7 @@
 {
   "title": "Quickstart",
   "seo_title": "Cipi Quickstart: guided paths from a fresh VPS to production",
-  "description": "Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress or Symfony, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.",
+  "description": "Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.",
   "lead": "Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.",
   "dummies": {
     "title": "Cipi for dummies",
@@ -80,8 +80,8 @@
       "id": "wordpress",
       "tag": "apps",
       "icon": "wordpress",
-      "title": "Deploy WordPress, with page cache",
-      "summary": "A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron.",
+      "title": "Host WordPress, with page cache",
+      "summary": "A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron.",
       "time": "15 min",
       "level": "Beginner",
       "need": ["A server with Cipi (path 1)", "A domain pointing at the server"],
@@ -96,27 +96,49 @@
       ],
       "done": "A fast WordPress on HTTPS, isolated from your other apps, with a page cache, an object cache, real cron, PHP patched every night and malware scans available.",
       "docs": [["Custom PHP & static sites", "/docs/custom-apps"], ["Page cache", "/docs/page-cache"], ["Valkey and the object cache", "/docs/valkey"], ["SSL certificates", "/docs/ssl"]],
-      "guides": [["WordPress next to your Laravel apps", "/guides/deploy-wordpress-custom-app"], ["Make WordPress fast", "/guides/wordpress-cache"], ["Nginx page cache and purging", "/guides/nginx-page-cache-purge"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"]]
+      "guides": [["WordPress run from its dashboard", "/guides/deploy-wordpress-custom-app"], ["Make WordPress fast", "/guides/wordpress-cache"], ["Nginx page cache and purging", "/guides/nginx-page-cache-purge"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"], ["WordPress from Git instead", "/guides/wordpress-git-zero-downtime"]]
+    },
+    {
+      "id": "wordpress-git",
+      "tag": "apps",
+      "icon": "wordpress",
+      "title": "Deploy WordPress from Git, with zero downtime",
+      "summary": "WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock.",
+      "time": "20 min",
+      "level": "Intermediate",
+      "need": ["A server with Cipi (path 1)", "A WordPress site in a Git repository (classic or Bedrock)", "A domain pointing at the server"],
+      "steps": [
+        {"title": "Create the WordPress app", "where": "server", "text": "The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. Save the summary: it's shown once.", "cmd": "sudo cipi app create --wordpress --user=blog --domain=blog.example.com \\\n  --repository=git@github.com:acme/blog.git --branch=main"},
+        {"title": "Deploy", "where": "server", "text": "A new release beside the live one: the code, Composer when there is a composer.json, your asset build — then one switch. Uploads and wp-config.php are linked in, never replaced.", "cmd": "sudo cipi deploy blog"},
+        {"title": "HTTPS, then the installer", "where": "browser", "text": "Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.", "cmd": "sudo cipi ssl install blog"},
+        {"title": "Add WP-CLI", "where": "server", "text": "wp, run as the app's user, works on the live release from any folder and on the app's own PHP version.", "cmd": "sudo cipi package install wp-cli\nsudo su - blog\nwp plugin list"},
+        {"title": "Ship changes with git push", "where": "repo", "text": "Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Add the webhook from the summary and every push deploys.", "cmd": "composer require wpackagist-plugin/redis-cache\ngit commit -am \"Add Redis Object Cache\" && git push"},
+        {"title": "Roll back when you need to", "where": "server", "text": "The previous release, in one step. The database is not rolled back: turn on the snapshot before deploys that change it.", "cmd": "sudo cipi deploy blog --rollback\nsudo cipi app deploy-config blog --predeploy-snapshot"}
+      ],
+      "done": "A WordPress deployed like an application: reviewed in Git, released with no downtime, rolled back in one command, with uploads and configuration safe outside the releases.",
+      "docs": [["WordPress apps", "/docs/wordpress-apps"], ["Deploy & roll back", "/docs/deploying"], ["Packages", "/docs/packages"], ["Page cache", "/docs/page-cache"]],
+      "guides": [["WordPress from Git, step by step", "/guides/wordpress-git-zero-downtime"], ["Make WordPress fast", "/guides/wordpress-cache"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"]]
     },
     {
       "id": "symfony",
       "tag": "apps",
       "icon": "code",
-      "title": "Deploy a Symfony app from its repository",
-      "summary": "A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check.",
-      "time": "20 min",
+      "title": "Deploy a Symfony app with zero downtime",
+      "summary": "A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check.",
+      "time": "15 min",
       "level": "Intermediate",
       "need": ["A server with Cipi (path 1)", "A Symfony app in a Git repository", "A domain pointing at the server"],
       "steps": [
-        {"title": "Create the app from the repository", "where": "server", "text": "A custom app serving the public/ folder, with its database. Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path.", "cmd": "sudo cipi app create --custom --user=billing --domain=billing.example.com \\\n  --repository=git@github.com:acme/billing.git --branch=main \\\n  --docroot=public --php=8.4 --db=billing"},
-        {"title": "Configure the environment", "where": "server", "text": "As the app user, create ~/htdocs/.env.local (never committed) with APP_ENV=prod, an APP_SECRET and the DATABASE_URL with the saved password.", "cmd": "ssh billing@203.0.113.10\nnano ~/htdocs/.env.local"},
-        {"title": "Describe the build in cipi.yml", "where": "repo", "text": "Commit a cipi.yml at the root of the repository: Cipi runs these steps after every deploy.", "cmd": "version: 1\ndeploy:\n  post:\n    - composer install --no-dev --optimize-autoloader --no-interaction\n    - php bin/console doctrine:migrations:migrate --no-interaction\n    - php bin/console cache:clear\n  post_on_failure: abort", "lang": "yaml"},
-        {"title": "Deploy and turn on HTTPS", "where": "server", "text": "The deploy pulls the code into htdocs and runs the steps. Then the certificate, and a health check every five minutes.", "cmd": "sudo cipi deploy billing\nsudo cipi ssl install billing\nsudo cipi health set billing --url=https://billing.example.com/ --expect=200"},
-        {"title": "Want atomic releases and rollback?", "where": "repo", "text": "Custom apps deploy in place. For releases with a switch in one step and rollback, give the app a Deployer recipe or a CI pipeline: the guide below has both, ready to copy."}
+        {"title": "Create the app from the repository", "where": "server", "text": "The Symfony app type: releases from Git, public/ as the document root, and a database named like the app whose DATABASE_URL is written for you (--engine=pgsql for PostgreSQL). Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path. Save the summary: it's shown once.", "cmd": "sudo cipi app create --symfony --user=billing --domain=billing.example.com \\\n  --repository=git@github.com:acme/billing.git --branch=main --php=8.4"},
+        {"title": "Check the environment", "where": "server", "text": "~/shared/.env is every release's .env.local: APP_ENV=prod, an APP_SECRET, DATABASE_URL, a Messenger transport on that database and REDIS_URL for a Valkey instance of the app's own are already there. Set MAILER_DSN and add your own keys.", "cmd": "sudo cipi app env billing"},
+        {"title": "Deploy", "where": "server", "text": "A new release beside the live one: composer install --no-dev, assets, cache:clear, Doctrine migrations — then one switch. A deploy that fails leaves the site as it was.", "cmd": "sudo cipi deploy billing"},
+        {"title": "Turn on HTTPS and a health check", "where": "server", "text": "The certificate, then a check every five minutes.", "cmd": "sudo cipi ssl install billing\nsudo cipi health set billing --url=https://billing.example.com/ --expect=200"},
+        {"title": "Messenger workers, if the app has them", "where": "server", "text": "One worker per transport, under Supervisor: each deploy lets it finish its message and starts it again on the new release. The Scheduler component is one more worker.", "cmd": "sudo cipi worker add billing --queue=async\nsudo cipi worker add billing --queue=scheduler_default"},
+        {"title": "Push to deploy, and roll back", "where": "repo", "text": "Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.", "cmd": "sudo cipi deploy billing --rollback"}
       ],
-      "done": "Your Symfony app on HTTPS from Git, with its database, Composer and migrations on every deploy, and a health check watching it.",
-      "docs": [["Custom PHP apps", "/docs/custom-apps"], ["cipi.yml", "/docs/yml"], ["Git providers & deploy keys", "/docs/git"], ["Health checks", "/docs/health-checks"]],
-      "guides": [["Deploy Symfony", "/guides/deploy-symfony"], ["Zero-downtime deploys for any PHP app", "/guides/zero-downtime-php-deploys"], ["Custom apps: PHP, static sites and CMSs", "/guides/custom-apps-php-static-cms"]]
+      "done": "Your Symfony app on HTTPS, deployed from Git with zero downtime, with its database, migrations on every deploy, rollback and a health check watching it.",
+      "docs": [["Symfony apps", "/docs/symfony-apps"], ["Deploy & roll back", "/docs/deploying"], ["Git providers & deploy keys", "/docs/git"], ["Health checks", "/docs/health-checks"]],
+      "guides": [["Deploy Symfony", "/guides/deploy-symfony"], ["Zero-downtime migrations", "/guides/laravel-zero-downtime-migrations"], ["Zero-downtime deploys for any PHP app", "/guides/zero-downtime-php-deploys"]]
     },
     {
       "id": "node",
@@ -135,6 +157,27 @@
       "done": "Your frontend on HTTPS, rebuilt on every deploy, with releases and rollback like a Laravel app — next to your API on the same server.",
       "docs": [["Node apps", "/docs/node-apps"], ["Node.js versions", "/docs/nodejs"]],
       "guides": [["A Laravel API with a Next.js or Nuxt front end", "/guides/laravel-api-nextjs-nuxt"]]
+    },
+    {
+      "id": "laravel-rust",
+      "tag": "apps",
+      "icon": "code",
+      "title": "Deploy a Laravel Rust app (beta)",
+      "summary": "Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental.",
+      "time": "30 min",
+      "level": "Advanced",
+      "need": ["A server with Cipi (path 1) and 4 GB of RAM, or 2 GB plus swap", "A Laravel Rust app in a Git repository, with Cargo.lock committed", "A domain pointing at the server"],
+      "steps": [
+        {"title": "Get the repository ready", "where": "repo", "text": "Enable the database driver of your server in Cargo.toml (database-mysql for MariaDB or MySQL, database-postgres for PostgreSQL), and trust the Nginx in front of the app in src/app.rs.", "cmd": "// src/app.rs\n.with_middleware(|middleware, _| {\n    middleware.trust_proxies([\"127.0.0.1\"]);\n})", "lang": "rust"},
+        {"title": "Create the app", "where": "server", "text": "The first Laravel Rust app installs the Rust toolchain. The app gets its database (DATABASE_URL already in the .env), two slots for blue/green deploys, a queue worker and the scheduler. Save the summary: it's shown once.", "cmd": "sudo cipi app create --rust --user=blog --domain=blog.example.com \\\n  --repository=git@github.com:acme/blog.git --branch=main"},
+        {"title": "Deploy", "where": "server", "text": "Frontend build, cargo build --release, migrations, then the new binary starts beside the old one and takes the traffic once it answers on /up. The first build compiles every crate: allow several minutes.", "cmd": "sudo cipi deploy blog"},
+        {"title": "Turn on HTTPS", "where": "server", "text": "APP_URL was written with https:// from the start.", "cmd": "sudo cipi ssl install blog"},
+        {"title": "Optional: Inertia SSR, Reverb, a pinned Rust", "where": "server", "text": "SSR runs a Node process beside the app (one app per server). Reverb is the binary's own WebSocket server: add the reverb feature in Cargo.toml first. A rust-toolchain.toml in the repository is followed at the next deploy.", "cmd": "sudo cipi app edit blog --ssr=on\nsudo cipi app reverb enable blog\nsudo cipi deploy blog"},
+        {"title": "Run commands, restart, read logs", "where": "server", "text": "The app's commands are compiled into its binary. A restart after changing the .env has no downtime.", "cmd": "sudo cipi app artisan blog migrate:status\nsudo cipi node restart blog\nsudo cipi node logs blog"}
+      ],
+      "done": "A Laravel Rust app on HTTPS on your own server, rebuilt and switched with no downtime at every deploy, with its database, worker, scheduler and rollback.",
+      "docs": [["Laravel Rust apps", "/docs/laravel-rust"], ["Deploy & roll back", "/docs/deploying"], ["Databases", "/docs/databases"]],
+      "guides": [["Deploy Laravel Rust, step by step", "/guides/deploy-laravel-rust"], ["Zero-downtime migrations", "/guides/laravel-zero-downtime-migrations"]]
     },
     {
       "id": "cipi-yml",

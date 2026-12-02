@@ -68,6 +68,18 @@ $cipi->wait($cipi->apps()->create([
     'node_build' => 'npm ci && npm run build',
 ]));
 
+// WordPress from Git ('docroot' => 'web' for Bedrock); its database is made with it
+$cipi->apps()->create(['user' => 'blog', 'domain' => 'blog.example.com',
+    'repository' => 'git@github.com:acme/blog.git', 'framework' => 'wordpress']);
+// Symfony with a PostgreSQL database
+$cipi->apps()->create(['user' => 'api', 'domain' => 'api.example.com',
+    'repository' => 'git@github.com:acme/api.git', 'framework' => 'symfony',
+    'db' => 'api', 'engine' => 'pgsql']);
+// Laravel Rust, without the scheduler
+$cipi->apps()->create(['user' => 'fast', 'domain' => 'fast.example.com',
+    'repository' => 'git@github.com:acme/fast.git', 'framework' => 'laravel-rust',
+    'scheduler' => false]);
+
 $cipi->apps()->update('shop', ['php' => '8.6']);
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
 $cipi->apps()->recreateWebhook('shop', rotateSecret: true);
@@ -252,6 +264,9 @@ $cipi->notifications()->add('telegram', 'oncall', ['token' => $bot, 'chat_id' =>
 $cipi->notifications()->update('oncall', ['chat_id' => '-1009999']);   // the token is kept
 $cipi->notifications()->setTriggers(['deploy_success' => false]);
 $cipi->wait($cipi->node()->upgrade(24, restart: true));
+$cipi->rust()->status()['data']['toolchains'];      // what a rust-toolchain.toml pins, and which apps
+$cipi->wait($cipi->rust()->update());              // also install(), prune(), clean('fast')
+$cipi->nginx()->wildcards()['data']['names'];      // names held under another app's wildcard
 $cipi->wait($cipi->packages()->install('browsershot'));
 $cipi->ipWhitelist()->replace(['203.0.113.10'], ensureClientIp: true);
 $cipi->request('GET', '/apps/shop');               // any endpoint not wrapped yet

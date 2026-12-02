@@ -207,7 +207,35 @@ Don't run `sudo cipi ssl install` on that app afterwards: it would reissue over 
 
 ## Multi-tenant tips {#tenants}
 
-- **Exact names win**: with `*.myapp.com` on one app, `api.myapp.com` can still be another app.
+- **Exact names win**: with `*.myapp.com` on one app, `api.myapp.com` can still be another app — once it has [its own certificate](#exact-names).
 - **Unknown hosts are closed** by the [default server](/docs/nginx#cli-nginx), not sent to your tenant resolver.
 - **Laravel**: resolve the tenant from the `Host` header; set `SESSION_DOMAIN=.myapp.com` only to share logins across subdomains.
 - **Need isolation per tenant** (own database, backups, server)? Create one Cipi app per tenant through the [API](/docs/api) instead.
+
+## Another app on a name under the wildcard {#exact-names}
+
+`*.myapp.com` belongs to the tenants app, and `crm.myapp.com` to another app on the same server. Nginx sends a request to the exact name rather than the wildcard — but only among the sites that listen where the request came in. Plain HTTP reaches every site. HTTPS reaches only the sites that have a certificate.
+
+So between creating `crm` and giving it a certificate there is a gap: `http://crm.myapp.com` is the CRM, and `https://crm.myapp.com` would be answered by the tenants app, with the wildcard certificate, which is valid for that name too. Cipi closes the gap:
+
+| Until `crm` has its certificate | |
+| --- | --- |
+| `http://crm.myapp.com` | The CRM, as always |
+| `https://crm.myapp.com` | Refused: no handshake, no page of the tenants app. A browser shows a connection error or goes back to HTTP |
+| Cipi says so | When the app, the alias or the new domain is created, with the command that ends it |
+
+```bash
+$ sudo cipi ssl install crm
+```
+
+<cipi-term name="nginx-wildcards"></cipi-term>
+
+`sudo cipi nginx wildcards` lists the names held this way, the wildcard above each and the app it belongs to; `--json` for scripts. The same list is on the **Firewall** tab of [the panel](/docs/gui-overview), at `GET /api/nginx/wildcards` of [the API](/docs/api#endpoints-wildcards) and in `cipi-cli nginx wildcards`. With none, it says so. The list is kept by itself: a name leaves it when its app gets HTTPS, and nothing is held on a server with no wildcard.
+
+| Situation | What happens |
+| --- | --- |
+| The name is proxied by Cloudflare in *Full* mode | Cloudflare gets no handshake and shows `525`, until the app has a certificate: install one, or use an [Origin CA certificate](#origin-ca) |
+| The parent domain sends `Strict-Transport-Security` with `includeSubDomains` | Browsers will not fall back to HTTP: the name is unreachable until it has its certificate. Install it right after creating the app |
+| [HTTP/3](/docs/nginx#protocols) is on | The same rule holds for QUIC: a name whose site does not answer HTTP/3 is refused there, and the browser uses HTTP/2 |
+| A vhost you edited by hand | It needs both `listen 443 ssl;` and `listen [::]:443 ssl;`, as Cipi writes them. With one missing, the name is held on that address family and `sudo cipi nginx wildcards` says which |
+

@@ -1,117 +1,213 @@
 # Deploy a Symfony app on an Ubuntu VPS with Cipi
 
-> Host Symfony as a custom app with the public/ document root, Composer and cache warm-up after each deploy, a database, Messenger workers via cron, HTTPS and backups.
+> Deploy Symfony from Git with zero downtime — releases, Composer, AssetMapper, a warm cache, Doctrine migrations, a ready .env.local with its database and Valkey, HTTPS, Messenger workers and backups.
 
-URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-12-01 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
-Cipi is Laravel-first, but any PHP framework runs as a **custom app**: Nginx serves the document root you pick, PHP-FPM runs in the app's own pool, and Git deploys pull into `~/htdocs`. Here's a Symfony app end to end.
+Symfony has an app type of its own in Cipi. One flag gives it what a Laravel app has: releases from Git, a switch with no downtime, rollback — and the steps a Symfony deploy needs, in the right order. Here is an app end to end.
 
-## 1. Create the app and the database
+## 1. Create the app and its database
 
 ```bash
-$ sudo cipi app create --custom --user=billing --domain=billing.example.com \
-    --repository=git@github.com:acme/billing.git --branch=main --docroot=public --php=8.4 \
-    --db=billing                                     # add --engine=pgsql for PostgreSQL
+$ sudo cipi app create --symfony --user=billing --domain=billing.example.com \
+    --repository=git@github.com:acme/billing.git --branch=main --php=8.4
 ```
 
-`--db=billing` makes the database, a user of the same name and its password with the app, shown once in the summary (save it). On an app that already exists: `sudo cipi db create --name=billing --app=billing`. Add the deploy key from the summary to the repository (read-only) — or let Cipi add it for you with a [provider token](https://cipi.sh/docs/git).
+What the command prints, here for an app named `api` on PostgreSQL:
 
-## 2. Configure the environment
+A Symfony app with PostgreSQL:
 
-As the app user, create `~/htdocs/.env.local` (never committed):
+```console
+$ sudo cipi app create --symfony --user=api --domain=api.example.com --repository=git@github.com:acme/api.git --engine=pgsql
+→ Creating 'api' (symfony)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Database api (PostgreSQL)
+✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
+✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ Deploy trigger   ✓ Deployer   ✓ Permissions
+
+  Runtime:    Symfony — PHP-FPM, zero-downtime releases
+  Docroot:    /home/api/current/public
+  Shared      ~/shared/.env — each release's .env.local; ~/shared/var/log, ~/shared/var/sessions
+  Next: cipi deploy api   then cipi ssl install api
+```
+
+The app comes with a database named like it, a user of the same name and a password, and with `DATABASE_URL` written for you. Add `--engine=pgsql` for PostgreSQL, `--db=NAME` for another name, `--no-db` for none. The summary is shown once: save the SSH password and the database password. Add the deploy key from the summary to the repository, read-only — or let Cipi add it with a [provider token](https://cipi.sh/docs/git).
+
+A repository is required: every deploy is a release of it.
+
+## 2. Check the environment
+
+```bash
+$ sudo cipi app env billing
+```
+
+The file is `~/shared/.env`, and every release sees it as `.env.local`. It already has what production needs:
 
 ```bash
 APP_ENV=prod
-APP_SECRET=change-me
-DATABASE_URL="mysql://billing:PASSWORD@127.0.0.1:3306/billing?serverVersion=mariadb-11.4.0"
+APP_DEBUG=0
+APP_SECRET=…                 # generated
+DEFAULT_URI=https://billing.example.com
+
+DATABASE_URL="mysql://billing:…@127.0.0.1:3306/billing?serverVersion=11.4.5-MariaDB&charset=utf8mb4"
+MESSENGER_TRANSPORT_DSN=doctrine://default      # messages wait in that database
+
+REDIS_HOST=127.0.0.1                            # a Valkey instance of this app alone
+REDIS_PASSWORD=…
+REDIS_PORT=6401
+REDIS_URL=redis://${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}
+
+MAILER_DSN=null://null                          # nothing is sent until you set a transport
 ```
 
-## 3. Build after every deploy
+| To use it | In your app |
+| --- | --- |
+| The database | Nothing: `doctrine.yaml` reads `DATABASE_URL` |
+| Valkey for the cache, sessions or locks | `%env(REDIS_URL)%` where the adapter is configured |
+| Real mail | Replace `MAILER_DSN` with your provider's DSN |
+| Another Messenger transport (AMQP, Redis) | Replace `MESSENGER_TRANSPORT_DSN` |
 
-Custom apps pull the code; `cipi.yml` runs the build steps from the live folder:
+Add your own keys too: API tokens, feature flags. The `.env` committed in the repository keeps its defaults; what is here wins.
 
-```yaml
-# cipi.yml
-version: 1
-deploy:
-  post:
-    - composer install --no-dev --optimize-autoloader --no-interaction
-    - php bin/console doctrine:migrations:migrate --no-interaction
-    - php bin/console cache:clear
-  post_on_failure: abort
-```
+> [!WARNING]
+> Remove `.env.local.php` from Git if it is there. Symfony reads it instead of `.env` and `.env.local`, so the server's values would never be used. The deploy warns when it finds one.
+
+## 3. Deploy
 
 ```bash
 $ sudo cipi deploy billing
 ```
 
-> [!NOTE]
-> Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps: Deployer's releases are built in for Laravel only. Keep migrations backward compatible and deploy at quiet times — or give the app releases of its own, with rollback: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+1. **Clone** — a new release
+   The branch's commit, in a folder beside the live one.
+2. **Composer** — --no-dev
+   With the production `.env.local` already linked, so Symfony's scripts run in `prod`.
+3. **Assets** — optional
+   Your build command, then AssetMapper (`importmap:install`, `asset-map:compile`) when it is installed.
+4. **Cache** — cache:clear
+   Built for the new release while the old one keeps serving.
+5. **Migrations** — Doctrine
+   `doctrine:migrations:migrate`, when the bundle is installed.
+6. **Switch** — current
+   One step. A failed deploy never gets here.
 
-## 4. Messenger and scheduled tasks
+An app with Webpack Encore or Vite needs a build command:
 
-As the app user (`crontab -e`):
-
-```text
-* * * * * php ~/htdocs/bin/console messenger:consume async --time-limit=55 --quiet
+```bash
+$ sudo cipi app deploy-config billing --node-build='npm ci && npm run build'
 ```
 
-Each run consumes for 55 seconds and exits, so a deploy never leaves an old worker running for long.
+And if migrations are run by hand in your team:
 
-## 5. HTTPS, backups, alerts
+```bash
+$ sudo cipi app deploy-config billing --no-migrate
+```
+
+> [!TIP]
+> Migrations run while the previous release is still serving. Add columns in one release and remove them in a later one, so both versions of the code work on the schema in between.
+
+## 4. HTTPS
+
+Point the domain's `A` record at the server, then:
 
 ```bash
 $ sudo cipi ssl install billing
+```
+
+## 5. Push to deploy
+
+The summary of step 1 shows a webhook URL and its secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch deploys. With a provider token saved, Cipi registered the webhook already. Nothing is installed in the Symfony project.
+
+## 6. Messenger and scheduled commands
+
+A Messenger worker is one command:
+
+```bash
+$ sudo cipi worker add billing --queue=async
+$ sudo cipi worker list billing
+```
+
+It runs `messenger:consume async` of the live release under Supervisor, and writes to `~/logs/worker-async.log`. After every deploy each worker finishes the message in hand and starts again on the new release, so none stays on old code.
+
+If the app uses the **Scheduler** component, its schedule is a transport too:
+
+```bash
+$ sudo cipi worker add billing --queue=scheduler_default
+```
+
+You can ask for both when you create the app, with `--worker --scheduler`. A plain cron job still goes in the app's crontab (`sudo su - billing`, then `crontab -e`):
+
+```text
+0 3 * * * php /home/billing/current/bin/console app:nightly-report
+```
+
+## 7. Roll back, logs, backups
+
+```bash
+$ sudo cipi deploy billing --rollback            # the previous release, in one step
+$ sudo cipi app logs billing --type=laravel      # var/log, the app's own log
 $ sudo cipi backup profile add billing-nightly --scope=all --cron='0 2 * * *' --keep-days=14 --dest=s3 --encrypt
 $ sudo cipi health set billing --url=https://billing.example.com/ --expect=200
 ```
 
-Everything else (firewall, PHP patches, monitoring) is server-wide and already on.
+As the app user, `console` is `php ~/current/bin/console`:
+
+```bash
+$ console doctrine:migrations:status
+$ console debug:router
+```
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| 500 with no details | Check `var/log/prod.log`; `APP_ENV=prod` hides errors on screen |
-| Database connection refused | Wrong `DATABASE_URL`; MariaDB on 3306 or PostgreSQL on 5432, both localhost |
-| Cache permission errors | `var/` must belong to the app user: `sudo cipi app fix-permissions billing` |
+| The deploy stops at *bin/console not found* | The repository's root is not a Symfony project. Move the app to the root, or deploy the sub-folder from its own repository |
+| `An exception occurred in the driver` | `DATABASE_URL` is missing or wrong. An app created with `--no-db` has none: `sudo cipi db create --name=billing --app=billing`, then add the URL with `sudo cipi app env billing` |
+| *No transport supports the given Messenger DSN* | `symfony/doctrine-messenger` is not installed: add it, or set the DSN of your own transport in `sudo cipi app env billing` |
+| Composer runs out of memory | Raise the CLI memory limit for the app's PHP ([php.ini per version](https://cipi.sh/docs/php)), or commit `composer.lock` so nothing has to be resolved |
+| The build times out | `sudo cipi app deploy-config billing --build-timeout=2700` ([time limits](https://cipi.sh/docs/deploying#time-limits)) |
+| A 500 after the switch | `sudo cipi app logs billing --type=laravel`, then `sudo cipi deploy billing --rollback` while you look |
+| Sessions lost at every deploy | Keep them in `var/sessions` (shared between releases), the database or Valkey — not in `var/cache` |
+
+The reference page, with every option: [Symfony apps](https://cipi.sh/docs/symfony-apps).
 
 ## Reference docs
 
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps)
+- [Symfony apps](https://cipi.sh/docs/symfony-apps)
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Deploy & roll back](https://cipi.sh/docs/deploying)
 - [Databases](https://cipi.sh/docs/databases)
-- [Git providers & deploy keys](https://cipi.sh/docs/git)
-- [PHP versions & php.ini](https://cipi.sh/docs/php)
 
 ## Questions
 
 ### Are Symfony deploys zero-downtime?
 
-Not the built-in one: Cipi's zero-downtime releases with Deployer are for Laravel apps, and a custom app pulls from Git into `~/htdocs`. For atomic releases like Laravel's, with a Deployer recipe of your own or from GitHub Actions and GitLab CI, follow [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+Yes, with the Symfony app type (`--symfony`). Each deploy builds a new release beside the live one — Composer, assets, cache, migrations — and switches in one step. `sudo cipi deploy billing --rollback` goes back one release.
+
+### Do I need a Deployer recipe?
+
+No: the type has its own. Keep yours only if it does something the built-in one does not, on a [custom app](https://cipi.sh/docs/custom-apps#deploys).
+
+### Where is my .env.local?
+
+It is `~/shared/.env`, linked into every release as `.env.local`. Edit it with `sudo cipi app env billing`.
 
 ### Messenger workers?
 
-Run `messenger:consume` from the app user's crontab with a time limit, or as a Supervisor program you add as root.
+`sudo cipi worker add billing --queue=async` runs `messenger:consume async` under Supervisor. Every deploy lets each worker finish its message and starts it again on the new release. The Scheduler is one more worker, on `scheduler_default`.
 
-### Doctrine migrations?
+### Can I deploy over SFTP, without Git?
 
-Add `bin/console doctrine:migrations:migrate --no-interaction` to your deploy steps.
+Not with this type: each deploy is a release of the repository. Without Git, create a custom app and upload to `~/htdocs`.
 
 ### What if a step fails?
 
-Read the troubleshooting table above first. Then check the matching [docs](https://cipi.sh/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-
-### Do I need the web panel for this?
-
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
-
-### Can I run these commands from my laptop?
-
-Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+The deploy stops and the live release keeps serving. Read the troubleshooting table first, then `sudo cipi deploy billing --log`.
 
 ### Will this affect other apps on the server?
 
-No, unless the step says it's server-wide (installing a PHP version, firewall, Cloudflare tunnel). Each app has its own user, PHP pool, database and Valkey.
+No. Each app has its own user, PHP pool and database.
 
 ---
 

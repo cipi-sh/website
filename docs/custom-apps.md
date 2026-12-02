@@ -1,18 +1,21 @@
 # Custom PHP & static sites
 
-> Custom apps host WordPress, Symfony, plain PHP and static sites from Git or SFTP: how Cipi serves them, creates their database and deploys code into ~/htdocs.
+> Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-11-29 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-01 · Section: Apps
 
-Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, Symfony and other frameworks, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
+Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
-## Custom or Laravel?
+> [!TIP]
+> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps).
 
-| | Laravel app | Custom app |
+## Custom or a typed app?
+
+| | Laravel, WordPress, Symfony apps | Custom app |
 | --- | --- | --- |
-| Deploy | Zero-downtime releases with rollback, built in (Deployer) | A pull into `htdocs`, in place — [releases of your own](https://cipi.sh/docs/custom-apps#deploys) if you want them |
-| Database, `.env` | Created | A database on request: [`--db=NAME`](https://cipi.sh/docs/custom-apps#database) when creating, `sudo cipi db create` later |
-| Workers, scheduler | Yes | No |
+| Deploy | Zero-downtime releases with rollback, built in | A pull into `htdocs`, in place — [releases of your own](https://cipi.sh/docs/custom-apps#deploys) if you want them |
+| Database, `.env` | Created and written | A database on request: [`--db=NAME`](https://cipi.sh/docs/custom-apps#database) when creating, `sudo cipi db create` later |
+| Workers, scheduler | Laravel: yes | No |
 | Git | Required | Optional (SFTP-only works) |
 
 ## Create one
@@ -59,7 +62,7 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 ## Deploys
 
-Deployer's releases and the zero-downtime switch are **built in for Laravel apps only**. A custom app is deployed in place:
+Releases and the zero-downtime switch are built in for Laravel, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Node](https://cipi.sh/docs/node-apps) and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. A custom app is deployed in place:
 
 | | |
 | --- | --- |
@@ -104,14 +107,14 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 
 | Question | Answer |
 | --- | --- |
-| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place, and Deployer's releases are for Laravel apps. Keep changes backward compatible — or give the app [releases of its own](https://cipi.sh/docs/custom-apps#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
+| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place. A WordPress or Symfony project in Git gets releases with [its own type](https://cipi.sh/docs/create-app#types); for anything else keep changes backward compatible — or give the app [releases of its own](https://cipi.sh/docs/custom-apps#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](https://cipi.sh/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |
 | My app still shows a page saying it is being deployed. | That is the `index.html` placeholder of an app created with an older Cipi, and it comes before `index.php`: delete it (`rm ~/htdocs/index.html`). New apps don't need that. |
 | Can a custom app use the page cache? | Yes: [`sudo cipi cache mysite on`](https://cipi.sh/docs/page-cache) has Nginx answer anonymous visitors without running PHP. For WordPress, see [the guide](https://cipi.sh/guides/nginx-page-cache-purge). |
 | And an object cache for WordPress? | `sudo cipi cache mysite object on` gives it a Valkey of its own and writes its `WP_REDIS_*` lines in `wp-config.php`; the plugin Redis Object Cache does the rest ([object cache](https://cipi.sh/docs/page-cache#object-cache)). Every layer, step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache). |
-| Step-by-step examples? | [WordPress](https://cipi.sh/guides/deploy-wordpress-custom-app), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
+| Step-by-step examples? | [WordPress over SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app), [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
 
 ---
 

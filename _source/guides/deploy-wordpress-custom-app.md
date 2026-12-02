@@ -1,20 +1,21 @@
 ---
-title: Host WordPress on your own VPS next to Laravel apps
-description: Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
+title: Host WordPress on your own VPS, updated from its dashboard
+description: Run a classic WordPress — uploaded over SFTP, plugins and updates from wp-admin — as an isolated custom app with its own PHP pool, database, HTTPS and backups, next to your Laravel apps.
 category: php
-order: 1
+order: 3
 published: 2026-04-09
-updated: 2026-11-30
+updated: 2026-12-01
 howto: yes
 keywords: wordpress vps hosting, wordpress nginx php-fpm, wordpress and laravel same server, self-hosted wordpress
 related:
+  - wordpress-git-zero-downtime
   - wordpress-cache
   - woocommerce-vps
   - php-ecommerce-vps
   - backup-vps-s3
 faq:
   - Can WordPress affect my Laravel apps? | Each app runs as its own Linux user with its own PHP pool and `open_basedir`, so a compromised plugin can't read another app's files.
-  - Git or SFTP? | Both work. Git suits a theme or a site under version control; SFTP suits a classic WordPress where plugins update from the dashboard.
+  - Git or SFTP? | This guide is the SFTP way: a classic WordPress where plugins update from the dashboard. A site kept in Git has an app type of its own, with zero-downtime releases and rollback: [WordPress from Git](/guides/wordpress-git-zero-downtime).
   - Can WordPress update itself? | Yes, files in `~/htdocs` belong to the app user, so core, plugin and theme updates work from the dashboard.
   - Does WordPress get isolation like Laravel apps? | Yes: own Linux user, PHP pool and database. A compromised plugin can't read other apps.
   - Which caching? | OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. For the pages that still reach PHP — the admin, signed-in users, a shop's cart — `sudo cipi cache blog object on` gives WordPress an object cache on a Valkey of its own. Every layer: [caching WordPress with Cipi](/guides/wordpress-cache).
@@ -28,7 +29,16 @@ docs:
   - ssl
   - backups
 ---
-WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
+Cipi hosts WordPress in two ways. Pick by how the site is maintained:
+
+| | A custom app — this guide | [A WordPress app, from Git](/guides/wordpress-git-zero-downtime) |
+| --- | --- | --- |
+| Files | Uploaded over SFTP, no repository needed | A Git repository, required |
+| Plugins and updates | From wp-admin, as usual | In Git or Composer, then a deploy |
+| Deploys | In place | Zero-downtime releases with rollback |
+| For | A site run from its dashboard | A site built and reviewed by developers |
+
+Here WordPress is a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
 
 | | Laravel app | Custom app (WordPress) |
 | --- | --- | --- |

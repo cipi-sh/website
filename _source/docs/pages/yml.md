@@ -91,7 +91,7 @@ backup:
 | `app.aliases` | [cipi alias](/docs/domains) | Authoritative: a removed alias is removed |
 | `app.limits` | [cipi app limits](/docs/limits) | Out-of-range values block the plan instead of being clamped |
 | `databases` | [cipi db](/docs/databases) | Credentials go to `shared/cipi-databases.env`, never to the repo |
-| `workers`, `schedule` | [Queues](/docs/workers), [Reverb](/docs/reverb), [Scheduler](/docs/scheduler) | Laravel apps only |
+| `workers`, `schedule` | [Queues](/docs/workers), [Reverb](/docs/reverb), [Scheduler](/docs/scheduler) | Laravel (PHP) apps only |
 | `search` | [cipi search](/docs/search) | Needs `sudo cipi search install` by root first |
 | `health` | [Health checks](/docs/health-checks) | Probed every 5 minutes and after every deploy |
 | `deploy` | [deploy-config](/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan |

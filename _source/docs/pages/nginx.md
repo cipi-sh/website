@@ -49,6 +49,15 @@ $ sudo cipi nginx default-server status|on|off
 
 On by default: requests for unknown hostnames, on HTTP and HTTPS, get an empty reply (444) instead of reaching one of your apps or a tenant resolver.
 
+## Names under another app's wildcard {#wildcards}
+
+```bash
+$ sudo cipi nginx wildcards [--json]
+$ sudo cipi nginx wildcards sync
+```
+
+With `*.example.com` on one app and `crm.example.com` on another, Nginx prefers the exact name only among the sites that listen on the same socket. Until `crm` has a certificate its site is not on 443, and HTTPS for it would be answered by the wildcard's app. Cipi holds such names on 443 — the handshake is refused — and this command lists them, each with the wildcard above it and the command that gives it HTTPS. `sync` writes the list again after a vhost was edited by hand. More, with examples: [another app on a name under the wildcard](/docs/wildcard-domains#exact-names).
+
 ## HTTP/2 and HTTP/3 {#protocols}
 
 A server Cipi installs answers HTTP/1.1 over TLS, and Nginx's HTTP/2 and HTTP/3 code — where most of its recent security fixes were — can't be reached at all. That stays the default. When you want them, each is one setting for the whole server, from the terminal or [the panel](#protocols-panel):

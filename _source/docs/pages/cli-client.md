@@ -59,7 +59,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust app |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -70,6 +70,8 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
 | `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
 | `apps node status\|restart <app>` | Node status, blue/green restart |
+| `rust status` | [The Rust toolchain](/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
+| `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |
 | `apps search enable\|disable <app>` | Meilisearch for one app |
 | `apps webhook recreate <app> [--rotate-secret]` | New Git webhook, optionally a new secret |
 | `apps fix-permissions <app>` | Restore home permissions |
@@ -83,7 +85,11 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--engine` | `mariadb` or `pgsql` |
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
-| `--custom`, `--docroot` | Non-Laravel app |
+| `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
+| `--wordpress`, `--symfony`, `--rust` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps) or [Laravel Rust](/docs/laravel-rust) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony and Laravel Rust get one named after the app) |
+| `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](/docs/symfony-apps#workers) made with the app |
+| `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust: [Inertia SSR](/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](/docs/node-apps) |
 
 ```bash
@@ -93,6 +99,12 @@ $ cipi-cli apps create --user=shop-stg --domain=staging.shop.com \
     --repository=git@github.com:acme/shop.git --branch=develop --env=staging
 $ cipi-cli apps create --user=web --domain=web.acme.com --node=ssr --framework=next \
     --repository=git@github.com:acme/web.git
+$ cipi-cli apps create --user=blog --domain=blog.acme.com --wordpress \
+    --repository=git@github.com:acme/blog.git
+$ cipi-cli apps create --user=api --domain=api.acme.com --symfony --engine=pgsql --worker \
+    --repository=git@github.com:acme/api.git
+$ cipi-cli apps create --user=fast --domain=fast.acme.com --rust --no-scheduler \
+    --repository=git@github.com:acme/fast.git
 $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL
@@ -206,6 +218,7 @@ The server tests every change with `nginx -t`; a refused text changes nothing, i
 | `nginx http3` | On or off, the app vhosts that answer it, and where 443/udp stands |
 | `nginx http3 on` | HTTP/3 for every app with a certificate: QUIC on 443/udp, the port opened in the server's firewall |
 | `nginx http3 off` | The apps answer over TCP only (`-y`) |
+| `nginx wildcards` | [Names under another app's wildcard](/docs/wildcard-domains#exact-names) held until they have HTTPS of their own, with the command that ends each (`--json`; `--sync` writes the guard again) |
 
 ```bash
 $ cipi-cli nginx http2 on

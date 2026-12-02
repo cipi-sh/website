@@ -1,8 +1,8 @@
 # Cipi Quickstart: guided paths
 
-> Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress or Symfony, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
+> Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-11-30
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-01
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -24,9 +24,11 @@ Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your
 
 - [Set up a VPS from zero](https://cipi.sh/quickstart#vps): From a provider account to a hardened server you can log in to, in about twenty minutes. (20 min, beginner)
 - [Deploy a Laravel app with Git and SSH](https://cipi.sh/quickstart#laravel): Your repository on HTTPS with a queue worker, the scheduler, zero-downtime deploys on every push and instant rollback. (15 min, beginner)
-- [Deploy WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
-- [Deploy a Symfony app from its repository](https://cipi.sh/quickstart#symfony): A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check. (20 min, intermediate)
+- [Host WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
+- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock. (20 min, intermediate)
+- [Deploy a Symfony app with zero downtime](https://cipi.sh/quickstart#symfony): A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check. (15 min, intermediate)
 - [Deploy a Next.js, Nuxt or static frontend](https://cipi.sh/quickstart#node): A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts. (10 min, beginner)
+- [Deploy a Laravel Rust app (beta)](https://cipi.sh/quickstart#laravel-rust): Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental. (30 min, advanced)
 - [Keep server settings in Git with cipi.yml](https://cipi.sh/quickstart#cipi-yml): PHP version, workers, scheduler, health check and deploy steps next to your code: reviewed in pull requests, applied all or nothing. (10 min, intermediate)
 - [Back up your apps and databases](https://cipi.sh/quickstart#backups): Encrypted, scheduled backups on the server and off it, to S3 or SFTP, checked and restorable. (10 min, beginner)
 - [Turn on notifications](https://cipi.sh/quickstart#notifications): Failed deploys, backups, health checks, logins and patches on Telegram, Slack, e-mail or a webhook. (5 min, beginner)
@@ -175,9 +177,9 @@ sudo cipi deploy myapp --rollback
 
 **Guides:** [Deploy Laravel on an Ubuntu VPS](https://cipi.sh/guides/deploy-laravel-ubuntu-vps), [Push-to-deploy from GitHub, GitLab or Bitbucket](https://cipi.sh/guides/cipi-agent-webhook-deploy), [CI/CD and Git workflow](https://cipi.sh/guides/laravel-ci-cd-git-workflow), [Horizon and queues](https://cipi.sh/guides/laravel-horizon-queues)
 
-## Deploy WordPress, with page cache
+## Host WordPress, with page cache
 
-A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron.
+A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron.
 
 Time: 15 min · Level: Beginner
 
@@ -249,13 +251,84 @@ Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (cro
 
 **Docs:** [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Page cache](https://cipi.sh/docs/page-cache), [Valkey and the object cache](https://cipi.sh/docs/valkey), [SSL certificates](https://cipi.sh/docs/ssl)
 
-**Guides:** [WordPress next to your Laravel apps](https://cipi.sh/guides/deploy-wordpress-custom-app), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps)
+**Guides:** [WordPress run from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps), [WordPress from Git instead](https://cipi.sh/guides/wordpress-git-zero-downtime)
 
-## Deploy a Symfony app from its repository
+## Deploy WordPress from Git, with zero downtime
 
-A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check.
+WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock.
 
 Time: 20 min · Level: Intermediate
+
+**You need:**
+
+- A server with Cipi (path 1)
+- A WordPress site in a Git repository (classic or Bedrock)
+- A domain pointing at the server
+
+### 1. Create the WordPress app (on the server)
+
+The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. Save the summary: it's shown once.
+
+```bash
+sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+  --repository=git@github.com:acme/blog.git --branch=main
+```
+
+### 2. Deploy (on the server)
+
+A new release beside the live one: the code, Composer when there is a composer.json, your asset build — then one switch. Uploads and wp-config.php are linked in, never replaced.
+
+```bash
+sudo cipi deploy blog
+```
+
+### 3. HTTPS, then the installer (in the browser)
+
+Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.
+
+```bash
+sudo cipi ssl install blog
+```
+
+### 4. Add WP-CLI (on the server)
+
+wp, run as the app's user, works on the live release from any folder and on the app's own PHP version.
+
+```bash
+sudo cipi package install wp-cli
+sudo su - blog
+wp plugin list
+```
+
+### 5. Ship changes with git push (in your repository)
+
+Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Add the webhook from the summary and every push deploys.
+
+```bash
+composer require wpackagist-plugin/redis-cache
+git commit -am "Add Redis Object Cache" && git push
+```
+
+### 6. Roll back when you need to (on the server)
+
+The previous release, in one step. The database is not rolled back: turn on the snapshot before deploys that change it.
+
+```bash
+sudo cipi deploy blog --rollback
+sudo cipi app deploy-config blog --predeploy-snapshot
+```
+
+**What you'll have:** A WordPress deployed like an application: reviewed in Git, released with no downtime, rolled back in one command, with uploads and configuration safe outside the releases.
+
+**Docs:** [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Packages](https://cipi.sh/docs/packages), [Page cache](https://cipi.sh/docs/page-cache)
+
+**Guides:** [WordPress from Git, step by step](https://cipi.sh/guides/wordpress-git-zero-downtime), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps)
+
+## Deploy a Symfony app with zero downtime
+
+A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check.
+
+Time: 15 min · Level: Intermediate
 
 **You need:**
 
@@ -265,56 +338,60 @@ Time: 20 min · Level: Intermediate
 
 ### 1. Create the app from the repository (on the server)
 
-A custom app serving the public/ folder, with its database. Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path.
+The Symfony app type: releases from Git, public/ as the document root, and a database named like the app whose DATABASE_URL is written for you (--engine=pgsql for PostgreSQL). Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path. Save the summary: it's shown once.
 
 ```bash
-sudo cipi app create --custom --user=billing --domain=billing.example.com \
-  --repository=git@github.com:acme/billing.git --branch=main \
-  --docroot=public --php=8.4 --db=billing
+sudo cipi app create --symfony --user=billing --domain=billing.example.com \
+  --repository=git@github.com:acme/billing.git --branch=main --php=8.4
 ```
 
-### 2. Configure the environment (on the server)
+### 2. Check the environment (on the server)
 
-As the app user, create ~/htdocs/.env.local (never committed) with APP_ENV=prod, an APP_SECRET and the DATABASE_URL with the saved password.
+~/shared/.env is every release's .env.local: APP_ENV=prod, an APP_SECRET, DATABASE_URL, a Messenger transport on that database and REDIS_URL for a Valkey instance of the app's own are already there. Set MAILER_DSN and add your own keys.
 
 ```bash
-ssh billing@203.0.113.10
-nano ~/htdocs/.env.local
+sudo cipi app env billing
 ```
 
-### 3. Describe the build in cipi.yml (in your repository)
+### 3. Deploy (on the server)
 
-Commit a cipi.yml at the root of the repository: Cipi runs these steps after every deploy.
-
-```yaml
-version: 1
-deploy:
-  post:
-    - composer install --no-dev --optimize-autoloader --no-interaction
-    - php bin/console doctrine:migrations:migrate --no-interaction
-    - php bin/console cache:clear
-  post_on_failure: abort
-```
-
-### 4. Deploy and turn on HTTPS (on the server)
-
-The deploy pulls the code into htdocs and runs the steps. Then the certificate, and a health check every five minutes.
+A new release beside the live one: composer install --no-dev, assets, cache:clear, Doctrine migrations — then one switch. A deploy that fails leaves the site as it was.
 
 ```bash
 sudo cipi deploy billing
+```
+
+### 4. Turn on HTTPS and a health check (on the server)
+
+The certificate, then a check every five minutes.
+
+```bash
 sudo cipi ssl install billing
 sudo cipi health set billing --url=https://billing.example.com/ --expect=200
 ```
 
-### 5. Want atomic releases and rollback? (in your repository)
+### 5. Messenger workers, if the app has them (on the server)
 
-Custom apps deploy in place. For releases with a switch in one step and rollback, give the app a Deployer recipe or a CI pipeline: the guide below has both, ready to copy.
+One worker per transport, under Supervisor: each deploy lets it finish its message and starts it again on the new release. The Scheduler component is one more worker.
 
-**What you'll have:** Your Symfony app on HTTPS from Git, with its database, Composer and migrations on every deploy, and a health check watching it.
+```bash
+sudo cipi worker add billing --queue=async
+sudo cipi worker add billing --queue=scheduler_default
+```
 
-**Docs:** [Custom PHP apps](https://cipi.sh/docs/custom-apps), [cipi.yml](https://cipi.sh/docs/yml), [Git providers & deploy keys](https://cipi.sh/docs/git), [Health checks](https://cipi.sh/docs/health-checks)
+### 6. Push to deploy, and roll back (in your repository)
 
-**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys), [Custom apps: PHP, static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
+Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.
+
+```bash
+sudo cipi deploy billing --rollback
+```
+
+**What you'll have:** Your Symfony app on HTTPS, deployed from Git with zero downtime, with its database, migrations on every deploy, rollback and a health check watching it.
+
+**Docs:** [Symfony apps](https://cipi.sh/docs/symfony-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Git providers & deploy keys](https://cipi.sh/docs/git), [Health checks](https://cipi.sh/docs/health-checks)
+
+**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
 
 ## Deploy a Next.js, Nuxt or static frontend
 
@@ -359,6 +436,80 @@ sudo cipi node list
 **Docs:** [Node apps](https://cipi.sh/docs/node-apps), [Node.js versions](https://cipi.sh/docs/nodejs)
 
 **Guides:** [A Laravel API with a Next.js or Nuxt front end](https://cipi.sh/guides/laravel-api-nextjs-nuxt)
+
+## Deploy a Laravel Rust app (beta)
+
+Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental.
+
+Time: 30 min · Level: Advanced
+
+**You need:**
+
+- A server with Cipi (path 1) and 4 GB of RAM, or 2 GB plus swap
+- A Laravel Rust app in a Git repository, with Cargo.lock committed
+- A domain pointing at the server
+
+### 1. Get the repository ready (in your repository)
+
+Enable the database driver of your server in Cargo.toml (database-mysql for MariaDB or MySQL, database-postgres for PostgreSQL), and trust the Nginx in front of the app in src/app.rs.
+
+```rust
+// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+})
+```
+
+### 2. Create the app (on the server)
+
+The first Laravel Rust app installs the Rust toolchain. The app gets its database (DATABASE_URL already in the .env), two slots for blue/green deploys, a queue worker and the scheduler. Save the summary: it's shown once.
+
+```bash
+sudo cipi app create --rust --user=blog --domain=blog.example.com \
+  --repository=git@github.com:acme/blog.git --branch=main
+```
+
+### 3. Deploy (on the server)
+
+Frontend build, cargo build --release, migrations, then the new binary starts beside the old one and takes the traffic once it answers on /up. The first build compiles every crate: allow several minutes.
+
+```bash
+sudo cipi deploy blog
+```
+
+### 4. Turn on HTTPS (on the server)
+
+APP_URL was written with https:// from the start.
+
+```bash
+sudo cipi ssl install blog
+```
+
+### 5. Optional: Inertia SSR, Reverb, a pinned Rust (on the server)
+
+SSR runs a Node process beside the app (one app per server). Reverb is the binary's own WebSocket server: add the reverb feature in Cargo.toml first. A rust-toolchain.toml in the repository is followed at the next deploy.
+
+```bash
+sudo cipi app edit blog --ssr=on
+sudo cipi app reverb enable blog
+sudo cipi deploy blog
+```
+
+### 6. Run commands, restart, read logs (on the server)
+
+The app's commands are compiled into its binary. A restart after changing the .env has no downtime.
+
+```bash
+sudo cipi app artisan blog migrate:status
+sudo cipi node restart blog
+sudo cipi node logs blog
+```
+
+**What you'll have:** A Laravel Rust app on HTTPS on your own server, rebuilt and switched with no downtime at every deploy, with its database, worker, scheduler and rollback.
+
+**Docs:** [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Deploy & roll back](https://cipi.sh/docs/deploying), [Databases](https://cipi.sh/docs/databases)
+
+**Guides:** [Deploy Laravel Rust, step by step](https://cipi.sh/guides/deploy-laravel-rust), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations)
 
 ## Keep server settings in Git with cipi.yml
 

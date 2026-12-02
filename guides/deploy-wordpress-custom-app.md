@@ -1,10 +1,19 @@
-# Host WordPress on your own VPS next to Laravel apps
+# Host WordPress on your own VPS, updated from its dashboard
 
-> Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
+> Run a classic WordPress — uploaded over SFTP, plugins and updates from wp-admin — as an isolated custom app with its own PHP pool, database, HTTPS and backups, next to your Laravel apps.
 
-URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-11-30 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-12-01 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
 
-WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
+Cipi hosts WordPress in two ways. Pick by how the site is maintained:
+
+| | A custom app — this guide | [A WordPress app, from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) |
+| --- | --- | --- |
+| Files | Uploaded over SFTP, no repository needed | A Git repository, required |
+| Plugins and updates | From wp-admin, as usual | In Git or Composer, then a deploy |
+| Deploys | In place | Zero-downtime releases with rollback |
+| For | A site run from its dashboard | A site built and reviewed by developers |
+
+Here WordPress is a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
 
 | | Laravel app | Custom app (WordPress) |
 | --- | --- | --- |
@@ -141,7 +150,7 @@ Each app runs as its own Linux user with its own PHP pool and `open_basedir`, so
 
 ### Git or SFTP?
 
-Both work. Git suits a theme or a site under version control; SFTP suits a classic WordPress where plugins update from the dashboard.
+This guide is the SFTP way: a classic WordPress where plugins update from the dashboard. A site kept in Git has an app type of its own, with zero-downtime releases and rollback: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime).
 
 ### Can WordPress update itself?
 

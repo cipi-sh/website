@@ -2,7 +2,7 @@
 
 > Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
 
-URL: https://cipi.sh/docs/node-apps · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/node-apps · Last updated: 2026-12-01 · Section: Apps
 
 Node apps build and serve modern front-ends with the same lifecycle as Laravel apps: releases, rollback, webhook, SSL, basic auth, redirects, proxies and the deploy audit.
 
@@ -57,6 +57,9 @@ Two Supervisor programs (`shop-node-blue`, `shop-node-green`) each own a local p
 
 > [!IMPORTANT]
 > The switch runs as root through a narrow rule: ports, start command, Node version and health path come from a root-owned file, not from the app. `.env` is read as data, never executed; `HOST` is forced to `127.0.0.1` and the start command runs without a shell.
+
+> [!TIP]
+> The same blue/green switch serves [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
 
 ## Manage
 

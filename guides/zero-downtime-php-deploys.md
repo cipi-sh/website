@@ -2,9 +2,12 @@
 
 > Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
 
-URL: https://cipi.sh/guides/zero-downtime-php-deploys · Last updated: 2026-11-29 · By Andrea Pollastri · 9 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/zero-downtime-php-deploys · Last updated: 2026-12-01 · By Andrea Pollastri · 9 min read · Category: PHP, WordPress & e-commerce
 
-On a Cipi server, zero-downtime releases are **built in for Laravel apps**: Cipi knows the framework and drives [Deployer](https://deployer.org) for you. A Symfony app, a WordPress site or a plain PHP project is a [custom app](https://cipi.sh/docs/custom-apps), and `sudo cipi deploy` pulls its branch into `~/htdocs` **in place** — for a moment visitors get new code with the old `vendor/`, and there is nothing to roll back to.
+On a Cipi server, zero-downtime releases are **built in for Laravel, WordPress and Symfony apps**: Cipi knows those frameworks and drives [Deployer](https://deployer.org) for you. Any other PHP project is a [custom app](https://cipi.sh/docs/custom-apps), and `sudo cipi deploy` pulls its branch into `~/htdocs` **in place** — for a moment visitors get new code with the old `vendor/`, and there is nothing to roll back to.
+
+> [!TIP]
+> **WordPress and Symfony no longer need a recipe of your own.** Both have an app type with zero-downtime releases built in: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) (`--wordpress`) and [Symfony](https://cipi.sh/guides/deploy-symfony) (`--symfony`). This guide is for every other PHP app — Drupal, Craft, plain PHP, a framework without a type — and for teams that want to keep their own Deployer recipe or pipeline.
 
 This guide gives those apps the same thing Laravel apps have: a new folder per release, one atomic switch, an instant rollback. You write the recipe once — with **Deployer**, or as a plain **GitHub Actions** or **GitLab CI** pipeline — and nothing on the server has to change.
 

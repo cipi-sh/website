@@ -78,10 +78,12 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Item | Included |
 | --- | --- |
 | `.env`, `auth.json`, `deploy.php` | Always |
+| App types | Laravel, custom, [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps) and [Laravel Rust](/docs/laravel-rust) apps. Plain Node apps are [not moved yet](#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db` |
-| `shared/storage` | `--with-storage` |
+| Database dump | `--with-db`. For WordPress, Symfony and Laravel Rust apps: the database linked to the app |
+| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, or `web/app/uploads` on Bedrock) |
+| Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
 
 ## Import: new vs existing apps {#import}
@@ -93,6 +95,16 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Rest of `.env` (`APP_KEY`, mail…) | From the archive | From the archive |
 | Database data | Imported | Tables replaced |
 | PHP version | As source (must be installed) | Migrated if it changed |
+
+**WordPress, Symfony and Laravel Rust apps** are not rebuilt piece by piece: the import runs `sudo cipi app create` with the options the app had, so the pool, the vhost, the blue/green slots and the Rust toolchain are the ones a new app gets on this server. Then the archive goes over it: the deploy key, the `.env` with the new database (and Valkey) in it, the data, the uploads or the storage, Symfony's workers, the aliases and deploy settings.
+
+| On the target, for these three | |
+| --- | --- |
+| Ports, PHP version, Valkey instance | The target's own |
+| The webhook secret | The source's: the Git provider keeps signing with it |
+| Reverb (Laravel Rust) | Off: `sudo cipi app reverb enable <app>` |
+| Inertia SSR (Laravel Rust) | Off when another app has it on the target, and said |
+| A Laravel Rust app's code | Compiled by its first deploy there: several minutes |
 
 Pre-flight checks block an import that would clash with an existing app or domain. New passwords are printed once at the end. `push --import` imports with `--update`: apps that are already on the target are updated, the others created.
 
@@ -124,7 +136,7 @@ The same push without a shell on either server. The server you start from is the
 | **The address** | The one *the source* reaches the target on over SSH. For a server of the panel it is suggested, and stays editable: a private or mesh address is often the right one |
 | **Encryption** | `--auto-passphrase`: there is no passphrase field. It never passes through the panel |
 | **Bring apps here** | On the server that receives: the other servers of the panel, each a link to *its* Transfer tab with this server chosen as the target |
-| **Node apps** | Listed, greyed out: [not moved yet](#limits) |
+| **Node apps** | Listed, greyed out: [not moved yet](#limits). A Laravel Rust app is not one of them: it is ticked like the others |
 | **Who may** | **Manage** on the source — and on the target, when it is a server of the panel. The token needs the `sync-manage` ability |
 
 | | |
@@ -167,7 +179,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 
 | | |
 | --- | --- |
-| **Node apps** | Not moved yet: an export skips them, by name. Create the app on the target — it deploys from Git — and move its database with [`sudo cipi db backup` / `restore`](/docs/databases) |
+| **Node apps** | Plain Node frontends (`--node`) are not moved yet: an import skips them, by name. Create the app on the target — it deploys from Git — and move its database with [`sudo cipi db backup` / `restore`](/docs/databases) |
 | **Database** | A full replace on the target, not a merge |
 | **Storage** | A full extract: a file deleted on the source since the last sync stays on the target |
 | **Certificates** | Issued on the target after DNS points at it |

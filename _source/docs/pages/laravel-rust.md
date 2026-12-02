@@ -1,0 +1,288 @@
+@section cli-app-rust
+
+A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
+
+> [!warning] Laravel for Rust is in beta, and this app type is **experimental**: commands and defaults may still change with the framework. Use it for new projects and staging before you rely on it.
+
+<cipi-term name="create-rust"></cipi-term>
+
+## Create one {#create}
+
+```bash
+# With a database named after the app, a queue worker and the scheduler
+$ sudo cipi app create --rust --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+# PostgreSQL, no worker, no scheduler
+$ sudo cipi app create --rust --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git --engine=pgsql \
+    --no-queue --no-scheduler
+
+# An API with no database of its own
+$ sudo cipi app create --rust --user=edge --domain=edge.example.com \
+    --repository=git@github.com:you/edge.git --no-db
+
+# Inertia with server-side rendering
+$ sudo cipi app create --rust --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --ssr
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--rust` | The app type. Also *Laravel Rust* in the wizard | |
+| `--repository` | Git URL over SSH. Required | asked |
+| `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
+| `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--no-queue` | No queue worker | a worker runs |
+| `--no-scheduler` | No scheduler | it runs every minute |
+| `--ssr` | [Inertia server-side rendering](#ssr) | off |
+| `--build` | The frontend build | `npm run build`; `npm run build:ssr` with `--ssr` |
+| `--node-version` | The Node major of the frontend build: `22` or `24` | the server's default |
+| `--health-path` | The route a new release must answer on | `/up` |
+| `--branch`, `--env` | As for [every app](/docs/create-app#flags) | |
+
+The first Laravel Rust app installs the toolchain: [Rust](#toolchain), a C compiler and the Node version of the build.
+
+## Before the first deploy {#prepare}
+
+Four things in the repository make the difference between a deploy that works and one that builds for ten minutes and then fails.
+
+| In the repository | Why |
+| --- | --- |
+| **The database driver** in `Cargo.toml` | Laravel picks the driver from `DATABASE_URL`, and each one is a Cargo feature of `laravel-rust`. A new app comes with `database-postgres`; on MariaDB or MySQL it needs `database-mysql`. The create summary names the one your server needs, and the deploy warns when it is missing |
+| **`Cargo.lock`** committed | The build uses `--locked`: every deploy compiles the versions you tested. Without the file, dependencies are resolved again each time |
+| **Trust the proxy** in `src/app.rs` | Nginx is in front, on the same server. Without it `request.ip()` is `127.0.0.1` and generated URLs start with `http://` |
+| **The health route** | New apps answer on `/up`. If yours moved it, say where: `--health-path=/healthz` |
+
+```toml
+# Cargo.toml, on a server with MariaDB or MySQL
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }
+```
+
+```rust
+// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+})
+```
+
+> [!note] In production Laravel answers only for the host of `APP_URL` and its subdomains; another host gets `400 Bad Request`. An app with [aliases](/docs/domains) on other domains lists them with `middleware.trust_hosts([…])`.
+
+## Where things live {#layout}
+
+```tree
+/home/blog/
+├── current -> releases/7         # the release being served
+├── releases/6/ 7/                # source, public/, resources/views, bin/app
+├── shared/
+│   ├── .env                      # APP_KEY, APP_URL, DATABASE_URL…
+│   └── storage/                  # uploads, log files, a SQLite database
+├── .cache/cipi-rust/target/      # cargo's build cache, kept between deploys
+└── .cargo/                       # the crates downloaded for this app
+```
+
+The binary is copied into each release as `bin/app`, next to the folders it reads while it runs (`public/`, `resources/views/`, `storage/`). Every release has its own, so a rollback starts the binary that release was built with.
+
+## Environment {#env}
+
+`~/shared/.env` is linked into every release, and the binary reads it when it starts.
+
+| Variable | Value |
+| --- | --- |
+| `APP_KEY` | Generated |
+| `APP_ENV`, `APP_DEBUG` | `production`, `false` |
+| `APP_URL` | `https://` and the app's domain. It follows `sudo cipi app edit blog --domain=…`, which also restarts the app |
+| `DATABASE_URL` | `postgres://`, `mariadb://` or `mysql://` on `127.0.0.1`, for the database made with the app |
+| `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | `database`. With `--no-db`: `cookie`, `memory` and `sync` |
+| `LOG_CHANNEL` | `stderr`: the log of the slot. Add `,daily` for files in `storage/logs` |
+| `SERVER_HOST`, `SERVER_PORT` | **Not yours**: Cipi sets them for each blue/green slot, whatever the file says |
+
+```bash
+$ sudo cipi app env blog          # edit
+$ sudo cipi node restart blog     # apply: a zero-downtime restart
+```
+
+## Deploy {#deploy}
+
+<cipi-term name="deploy-rust"></cipi-term>
+
+```flow
+Clone | releases/8
+> The commit of the branch, with `.env` and `storage/` linked in.
+Frontend | npm ci, npm run build
+> When the repository has a `package.json`. An API without one skips it.
+Build | cargo build --release
+> At low priority, so the live release keeps its CPU. The build cache is shared between deploys: after the first one only what changed is compiled.
+Binary | bin/app
+> The executable of `Cargo.toml`, copied into the release.
+Migrate | bin/app migrate --force
+> Your migrations are compiled into the binary. They run before the switch.
+Switch | blue ⇄ green
+> The release starts on the idle slot. When it answers on the health route, Nginx moves to it and the old process gets time to finish its requests.
+Worker | queue:work
+> Restarted on the new release: a worker runs the code it was compiled with.
+```
+
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+
+```bash
+$ sudo cipi deploy blog
+$ sudo cipi deploy blog --rollback
+$ sudo cipi app deploy-config blog --no-migrate
+$ sudo cipi app deploy-config blog --keep-releases=3 --build-timeout=3600
+```
+
+> [!warning] A rollback moves the code back, not the database: Laravel Rust migrations go forward only. Add columns in one release and remove them in a later one, so the previous release still runs on the new schema.
+
+## How long a build takes {#build}
+
+| | |
+| --- | --- |
+| The first deploy | Compiles every crate in release mode: several minutes, more on a small server |
+| The next ones | Your own code and whatever dependency changed |
+| Time limit | One hour for each build step. `sudo cipi app deploy-config blog --build-timeout=…` changes it |
+| Memory | Linking a release binary needs RAM. Under about 4 GB of RAM and swap together, add swap first: Cipi says so when it installs Rust |
+| Disk | The build cache grows to gigabytes. `sudo cipi rust clean blog` removes it; the next deploy compiles from the start |
+
+## Commands of the app {#commands}
+
+The commands of a Laravel Rust app are compiled into its binary. Run them from the release being served:
+
+```bash
+# As root
+$ sudo cipi app artisan blog migrate:status
+$ sudo cipi app artisan blog route:list
+
+# As the app's user
+$ sudo su - blog
+$ laravel queue:failed
+$ laravel key:generate --show
+```
+
+`laravel` is a shell function for the app's user: it runs `~/current/bin/app` from `~/current`, where the `.env` is.
+
+## Queue worker and scheduler {#queue}
+
+| | What runs | Turn it on or off |
+| --- | --- | --- |
+| Queue worker | `bin/app queue:work` under Supervisor, in the live release | `sudo cipi app edit blog --queue=on\|off` |
+| Scheduler | `bin/app schedule:run`, every minute from the app's crontab | `sudo cipi app edit blog --scheduler=on\|off` |
+
+The worker is restarted on the new release after every deploy, once Nginx has moved. Its log is `~/logs/queue.log`. [`sudo cipi worker`](/docs/workers) is for Laravel's PHP workers and Symfony's Messenger, and refuses a Laravel Rust app.
+
+## Inertia server-side rendering {#ssr}
+
+With SSR on, a Node process beside the app renders the first page on the server. Cipi runs it for you, in the release that is serving.
+
+```bash
+$ sudo cipi app edit blog --ssr=on      # or --ssr at create
+$ sudo cipi deploy blog
+```
+
+| What changes | |
+| --- | --- |
+| The `.env` | `INERTIA_SSR=true` |
+| The frontend build | `npm run build:ssr`, which also writes `bootstrap/ssr/app.js`. A build command of your own is left as it is: it has to write that file |
+| A new program | `node bootstrap/ssr/app.js` under Supervisor, on the app's Node version, restarted on each new release |
+| Its log | `~/logs/ssr.log` |
+
+A deploy that finds no bundle says so: without it Laravel renders every page in the browser, with no error.
+
+> [!warning] **One app per server.** Laravel Rust reaches the SSR process on `127.0.0.1:13714` and has no setting for another port. A second app asking for SSR is refused, with the name of the one that has it.
+
+## Reverb {#reverb}
+
+Laravel Rust has a Reverb WebSocket server in its binary. Cipi can run it beside the app, with the same command a Laravel app uses:
+
+```bash
+$ sudo cipi app reverb enable blog
+$ sudo cipi deploy blog
+$ sudo cipi app reverb status blog
+$ sudo cipi app reverb disable blog
+```
+
+| What `enable` does | |
+| --- | --- |
+| `Cargo.toml` | Nothing: add the `reverb` feature of `laravel-rust` yourself, and commit |
+| The `.env` | `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, the public host, port and scheme. They follow the certificate and the domain |
+| A new program | `bin/app reverb:start` on a localhost port, started by the next deploy |
+| Nginx | `/app` and `/apps` of the app's domain go to it, WebSocket upgrades included |
+| Its log | `~/logs/reverb.log` |
+
+> [!warning] Laravel documents this server as **one for local development**: a single process, with connections and channels kept in memory. On one server with a moderate number of clients it does the job. Every deploy and every restart drops the open connections; Laravel Echo reconnects. For more than that, point `REVERB_*` in the `.env` at another Reverb server.
+
+## Status, restart, logs {#operate}
+
+```bash
+$ sudo cipi node status blog      # the two slots, the worker, SSR, Reverb
+$ sudo cipi node restart blog     # zero-downtime restart
+$ sudo cipi node logs blog        # what the server wrote to stderr
+```
+
+A Laravel Rust app shares the blue/green machinery of [Node server apps](/docs/node-apps#blue-green), which is why these commands start with `node`.
+
+## The toolchain {#toolchain}
+
+One stable Rust for the server, in `/opt/cipi/rust`, installed by rustup (Rust's official installer, checked against its published checksum). Apps build with it as their own user; none can change it.
+
+```bash
+$ sudo cipi rust status           # version, pinned toolchains, the apps
+$ sudo cipi rust update           # the latest stable
+$ sudo cipi rust clean blog       # remove one app's build cache
+$ sudo cipi rust prune            # remove pinned toolchains no app uses
+$ sudo cipi rust remove           # only when no app uses it
+```
+
+After an update the apps keep running the binary they have. Each is rebuilt, from the start, by its next deploy.
+
+### A toolchain of the app's own {#rust-toolchain}
+
+A `rust-toolchain.toml` in the repository is followed. The deploy reads its `channel`, installs that toolchain beside the server's stable the first time, and builds the app with it.
+
+```toml
+# rust-toolchain.toml
+[toolchain]
+channel = "1.99.0"
+```
+
+| | |
+| --- | --- |
+| Channels | `stable`, `beta`, `nightly`, a version (`1.99` or `1.99.0`), a dated nightly (`nightly-2026-11-30`) |
+| Anything else | The deploy stops and says which channels it takes |
+| `components`, `targets`, `path` | Not used: a toolchain is installed with `rustc`, `cargo` and the standard library |
+| How many | Six beside stable. `sudo cipi rust prune` removes the ones no app builds with any more |
+| No file | The server's stable |
+
+## Limits {#limits}
+
+| | |
+| --- | --- |
+| Inertia SSR | [One app per server](#ssr) |
+| Reverb | The binary's own server, which Laravel calls [a development one](#reverb) |
+| `rust-toolchain.toml` | The channel is followed; components and targets are not installed |
+| [Server sync](/docs/sync) | Laravel Rust apps are moved like the others. On the new server Reverb is turned on again by hand, and the first deploy compiles every crate |
+
+## Common problems {#problems}
+
+| Problem | Fix |
+| --- | --- |
+| The app builds, then fails to start with a database error | The driver of `DATABASE_URL` is not a feature in `Cargo.toml`. Add it ([above](#prepare)) and deploy |
+| `400 Bad Request` on an alias | Laravel answers for `APP_URL`'s host only: list the others with `trust_hosts` |
+| URLs start with `http://` | `trust_proxies(["127.0.0.1"])` is missing |
+| The build is killed after minutes | The server ran out of memory while linking. Add swap, or build with fewer jobs: `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
+| *requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy. With a `rust-toolchain.toml`, raise its `channel` |
+| Pages are not rendered on the server | SSR needs `--ssr=on`, a build that writes `bootstrap/ssr/app.js`, and no other app holding port 13714: `sudo cipi node status blog` shows the `ssr` program |
+| The Reverb program does not stay up | The `reverb` feature is missing in `Cargo.toml`: `~/logs/reverb.log` says the command is unknown |
+| *Cargo.toml builds several binaries* | Set `default-run` in `Cargo.toml`, or `sudo cipi app edit blog --rust-bin=<name>` |
+| The deploy times out during the first build | `sudo cipi app deploy-config blog --build-timeout=3600`, and deploy again: what was compiled is kept |
+
+## Questions {#questions}
+
+| Question | Answer |
+| --- | --- |
+| Do I need PHP for a Rust app? | Not for the app. Cipi's deploy tool and the webhook receiver run on PHP, so the server keeps it. |
+| Can it share a server with PHP apps? | Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost. |
+| Can I build elsewhere and upload the binary? | Not with this type: the build is part of the deploy. |
+| Where are the static files served from? | By the app itself, from `public/` of the release. Nginx proxies every request to it. |
+| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. Create the app with `--no-db`. |
+| Step by step? | [Deploy Laravel Rust on your own VPS](/guides/deploy-laravel-rust). |

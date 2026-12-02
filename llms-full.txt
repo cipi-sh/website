@@ -343,7 +343,7 @@ $ su root                   # full root shell when you need one
 
 > The open-source stack Cipi installs on your VPS (Nginx, PHP-FPM, MariaDB, Valkey, Supervisor) and how each app is isolated in its own Linux user and database.
 
-URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-11-29 · Section: Start here
+URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-12-01 · Section: Start here
 
 Cipi is a command-line tool that lives on your server. It installs a proven open-source stack, then creates and runs apps on it, each one sealed off from the others. There is no external service in the loop: no account, no agent phoning home, nothing to pay.
 
@@ -380,7 +380,7 @@ Every app is a separate Linux user. If one app is compromised, the others' files
 | PHP | Version per app, changeable any time; `php.ini` via [cipi ini](https://cipi.sh/docs/php#cli-ini) |
 | Data | Its own database and user (MariaDB or PostgreSQL); its own Valkey instance |
 | Processes | Queue workers or Horizon, scheduler, optional Reverb |
-| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel and Node apps. A custom app pulls into `htdocs` ([deploys](https://cipi.sh/docs/custom-apps#deploys)) |
+| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app pulls into `htdocs` ([deploys](https://cipi.sh/docs/custom-apps#deploys)) |
 | TLS | Let's Encrypt, HTTP or Cloudflare DNS validation, wildcards |
 | Safety nets | Health check after each deploy with automatic rollback, backups, monitoring |
 
@@ -415,7 +415,7 @@ Cipi writes `.env` with every credential and `APP_KEY`; change it with [cipi app
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-11-29 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-01 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -423,7 +423,7 @@ The app wizard:
 
 ```console
 $ sudo cipi app create
-App type   1) Laravel  2) Node (spa / static / ssr)  3) Custom   [1] 1
+App type   1) Laravel  2) Laravel Rust  3) WordPress  4) Symfony  5) Custom  6) Node   [1] 1
 Runtime    1) PHP-FPM  2) Octane (FrankenPHP)              [1] 2
 Database   1) MariaDB  2) PostgreSQL                       [1] 2
 Username: api   Domain: api.example.com
@@ -442,11 +442,17 @@ Asset build (Enter to skip): npm ci && npm run build
 
 | Type | For | Flag | Deploys |
 | --- | --- | --- | --- |
-| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback, built in (Deployer) |
+| **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback |
+| **WordPress** | A WordPress kept in Git, classic or Bedrock | `--wordpress` | Zero-downtime releases with rollback; uploads and `wp-config.php` shared |
+| **Symfony** | Symfony apps: API Platform, EasyAdmin, Sylius | `--symfony` | Zero-downtime releases with rollback; Composer, cache, Doctrine migrations |
 | **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
-| **Custom** | WordPress, Symfony, plain PHP, static files, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
+| **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
 
-Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [Node apps](https://cipi.sh/docs/node-apps), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+
+> [!NOTE]
+> **Git or SFTP?** Laravel, WordPress, Symfony, Node and Laravel Rust apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
 
 ## Interactive
 
@@ -454,7 +460,7 @@ Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [Node apps](htt
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, PHP-FPM or Octane, database engine, then name, domain, repository, branch, PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch, PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags
 
@@ -473,27 +479,38 @@ $ sudo cipi app create --user=api --domain=api.myapp.com \
 $ sudo cipi app create --user=myapp-stg --domain=staging.myapp.com \
     --repository=git@github.com:you/myapp.git --branch=develop --env=staging
 
-# WordPress: a custom app with its database, in one command
-$ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog
+# WordPress from Git, with its database, salts and wp-config.php
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+# Symfony on PostgreSQL, with a Messenger worker
+$ sudo cipi app create --symfony --user=crm --domain=crm.example.com \
+    --repository=git@github.com:you/crm.git --engine=pgsql --worker
+
+# A WordPress run from its dashboard: a custom app, files over SFTP
+$ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 ```
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
 | `--user` | Linux user and app name: unique, lowercase, alphanumeric | asked |
 | `--domain` | Primary domain; sets the vhost and `APP_URL` | asked |
-| `--repository` | Git URL over **SSH** (`git@…`) | asked (required for Laravel) |
+| `--repository` | Git URL over **SSH** (`git@…`) | asked (required for every type but custom) |
+| `--wordpress`, `--symfony`, `--rust` | The app type: [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) | Laravel |
 | `--branch` | Branch to deploy | `main` |
 | `--php` | An installed PHP version (8.3–8.6) | server default |
 | `--octane` | Serve with Octane (FrankenPHP) instead of PHP-FPM | off |
 | `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | `mariadb` |
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](https://cipi.sh/docs/deploying#time-limits) to finish unless the app is given more | none |
-| `--db=NAME` | **Custom and Node apps**: a new database made with the app ([below](https://cipi.sh/docs/create-app#database)). `--db` alone names it like the app; `--no-db` skips the question | none |
+| `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](https://cipi.sh/docs/create-app#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony and Laravel Rust apps get one by default | none |
+| `--worker`, `--scheduler` | **Symfony**: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app | none |
+| `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust**: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
 | `--env` | Environment label: sets `APP_ENV` and picks `cipi-<env>.yml` | `production` |
 
-## A database with a custom or a Node app
+## A database with the other types
 
-A Laravel app is created with its own database, named like the app and already written to its `.env`. A custom or a Node app has none unless you ask — and a WordPress, a Symfony or a Next.js with Prisma needs one:
+A Laravel app is created with its own database, named like the app and already written to its `.env`. So are a WordPress, a Symfony and a Laravel Rust app (unless `--no-db`). A custom or a Node app has none unless you ask:
 
 ```bash
 $ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog
@@ -513,7 +530,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 The name has to be new: a database that already exists is refused before anything is created, with the command that links it instead (`sudo cipi db link <database> <app>`). `--db` on a Laravel app is refused too — it has its own; one more is `sudo cipi db create --name=<name> --app=<app>` afterwards.
 
-The app is not told the credentials: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](https://cipi.sh/docs/environment). The same from the [web panel](https://cipi.sh/docs/gui) (*New database* in the create form), the [REST API](https://cipi.sh/docs/api) (`db` on `POST /api/apps`), [cipi-cli](https://cipi.sh/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](https://cipi.sh/docs/php-sdk).
+A WordPress, a Symfony and a Laravel Rust app have the credentials written to their `.env` for you. A custom or a Node app is not told them: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](https://cipi.sh/docs/environment). The same from the [web panel](https://cipi.sh/docs/gui) (*New database* in the create form), the [REST API](https://cipi.sh/docs/api) (`db` on `POST /api/apps`), [cipi-cli](https://cipi.sh/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](https://cipi.sh/docs/php-sdk).
 
 ## After creation
 
@@ -553,7 +570,8 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 | Question | Answer |
 | --- | --- |
 | I lost the creation summary. | `sudo cipi app show myapp` shows domain, deploy key and webhook; `sudo cipi db password myapp` makes a new database password. |
-| Laravel, custom or Node? | Laravel for Laravel apps, Node for front ends (Next, Nuxt, Vite…), custom for WordPress, plain PHP and static sites. |
+| Which type? | Laravel for Laravel apps; WordPress and Symfony for projects kept in Git; Node for front ends (Next, Nuxt, Vite…); custom for plain PHP, static sites and anything uploaded over SFTP. |
+| Can I create a WordPress or Symfony app without Git? | Not with those types: each deploy is a release of the repository. Without one, create a custom app and upload over SFTP. |
 | Can I change the PHP version later? | Yes: `sudo cipi app edit myapp --php=8.6`, with zero downtime. |
 
 
@@ -1266,7 +1284,7 @@ Next to the page cache, the tab has the cache that fits the app:
 
 > Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
 
-URL: https://cipi.sh/docs/node-apps · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/node-apps · Last updated: 2026-12-01 · Section: Apps
 
 Node apps build and serve modern front-ends with the same lifecycle as Laravel apps: releases, rollback, webhook, SSL, basic auth, redirects, proxies and the deploy audit.
 
@@ -1321,6 +1339,9 @@ Two Supervisor programs (`shop-node-blue`, `shop-node-green`) each own a local p
 
 > [!IMPORTANT]
 > The switch runs as root through a narrow rule: ports, start command, Node version and health path come from a root-owned file, not from the app. `.env` is read as data, never executed; `HOST` is forced to `127.0.0.1` and the start command runs without a shell.
+
+> [!TIP]
+> The same blue/green switch serves [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
 
 ## Manage
 
@@ -1387,21 +1408,782 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 | With a Laravel API? | [API + Next.js/Nuxt guide](https://cipi.sh/guides/laravel-api-nextjs-nuxt). |
 
 
+# WordPress apps
+
+> Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
+
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-01 · Section: Apps
+
+A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
+
+A WordPress app from Git:
+
+```console
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git
+→ Creating 'blog' (wordpress)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Deploy key can read acme/blog (main)
+✓ Database blog (MariaDB)
+✓ shared/: .env, wp-config.php, wp-content/uploads
+✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → blog.example.com
+✓ Deploy trigger + WordPress cron   ✓ Deployer   ✓ Permissions
+
+  Runtime:    WordPress — PHP-FPM, zero-downtime releases
+  Docroot:    /home/blog/current  (the release being served)
+  Database    blog / kT4…  (MariaDB)
+  Shared      ~/shared/.env — DB, salts, WP_HOME; uploads in ~/shared/wp-content/uploads
+  Next: cipi deploy blog   then cipi ssl install blog
+```
+
+## WordPress app or custom app?
+
+| | WordPress app (`--wordpress`) | Custom app (`--custom`) |
+| --- | --- | --- |
+| The code | In Git: core, themes and plugins, committed or required with Composer | Uploaded over SFTP, or pulled into `~/htdocs` |
+| Deploy | Zero-downtime releases with rollback | In place |
+| Plugins and updates | In Git, then a deploy. wp-admin does not install or update | From wp-admin, as usual |
+| Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
+| For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
+
+Both are fine. A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+
+## Create one
+
+```bash
+# WordPress at the root of the repository
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+# Bedrock (roots.io): served from web/, WordPress in web/wp
+$ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --docroot=web
+
+# A theme built with Vite, on PHP 8.4
+$ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
+    --repository=git@github.com:you/mag.git --php=8.4 \
+    --node-build='npm ci && npm run build'
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--wordpress` | The app type. Also `--framework=wordpress`, or *WordPress* in the wizard | |
+| `--repository` | Git URL over SSH. Required | asked |
+| `--docroot=web` | A [Bedrock](https://cipi.sh/docs/wordpress-apps#repository) project | the repository's root |
+| `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
+| `--node-build` | Asset build run in every deploy | none |
+| `--php`, `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
+
+The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
+
+## What the repository holds
+
+| Layout | In Git | Not in Git |
+| --- | --- | --- |
+| **Classic** | WordPress itself (`index.php`, `wp-settings.php`, `wp-admin/`, `wp-includes/`), `wp-content/themes`, `wp-content/plugins` | `wp-config.php`, `wp-content/uploads` |
+| **Bedrock** | `composer.json` and `composer.lock`, `config/`, `web/app/themes`, your own plugins | `.env`, `web/wp` and the plugins Composer installs, `web/app/uploads` |
+
+A `wp-config.php` committed to a classic repository is harmless: Cipi's own takes its place in every release. A `composer.json` at the root is installed on every deploy, so plugins from [wpackagist](https://wpackagist.org) work in a classic layout too.
+
+Before a release goes live, the deploy checks that it has a WordPress to serve (`index.php` and `wp-settings.php`). A repository that holds only a theme stops there, with the site as it was.
+
+## Where things live
+
+```text
+/home/blog/
+├── current -> releases/12        # what Nginx serves
+├── releases/11/ 12/              # one folder per deploy
+└── shared/
+    ├── .env                      # database, salts, WP_HOME…
+    ├── wp-config.php             # reads that .env (classic layout)
+    └── wp-content/uploads/       # the media library
+```
+
+Each release gets links to the three shared entries. Bedrock shares `.env` and `web/app/uploads` and reads the `.env` itself.
+
+## Configuration
+
+Everything WordPress is told lives in `~/shared/.env`. Cipi writes it when the app is created, so the first deploy shows WordPress's own installer with nothing left to configure. Change it with `sudo cipi app env blog` or from the panel's editor; it applies to the next request.
+
+| Variable | Value |
+| --- | --- |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PREFIX` | The database made with the app |
+| `AUTH_KEY` … `NONCE_SALT` | The eight keys and salts, generated |
+| `WP_HOME`, `WP_SITEURL` | `https://` and the app's domain (`/wp` added for Bedrock). They follow `sudo cipi app edit blog --domain=…` |
+| `WP_ENVIRONMENT_TYPE` | From `--env`: `production`, `staging`, `development` or `local` |
+| `DISALLOW_FILE_MODS`, `AUTOMATIC_UPDATER_DISABLED` | `true`: the code comes from Git |
+| `DISABLE_WP_CRON` | `true`: [cron](https://cipi.sh/docs/wordpress-apps#cron) runs from the crontab |
+| `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY` | `false`: errors are neither shown to visitors nor written to `debug.log`. To look into a problem set the first two to `true` and leave `WP_DEBUG_DISPLAY` off |
+| `CIPI_APP_USER`, `CIPI_ENV`, `CIPI_PHP_VERSION`, `CIPI_DEPLOY_BRANCH` | What Cipi knows about the app, for your own code |
+| `WP_MEMORY_LIMIT`, `FORCE_SSL_ADMIN`, `WP_CACHE` | Yours to set |
+
+Constants that are not in the list go between the two comments at the end of `~/shared/wp-config.php` (*Add any custom values…*).
+
+> [!WARNING]
+> With `DISALLOW_FILE_MODS=true`, wp-admin hides the plugin and theme installers and the update buttons. That is the point: add a plugin to the repository (or to `composer.json`) and deploy.
+
+## Deploy
+
+```bash
+$ sudo cipi deploy blog
+$ sudo cipi deploy blog --rollback
+```
+
+1. **Clone** — releases/13
+   The commit of the branch, in a folder of its own. The live release is not touched.
+2. **Shared** — .env, uploads
+   `wp-config.php` (or Bedrock's `.env`) and the uploads folder are linked in.
+3. **Composer** — when there is a composer.json
+   `composer install --no-dev`. Nothing for a WordPress committed whole.
+4. **Assets** — --node-build
+   The build command of the app, if it has one.
+5. **Check** — index.php, wp-settings.php
+   A release without a WordPress to serve stops here.
+6. **Switch** — current → releases/13
+   One step. A request is answered by the old release or by the new one, never by half of each.
+
+Pushes deploy by themselves: the webhook is Cipi's own, with nothing to install in WordPress ([auto-deploy](https://cipi.sh/docs/auto-deploy)). Keep releases, the build's time limit and the database snapshot before a deploy are in `sudo cipi app deploy-config blog`.
+
+A rollback moves the code back. The database is not part of a release: for a deploy that changes it, turn on the [snapshot before deploy](https://cipi.sh/docs/safe-deploy).
+
+## WP-CLI
+
+```bash
+$ sudo cipi package install wp-cli
+$ sudo su - blog
+$ wp plugin list
+$ wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run
+```
+
+WP-CLI on the app's own PHP:
+
+```console
+$ sudo cipi package install wp-cli
+→ Downloading wp-cli-3.0.0.phar...
+✓ wp-cli 3.0.0 installed — wp available
+$ sudo su - blog
+$ wp option get siteurl
+https://blog.example.com
+$ wp --info | grep 'PHP binary'
+PHP binary:    /usr/bin/php8.5
+$ wp cache flush
+Success: The cache was flushed.
+```
+
+As the app's user, `wp` works on the live release from any folder, on the PHP version the app runs on. After a deploy it is on the new release.
+
+## Cron
+
+WordPress's scheduled events run every minute from the app's crontab (`wp-cron.php`, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.
+
+## Caching
+
+| Layer | Command |
+| --- | --- |
+| Pages, for anonymous visitors | [`sudo cipi cache blog on`](https://cipi.sh/docs/page-cache) |
+| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). On Bedrock, add them to `config/application.php` |
+
+Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
+
+## What Nginx does
+
+| | |
+| --- | --- |
+| Permalinks | Every path that is not a file goes to `index.php` |
+| Uploads | No PHP runs from the uploads folder, classic or Bedrock |
+| `robots.txt` | WordPress's own answer when the repository has no file |
+| During a deploy | The path of the release is resolved per request (`$realpath_root`), so OPcache never mixes two releases |
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| The deploy stops at *wp-settings.php not found* | The repository has no WordPress core. Commit it, or require it with Composer (Bedrock does) |
+| *Error establishing a database connection* | Check `DB_*` in `sudo cipi app env blog`. A new password: `sudo cipi db password blog`, then put it in the `.env` |
+| A plugin installed from wp-admin is missing | It was added to a release that is gone. Add it to the repository and deploy |
+| Images are missing after moving the site | Copy the old `wp-content/uploads` into `~/shared/wp-content/uploads` (as the app's user) |
+| Redirect loop behind Cloudflare | Use *Full (strict)* on Cloudflare and install a certificate on the app: [the guide](https://cipi.sh/guides/cloudflare-proxy-ssl-wildcard) |
+
+## Questions
+
+| Question | Answer |
+| --- | --- |
+| Can I update WordPress from the dashboard? | Not in this app type: updates come from Git. For a WordPress run from its dashboard, create a [custom app](https://cipi.sh/docs/custom-apps). |
+| Does it work with WooCommerce? | Yes. Orders are in the database and uploads in `shared/`: neither is touched by a deploy. See [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps). |
+| Multisite? | Yes: add the `MULTISITE` constants to `~/shared/wp-config.php`, and for subdomains a [wildcard alias](https://cipi.sh/docs/wildcard-domains). |
+| How do I move an existing site in? | Put its code in a repository, create the app, import the database (`wp db import`) and copy the uploads into `shared/`. [The guide](https://cipi.sh/guides/wordpress-git-zero-downtime) walks through it. |
+| Is it backed up? | `shared/` (uploads, `.env`) and the database are in [backups](https://cipi.sh/docs/backups). The code comes back from Git. |
+| Can a custom app become a WordPress app? | Not by a switch. Create the new app next to it and move the database and the uploads; the guide above has the steps. |
+
+
+# Symfony apps
+
+> Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
+
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-01 · Section: Apps
+
+A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
+
+A Symfony app with PostgreSQL:
+
+```console
+$ sudo cipi app create --symfony --user=api --domain=api.example.com --repository=git@github.com:acme/api.git --engine=pgsql
+→ Creating 'api' (symfony)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Database api (PostgreSQL)
+✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
+✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ Deploy trigger   ✓ Deployer   ✓ Permissions
+
+  Runtime:    Symfony — PHP-FPM, zero-downtime releases
+  Docroot:    /home/api/current/public
+  Shared      ~/shared/.env — each release's .env.local; ~/shared/var/log, ~/shared/var/sessions
+  Next: cipi deploy api   then cipi ssl install api
+```
+
+## Create one
+
+```bash
+# A database named after the app, and a ready .env.local
+$ sudo cipi app create --symfony --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git
+
+# PostgreSQL, a named database, Webpack Encore
+$ sudo cipi app create --symfony --user=crm --domain=crm.example.com \
+    --repository=git@github.com:you/crm.git --db=crm_prod --engine=pgsql \
+    --node-build='npm ci && npm run build'
+
+# With a Messenger worker and the Scheduler
+$ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
+    --repository=git@github.com:you/jobs.git --worker --scheduler
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--symfony` | The app type. Also `--framework=symfony`, or *Symfony* in the wizard | |
+| `--repository` | Git URL over SSH. Required | asked |
+| `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
+| `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--valkey=own\|shared` | A [Valkey](https://cipi.sh/docs/valkey) instance of the app's own, or the server's shared one | `own` |
+| `--worker[=TRANSPORTS]` | [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app: `--worker` for `async`, or `--worker=high,async` | none |
+| `--scheduler[=NAME]` | A worker for the [Scheduler](https://cipi.sh/docs/symfony-apps#workers): `scheduler_default`, or the schedule you name | none |
+| `--docroot` | The folder of the front controller | `public` |
+| `--node-build` | Asset build run in every deploy (Encore, Vite) | none |
+| `--php`, `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
+
+## Where things live
+
+```text
+/home/api/
+├── current -> releases/8         # Nginx serves current/public
+├── releases/7/ 8/                # one folder per deploy
+└── shared/
+    ├── .env                      # linked into each release as .env.local
+    ├── var/log/                  # the app's log
+    └── var/sessions/             # file sessions survive a deploy
+```
+
+`var/cache` is each release's own: the new cache is built before the release goes live, and the old one keeps serving until the switch.
+
+## Environment
+
+`~/shared/.env` is linked into every release as **`.env.local`**. The `.env` committed in your repository keeps its defaults, and what the server says wins, as Symfony's own loading order has it.
+
+Cipi writes it when the app is created, with what a Laravel app's first `.env` has, under the names Symfony's own recipes read. The first deploy works without editing it.
+
+| Variable | Value |
+| --- | --- |
+| `APP_ENV` | `prod` |
+| `APP_DEBUG` | `0` |
+| `APP_SECRET` | Generated |
+| `DEFAULT_URI` | `https://` and the app's domain. It follows `sudo cipi app edit api --domain=…` |
+| `DATABASE_URL` | The database made with the app: `mysql://…` or `postgresql://…` on `127.0.0.1`, with the server's version as `serverVersion`, so Doctrine does not have to connect to learn it |
+| `MESSENGER_TRANSPORT_DSN` | `doctrine://default`: messages wait in that database until a [worker](https://cipi.sh/docs/symfony-apps#workers) consumes them |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`, `REDIS_URL` | A Valkey instance of the app's own. `REDIS_URL` is what Symfony's cache, sessions, lock and Messenger take: `%env(REDIS_URL)%` |
+| `MAILER_DSN` | `null://null`: nothing is sent until you set a real transport |
+| `CIPI_APP_USER`, `CIPI_ENV`, `CIPI_PHP_VERSION`, `CIPI_DEPLOY_BRANCH` | What Cipi knows about the app, for your own code |
+
+| Created with | What is left out |
+| --- | --- |
+| `--no-db` | `DATABASE_URL` and `MESSENGER_TRANSPORT_DSN` |
+| A server without Valkey | The `REDIS_*` lines |
+| `--valkey=shared` | Nothing: `REDIS_*` name the server's shared instance |
+
+> [!NOTE]
+> These lines win over the `.env` in your repository. If your project sends Messenger through AMQP or Redis, or mail through a real transport, set its DSN here.
+
+Change it with `sudo cipi app env api`. Symfony reads the file at every request, so a value used through `%env(…)%` applies at once; one the container resolved when it was compiled needs `console cache:clear` or a new deploy.
+
+> [!WARNING]
+> A `.env.local.php` in the repository is read by Symfony **instead of** `.env` and `.env.local`, so the server's values would be ignored. The deploy says so when it finds one: remove it from Git.
+
+## Deploy
+
+```bash
+$ sudo cipi deploy api
+$ sudo cipi deploy api --rollback
+```
+
+1. **Clone** — releases/9
+   The commit of the branch, in a folder of its own.
+2. **Shared** — .env.local, var/log, var/sessions
+   Linked in before anything runs, so Composer's scripts already see the production environment.
+3. **Composer** — --no-dev
+   `composer install --no-dev --optimize-autoloader`.
+4. **Assets** — --node-build, AssetMapper
+   Your build command, then `importmap:install` and `asset-map:compile` when AssetMapper is installed.
+5. **Cache** — cache:clear
+   The production cache of this release, warmed before it serves a request.
+6. **Migrations** — doctrine:migrations:migrate
+   When `doctrine/doctrine-migrations-bundle` is installed. Off with `--no-migrate`.
+7. **Switch** — current → releases/9
+   One step, with the lock released if anything above failed.
+8. **Workers** — messenger:consume
+   Each Messenger worker finishes its message, then starts again on this release.
+
+```bash
+$ sudo cipi app deploy-config api --no-migrate
+$ sudo cipi app deploy-config api --keep-releases=8 --build-timeout=2700
+```
+
+Pushes deploy by themselves through Cipi's own webhook, with nothing to install in the project ([auto-deploy](https://cipi.sh/docs/auto-deploy)).
+
+> [!TIP]
+> Migrations run before the switch, while the old release is still serving. Write them so that the previous code works on the new schema: add first, remove in a later release. [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations) has the pattern; it is the same for Doctrine.
+
+## Console
+
+```bash
+$ sudo su - api
+$ console about
+$ console doctrine:migrations:status
+$ console messenger:failed:show
+```
+
+`console` is an alias for `php ~/current/bin/console`, on the app's PHP.
+
+## Logs
+
+```bash
+$ sudo cipi app logs api --type=laravel
+```
+
+reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](https://cipi.sh/docs/artisan-logs).
+
+## Messenger and the Scheduler
+
+A Messenger worker is one command, the same that adds a queue worker to a Laravel app. `--queue` names the transport:
+
+```bash
+$ sudo cipi worker add api --queue=async
+$ sudo cipi worker add api --queue=async --processes=3 --timeout=1800 --memory=512M
+$ sudo cipi worker list api
+$ sudo cipi worker restart api
+$ sudo cipi worker remove api async
+```
+
+| | |
+| --- | --- |
+| What runs | `php bin/console messenger:consume async` of the live release, under Supervisor |
+| `--processes` | How many of them. Default 1 |
+| `--timeout` | Seconds before a worker leaves and is started again (`--time-limit`). Default 3600 |
+| `--memory` | The same, above this much memory (`--memory-limit`). Default `256M` |
+| Its log | `~/logs/worker-async.log` |
+| On a deploy, and on a rollback | Each worker finishes the message in hand and starts again on the release that is live |
+
+**The Scheduler** component is a Messenger transport too. Its worker is one more:
+
+```bash
+$ sudo cipi worker add api --queue=scheduler_default
+```
+
+Workers are not on by default: Messenger and the Scheduler are components an app may not have. A deploy that finds one installed with no worker tells you the command. To have them from the start, create the app with `--worker` and `--scheduler`.
+
+| Still yours | |
+| --- | --- |
+| The transports | `config/packages/messenger.yaml`: what `async` is, and which messages go to it |
+| A plain cron job | The app's crontab: `sudo su - api`, `crontab -e`, with `php /home/api/current/bin/console …` |
+
+## What Nginx does
+
+Symfony's front controller as its documentation writes it: a path that is a file is served, everything else goes to `index.php`, and no other `.php` file runs.
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| The deploy stops at *bin/console not found* | The repository is not a Symfony project at its root |
+| `An exception occurred in the driver` during the deploy | `DATABASE_URL` is missing or wrong: `sudo cipi app env api`. An app created with `--no-db` has none |
+| *No transport supports the given Messenger DSN "doctrine://default"* | `symfony/doctrine-messenger` is not installed. Install it, or set the DSN of the transport you use in `sudo cipi app env api` |
+| A worker shows `FATAL` | `symfony/messenger` is not in the release, or the transport does not exist: `~/logs/worker-<transport>.log` has the error |
+| Messages are sent and nothing handles them | No worker runs: `sudo cipi worker add api --queue=async` |
+| A value changed in the `.env` has no effect | It was resolved when the container was compiled: `console cache:clear` as the app's user, or deploy again |
+| Sessions are lost at every deploy | Keep them in `var/sessions` (the default file handler), the database or Valkey, not in `var/cache` |
+
+## Questions
+
+| Question | Answer |
+| --- | --- |
+| Which Symfony versions? | Any that runs on the PHP versions Cipi installs: pick the PHP with `--php`. |
+| API Platform, EasyAdmin, Sylius? | They are Symfony apps: the same type. Sylius builds its admin assets with `--node-build`. |
+| Can I keep my own Deployer recipe? | Yes, on a [custom app](https://cipi.sh/docs/custom-apps#deploys). This type is for when you would rather not maintain one. |
+| Is it backed up? | `shared/` (the `.env`, logs, sessions) and the database are in [backups](https://cipi.sh/docs/backups). The code comes back from Git. |
+| Step by step? | [Deploy Symfony on a VPS](https://cipi.sh/guides/deploy-symfony). |
+
+
+# Laravel Rust apps
+
+> Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
+
+URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-01 · Section: Apps
+
+A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
+
+> [!WARNING]
+> Laravel for Rust is in beta, and this app type is **experimental**: commands and defaults may still change with the framework. Use it for new projects and staging before you rely on it.
+
+A Laravel Rust app:
+
+```console
+$ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql
+✓ Build tools
+→ Downloading rustup (x86_64-unknown-linux-gnu)...
+→ Installing Rust (stable, minimal profile) in /opt/cipi/rust...
+✓ Rust 1.99.0
+→ Creating 'blog' (laravel-rust)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Database blog (PostgreSQL)
+✓ .env with DATABASE_URL (database-postgres)
+✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
+✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
+
+  Runtime:    Laravel Rust — Rust 1.99.0, blue/green on 127.0.0.1:3100, 3101
+  Frontend:   npm run build  (Node 24; skipped without a package.json)
+  Health:     /up     Queue: queue:work   Scheduler: schedule:run every minute
+  Next: cipi deploy blog  (the first build compiles every crate: several minutes)
+```
+
+## Create one
+
+```bash
+# With a database named after the app, a queue worker and the scheduler
+$ sudo cipi app create --rust --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+# PostgreSQL, no worker, no scheduler
+$ sudo cipi app create --rust --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git --engine=pgsql \
+    --no-queue --no-scheduler
+
+# An API with no database of its own
+$ sudo cipi app create --rust --user=edge --domain=edge.example.com \
+    --repository=git@github.com:you/edge.git --no-db
+
+# Inertia with server-side rendering
+$ sudo cipi app create --rust --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --ssr
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--rust` | The app type. Also *Laravel Rust* in the wizard | |
+| `--repository` | Git URL over SSH. Required | asked |
+| `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
+| `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--no-queue` | No queue worker | a worker runs |
+| `--no-scheduler` | No scheduler | it runs every minute |
+| `--ssr` | [Inertia server-side rendering](https://cipi.sh/docs/laravel-rust#ssr) | off |
+| `--build` | The frontend build | `npm run build`; `npm run build:ssr` with `--ssr` |
+| `--node-version` | The Node major of the frontend build: `22` or `24` | the server's default |
+| `--health-path` | The route a new release must answer on | `/up` |
+| `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
+
+The first Laravel Rust app installs the toolchain: [Rust](https://cipi.sh/docs/laravel-rust#toolchain), a C compiler and the Node version of the build.
+
+## Before the first deploy
+
+Four things in the repository make the difference between a deploy that works and one that builds for ten minutes and then fails.
+
+| In the repository | Why |
+| --- | --- |
+| **The database driver** in `Cargo.toml` | Laravel picks the driver from `DATABASE_URL`, and each one is a Cargo feature of `laravel-rust`. A new app comes with `database-postgres`; on MariaDB or MySQL it needs `database-mysql`. The create summary names the one your server needs, and the deploy warns when it is missing |
+| **`Cargo.lock`** committed | The build uses `--locked`: every deploy compiles the versions you tested. Without the file, dependencies are resolved again each time |
+| **Trust the proxy** in `src/app.rs` | Nginx is in front, on the same server. Without it `request.ip()` is `127.0.0.1` and generated URLs start with `http://` |
+| **The health route** | New apps answer on `/up`. If yours moved it, say where: `--health-path=/healthz` |
+
+```toml
+# Cargo.toml, on a server with MariaDB or MySQL
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }
+```
+
+```rust
+// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+})
+```
+
+> [!NOTE]
+> In production Laravel answers only for the host of `APP_URL` and its subdomains; another host gets `400 Bad Request`. An app with [aliases](https://cipi.sh/docs/domains) on other domains lists them with `middleware.trust_hosts([…])`.
+
+## Where things live
+
+```text
+/home/blog/
+├── current -> releases/7         # the release being served
+├── releases/6/ 7/                # source, public/, resources/views, bin/app
+├── shared/
+│   ├── .env                      # APP_KEY, APP_URL, DATABASE_URL…
+│   └── storage/                  # uploads, log files, a SQLite database
+├── .cache/cipi-rust/target/      # cargo's build cache, kept between deploys
+└── .cargo/                       # the crates downloaded for this app
+```
+
+The binary is copied into each release as `bin/app`, next to the folders it reads while it runs (`public/`, `resources/views/`, `storage/`). Every release has its own, so a rollback starts the binary that release was built with.
+
+## Environment
+
+`~/shared/.env` is linked into every release, and the binary reads it when it starts.
+
+| Variable | Value |
+| --- | --- |
+| `APP_KEY` | Generated |
+| `APP_ENV`, `APP_DEBUG` | `production`, `false` |
+| `APP_URL` | `https://` and the app's domain. It follows `sudo cipi app edit blog --domain=…`, which also restarts the app |
+| `DATABASE_URL` | `postgres://`, `mariadb://` or `mysql://` on `127.0.0.1`, for the database made with the app |
+| `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION` | `database`. With `--no-db`: `cookie`, `memory` and `sync` |
+| `LOG_CHANNEL` | `stderr`: the log of the slot. Add `,daily` for files in `storage/logs` |
+| `SERVER_HOST`, `SERVER_PORT` | **Not yours**: Cipi sets them for each blue/green slot, whatever the file says |
+
+```bash
+$ sudo cipi app env blog          # edit
+$ sudo cipi node restart blog     # apply: a zero-downtime restart
+```
+
+## Deploy
+
+A Laravel Rust deploy, blue/green:
+
+```console
+$ sudo cipi deploy blog
+task deploy:prepare
+task rust:assets      npm ci, npm run build
+task rust:build       cargo build --release --locked
+   Compiling blog v0.1.0 (/home/blog/releases/7)
+    Finished `release` profile [optimized] target(s) in 48.20s
+bin/app ← blog
+task rust:migrate     bin/app migrate --force
+task rust:switch
+[cipi-node] starting release 7 on green (127.0.0.1:3101)
+[cipi-node] healthy on green (HTTP 200 on /up)
+[cipi-node] nginx now proxies to green
+[cipi-node] stopped blue
+[cipi-node] queue worker on release 7
+task deploy:symlink   current → releases/7
+✓ Deploy completed  (release 7, 1m52s)
+```
+
+1. **Clone** — releases/8
+   The commit of the branch, with `.env` and `storage/` linked in.
+2. **Frontend** — npm ci, npm run build
+   When the repository has a `package.json`. An API without one skips it.
+3. **Build** — cargo build --release
+   At low priority, so the live release keeps its CPU. The build cache is shared between deploys: after the first one only what changed is compiled.
+4. **Binary** — bin/app
+   The executable of `Cargo.toml`, copied into the release.
+5. **Migrate** — bin/app migrate --force
+   Your migrations are compiled into the binary. They run before the switch.
+6. **Switch** — blue ⇄ green
+   The release starts on the idle slot. When it answers on the health route, Nginx moves to it and the old process gets time to finish its requests.
+7. **Worker** — queue:work
+   Restarted on the new release: a worker runs the code it was compiled with.
+
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+
+```bash
+$ sudo cipi deploy blog
+$ sudo cipi deploy blog --rollback
+$ sudo cipi app deploy-config blog --no-migrate
+$ sudo cipi app deploy-config blog --keep-releases=3 --build-timeout=3600
+```
+
+> [!WARNING]
+> A rollback moves the code back, not the database: Laravel Rust migrations go forward only. Add columns in one release and remove them in a later one, so the previous release still runs on the new schema.
+
+## How long a build takes
+
+| | |
+| --- | --- |
+| The first deploy | Compiles every crate in release mode: several minutes, more on a small server |
+| The next ones | Your own code and whatever dependency changed |
+| Time limit | One hour for each build step. `sudo cipi app deploy-config blog --build-timeout=…` changes it |
+| Memory | Linking a release binary needs RAM. Under about 4 GB of RAM and swap together, add swap first: Cipi says so when it installs Rust |
+| Disk | The build cache grows to gigabytes. `sudo cipi rust clean blog` removes it; the next deploy compiles from the start |
+
+## Commands of the app
+
+The commands of a Laravel Rust app are compiled into its binary. Run them from the release being served:
+
+```bash
+# As root
+$ sudo cipi app artisan blog migrate:status
+$ sudo cipi app artisan blog route:list
+
+# As the app's user
+$ sudo su - blog
+$ laravel queue:failed
+$ laravel key:generate --show
+```
+
+`laravel` is a shell function for the app's user: it runs `~/current/bin/app` from `~/current`, where the `.env` is.
+
+## Queue worker and scheduler
+
+| | What runs | Turn it on or off |
+| --- | --- | --- |
+| Queue worker | `bin/app queue:work` under Supervisor, in the live release | `sudo cipi app edit blog --queue=on\|off` |
+| Scheduler | `bin/app schedule:run`, every minute from the app's crontab | `sudo cipi app edit blog --scheduler=on\|off` |
+
+The worker is restarted on the new release after every deploy, once Nginx has moved. Its log is `~/logs/queue.log`. [`sudo cipi worker`](https://cipi.sh/docs/workers) is for Laravel's PHP workers and Symfony's Messenger, and refuses a Laravel Rust app.
+
+## Inertia server-side rendering
+
+With SSR on, a Node process beside the app renders the first page on the server. Cipi runs it for you, in the release that is serving.
+
+```bash
+$ sudo cipi app edit blog --ssr=on      # or --ssr at create
+$ sudo cipi deploy blog
+```
+
+| What changes | |
+| --- | --- |
+| The `.env` | `INERTIA_SSR=true` |
+| The frontend build | `npm run build:ssr`, which also writes `bootstrap/ssr/app.js`. A build command of your own is left as it is: it has to write that file |
+| A new program | `node bootstrap/ssr/app.js` under Supervisor, on the app's Node version, restarted on each new release |
+| Its log | `~/logs/ssr.log` |
+
+A deploy that finds no bundle says so: without it Laravel renders every page in the browser, with no error.
+
+> [!WARNING]
+> **One app per server.** Laravel Rust reaches the SSR process on `127.0.0.1:13714` and has no setting for another port. A second app asking for SSR is refused, with the name of the one that has it.
+
+## Reverb
+
+Laravel Rust has a Reverb WebSocket server in its binary. Cipi can run it beside the app, with the same command a Laravel app uses:
+
+```bash
+$ sudo cipi app reverb enable blog
+$ sudo cipi deploy blog
+$ sudo cipi app reverb status blog
+$ sudo cipi app reverb disable blog
+```
+
+| What `enable` does | |
+| --- | --- |
+| `Cargo.toml` | Nothing: add the `reverb` feature of `laravel-rust` yourself, and commit |
+| The `.env` | `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, the public host, port and scheme. They follow the certificate and the domain |
+| A new program | `bin/app reverb:start` on a localhost port, started by the next deploy |
+| Nginx | `/app` and `/apps` of the app's domain go to it, WebSocket upgrades included |
+| Its log | `~/logs/reverb.log` |
+
+> [!WARNING]
+> Laravel documents this server as **one for local development**: a single process, with connections and channels kept in memory. On one server with a moderate number of clients it does the job. Every deploy and every restart drops the open connections; Laravel Echo reconnects. For more than that, point `REVERB_*` in the `.env` at another Reverb server.
+
+## Status, restart, logs
+
+```bash
+$ sudo cipi node status blog      # the two slots, the worker, SSR, Reverb
+$ sudo cipi node restart blog     # zero-downtime restart
+$ sudo cipi node logs blog        # what the server wrote to stderr
+```
+
+A Laravel Rust app shares the blue/green machinery of [Node server apps](https://cipi.sh/docs/node-apps#blue-green), which is why these commands start with `node`.
+
+## The toolchain
+
+One stable Rust for the server, in `/opt/cipi/rust`, installed by rustup (Rust's official installer, checked against its published checksum). Apps build with it as their own user; none can change it.
+
+```bash
+$ sudo cipi rust status           # version, pinned toolchains, the apps
+$ sudo cipi rust update           # the latest stable
+$ sudo cipi rust clean blog       # remove one app's build cache
+$ sudo cipi rust prune            # remove pinned toolchains no app uses
+$ sudo cipi rust remove           # only when no app uses it
+```
+
+After an update the apps keep running the binary they have. Each is rebuilt, from the start, by its next deploy.
+
+### A toolchain of the app's own
+
+A `rust-toolchain.toml` in the repository is followed. The deploy reads its `channel`, installs that toolchain beside the server's stable the first time, and builds the app with it.
+
+```toml
+# rust-toolchain.toml
+[toolchain]
+channel = "1.99.0"
+```
+
+| | |
+| --- | --- |
+| Channels | `stable`, `beta`, `nightly`, a version (`1.99` or `1.99.0`), a dated nightly (`nightly-2026-11-30`) |
+| Anything else | The deploy stops and says which channels it takes |
+| `components`, `targets`, `path` | Not used: a toolchain is installed with `rustc`, `cargo` and the standard library |
+| How many | Six beside stable. `sudo cipi rust prune` removes the ones no app builds with any more |
+| No file | The server's stable |
+
+## Limits
+
+| | |
+| --- | --- |
+| Inertia SSR | [One app per server](https://cipi.sh/docs/laravel-rust#ssr) |
+| Reverb | The binary's own server, which Laravel calls [a development one](https://cipi.sh/docs/laravel-rust#reverb) |
+| `rust-toolchain.toml` | The channel is followed; components and targets are not installed |
+| [Server sync](https://cipi.sh/docs/sync) | Laravel Rust apps are moved like the others. On the new server Reverb is turned on again by hand, and the first deploy compiles every crate |
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| The app builds, then fails to start with a database error | The driver of `DATABASE_URL` is not a feature in `Cargo.toml`. Add it ([above](https://cipi.sh/docs/laravel-rust#prepare)) and deploy |
+| `400 Bad Request` on an alias | Laravel answers for `APP_URL`'s host only: list the others with `trust_hosts` |
+| URLs start with `http://` | `trust_proxies(["127.0.0.1"])` is missing |
+| The build is killed after minutes | The server ran out of memory while linking. Add swap, or build with fewer jobs: `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
+| *requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy. With a `rust-toolchain.toml`, raise its `channel` |
+| Pages are not rendered on the server | SSR needs `--ssr=on`, a build that writes `bootstrap/ssr/app.js`, and no other app holding port 13714: `sudo cipi node status blog` shows the `ssr` program |
+| The Reverb program does not stay up | The `reverb` feature is missing in `Cargo.toml`: `~/logs/reverb.log` says the command is unknown |
+| *Cargo.toml builds several binaries* | Set `default-run` in `Cargo.toml`, or `sudo cipi app edit blog --rust-bin=<name>` |
+| The deploy times out during the first build | `sudo cipi app deploy-config blog --build-timeout=3600`, and deploy again: what was compiled is kept |
+
+## Questions
+
+| Question | Answer |
+| --- | --- |
+| Do I need PHP for a Rust app? | Not for the app. Cipi's deploy tool and the webhook receiver run on PHP, so the server keeps it. |
+| Can it share a server with PHP apps? | Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost. |
+| Can I build elsewhere and upload the binary? | Not with this type: the build is part of the deploy. |
+| Where are the static files served from? | By the app itself, from `public/` of the release. Nginx proxies every request to it. |
+| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. Create the app with `--no-db`. |
+| Step by step? | [Deploy Laravel Rust on your own VPS](https://cipi.sh/guides/deploy-laravel-rust). |
+
+
 # Custom PHP & static sites
 
-> Custom apps host WordPress, Symfony, plain PHP and static sites from Git or SFTP: how Cipi serves them, creates their database and deploys code into ~/htdocs.
+> Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-11-29 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-01 · Section: Apps
 
-Custom apps host anything that isn't Laravel or a Node build: WordPress and other CMSs, Symfony and other frameworks, plain PHP, static files. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP.
+Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
-## Custom or Laravel?
+> [!TIP]
+> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps).
 
-| | Laravel app | Custom app |
+## Custom or a typed app?
+
+| | Laravel, WordPress, Symfony apps | Custom app |
 | --- | --- | --- |
-| Deploy | Zero-downtime releases with rollback, built in (Deployer) | A pull into `htdocs`, in place — [releases of your own](https://cipi.sh/docs/custom-apps#deploys) if you want them |
-| Database, `.env` | Created | A database on request: [`--db=NAME`](https://cipi.sh/docs/custom-apps#database) when creating, `sudo cipi db create` later |
-| Workers, scheduler | Yes | No |
+| Deploy | Zero-downtime releases with rollback, built in | A pull into `htdocs`, in place — [releases of your own](https://cipi.sh/docs/custom-apps#deploys) if you want them |
+| Database, `.env` | Created and written | A database on request: [`--db=NAME`](https://cipi.sh/docs/custom-apps#database) when creating, `sudo cipi db create` later |
+| Workers, scheduler | Laravel: yes | No |
 | Git | Required | Optional (SFTP-only works) |
 
 ## Create one
@@ -1448,7 +2230,7 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 ## Deploys
 
-Deployer's releases and the zero-downtime switch are **built in for Laravel apps only**. A custom app is deployed in place:
+Releases and the zero-downtime switch are built in for Laravel, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Node](https://cipi.sh/docs/node-apps) and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. A custom app is deployed in place:
 
 | | |
 | --- | --- |
@@ -1493,14 +2275,14 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 
 | Question | Answer |
 | --- | --- |
-| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place, and Deployer's releases are for Laravel apps. Keep changes backward compatible — or give the app [releases of its own](https://cipi.sh/docs/custom-apps#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
+| Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place. A WordPress or Symfony project in Git gets releases with [its own type](https://cipi.sh/docs/create-app#types); for anything else keep changes backward compatible — or give the app [releases of its own](https://cipi.sh/docs/custom-apps#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](https://cipi.sh/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |
 | My app still shows a page saying it is being deployed. | That is the `index.html` placeholder of an app created with an older Cipi, and it comes before `index.php`: delete it (`rm ~/htdocs/index.html`). New apps don't need that. |
 | Can a custom app use the page cache? | Yes: [`sudo cipi cache mysite on`](https://cipi.sh/docs/page-cache) has Nginx answer anonymous visitors without running PHP. For WordPress, see [the guide](https://cipi.sh/guides/nginx-page-cache-purge). |
 | And an object cache for WordPress? | `sudo cipi cache mysite object on` gives it a Valkey of its own and writes its `WP_REDIS_*` lines in `wp-config.php`; the plugin Redis Object Cache does the rest ([object cache](https://cipi.sh/docs/page-cache#object-cache)). Every layer, step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache). |
-| Step-by-step examples? | [WordPress](https://cipi.sh/guides/deploy-wordpress-custom-app), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
+| Step-by-step examples? | [WordPress over SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app), [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
 
 
 # Manage apps
@@ -1711,9 +2493,12 @@ Variables that arrive as a block — from a README, a chat, another `.env` — d
 
 > Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.
 
-URL: https://cipi.sh/docs/workers · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/workers · Last updated: 2026-12-01 · Section: Apps
 
 Every Laravel app starts with one Supervisor worker on the `default` queue. Add queues, scale processes, or hand everything to Horizon.
+
+> [!NOTE]
+> Most of this page is about Laravel's queue workers. On a **Symfony app** the same commands run [Messenger workers](https://cipi.sh/docs/symfony-apps#workers): `sudo cipi worker add api --queue=async`, where `--queue` names a transport. A [Laravel Rust app](https://cipi.sh/docs/laravel-rust#queue) has a worker of its own, restarted on every release. On a WordPress, a Node or a custom app `sudo cipi worker` is refused.
 
 Queue workers:
 
@@ -1806,9 +2591,12 @@ $ sudo cipi-worker restart myapp
 
 > Every Laravel app runs schedule:run every minute as its own user, with its own PHP version. Turn the scheduler on or off and add cron jobs to the app's crontab.
 
-URL: https://cipi.sh/docs/scheduler · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-01 · Section: Apps
 
 Every Laravel app runs `schedule:run` every minute, as its own user, with its own PHP version. You only turn it on or off.
+
+> [!NOTE]
+> Other app types: a [WordPress app](https://cipi.sh/docs/wordpress-apps#cron) runs `wp-cron.php` every minute, a [Laravel Rust app](https://cipi.sh/docs/laravel-rust#queue) its own `schedule:run`, and a [Symfony app](https://cipi.sh/docs/symfony-apps#workers) runs its Scheduler as a worker: `sudo cipi worker add api --queue=scheduler_default`.
 
 ```bash
 $ sudo cipi schedule status myapp
@@ -2185,12 +2973,12 @@ Disabling app logins does not affect deploys or the admin path. See [SSH keys](h
 
 > A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 
-URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-11-29 · Section: Deploy
+URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-01 · Section: Deploy
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
 > [!NOTE]
-> **Releases are for Laravel and Node apps.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)) and for a [Node app](https://cipi.sh/docs/node-apps). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
+> **Releases are for every app type but custom.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)), a [WordPress](https://cipi.sh/docs/wordpress-apps) or [Symfony](https://cipi.sh/docs/symfony-apps) app, a [Node app](https://cipi.sh/docs/node-apps) and a [Laravel Rust app](https://cipi.sh/docs/laravel-rust). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — plain PHP, a site uploaded over SFTP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 What changes from one setup to another is only **who says "deploy now"**. There are two main ways to say it, plus a few manual ones:
 
@@ -3631,7 +4419,7 @@ Step by step from an empty AWS account: [Deploy Laravel with AWS CodeDeploy](htt
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-01 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -3740,7 +4528,7 @@ backup:
 | `app.aliases` | [cipi alias](https://cipi.sh/docs/domains) | Authoritative: a removed alias is removed |
 | `app.limits` | [cipi app limits](https://cipi.sh/docs/limits) | Out-of-range values block the plan instead of being clamped |
 | `databases` | [cipi db](https://cipi.sh/docs/databases) | Credentials go to `shared/cipi-databases.env`, never to the repo |
-| `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel apps only |
+| `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel (PHP) apps only |
 | `search` | [cipi search](https://cipi.sh/docs/search) | Needs `sudo cipi search install` by root first |
 | `health` | [Health checks](https://cipi.sh/docs/health-checks) | Probed every 5 minutes and after every deploy |
 | `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan |
@@ -4782,7 +5570,7 @@ Tokens are root-only files in `/etc/cipi/cloudflare/`. Removing an account is re
 
 > Serve tenant subdomains from one Laravel app with a wildcard domain and a wildcard Let's Encrypt certificate issued through Cloudflare DNS validation.
 
-URL: https://cipi.sh/docs/wildcard-domains · Last updated: 2026-11-28 · Section: Domains & SSL
+URL: https://cipi.sh/docs/wildcard-domains · Last updated: 2026-12-01 · Section: Domains & SSL
 
 One app answering on every `<tenant>.myapp.com`, with one certificate for all of them. It takes two separate things:
 
@@ -4984,10 +5772,51 @@ Don't run `sudo cipi ssl install` on that app afterwards: it would reissue over 
 
 ## Multi-tenant tips
 
-- **Exact names win**: with `*.myapp.com` on one app, `api.myapp.com` can still be another app.
+- **Exact names win**: with `*.myapp.com` on one app, `api.myapp.com` can still be another app — once it has [its own certificate](https://cipi.sh/docs/wildcard-domains#exact-names).
 - **Unknown hosts are closed** by the [default server](https://cipi.sh/docs/nginx#cli-nginx), not sent to your tenant resolver.
 - **Laravel**: resolve the tenant from the `Host` header; set `SESSION_DOMAIN=.myapp.com` only to share logins across subdomains.
 - **Need isolation per tenant** (own database, backups, server)? Create one Cipi app per tenant through the [API](https://cipi.sh/docs/api) instead.
+
+## Another app on a name under the wildcard
+
+`*.myapp.com` belongs to the tenants app, and `crm.myapp.com` to another app on the same server. Nginx sends a request to the exact name rather than the wildcard — but only among the sites that listen where the request came in. Plain HTTP reaches every site. HTTPS reaches only the sites that have a certificate.
+
+So between creating `crm` and giving it a certificate there is a gap: `http://crm.myapp.com` is the CRM, and `https://crm.myapp.com` would be answered by the tenants app, with the wildcard certificate, which is valid for that name too. Cipi closes the gap:
+
+| Until `crm` has its certificate | |
+| --- | --- |
+| `http://crm.myapp.com` | The CRM, as always |
+| `https://crm.myapp.com` | Refused: no handshake, no page of the tenants app. A browser shows a connection error or goes back to HTTP |
+| Cipi says so | When the app, the alias or the new domain is created, with the command that ends it |
+
+```bash
+$ sudo cipi ssl install crm
+```
+
+Names held under another app's wildcard:
+
+```console
+$ sudo cipi nginx wildcards
+
+  crm.example.com   under *.example.com (tenants) — HTTPS refused, its own vhost (crm) does not answer it
+    HTTPS for it: sudo cipi ssl install crm
+
+$ sudo cipi ssl install crm
+→ Requesting a Let's Encrypt certificate...
+✓ Certificate for crm.example.com
+✓ HTTPS vhost, HTTP → HTTPS
+$ sudo cipi nginx wildcards
+  None held — every name under a wildcard is on the same sockets as the wildcard.
+```
+
+`sudo cipi nginx wildcards` lists the names held this way, the wildcard above each and the app it belongs to; `--json` for scripts. The same list is on the **Firewall** tab of [the panel](https://cipi.sh/docs/gui-overview), at `GET /api/nginx/wildcards` of [the API](https://cipi.sh/docs/api#endpoints-wildcards) and in `cipi-cli nginx wildcards`. With none, it says so. The list is kept by itself: a name leaves it when its app gets HTTPS, and nothing is held on a server with no wildcard.
+
+| Situation | What happens |
+| --- | --- |
+| The name is proxied by Cloudflare in *Full* mode | Cloudflare gets no handshake and shows `525`, until the app has a certificate: install one, or use an [Origin CA certificate](https://cipi.sh/docs/wildcard-domains#origin-ca) |
+| The parent domain sends `Strict-Transport-Security` with `includeSubDomains` | Browsers will not fall back to HTTP: the name is unreachable until it has its certificate. Install it right after creating the app |
+| [HTTP/3](https://cipi.sh/docs/nginx#protocols) is on | The same rule holds for QUIC: a name whose site does not answer HTTP/3 is refused there, and the browser uses HTTP/2 |
+| A vhost you edited by hand | It needs both `listen 443 ssl;` and `listen [::]:443 ssl;`, as Cipi writes them. With one missing, the name is held on that address family and `sudo cipi nginx wildcards` says which |
 
 
 # Redirects & proxies
@@ -5069,7 +5898,7 @@ Changes fire `redirect_change` / `proxy_change` [notifications](https://cipi.sh/
 
 > Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 
-URL: https://cipi.sh/docs/nginx · Last updated: 2026-11-29 · Section: Domains & SSL
+URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-01 · Section: Domains & SSL
 
 Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
 
@@ -5126,6 +5955,15 @@ $ sudo cipi nginx default-server status|on|off
 ```
 
 On by default: requests for unknown hostnames, on HTTP and HTTPS, get an empty reply (444) instead of reaching one of your apps or a tenant resolver.
+
+## Names under another app's wildcard
+
+```bash
+$ sudo cipi nginx wildcards [--json]
+$ sudo cipi nginx wildcards sync
+```
+
+With `*.example.com` on one app and `crm.example.com` on another, Nginx prefers the exact name only among the sites that listen on the same socket. Until `crm` has a certificate its site is not on 443, and HTTPS for it would be answered by the wildcard's app. Cipi holds such names on 443 — the handshake is refused — and this command lists them, each with the wildcard above it and the command that gives it HTTPS. `sync` writes the list again after a vhost was edited by hand. More, with examples: [another app on a name under the wildcard](https://cipi.sh/docs/wildcard-domains#exact-names).
 
 ## HTTP/2 and HTTP/3
 
@@ -5815,9 +6653,9 @@ Prefer the narrowest restart: one app's workers before Supervisor, one PHP versi
 
 > Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
 
-URL: https://cipi.sh/docs/packages · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/packages · Last updated: 2026-12-01 · Section: Server & runtime
 
-Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog has twenty entries, Browsershot's and the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly included, and the [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
+Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog covers what apps need (Browsershot's libraries, ffmpeg, OCR), the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly and three [developer tools](https://cipi.sh/docs/packages#dev-tools): WP-CLI, Claude Code and OpenClaw. The [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
 
 ## Commands
 
@@ -5879,6 +6717,46 @@ A command name works as well (`sudo cipi package install nuclei`). Hackly finds 
 > Scan only what you're allowed to. Hackly checks DNS ownership before a scan; the tools themselves don't.
 
 Each scanner keeps its own licence. WPScan's isn't an open-source one: testing your own systems and penetration testing are free, selling it as a service needs a commercial licence from its authors. Nmap has its own too (the NPSL: the GPL with extra terms).
+
+## Developer tools
+
+Three commands an operator runs in an app's shell. Cipi installs each on request, as a command and nothing more: it starts no service, opens no port and keeps no credentials.
+
+```bash
+$ sudo cipi package install wp-cli
+$ sudo cipi package install claude-code
+$ sudo cipi package install openclaw
+```
+
+| Package | Command | Where it comes from | Updates |
+| --- | --- | --- | --- |
+| `wp-cli` | `wp` | WP-CLI's released `.phar`, pinned by version and SHA-256 | With Cipi: `wp` does not update itself |
+| `claude-code` | `claude` | Anthropic's own signed apt repository, stable channel. The key is checked against a pinned fingerprint before anything is written | With the server's unattended upgrades, or `sudo cipi package install claude-code` again |
+| `openclaw` | `openclaw` | npm, pinned by version, in a folder of its own on a Node that Cipi manages | With Cipi |
+
+WP-CLI on the app's own PHP:
+
+```console
+$ sudo cipi package install wp-cli
+→ Downloading wp-cli-3.0.0.phar...
+✓ wp-cli 3.0.0 installed — wp available
+$ sudo su - blog
+$ wp option get siteurl
+https://blog.example.com
+$ wp --info | grep 'PHP binary'
+PHP binary:    /usr/bin/php8.5
+$ wp cache flush
+Success: The cache was flushed.
+```
+
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+
+**`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
+
+**`openclaw` is the CLI only.** Its Gateway is a daemon, and not Cipi's to start: `openclaw onboard --install-daemon`, as a user of its own, sets it up as that user's service. Removing a Node version it runs on is refused until the package is removed.
+
+> [!IMPORTANT]
+> These tools act with the rights of whoever runs them. Run them as the app's user (`sudo su - myapp`), never as root: the [isolation between apps](https://cipi.sh/docs/security-model) is then theirs too.
 
 ## Upstream releases
 
@@ -6534,7 +7412,7 @@ Files and databases are stored separately, so a database restores without unpack
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-11-28 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-01 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -6622,10 +7500,12 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Item | Included |
 | --- | --- |
 | `.env`, `auth.json`, `deploy.php` | Always |
+| App types | Laravel, custom, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps) and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. Plain Node apps are [not moved yet](https://cipi.sh/docs/sync#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db` |
-| `shared/storage` | `--with-storage` |
+| Database dump | `--with-db`. For WordPress, Symfony and Laravel Rust apps: the database linked to the app |
+| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, or `web/app/uploads` on Bedrock) |
+| Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
 
 ## Import: new vs existing apps
@@ -6637,6 +7517,16 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Rest of `.env` (`APP_KEY`, mail…) | From the archive | From the archive |
 | Database data | Imported | Tables replaced |
 | PHP version | As source (must be installed) | Migrated if it changed |
+
+**WordPress, Symfony and Laravel Rust apps** are not rebuilt piece by piece: the import runs `sudo cipi app create` with the options the app had, so the pool, the vhost, the blue/green slots and the Rust toolchain are the ones a new app gets on this server. Then the archive goes over it: the deploy key, the `.env` with the new database (and Valkey) in it, the data, the uploads or the storage, Symfony's workers, the aliases and deploy settings.
+
+| On the target, for these three | |
+| --- | --- |
+| Ports, PHP version, Valkey instance | The target's own |
+| The webhook secret | The source's: the Git provider keeps signing with it |
+| Reverb (Laravel Rust) | Off: `sudo cipi app reverb enable <app>` |
+| Inertia SSR (Laravel Rust) | Off when another app has it on the target, and said |
+| A Laravel Rust app's code | Compiled by its first deploy there: several minutes |
 
 Pre-flight checks block an import that would clash with an existing app or domain. New passwords are printed once at the end. `push --import` imports with `--update`: apps that are already on the target are updated, the others created.
 
@@ -6663,7 +7553,7 @@ The same push without a shell on either server. The server you start from is the
 | **The address** | The one *the source* reaches the target on over SSH. For a server of the panel it is suggested, and stays editable: a private or mesh address is often the right one |
 | **Encryption** | `--auto-passphrase`: there is no passphrase field. It never passes through the panel |
 | **Bring apps here** | On the server that receives: the other servers of the panel, each a link to *its* Transfer tab with this server chosen as the target |
-| **Node apps** | Listed, greyed out: [not moved yet](https://cipi.sh/docs/sync#limits) |
+| **Node apps** | Listed, greyed out: [not moved yet](https://cipi.sh/docs/sync#limits). A Laravel Rust app is not one of them: it is ticked like the others |
 | **Who may** | **Manage** on the source — and on the target, when it is a server of the panel. The token needs the `sync-manage` ability |
 
 | | |
@@ -6707,7 +7597,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 
 | | |
 | --- | --- |
-| **Node apps** | Not moved yet: an export skips them, by name. Create the app on the target — it deploys from Git — and move its database with [`sudo cipi db backup` / `restore`](https://cipi.sh/docs/databases) |
+| **Node apps** | Plain Node frontends (`--node`) are not moved yet: an import skips them, by name. Create the app on the target — it deploys from Git — and move its database with [`sudo cipi db backup` / `restore`](https://cipi.sh/docs/databases) |
 | **Database** | A full replace on the target, not a merge |
 | **Storage** | A full extract: a file deleted on the source since the last sync stays on the target |
 | **Certificates** | Issued on the target after DNS points at it |
@@ -8795,7 +9685,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-11-29 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-01 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -8817,7 +9707,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony (with its Messenger worker and Scheduler), Laravel Rust (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
 | Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy |
 | `cipi.yml` | The file of the live release, whether it's valid, what applying would change, apply as a job, toggle auto-apply |
 | Routing | Whole-app and path redirects, prefix reverse proxies; for server managers, the app's [own Nginx directives](https://cipi.sh/docs/nginx#custom) — headers, caching, limits, `location` blocks — tested with `nginx -t` before the reload |
@@ -8830,10 +9720,10 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Updates | [How the server updates Cipi](https://cipi.sh/docs/self-update#panel): only releases signed by a trusted key (the first time, with the fingerprint you compared — signed releases are not available at the moment), a delay before a new release is installed; the keys trusted, the release waiting, why the last one wasn't installed. Starting an update stays the server's |
 | Metrics | Live charts of CPU, memory, load, network and, per app, requests, 5xx, response time, PHP-FPM and workers, from 1 hour to 30 days, with deploys and incidents marked; uptime bars per day; events; retention and heartbeat ([metrics](https://cipi.sh/docs/metrics)) |
 | Notifications | Every channel — SMTP, Resend, SES, Slack, Discord, Mattermost, Google Chat, Telegram, ntfy, Pushover, webhooks — added, edited (secrets kept), paused, tested, removed; what each channel [receives](https://cipi.sh/docs/notifications#events) — everything, or *Urgent* and the categories you choose; every trigger on or off by category ([notifications](https://cipi.sh/docs/notifications#panel)); *Written as* — the [server's name and the time zone](https://cipi.sh/docs/notifications#written) of every notification, the panel's own name in one click |
-| Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
+| Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, the [Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain) of Laravel Rust apps (update, remove unused toolchains, clean an app's build cache), SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
-| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list with a server filter |
 | Infrastructure | [28 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly |
@@ -9963,7 +10853,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-11-29 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-01 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -10097,7 +10987,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony` or `laravel-rust` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps) or [a Laravel Rust](https://cipi.sh/docs/laravel-rust) app: `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
 
 `PUT /api/apps/{name}/env` takes `set` (keys and values), `unset` (keys) and `order`: every key of the file after `set`/`unset`, each once, in the order they should be in (comments above a key move with it; an `order` alone is enough). It answers `vars` in file order. `GET /api/apps/{name}/basicauth` returns `enabled`, `users` and `agent` (`mode`, `public_prefix`).
 
@@ -10129,6 +11019,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/proxies` | `proxies-view` / `proxies-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/nginx` ([an app's own directives](https://cipi.sh/docs/api#endpoints-nginx)) | `nginx-view` / `nginx-manage` |
+| `GET`, `POST` | `/api/nginx/wildcards`, `/nginx/wildcards/sync` ([names under another app's wildcard](https://cipi.sh/docs/api#endpoints-wildcards)) | `nginx-view` / `nginx-manage` |
 
 Redirects and proxies use the CLI's own validation, regenerate the vhost and revert if `nginx -t` fails. The loopback guard on proxies is **never bypassed from the API**.
 
@@ -10186,6 +11077,8 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT` | `/api/notifications/settings` ([time zone and server name](https://cipi.sh/docs/api#endpoints-notification-settings)) | `notifications-view` / `notifications-manage`, or the `smtp-*` pair |
 | `GET` | `/api/health` | `health-view` |
 | `GET`, `POST`, `PUT`, `DELETE` | `/api/node`, `/node/install`, `/node/upgrade`, `/node/default`, `/node/{major}` | `node-view` / `node-runtimes-manage` |
+| `GET`, `POST` | `/api/rust`, `/rust/install`, `/rust/update`, `/rust/prune` ([the Rust toolchain](https://cipi.sh/docs/api#endpoints-rust)) | `node-view` / `node-runtimes-manage` |
+| `POST` | `/api/apps/{name}/rust/clean` (a Laravel Rust app's build cache) | `node-manage` |
 | `GET`, `POST` | `/api/apps/{name}/node`, `/node/restart` (blue/green) | `node-view` / `node-manage` |
 | `GET`, `POST` | `/api/search`, `/api/apps/{name}/search/enable`, `/disable` | `search-view` / `search-manage` |
 | `GET` | `/api/disk`, `/api/disk/dbs` | `disk-view` |
@@ -10304,6 +11197,25 @@ $ curl -X PUT https://api.example.com/api/notifications/channels/oncall \
 `GET /api/apps/{name}/nginx` answers `{app, config, bytes, max_bytes, active, suspended}`: `config` is the text an app adds to [its own server block](https://cipi.sh/docs/nginx#custom), empty when it has none. `PUT` with `{"config": "…"}` replaces it (an empty one removes it), `DELETE` removes it. Both are **synchronous**: `nginx -t` runs before Nginx reloads.
 
 A text that is refused changes nothing and answers `422` with `reasons`, one per line — `line 2: unknown directive "boom"` from Nginx, or the directive the API doesn't take. From the API only [a subset of Nginx's language](https://cipi.sh/docs/nginx#custom-api) is accepted: no log path, `include`, `listen`, `server_name`, `*_pass` or certificates, `root` and `alias` under the app's home.
+
+### Names under a wildcard
+
+`GET /api/nginx/wildcards` answers `{active, file, names}`. Each of `names` is a name under another app's wildcard that the server [holds until it has HTTPS of its own](https://cipi.sh/docs/wildcard-domains#exact-names): `name`, `wildcard`, `app`, `wildcard_app`, `https` and `http3` (where it is refused) and `sockets`. An empty list is the normal state; `POST /api/apps/{name}/ssl` for the app takes its name off it.
+
+`POST /api/nginx/wildcards/sync` has the server write its guard again from what Nginx loads, for a vhost changed by hand, and answers the same report. Both are synchronous.
+
+### The Rust toolchain
+
+`GET /api/rust` answers what [Laravel Rust apps](https://cipi.sh/docs/laravel-rust#toolchain) are compiled with: `installed`, `version`, `cargo`, `min_version` and `meets_minimum`; `toolchains`, the ones a repository pins with `rust-toolchain.toml`, each with the `apps` that build with it; and `apps`, every Laravel Rust app with `queue`, `scheduler`, `ssr`, `reverb` and its `toolchain`.
+
+| Job | Route |
+| --- | --- |
+| `rust-install` | `POST /api/rust/install` |
+| `rust-update` | `POST /api/rust/update`: the latest stable. Nothing restarts |
+| `rust-prune` | `POST /api/rust/prune`: toolchains no app builds with |
+| `rust-clean` | `POST /api/apps/{name}/rust/clean`: `409` for an app that is not a Laravel Rust app |
+
+No route removes Rust: that is `sudo cipi rust remove`, on the server.
 
 ### Page cache
 
@@ -10469,7 +11381,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -10498,7 +11410,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-11-29 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-01 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -10567,7 +11479,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust app |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -10578,6 +11490,8 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
 | `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
 | `apps node status\|restart <app>` | Node status, blue/green restart |
+| `rust status` | [The Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
+| `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |
 | `apps search enable\|disable <app>` | Meilisearch for one app |
 | `apps webhook recreate <app> [--rotate-secret]` | New Git webhook, optionally a new secret |
 | `apps fix-permissions <app>` | Restore home permissions |
@@ -10591,7 +11505,11 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--engine` | `mariadb` or `pgsql` |
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
-| `--custom`, `--docroot` | Non-Laravel app |
+| `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
+| `--wordpress`, `--symfony`, `--rust` | [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps) or [Laravel Rust](https://cipi.sh/docs/laravel-rust) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony and Laravel Rust get one named after the app) |
+| `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app |
+| `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](https://cipi.sh/docs/node-apps) |
 
 ```bash
@@ -10601,6 +11519,12 @@ $ cipi-cli apps create --user=shop-stg --domain=staging.shop.com \
     --repository=git@github.com:acme/shop.git --branch=develop --env=staging
 $ cipi-cli apps create --user=web --domain=web.acme.com --node=ssr --framework=next \
     --repository=git@github.com:acme/web.git
+$ cipi-cli apps create --user=blog --domain=blog.acme.com --wordpress \
+    --repository=git@github.com:acme/blog.git
+$ cipi-cli apps create --user=api --domain=api.acme.com --symfony --engine=pgsql --worker \
+    --repository=git@github.com:acme/api.git
+$ cipi-cli apps create --user=fast --domain=fast.acme.com --rust --no-scheduler \
+    --repository=git@github.com:acme/fast.git
 $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL
@@ -10704,6 +11628,7 @@ The server tests every change with `nginx -t`; a refused text changes nothing, i
 | `nginx http3` | On or off, the app vhosts that answer it, and where 443/udp stands |
 | `nginx http3 on` | HTTP/3 for every app with a certificate: QUIC on 443/udp, the port opened in the server's firewall |
 | `nginx http3 off` | The apps answer over TCP only (`-y`) |
+| `nginx wildcards` | [Names under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names) held until they have HTTPS of their own, with the command that ends each (`--json`; `--sync` writes the guard again) |
 
 ```bash
 $ cipi-cli nginx http2 on
@@ -11082,7 +12007,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-11-29 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-01 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -11146,6 +12071,18 @@ $cipi->wait($cipi->apps()->create([
     'env'        => 'production',
     'node_build' => 'npm ci && npm run build',
 ]));
+
+// WordPress from Git ('docroot' => 'web' for Bedrock); its database is made with it
+$cipi->apps()->create(['user' => 'blog', 'domain' => 'blog.example.com',
+    'repository' => 'git@github.com:acme/blog.git', 'framework' => 'wordpress']);
+// Symfony with a PostgreSQL database
+$cipi->apps()->create(['user' => 'api', 'domain' => 'api.example.com',
+    'repository' => 'git@github.com:acme/api.git', 'framework' => 'symfony',
+    'db' => 'api', 'engine' => 'pgsql']);
+// Laravel Rust, without the scheduler
+$cipi->apps()->create(['user' => 'fast', 'domain' => 'fast.example.com',
+    'repository' => 'git@github.com:acme/fast.git', 'framework' => 'laravel-rust',
+    'scheduler' => false]);
 
 $cipi->apps()->update('shop', ['php' => '8.6']);
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
@@ -11324,6 +12261,9 @@ $cipi->notifications()->add('telegram', 'oncall', ['token' => $bot, 'chat_id' =>
 $cipi->notifications()->update('oncall', ['chat_id' => '-1009999']);   // the token is kept
 $cipi->notifications()->setTriggers(['deploy_success' => false]);
 $cipi->wait($cipi->node()->upgrade(24, restart: true));
+$cipi->rust()->status()['data']['toolchains'];      // what a rust-toolchain.toml pins, and which apps
+$cipi->wait($cipi->rust()->update());              // also install(), prune(), clean('fast')
+$cipi->nginx()->wildcards()['data']['names'];      // names held under another app's wildcard
 $cipi->wait($cipi->packages()->install('browsershot'));
 $cipi->ipWhitelist()->replace(['203.0.113.10'], ensureClientIp: true);
 $cipi->request('GET', '/apps/shop');               // any endpoint not wrapped yet
@@ -14938,6 +15878,308 @@ Each Octane worker keeps the app in memory, often 60–150 MB. Workers × memory
 ### How do I reload Octane after changing .env?
 
 Rebuild the config cache and restart: `sudo cipi app artisan shop config:cache`, then `sudo cipi worker restart shop`. A deploy does both.
+
+
+# Deploy Laravel Rust on your own VPS with zero downtime
+
+> Run Laravel for Rust on an Ubuntu VPS with Cipi — the Rust toolchain, cargo build on every deploy, blue/green releases behind Nginx, migrations, a queue worker, the scheduler, Inertia SSR, Reverb, HTTPS and rollback.
+
+URL: https://cipi.sh/guides/deploy-laravel-rust · Last updated: 2026-12-01 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+Laravel for Rust compiles your application to a single binary that serves HTTP by itself: no PHP-FPM, no Octane. On a VPS that leaves three jobs for whoever runs it — build the binary, keep it running behind a web server, and replace it without dropping requests.
+
+Cipi does the three. This guide takes a Laravel Rust app from repository to production on an Ubuntu VPS.
+
+> [!WARNING]
+> Laravel for Rust is in beta and Cipi's support for it is **experimental**. Everything below works the way the framework's own deployment guide describes it; expect details to move with the framework.
+
+## What you need
+
+| | |
+| --- | --- |
+| A server | Ubuntu 24.04 or 26.04 with [Cipi installed](https://cipi.sh/docs/installation). For compiling, 4 GB of RAM or 2 GB plus swap |
+| A repository | Your Laravel Rust app, on GitHub, GitLab or any Git host, reachable over SSH |
+| A domain | An `A` record you can point at the server |
+
+## 1. Get the repository ready
+
+Four small things, all in your code. Do them before the first deploy and it works the first time.
+
+**The database driver.** Laravel picks the driver from the URL, and each driver is a Cargo feature. A new app has PostgreSQL. On a Cipi server with MariaDB (the default) or MySQL, switch it:
+
+```toml
+# Cargo.toml
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }
+```
+
+Prefer PostgreSQL? Keep `database-postgres` and install it on the server: `sudo cipi db install pgsql`.
+
+**Commit `Cargo.lock`.** The deploy builds with `--locked`, so production compiles exactly the versions you tested.
+
+**Trust the proxy.** Nginx sits in front of your app on the same server. Tell Laravel, so generated URLs are `https://` and `request.ip()` is the visitor's:
+
+```rust
+// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+    // …your existing middleware
+})
+```
+
+**Keep the health route.** New apps answer on `/up`. Cipi asks that route before it sends traffic to a new release.
+
+## 2. Create the app
+
+```bash
+$ sudo cipi app create --rust --user=blog --domain=blog.example.com \
+    --repository=git@github.com:acme/blog.git --engine=pgsql
+```
+
+A Laravel Rust app:
+
+```console
+$ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql
+✓ Build tools
+→ Downloading rustup (x86_64-unknown-linux-gnu)...
+→ Installing Rust (stable, minimal profile) in /opt/cipi/rust...
+✓ Rust 1.99.0
+→ Creating 'blog' (laravel-rust)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Database blog (PostgreSQL)
+✓ .env with DATABASE_URL (database-postgres)
+✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
+✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
+
+  Runtime:    Laravel Rust — Rust 1.99.0, blue/green on 127.0.0.1:3100, 3101
+  Frontend:   npm run build  (Node 24; skipped without a package.json)
+  Health:     /up     Queue: queue:work   Scheduler: schedule:run every minute
+  Next: cipi deploy blog  (the first build compiles every crate: several minutes)
+```
+
+The first Laravel Rust app on a server installs the toolchain: stable Rust through rustup, a C compiler, and the Node version for the frontend build. Then the app itself:
+
+| | |
+| --- | --- |
+| A Linux user | `blog`, isolated from every other app |
+| A database | Named `blog`, with its URL already in the `.env`. PostgreSQL here, with `--engine=pgsql`; without the flag it is the server's MariaDB or MySQL. `--no-db` for none |
+| `~/shared/.env` | `APP_KEY`, `APP_ENV=production`, `APP_URL`, `DATABASE_URL`, database-backed sessions, cache and queue |
+| Two slots | Ports on localhost for blue/green deploys |
+| A queue worker and the scheduler | On by default; `--no-queue`, `--no-scheduler` to leave them out |
+
+Save the summary: it is shown once. It also tells you which Cargo feature your server's database needs. Add the deploy key to the repository as a read-only key, or let Cipi do it with a [provider token](https://cipi.sh/docs/git).
+
+## 3. The first deploy
+
+```bash
+$ sudo cipi deploy blog
+```
+
+A Laravel Rust deploy, blue/green:
+
+```console
+$ sudo cipi deploy blog
+task deploy:prepare
+task rust:assets      npm ci, npm run build
+task rust:build       cargo build --release --locked
+   Compiling blog v0.1.0 (/home/blog/releases/7)
+    Finished `release` profile [optimized] target(s) in 48.20s
+bin/app ← blog
+task rust:migrate     bin/app migrate --force
+task rust:switch
+[cipi-node] starting release 7 on green (127.0.0.1:3101)
+[cipi-node] healthy on green (HTTP 200 on /up)
+[cipi-node] nginx now proxies to green
+[cipi-node] stopped blue
+[cipi-node] queue worker on release 7
+task deploy:symlink   current → releases/7
+✓ Deploy completed  (release 7, 1m52s)
+```
+
+1. **Frontend** — npm ci, npm run build
+   Skipped when the repository has no `package.json`.
+2. **Build** — cargo build --release
+   Every crate, the first time. The build cache stays on the server for the next deploy.
+3. **Migrate** — migrate --force
+   Your migrations are compiled into the binary and run before any traffic reaches it.
+4. **Start** — the idle slot
+   The new binary starts on its own port, next to nothing (the first time) or next to the live release.
+5. **Health** — /up
+   It must answer. If it does not, the deploy fails and nothing changes for visitors.
+6. **Switch** — Nginx
+   One reload. The old process finishes the requests it has, then stops.
+
+The first build takes several minutes: get a coffee. Later deploys compile only what changed.
+
+## 4. HTTPS
+
+Point the domain's `A` record at the server, then:
+
+```bash
+$ sudo cipi ssl install blog
+```
+
+`APP_URL` was written with `https://` from the start.
+
+## 5. Push to deploy
+
+The create summary has a webhook URL and a secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch deploys. With a provider token saved, the webhook is already registered.
+
+## 6. Day to day
+
+```bash
+# Commands of your app, from the live release
+$ sudo cipi app artisan blog migrate:status
+$ sudo cipi app artisan blog route:list
+
+# The same as the app's user
+$ sudo su - blog
+$ laravel queue:failed
+
+# Environment: edit, then restart with no downtime
+$ sudo cipi app env blog
+$ sudo cipi node restart blog
+
+# What is running, and what it says
+$ sudo cipi node status blog
+$ sudo cipi node logs blog
+```
+
+Logs go to standard error, which Cipi keeps per slot. For files in `storage/logs` as well, set `LOG_CHANNEL=stderr,daily`.
+
+## 7. Queue and scheduler
+
+Both were set up at creation:
+
+| | |
+| --- | --- |
+| Queue worker | `queue:work` under Supervisor, restarted on each new release. Log: `~/logs/queue.log` |
+| Scheduler | `schedule:run` every minute, from the app's crontab |
+
+```bash
+$ sudo cipi app edit blog --queue=off
+$ sudo cipi app edit blog --scheduler=on
+```
+
+## 8. Inertia SSR, Reverb, a pinned Rust
+
+Three things you may want next. Each is one command, or one file.
+
+**Server-side rendering with Inertia.** A Node process beside the app renders the first page:
+
+```bash
+$ sudo cipi app edit blog --ssr=on
+$ sudo cipi deploy blog
+```
+
+Cipi sets `INERTIA_SSR=true`, builds with `npm run build:ssr` and runs `node bootstrap/ssr/app.js` of the live release under Supervisor. One app per server can have it: Laravel Rust reaches that process on port 13714, and nothing lets an app pick another.
+
+**Reverb.** The binary has a WebSocket server of its own. Add the `reverb` feature to `laravel-rust` in `Cargo.toml`, then:
+
+```bash
+$ sudo cipi app reverb enable blog
+$ sudo cipi deploy blog
+```
+
+Cipi writes the `REVERB_*` variables, runs `reverb:start` beside the app and sends `/app` and `/apps` of your domain to it.
+
+> [!WARNING]
+> Laravel documents this server as one for local development: a single process, with connections kept in memory. It is fine on one server with a moderate number of clients, and every deploy drops the open connections (Echo reconnects). For more, point `REVERB_*` at another Reverb server.
+
+**A Rust version of your own.** Commit a `rust-toolchain.toml`:
+
+```toml
+[toolchain]
+channel = "1.99.0"
+```
+
+The next deploy installs that toolchain beside the server's stable and builds with it. `sudo cipi rust status` shows which app builds with which.
+
+## 9. Roll back
+
+```bash
+$ sudo cipi deploy blog --rollback
+```
+
+Every release keeps its own binary, so going back does not rebuild anything: the previous one starts on the idle slot, answers on `/up`, and takes the traffic.
+
+> [!WARNING]
+> The database does not go back. Laravel Rust migrations move forward only: add a column in one release and drop the old one in a later release, so the release before still works. The same pattern as [zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations).
+
+## 10. Keep the server healthy
+
+- **Rust updates.** `sudo cipi rust update` moves to the latest stable. Apps keep running; each is rebuilt by its next deploy.
+- **Disk.** The build cache grows. `sudo cipi rust clean blog` removes it; the next deploy compiles from the start. `sudo cipi rust prune` removes pinned toolchains no app uses.
+- **A new server.** [`sudo cipi sync`](https://cipi.sh/docs/sync) moves the app with its database and `storage/`; the first deploy there compiles it.
+- **Backups.** `~/shared` (the `.env`, `storage/`) and the database: `sudo cipi backup profile add blog-nightly --scope=all --cron='0 2 * * *' --keep-days=14 --dest=s3 --encrypt`.
+- **Uptime.** `sudo cipi health set blog --url=https://blog.example.com/up --expect=200`.
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| The build succeeds, the release never becomes healthy, the log shows a database error | The driver for `DATABASE_URL` is not enabled in `Cargo.toml` (step 1). The deploy warns about it before the build |
+| The build is killed after a few minutes | Out of memory while linking. Add swap (2–4 GB), or set `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
+| *package requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy again. With a `rust-toolchain.toml`, raise its `channel` |
+| The deploy times out on the first build | `sudo cipi app deploy-config blog --build-timeout=3600` and deploy again: what was compiled is kept |
+| `400 Bad Request` on a second domain | In production Laravel answers for the host of `APP_URL` and its subdomains. List the others with `middleware.trust_hosts([…])` |
+| Links are generated with `http://` | `trust_proxies(["127.0.0.1"])` is missing (step 1) |
+| *Cargo.toml builds several binaries* | Set `default-run` in `Cargo.toml`, or `sudo cipi app edit blog --rust-bin=<name>` |
+
+## Limits to know
+
+| | |
+| --- | --- |
+| Inertia SSR | One app per server |
+| Reverb | The binary's own server: one process, state in memory |
+| `rust-toolchain.toml` | The channel is followed; `components` and `targets` are not installed |
+
+The reference page keeps the list current: [Laravel Rust apps](https://cipi.sh/docs/laravel-rust#limits).
+
+## Reference docs
+
+- [Laravel Rust apps](https://cipi.sh/docs/laravel-rust)
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Node apps](https://cipi.sh/docs/node-apps)
+- [Databases](https://cipi.sh/docs/databases)
+
+## Questions
+
+### Is Laravel Rust ready for production?
+
+Laravel for Rust is in beta, and Cipi's app type for it is experimental. It is a good fit for new projects, internal tools and staging; follow the framework's releases before you move something critical.
+
+### Do I have to compile on the server?
+
+Yes, with this app type: the build is a step of the deploy, so the server needs the Rust toolchain (Cipi installs it) and enough memory to link a release binary.
+
+### How long does a deploy take?
+
+The first one compiles every crate — several minutes, more on a small server. After that the build cache is reused and only your code and changed dependencies are compiled.
+
+### Is there downtime during a deploy?
+
+No. The new binary starts on a second port, must answer on `/up`, and only then does Nginx move to it. If it never answers, the old release keeps serving and the deploy fails.
+
+### Can I use MySQL or MariaDB?
+
+Yes. Enable the `database-mysql` feature of `laravel-rust` in `Cargo.toml`; Cipi writes a `mariadb://` or `mysql://` URL to match the server's engine. New Laravel Rust apps come configured for PostgreSQL.
+
+### Does the queue worker restart on deploy?
+
+Yes. A worker runs the code it was compiled with, so Cipi restarts it on the new release right after Nginx has moved.
+
+### Can I use Inertia server-side rendering?
+
+Yes: `--ssr` at create, or `sudo cipi app edit blog --ssr=on`. Cipi builds the SSR bundle and runs the Node process beside the app. One app per server can have it, because Laravel Rust reaches that process on a fixed port.
+
+### Can I pin the Rust version?
+
+Yes. Commit a `rust-toolchain.toml` with the channel: Cipi installs that toolchain beside the server's stable and builds your app with it.
+
+### How is this different from Laravel Cloud?
+
+Cloud is managed and scales for you. This is your own server: one binary behind Nginx, a database next to it, a fixed monthly price, and everything under your control.
 
 
 # Real-time Laravel with Reverb, on your own domain
@@ -24635,174 +25877,254 @@ Yes: send events with `indiestats.track('signup')` and turn them into goals on t
 It's free, the data never leaves your servers, and you decide retention. A SaaS is simpler if you'd rather not run anything.
 
 
-# Host WordPress on your own VPS next to Laravel apps
+# WordPress from Git with zero-downtime deploys on your own VPS
 
-> Run WordPress as an isolated custom app with its own PHP pool, database, HTTPS, backups and Git or SFTP deploys, on the same server as your Laravel apps.
+> Run WordPress like an application — code in Git, atomic releases with rollback, uploads and wp-config.php kept outside the releases, Bedrock, WP-CLI, real cron and caching, with Cipi.
 
-URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-11-30 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-git-zero-downtime · Last updated: 2026-12-01 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
 
-WordPress isn't Laravel, but it's PHP, and Cipi hosts it as a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
+WordPress is usually run from its dashboard: plugins installed with a click, updates applied on the live site, files changed in place. That is fine for many sites. A team that reviews code, tests updates on staging and wants to undo a bad deploy in seconds needs something else: **WordPress kept in Git and deployed as releases**.
 
-| | Laravel app | Custom app (WordPress) |
+Cipi has an app type for exactly that. This guide takes a site from repository to production.
+
+| | This guide: `--wordpress` | [WordPress as a custom app](https://cipi.sh/guides/deploy-wordpress-custom-app) |
 | --- | --- | --- |
-| Code | Zero-downtime releases, built in | `~/htdocs`, from Git or SFTP ([releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) for a WordPress in Git) |
-| Database | Created | `--db` when creating it |
-| Workers, scheduler | Yes | Use the app user's crontab |
+| Code | In Git | Uploaded, changed from wp-admin |
+| Deploy | A new release, switched in one step | In place |
+| Rollback | One command | A backup |
+| Plugins and updates | In Git or Composer, then a deploy | From wp-admin |
 
-## 1. Create the app and its database
+## 1. Prepare the repository
 
-```bash
-$ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog
+Pick the layout your project has. Both work.
+
+**Classic.** WordPress itself at the root of the repository, with your themes and plugins:
+
+```text
+blog/
+├── index.php  wp-settings.php  wp-load.php …
+├── wp-admin/  wp-includes/
+└── wp-content/
+    ├── themes/my-theme/
+    └── plugins/
 ```
 
-`--db=blog` makes its database with the app: save the password from the summary — it is shown once. On an app that already exists, `sudo cipi db create --name=blog --app=blog` does the same. The [web panel](https://cipi.sh/docs/gui-overview) has the same choice (*New database*) in its create form. For a site in Git (a theme or Bedrock), add `--repository=git@github.com:acme/blog.git` and, with Bedrock, `--docroot=web`.
-
-## 2. Upload WordPress
-
-SFTP as the app user to `~/htdocs` (the credentials are in the create summary), or from SSH:
-
 ```bash
-$ ssh blog@203.0.113.10
-$ cd ~/htdocs
-$ curl -sO https://wordpress.org/latest.tar.gz && tar xzf latest.tar.gz --strip-components=1 && rm latest.tar.gz
+# .gitignore
+/wp-config.php
+/wp-content/uploads/
+/wp-content/cache/
+/wp-content/upgrade/
 ```
 
-Until then the domain shows a [Coming soon page](https://cipi.sh/docs/custom-apps#coming-soon); WordPress takes its place as soon as its `index.php` is there. On an app created with an older Cipi, remove its placeholder first: `rm -f ~/htdocs/index.html`.
+Leave `wp-config.php` out: Cipi writes its own and links it into every release.
 
-Open `https://blog.example.com` (after step 3) and run the installer with database `blog`, user `blog` and the saved password, host `127.0.0.1`.
+**Bedrock.** The [roots.io](https://roots.io/bedrock/) layout, where WordPress and plugins are Composer packages:
 
-## 3. HTTPS
+```text
+shop/
+├── composer.json  composer.lock
+├── config/application.php
+└── web/                     # the document root
+    ├── app/themes/my-theme/
+    └── wp/                  # installed by Composer, not in Git
+```
+
+Bedrock's own `.gitignore` is already right: `.env`, `web/wp` and `web/app/uploads` stay out of Git.
+
+## 2. Create the app
+
+```bash
+# Classic
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:acme/blog.git --branch=main
+
+# Bedrock
+$ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
+    --repository=git@github.com:acme/shop.git --branch=main --docroot=web
+```
+
+A WordPress app from Git:
+
+```console
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git
+→ Creating 'blog' (wordpress)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Deploy key can read acme/blog (main)
+✓ Database blog (MariaDB)
+✓ shared/: .env, wp-config.php, wp-content/uploads
+✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → blog.example.com
+✓ Deploy trigger + WordPress cron   ✓ Deployer   ✓ Permissions
+
+  Runtime:    WordPress — PHP-FPM, zero-downtime releases
+  Docroot:    /home/blog/current  (the release being served)
+  Database    blog / kT4…  (MariaDB)
+  Shared      ~/shared/.env — DB, salts, WP_HOME; uploads in ~/shared/wp-content/uploads
+  Next: cipi deploy blog   then cipi ssl install blog
+```
+
+In one command you get the Linux user, a PHP-FPM pool, the Nginx site, a MySQL/MariaDB database named like the app, and `~/shared` with everything that must survive a deploy:
+
+```text
+/home/blog/shared/
+├── .env                     # DB_*, the eight salts, WP_HOME, WP_SITEURL
+├── wp-config.php            # reads that .env (classic layout)
+└── wp-content/uploads/
+```
+
+The `.env` is ready, as a Laravel app's is: nothing to edit before the first deploy.
+
+| In the `.env` | |
+| --- | --- |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PREFIX` | The database made with the app |
+| `AUTH_KEY` … `NONCE_SALT` | The eight keys and salts, generated |
+| `WP_HOME`, `WP_SITEURL`, `WP_ENVIRONMENT_TYPE` | The domain, on `https://`, and the environment |
+| `DISALLOW_FILE_MODS`, `AUTOMATIC_UPDATER_DISABLED` | `true`: the code comes from Git |
+| `DISABLE_WP_CRON` | `true`: cron runs from the crontab, every minute |
+| `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY` | `false`: errors are neither shown nor logged until you ask |
+
+Save the summary: it is shown once. Add the deploy key to the repository as a read-only key, or let Cipi do it with a [provider token](https://cipi.sh/docs/git).
+
+A theme with a build step takes one more flag: `--node-build='npm ci && npm run build'`.
+
+## 3. Deploy
+
+```bash
+$ sudo cipi deploy blog
+```
+
+The deploy clones the branch into a new release, links `wp-config.php` and the uploads, runs `composer install` when there is a `composer.json`, runs your build, checks that the release has a WordPress to serve, and only then points the site at it. Visitors get the old release until that instant and the new one after it.
+
+Now open `https://blog.example.com/wp-admin/install.php` (after step 4) and run WordPress's installer: site title, admin user. The database credentials are already in place.
+
+## 4. HTTPS
+
+Point the domain at the server, then:
 
 ```bash
 $ sudo cipi ssl install blog
-$ sudo cipi ssl force blog
 ```
 
-Set both URLs to `https://` in **Settings → General**.
+`WP_HOME` and `WP_SITEURL` were written with `https://` from the start, so there is nothing to change in WordPress.
 
-## 4. Real cron instead of WP-Cron
+## 5. Push to deploy
 
-In `wp-config.php`: `define('DISABLE_WP_CRON', true);` then, as the app user (`crontab -e`):
+The create summary shows a webhook URL and a secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch is a deploy. With a provider token saved, the webhook is already there. No plugin is needed in WordPress.
 
-```text
-*/5 * * * * php ~/htdocs/wp-cron.php >/dev/null 2>&1
-```
+## 6. Plugins, themes and core updates
 
-## 5. PHP settings and limits
+All three arrive the way your own code does:
 
-```yaml
-# cipi.yml in htdocs (vhosts never serve it)
-version: 1
-app:
-  php: "8.4"
-  ini: { upload_max_filesize: 64M, post_max_size: 64M, memory_limit: 256M }
-```
+| What | Classic | Bedrock |
+| --- | --- | --- |
+| A plugin | Commit it to `wp-content/plugins`, or `composer require wpackagist-plugin/<name>` with a `composer.json` at the root | `composer require wpackagist-plugin/<name>` |
+| WordPress itself | Update locally, commit | `composer update roots/wordpress` |
+| Then | `git push` | `git push` |
 
-Or from the CLI: `sudo cipi app edit blog --php=8.4`. Check plugin compatibility before moving to a newer PHP.
-
-## 6. Make it fast: the page cache
-
-OPcache is already on, so PHP doesn't parse its files at every request — but WordPress still boots, loads its plugins and asks the database for every visitor. Turn on Nginx's page cache and public pages are answered **without running PHP at all**:
-
-```bash
-$ sudo cipi cache blog on                # pages kept 10 minutes
-$ sudo cipi cache blog on --ttl=1h       # or longer
-$ curl -sI https://blog.example.com/ | grep -i x-cache-status    # MISS, then HIT
-```
-
-Signed-in users, `/wp-admin`, previews, searches, comments being posted and carts are never cached, so the dashboard works as before and no cache plugin is needed. A post you edit shows up when its page expires — or at once, with the plugin below. A deploy run by Cipi empties the cache by itself; `sudo cipi cache blog clear` and the panel's button empty it by hand.
-
-A page of your own that must never be kept — one a plugin makes different for each visitor without a cookie, a feed — is a path you add: `sudo cipi cache blog exclude add '/wishlist*' '/feed'` ([paths of your own](https://cipi.sh/docs/page-cache#exclude)).
-
-What the page cache is next to OPcache, what it never caches and how to check a page: [Page cache](https://cipi.sh/docs/page-cache).
-
-## 7. Purge only what changed: the Cipi Cache plugin
-
-The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress: a post you update takes its own page, its categories and tags, its author, the home page, the feeds and the sitemaps along — and nothing else. The rest of the site stays cached.
-
-> [!NOTE]
-> `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
-
-```bash
-$ ssh blog@203.0.113.10
-$ cd ~/htdocs
-$ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip --activate
-$ wp cipi-cache status
-```
-
-Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi. The toolbar gets *Purge this page*, and the list of posts *Purge from cache*.
-
-Now pages can be kept far longer, since an edit no longer waits for them to expire:
-
-```bash
-$ sudo cipi cache blog ttl 8h
-```
-
-To purge some pages by hand, from the server or the panel's **Purge some pages**: `sudo cipi cache blog purge /hello-world/ '/category/news/*'` ([purge some pages](https://cipi.sh/docs/page-cache#purge)). Everything the plugin purges, and when: [the WordPress plugin](https://cipi.sh/docs/page-cache#wordpress).
+wp-admin shows no installer and no update button. That is deliberate: a plugin added there would live in one release and vanish with the next deploy.
 
 > [!TIP]
-> What the page cache never answers — `/wp-admin`, signed-in users, carts — still runs WordPress and its queries. `sudo cipi cache blog object on` gives it an **object cache** on a Valkey of its own, with its lines written in `wp-config.php`; the plugin Redis Object Cache does the rest. Step by step, with the page cache in memory and campaign links: [cache WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
+> Database changes a plugin makes on update (its own "upgrade routine") run when an administrator next loads wp-admin, or at once with `wp core update-db` and the plugin's own WP-CLI command.
 
-## 8. Back it up
+## 7. WP-CLI
 
 ```bash
-$ sudo cipi backup profile add blog-nightly --scope=all --cron='0 3 * * *' --keep-days=14 --dest=s3 --encrypt
+$ sudo cipi package install wp-cli
+$ sudo su - blog
+$ wp plugin list
+$ wp user create editor editor@example.com --role=editor
+$ wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run
 ```
 
-`all` covers the database and the files. More in [backups to S3](https://cipi.sh/guides/backup-vps-s3) — or to a [Hetzner Storage Box over SFTP](https://cipi.sh/guides/sftp-backups-hetzner-storage-box), often the cheapest place to keep them. Running a shop? See [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps).
+`wp` works on the live release from any folder, and runs on the PHP version the app runs on.
+
+## 8. Moving an existing site in
+
+1. **Code** — into Git
+   Put the site's files in a repository in one of the two layouts above, without `wp-config.php` and without the uploads.
+2. **Create** — step 2
+   The app, its empty database and `~/shared`.
+3. **Database** — wp db import
+   Export on the old host (`wp db export site.sql`, or phpMyAdmin), copy the file to the server, then as the app user: `wp db import site.sql`. If the table prefix is not `wp_`, set `DB_PREFIX` in `sudo cipi app env blog`.
+4. **Uploads** — into shared
+   Copy the old `wp-content/uploads` into `~/shared/wp-content/uploads` (rsync or SFTP, as the app user).
+5. **URLs** — search-replace
+   If the domain changes: `wp search-replace 'https://old.example.com' 'https://blog.example.com'`.
+6. **Deploy** — step 3
+   Then HTTPS, and switch the DNS.
+
+## 9. Cron, caching, backups
+
+- **Cron.** `wp-cron.php` runs every minute from the app's crontab, so scheduled posts and WooCommerce jobs do not wait for a visitor.
+- **Page cache.** `sudo cipi cache blog on` has Nginx answer anonymous visitors without PHP ([the guide](https://cipi.sh/guides/wordpress-cache)).
+- **Object cache.** `sudo cipi cache blog object on` gives the site a Valkey of its own and writes the `WP_REDIS_*` lines (classic layout; on Bedrock add them to `config/application.php`).
+- **Backups.** `~/shared` (uploads, `.env`) and the database:
+
+```bash
+$ sudo cipi backup profile add blog-nightly --scope=all --cron='0 2 * * *' --keep-days=14 --dest=s3 --encrypt
+```
+
+## 10. When a deploy goes wrong
+
+```bash
+$ sudo cipi deploy blog --rollback
+```
+
+The site is back on the previous release in one step. For deploys that change the database — a plugin update with a migration — take a snapshot first, so the data can go back too:
+
+```bash
+$ sudo cipi app deploy-config blog --predeploy-snapshot
+```
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| "Error establishing a database connection" | Credentials in `wp-config.php` don't match `sudo cipi db create` output |
-| Upload size limit | `sudo cipi ini set upload_max_filesize=64M --app=blog` and `post_max_size` |
-| Permalinks 404 | Cipi's vhost already routes to `index.php`; resave permalinks |
-| Mixed content after HTTPS | Update `siteurl`/`home` to `https://` |
-| An edit doesn't show up | `curl -sI <page> \| grep -i x-cache-status` says `HIT`: install the [Cipi Cache plugin](https://cipi.sh/guides/deploy-wordpress-custom-app#plugin), or `sudo cipi cache blog purge <path>` |
-| The plugin says `sudo: a password is required` | The app predates purging by page: `sudo cipi self-update` adds the rule |
+| The deploy stops at *wp-settings.php not found* | The repository has no WordPress core (classic), or `roots/wordpress` is missing from `composer.json` (Bedrock) |
+| *Error establishing a database connection* | Check `DB_*` with `sudo cipi app env blog`. `DB_HOST` is `127.0.0.1:3306` |
+| A plugin is missing after a deploy | It was installed outside Git. Add it to the repository or to Composer |
+| Images are broken after a move | Uploads go in `~/shared/wp-content/uploads` (Bedrock: `~/shared/web/app/uploads`), owned by the app user |
+| The old domain keeps coming back | `WP_HOME` and `WP_SITEURL` follow `sudo cipi app edit blog --domain=…`; links stored in posts need `wp search-replace` |
+| The white screen | `WP_DEBUG=true` and `WP_DEBUG_LOG=true` in `sudo cipi app env blog`, then read `wp-content/debug.log`; turn them off after |
+
+The reference page, with every option: [WordPress apps](https://cipi.sh/docs/wordpress-apps).
 
 ## Reference docs
 
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps)
+- [WordPress apps](https://cipi.sh/docs/wordpress-apps)
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Packages](https://cipi.sh/docs/packages)
 - [Page cache](https://cipi.sh/docs/page-cache)
-- [Databases](https://cipi.sh/docs/databases)
-- [SSL certificates](https://cipi.sh/docs/ssl)
-- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
 
 ## Questions
 
-### Can WordPress affect my Laravel apps?
+### Can I still install plugins from wp-admin?
 
-Each app runs as its own Linux user with its own PHP pool and `open_basedir`, so a compromised plugin can't read another app's files.
+Not on this app type. A deploy replaces the release whole, so a plugin added from the dashboard would be gone at the next one — the installers are switched off (`DISALLOW_FILE_MODS`). Add the plugin to the repository or to `composer.json` and deploy. For a WordPress run from its dashboard, use a [custom app](https://cipi.sh/guides/deploy-wordpress-custom-app).
 
-### Git or SFTP?
+### What happens to my uploads when I deploy?
 
-Both work. Git suits a theme or a site under version control; SFTP suits a classic WordPress where plugins update from the dashboard.
+Nothing. `wp-content/uploads` lives in `~/shared` and is linked into every release.
 
-### Can WordPress update itself?
+### Do I have to use Bedrock?
 
-Yes, files in `~/htdocs` belong to the app user, so core, plugin and theme updates work from the dashboard.
+No. A classic repository with WordPress at its root works the same way. Bedrock is supported with `--docroot=web`.
 
-### Does WordPress get isolation like Laravel apps?
+### Where do the database password and the salts live?
 
-Yes: own Linux user, PHP pool and database. A compromised plugin can't read other apps.
+In `~/shared/.env`, generated at creation. Cipi's `wp-config.php` reads them; Bedrock reads the same file itself. Edit with `sudo cipi app env blog`.
 
-### Which caching?
+### How do I roll back?
 
-OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. For the pages that still reach PHP — the admin, signed-in users, a shop's cart — `sudo cipi cache blog object on` gives WordPress an object cache on a Valkey of its own. Every layer: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
+`sudo cipi deploy blog --rollback` points the site at the previous release in one step. The database is not rolled back — take a snapshot before deploys that change it.
 
-### Do I need a cache plugin like WP Rocket or W3 Total Cache?
+### Does WP-CLI work with releases?
 
-Not for page caching: Nginx does it before PHP starts. The only plugin worth adding is Cipi Cache, which tells Nginx which pages to drop when you edit something.
+Yes. After `sudo cipi package install wp-cli`, `wp` run as the app's user works on the live release from any folder, on the app's own PHP version.
 
-### What if a step fails?
+### Can I deploy without Git, over SFTP?
 
-Read the troubleshooting table above first. Then check the matching [docs](https://cipi.sh/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-
-### Do I need the web panel for this?
-
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+Not with this type: each deploy is a release of the repository. An SFTP-only site is a custom app.
 
 
 # Cache WordPress with Cipi, layer by layer
@@ -25127,118 +26449,214 @@ Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses d
 
 # Deploy a Symfony app on an Ubuntu VPS with Cipi
 
-> Host Symfony as a custom app with the public/ document root, Composer and cache warm-up after each deploy, a database, Messenger workers via cron, HTTPS and backups.
+> Deploy Symfony from Git with zero downtime — releases, Composer, AssetMapper, a warm cache, Doctrine migrations, a ready .env.local with its database and Valkey, HTTPS, Messenger workers and backups.
 
-URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-11-30 · By Andrea Pollastri · 2 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-12-01 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
-Cipi is Laravel-first, but any PHP framework runs as a **custom app**: Nginx serves the document root you pick, PHP-FPM runs in the app's own pool, and Git deploys pull into `~/htdocs`. Here's a Symfony app end to end.
+Symfony has an app type of its own in Cipi. One flag gives it what a Laravel app has: releases from Git, a switch with no downtime, rollback — and the steps a Symfony deploy needs, in the right order. Here is an app end to end.
 
-## 1. Create the app and the database
+## 1. Create the app and its database
 
 ```bash
-$ sudo cipi app create --custom --user=billing --domain=billing.example.com \
-    --repository=git@github.com:acme/billing.git --branch=main --docroot=public --php=8.4 \
-    --db=billing                                     # add --engine=pgsql for PostgreSQL
+$ sudo cipi app create --symfony --user=billing --domain=billing.example.com \
+    --repository=git@github.com:acme/billing.git --branch=main --php=8.4
 ```
 
-`--db=billing` makes the database, a user of the same name and its password with the app, shown once in the summary (save it). On an app that already exists: `sudo cipi db create --name=billing --app=billing`. Add the deploy key from the summary to the repository (read-only) — or let Cipi add it for you with a [provider token](https://cipi.sh/docs/git).
+What the command prints, here for an app named `api` on PostgreSQL:
 
-## 2. Configure the environment
+A Symfony app with PostgreSQL:
 
-As the app user, create `~/htdocs/.env.local` (never committed):
+```console
+$ sudo cipi app create --symfony --user=api --domain=api.example.com --repository=git@github.com:acme/api.git --engine=pgsql
+→ Creating 'api' (symfony)...
+✓ User   ✓ Directories   ✓ Deploy key
+✓ Database api (PostgreSQL)
+✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
+✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ Deploy trigger   ✓ Deployer   ✓ Permissions
+
+  Runtime:    Symfony — PHP-FPM, zero-downtime releases
+  Docroot:    /home/api/current/public
+  Shared      ~/shared/.env — each release's .env.local; ~/shared/var/log, ~/shared/var/sessions
+  Next: cipi deploy api   then cipi ssl install api
+```
+
+The app comes with a database named like it, a user of the same name and a password, and with `DATABASE_URL` written for you. Add `--engine=pgsql` for PostgreSQL, `--db=NAME` for another name, `--no-db` for none. The summary is shown once: save the SSH password and the database password. Add the deploy key from the summary to the repository, read-only — or let Cipi add it with a [provider token](https://cipi.sh/docs/git).
+
+A repository is required: every deploy is a release of it.
+
+## 2. Check the environment
+
+```bash
+$ sudo cipi app env billing
+```
+
+The file is `~/shared/.env`, and every release sees it as `.env.local`. It already has what production needs:
 
 ```bash
 APP_ENV=prod
-APP_SECRET=change-me
-DATABASE_URL="mysql://billing:PASSWORD@127.0.0.1:3306/billing?serverVersion=mariadb-11.4.0"
+APP_DEBUG=0
+APP_SECRET=…                 # generated
+DEFAULT_URI=https://billing.example.com
+
+DATABASE_URL="mysql://billing:…@127.0.0.1:3306/billing?serverVersion=11.4.5-MariaDB&charset=utf8mb4"
+MESSENGER_TRANSPORT_DSN=doctrine://default      # messages wait in that database
+
+REDIS_HOST=127.0.0.1                            # a Valkey instance of this app alone
+REDIS_PASSWORD=…
+REDIS_PORT=6401
+REDIS_URL=redis://${REDIS_PASSWORD}@${REDIS_HOST}:${REDIS_PORT}
+
+MAILER_DSN=null://null                          # nothing is sent until you set a transport
 ```
 
-## 3. Build after every deploy
+| To use it | In your app |
+| --- | --- |
+| The database | Nothing: `doctrine.yaml` reads `DATABASE_URL` |
+| Valkey for the cache, sessions or locks | `%env(REDIS_URL)%` where the adapter is configured |
+| Real mail | Replace `MAILER_DSN` with your provider's DSN |
+| Another Messenger transport (AMQP, Redis) | Replace `MESSENGER_TRANSPORT_DSN` |
 
-Custom apps pull the code; `cipi.yml` runs the build steps from the live folder:
+Add your own keys too: API tokens, feature flags. The `.env` committed in the repository keeps its defaults; what is here wins.
 
-```yaml
-# cipi.yml
-version: 1
-deploy:
-  post:
-    - composer install --no-dev --optimize-autoloader --no-interaction
-    - php bin/console doctrine:migrations:migrate --no-interaction
-    - php bin/console cache:clear
-  post_on_failure: abort
-```
+> [!WARNING]
+> Remove `.env.local.php` from Git if it is there. Symfony reads it instead of `.env` and `.env.local`, so the server's values would never be used. The deploy warns when it finds one.
+
+## 3. Deploy
 
 ```bash
 $ sudo cipi deploy billing
 ```
 
-> [!NOTE]
-> Custom apps deploy in place (a pull into `htdocs`), not as atomic releases like Laravel apps: Deployer's releases are built in for Laravel only. Keep migrations backward compatible and deploy at quiet times — or give the app releases of its own, with rollback: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+1. **Clone** — a new release
+   The branch's commit, in a folder beside the live one.
+2. **Composer** — --no-dev
+   With the production `.env.local` already linked, so Symfony's scripts run in `prod`.
+3. **Assets** — optional
+   Your build command, then AssetMapper (`importmap:install`, `asset-map:compile`) when it is installed.
+4. **Cache** — cache:clear
+   Built for the new release while the old one keeps serving.
+5. **Migrations** — Doctrine
+   `doctrine:migrations:migrate`, when the bundle is installed.
+6. **Switch** — current
+   One step. A failed deploy never gets here.
 
-## 4. Messenger and scheduled tasks
+An app with Webpack Encore or Vite needs a build command:
 
-As the app user (`crontab -e`):
-
-```text
-* * * * * php ~/htdocs/bin/console messenger:consume async --time-limit=55 --quiet
+```bash
+$ sudo cipi app deploy-config billing --node-build='npm ci && npm run build'
 ```
 
-Each run consumes for 55 seconds and exits, so a deploy never leaves an old worker running for long.
+And if migrations are run by hand in your team:
 
-## 5. HTTPS, backups, alerts
+```bash
+$ sudo cipi app deploy-config billing --no-migrate
+```
+
+> [!TIP]
+> Migrations run while the previous release is still serving. Add columns in one release and remove them in a later one, so both versions of the code work on the schema in between.
+
+## 4. HTTPS
+
+Point the domain's `A` record at the server, then:
 
 ```bash
 $ sudo cipi ssl install billing
+```
+
+## 5. Push to deploy
+
+The summary of step 1 shows a webhook URL and its secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch deploys. With a provider token saved, Cipi registered the webhook already. Nothing is installed in the Symfony project.
+
+## 6. Messenger and scheduled commands
+
+A Messenger worker is one command:
+
+```bash
+$ sudo cipi worker add billing --queue=async
+$ sudo cipi worker list billing
+```
+
+It runs `messenger:consume async` of the live release under Supervisor, and writes to `~/logs/worker-async.log`. After every deploy each worker finishes the message in hand and starts again on the new release, so none stays on old code.
+
+If the app uses the **Scheduler** component, its schedule is a transport too:
+
+```bash
+$ sudo cipi worker add billing --queue=scheduler_default
+```
+
+You can ask for both when you create the app, with `--worker --scheduler`. A plain cron job still goes in the app's crontab (`sudo su - billing`, then `crontab -e`):
+
+```text
+0 3 * * * php /home/billing/current/bin/console app:nightly-report
+```
+
+## 7. Roll back, logs, backups
+
+```bash
+$ sudo cipi deploy billing --rollback            # the previous release, in one step
+$ sudo cipi app logs billing --type=laravel      # var/log, the app's own log
 $ sudo cipi backup profile add billing-nightly --scope=all --cron='0 2 * * *' --keep-days=14 --dest=s3 --encrypt
 $ sudo cipi health set billing --url=https://billing.example.com/ --expect=200
 ```
 
-Everything else (firewall, PHP patches, monitoring) is server-wide and already on.
+As the app user, `console` is `php ~/current/bin/console`:
+
+```bash
+$ console doctrine:migrations:status
+$ console debug:router
+```
 
 ## Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| 500 with no details | Check `var/log/prod.log`; `APP_ENV=prod` hides errors on screen |
-| Database connection refused | Wrong `DATABASE_URL`; MariaDB on 3306 or PostgreSQL on 5432, both localhost |
-| Cache permission errors | `var/` must belong to the app user: `sudo cipi app fix-permissions billing` |
+| The deploy stops at *bin/console not found* | The repository's root is not a Symfony project. Move the app to the root, or deploy the sub-folder from its own repository |
+| `An exception occurred in the driver` | `DATABASE_URL` is missing or wrong. An app created with `--no-db` has none: `sudo cipi db create --name=billing --app=billing`, then add the URL with `sudo cipi app env billing` |
+| *No transport supports the given Messenger DSN* | `symfony/doctrine-messenger` is not installed: add it, or set the DSN of your own transport in `sudo cipi app env billing` |
+| Composer runs out of memory | Raise the CLI memory limit for the app's PHP ([php.ini per version](https://cipi.sh/docs/php)), or commit `composer.lock` so nothing has to be resolved |
+| The build times out | `sudo cipi app deploy-config billing --build-timeout=2700` ([time limits](https://cipi.sh/docs/deploying#time-limits)) |
+| A 500 after the switch | `sudo cipi app logs billing --type=laravel`, then `sudo cipi deploy billing --rollback` while you look |
+| Sessions lost at every deploy | Keep them in `var/sessions` (shared between releases), the database or Valkey — not in `var/cache` |
+
+The reference page, with every option: [Symfony apps](https://cipi.sh/docs/symfony-apps).
 
 ## Reference docs
 
-- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps)
+- [Symfony apps](https://cipi.sh/docs/symfony-apps)
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Deploy & roll back](https://cipi.sh/docs/deploying)
 - [Databases](https://cipi.sh/docs/databases)
-- [Git providers & deploy keys](https://cipi.sh/docs/git)
-- [PHP versions & php.ini](https://cipi.sh/docs/php)
 
 ## Questions
 
 ### Are Symfony deploys zero-downtime?
 
-Not the built-in one: Cipi's zero-downtime releases with Deployer are for Laravel apps, and a custom app pulls from Git into `~/htdocs`. For atomic releases like Laravel's, with a Deployer recipe of your own or from GitHub Actions and GitLab CI, follow [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+Yes, with the Symfony app type (`--symfony`). Each deploy builds a new release beside the live one — Composer, assets, cache, migrations — and switches in one step. `sudo cipi deploy billing --rollback` goes back one release.
+
+### Do I need a Deployer recipe?
+
+No: the type has its own. Keep yours only if it does something the built-in one does not, on a [custom app](https://cipi.sh/docs/custom-apps#deploys).
+
+### Where is my .env.local?
+
+It is `~/shared/.env`, linked into every release as `.env.local`. Edit it with `sudo cipi app env billing`.
 
 ### Messenger workers?
 
-Run `messenger:consume` from the app user's crontab with a time limit, or as a Supervisor program you add as root.
+`sudo cipi worker add billing --queue=async` runs `messenger:consume async` under Supervisor. Every deploy lets each worker finish its message and starts it again on the new release. The Scheduler is one more worker, on `scheduler_default`.
 
-### Doctrine migrations?
+### Can I deploy over SFTP, without Git?
 
-Add `bin/console doctrine:migrations:migrate --no-interaction` to your deploy steps.
+Not with this type: each deploy is a release of the repository. Without Git, create a custom app and upload to `~/htdocs`.
 
 ### What if a step fails?
 
-Read the troubleshooting table above first. Then check the matching [docs](https://cipi.sh/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-
-### Do I need the web panel for this?
-
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
-
-### Can I run these commands from my laptop?
-
-Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+The deploy stops and the live release keeps serving. Read the troubleshooting table first, then `sudo cipi deploy billing --log`.
 
 ### Will this affect other apps on the server?
 
-No, unless the step says it's server-wide (installing a PHP version, firewall, Cloudflare tunnel). Each app has its own user, PHP pool, database and Valkey.
+No. Each app has its own user, PHP pool and database.
 
 
 # Nginx page cache for WordPress and Laravel, and purging only what changed
@@ -25428,9 +26846,12 @@ Read the troubleshooting table below first. Then check the matching [docs](https
 
 > Atomic releases with instant rollback for the PHP apps that aren't Laravel, on a Cipi server — the releases/current layout, a Deployer recipe for Symfony, WordPress and plain PHP, and pipelines for GitHub Actions and GitLab CI, with or without Deployer.
 
-URL: https://cipi.sh/guides/zero-downtime-php-deploys · Last updated: 2026-11-29 · By Andrea Pollastri · 9 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/zero-downtime-php-deploys · Last updated: 2026-12-01 · By Andrea Pollastri · 9 min read · Category: PHP, WordPress & e-commerce
 
-On a Cipi server, zero-downtime releases are **built in for Laravel apps**: Cipi knows the framework and drives [Deployer](https://deployer.org) for you. A Symfony app, a WordPress site or a plain PHP project is a [custom app](https://cipi.sh/docs/custom-apps), and `sudo cipi deploy` pulls its branch into `~/htdocs` **in place** — for a moment visitors get new code with the old `vendor/`, and there is nothing to roll back to.
+On a Cipi server, zero-downtime releases are **built in for Laravel, WordPress and Symfony apps**: Cipi knows those frameworks and drives [Deployer](https://deployer.org) for you. Any other PHP project is a [custom app](https://cipi.sh/docs/custom-apps), and `sudo cipi deploy` pulls its branch into `~/htdocs` **in place** — for a moment visitors get new code with the old `vendor/`, and there is nothing to roll back to.
+
+> [!TIP]
+> **WordPress and Symfony no longer need a recipe of your own.** Both have an app type with zero-downtime releases built in: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) (`--wordpress`) and [Symfony](https://cipi.sh/guides/deploy-symfony) (`--symfony`). This guide is for every other PHP app — Drupal, Craft, plain PHP, a framework without a type — and for teams that want to keep their own Deployer recipe or pipeline.
 
 This guide gives those apps the same thing Laravel apps have: a new folder per release, one atomic switch, an instant rollback. You write the recipe once — with **Deployer**, or as a plain **GitHub Actions** or **GitLab CI** pipeline — and nothing on the server has to change.
 
@@ -25967,13 +27388,195 @@ Yes. Empty it after the switch with `sudo /usr/local/bin/cipi-cache-clear <app>`
 No. Everything here is the CLI, your repository and your CI.
 
 
+# Host WordPress on your own VPS, updated from its dashboard
+
+> Run a classic WordPress — uploaded over SFTP, plugins and updates from wp-admin — as an isolated custom app with its own PHP pool, database, HTTPS and backups, next to your Laravel apps.
+
+URL: https://cipi.sh/guides/deploy-wordpress-custom-app · Last updated: 2026-12-01 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
+
+Cipi hosts WordPress in two ways. Pick by how the site is maintained:
+
+| | A custom app — this guide | [A WordPress app, from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) |
+| --- | --- | --- |
+| Files | Uploaded over SFTP, no repository needed | A Git repository, required |
+| Plugins and updates | From wp-admin, as usual | In Git or Composer, then a deploy |
+| Deploys | In place | Zero-downtime releases with rollback |
+| For | A site run from its dashboard | A site built and reviewed by developers |
+
+Here WordPress is a **custom app**: its own user, PHP pool, Nginx vhost and certificate, isolated from everything else on the server.
+
+| | Laravel app | Custom app (WordPress) |
+| --- | --- | --- |
+| Code | Zero-downtime releases, built in | `~/htdocs`, from Git or SFTP ([releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) for a WordPress in Git) |
+| Database | Created | `--db` when creating it |
+| Workers, scheduler | Yes | Use the app user's crontab |
+
+## 1. Create the app and its database
+
+```bash
+$ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog
+```
+
+`--db=blog` makes its database with the app: save the password from the summary — it is shown once. On an app that already exists, `sudo cipi db create --name=blog --app=blog` does the same. The [web panel](https://cipi.sh/docs/gui-overview) has the same choice (*New database*) in its create form. For a site in Git (a theme or Bedrock), add `--repository=git@github.com:acme/blog.git` and, with Bedrock, `--docroot=web`.
+
+## 2. Upload WordPress
+
+SFTP as the app user to `~/htdocs` (the credentials are in the create summary), or from SSH:
+
+```bash
+$ ssh blog@203.0.113.10
+$ cd ~/htdocs
+$ curl -sO https://wordpress.org/latest.tar.gz && tar xzf latest.tar.gz --strip-components=1 && rm latest.tar.gz
+```
+
+Until then the domain shows a [Coming soon page](https://cipi.sh/docs/custom-apps#coming-soon); WordPress takes its place as soon as its `index.php` is there. On an app created with an older Cipi, remove its placeholder first: `rm -f ~/htdocs/index.html`.
+
+Open `https://blog.example.com` (after step 3) and run the installer with database `blog`, user `blog` and the saved password, host `127.0.0.1`.
+
+## 3. HTTPS
+
+```bash
+$ sudo cipi ssl install blog
+$ sudo cipi ssl force blog
+```
+
+Set both URLs to `https://` in **Settings → General**.
+
+## 4. Real cron instead of WP-Cron
+
+In `wp-config.php`: `define('DISABLE_WP_CRON', true);` then, as the app user (`crontab -e`):
+
+```text
+*/5 * * * * php ~/htdocs/wp-cron.php >/dev/null 2>&1
+```
+
+## 5. PHP settings and limits
+
+```yaml
+# cipi.yml in htdocs (vhosts never serve it)
+version: 1
+app:
+  php: "8.4"
+  ini: { upload_max_filesize: 64M, post_max_size: 64M, memory_limit: 256M }
+```
+
+Or from the CLI: `sudo cipi app edit blog --php=8.4`. Check plugin compatibility before moving to a newer PHP.
+
+## 6. Make it fast: the page cache
+
+OPcache is already on, so PHP doesn't parse its files at every request — but WordPress still boots, loads its plugins and asks the database for every visitor. Turn on Nginx's page cache and public pages are answered **without running PHP at all**:
+
+```bash
+$ sudo cipi cache blog on                # pages kept 10 minutes
+$ sudo cipi cache blog on --ttl=1h       # or longer
+$ curl -sI https://blog.example.com/ | grep -i x-cache-status    # MISS, then HIT
+```
+
+Signed-in users, `/wp-admin`, previews, searches, comments being posted and carts are never cached, so the dashboard works as before and no cache plugin is needed. A post you edit shows up when its page expires — or at once, with the plugin below. A deploy run by Cipi empties the cache by itself; `sudo cipi cache blog clear` and the panel's button empty it by hand.
+
+A page of your own that must never be kept — one a plugin makes different for each visitor without a cookie, a feed — is a path you add: `sudo cipi cache blog exclude add '/wishlist*' '/feed'` ([paths of your own](https://cipi.sh/docs/page-cache#exclude)).
+
+What the page cache is next to OPcache, what it never caches and how to check a page: [Page cache](https://cipi.sh/docs/page-cache).
+
+## 7. Purge only what changed: the Cipi Cache plugin
+
+The [Cipi Cache](https://github.com/cipi-sh/cache-wp) plugin tells Nginx which pages to drop when something changes in WordPress: a post you update takes its own page, its categories and tags, its author, the home page, the feeds and the sitemaps along — and nothing else. The rest of the site stays cached.
+
+> [!NOTE]
+> `wp` is [WP-CLI](https://wp-cli.org/), which Cipi doesn't install. Once, as the app user: `mkdir -p ~/bin && curl -sSLo ~/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar && chmod +x ~/bin/wp`, then call it as `~/bin/wp …` (or simply `wp` after logging in again). No WP-CLI? Upload the zip under **Plugins → Add New → Upload Plugin** instead.
+
+```bash
+$ ssh blog@203.0.113.10
+$ cd ~/htdocs
+$ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip --activate
+$ wp cipi-cache status
+```
+
+Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi. The toolbar gets *Purge this page*, and the list of posts *Purge from cache*.
+
+Now pages can be kept far longer, since an edit no longer waits for them to expire:
+
+```bash
+$ sudo cipi cache blog ttl 8h
+```
+
+To purge some pages by hand, from the server or the panel's **Purge some pages**: `sudo cipi cache blog purge /hello-world/ '/category/news/*'` ([purge some pages](https://cipi.sh/docs/page-cache#purge)). Everything the plugin purges, and when: [the WordPress plugin](https://cipi.sh/docs/page-cache#wordpress).
+
+> [!TIP]
+> What the page cache never answers — `/wp-admin`, signed-in users, carts — still runs WordPress and its queries. `sudo cipi cache blog object on` gives it an **object cache** on a Valkey of its own, with its lines written in `wp-config.php`; the plugin Redis Object Cache does the rest. Step by step, with the page cache in memory and campaign links: [cache WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
+
+## 8. Back it up
+
+```bash
+$ sudo cipi backup profile add blog-nightly --scope=all --cron='0 3 * * *' --keep-days=14 --dest=s3 --encrypt
+```
+
+`all` covers the database and the files. More in [backups to S3](https://cipi.sh/guides/backup-vps-s3) — or to a [Hetzner Storage Box over SFTP](https://cipi.sh/guides/sftp-backups-hetzner-storage-box), often the cheapest place to keep them. Running a shop? See [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps).
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| "Error establishing a database connection" | Credentials in `wp-config.php` don't match `sudo cipi db create` output |
+| Upload size limit | `sudo cipi ini set upload_max_filesize=64M --app=blog` and `post_max_size` |
+| Permalinks 404 | Cipi's vhost already routes to `index.php`; resave permalinks |
+| Mixed content after HTTPS | Update `siteurl`/`home` to `https://` |
+| An edit doesn't show up | `curl -sI <page> \| grep -i x-cache-status` says `HIT`: install the [Cipi Cache plugin](https://cipi.sh/guides/deploy-wordpress-custom-app#plugin), or `sudo cipi cache blog purge <path>` |
+| The plugin says `sudo: a password is required` | The app predates purging by page: `sudo cipi self-update` adds the rule |
+
+## Reference docs
+
+- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps)
+- [Page cache](https://cipi.sh/docs/page-cache)
+- [Databases](https://cipi.sh/docs/databases)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+## Questions
+
+### Can WordPress affect my Laravel apps?
+
+Each app runs as its own Linux user with its own PHP pool and `open_basedir`, so a compromised plugin can't read another app's files.
+
+### Git or SFTP?
+
+This guide is the SFTP way: a classic WordPress where plugins update from the dashboard. A site kept in Git has an app type of its own, with zero-downtime releases and rollback: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime).
+
+### Can WordPress update itself?
+
+Yes, files in `~/htdocs` belong to the app user, so core, plugin and theme updates work from the dashboard.
+
+### Does WordPress get isolation like Laravel apps?
+
+Yes: own Linux user, PHP pool and database. A compromised plugin can't read other apps.
+
+### Which caching?
+
+OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. For the pages that still reach PHP — the admin, signed-in users, a shop's cart — `sudo cipi cache blog object on` gives WordPress an object cache on a Valkey of its own. Every layer: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
+
+### Do I need a cache plugin like WP Rocket or W3 Total Cache?
+
+Not for page caching: Nginx does it before PHP starts. The only plugin worth adding is Cipi Cache, which tells Nginx which pages to drop when you edit something.
+
+### What if a step fails?
+
+Read the troubleshooting table above first. Then check the matching [docs](https://cipi.sh/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
+
+### Do I need the web panel for this?
+
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+
+
 # Host plain PHP, static sites and other CMSs as custom apps
 
 > Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
 
-URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-11-29 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-01 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
+
+> [!NOTE]
+> WordPress and Symfony projects kept in Git have app types of their own, with zero-downtime releases: [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [Symfony](https://cipi.sh/guides/deploy-symfony). A custom app is for everything else — and the one type that works with no repository at all, over SFTP.
 
 ## Key ideas, in plain words
 
@@ -32029,9 +33632,9 @@ No. `env.required` lists names only; credentials Cipi creates go to `shared/`, a
 
 # Cipi Quickstart: guided paths
 
-> Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress or Symfony, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
+> Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-11-30
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-01
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -32053,9 +33656,11 @@ Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your
 
 - [Set up a VPS from zero](https://cipi.sh/quickstart#vps): From a provider account to a hardened server you can log in to, in about twenty minutes. (20 min, beginner)
 - [Deploy a Laravel app with Git and SSH](https://cipi.sh/quickstart#laravel): Your repository on HTTPS with a queue worker, the scheduler, zero-downtime deploys on every push and instant rollback. (15 min, beginner)
-- [Deploy WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
-- [Deploy a Symfony app from its repository](https://cipi.sh/quickstart#symfony): A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check. (20 min, intermediate)
+- [Host WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
+- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock. (20 min, intermediate)
+- [Deploy a Symfony app with zero downtime](https://cipi.sh/quickstart#symfony): A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check. (15 min, intermediate)
 - [Deploy a Next.js, Nuxt or static frontend](https://cipi.sh/quickstart#node): A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts. (10 min, beginner)
+- [Deploy a Laravel Rust app (beta)](https://cipi.sh/quickstart#laravel-rust): Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental. (30 min, advanced)
 - [Keep server settings in Git with cipi.yml](https://cipi.sh/quickstart#cipi-yml): PHP version, workers, scheduler, health check and deploy steps next to your code: reviewed in pull requests, applied all or nothing. (10 min, intermediate)
 - [Back up your apps and databases](https://cipi.sh/quickstart#backups): Encrypted, scheduled backups on the server and off it, to S3 or SFTP, checked and restorable. (10 min, beginner)
 - [Turn on notifications](https://cipi.sh/quickstart#notifications): Failed deploys, backups, health checks, logins and patches on Telegram, Slack, e-mail or a webhook. (5 min, beginner)
@@ -32204,9 +33809,9 @@ sudo cipi deploy myapp --rollback
 
 **Guides:** [Deploy Laravel on an Ubuntu VPS](https://cipi.sh/guides/deploy-laravel-ubuntu-vps), [Push-to-deploy from GitHub, GitLab or Bitbucket](https://cipi.sh/guides/cipi-agent-webhook-deploy), [CI/CD and Git workflow](https://cipi.sh/guides/laravel-ci-cd-git-workflow), [Horizon and queues](https://cipi.sh/guides/laravel-horizon-queues)
 
-## Deploy WordPress, with page cache
+## Host WordPress, with page cache
 
-A WordPress site in its own isolated box, with HTTPS, a page cache that answers without PHP, an object cache and real cron.
+A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron.
 
 Time: 15 min · Level: Beginner
 
@@ -32278,13 +33883,84 @@ Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (cro
 
 **Docs:** [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Page cache](https://cipi.sh/docs/page-cache), [Valkey and the object cache](https://cipi.sh/docs/valkey), [SSL certificates](https://cipi.sh/docs/ssl)
 
-**Guides:** [WordPress next to your Laravel apps](https://cipi.sh/guides/deploy-wordpress-custom-app), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps)
+**Guides:** [WordPress run from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps), [WordPress from Git instead](https://cipi.sh/guides/wordpress-git-zero-downtime)
 
-## Deploy a Symfony app from its repository
+## Deploy WordPress from Git, with zero downtime
 
-A Symfony app from Git, with its database, build steps on every deploy, HTTPS and a health check.
+WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock.
 
 Time: 20 min · Level: Intermediate
+
+**You need:**
+
+- A server with Cipi (path 1)
+- A WordPress site in a Git repository (classic or Bedrock)
+- A domain pointing at the server
+
+### 1. Create the WordPress app (on the server)
+
+The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. Save the summary: it's shown once.
+
+```bash
+sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+  --repository=git@github.com:acme/blog.git --branch=main
+```
+
+### 2. Deploy (on the server)
+
+A new release beside the live one: the code, Composer when there is a composer.json, your asset build — then one switch. Uploads and wp-config.php are linked in, never replaced.
+
+```bash
+sudo cipi deploy blog
+```
+
+### 3. HTTPS, then the installer (in the browser)
+
+Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.
+
+```bash
+sudo cipi ssl install blog
+```
+
+### 4. Add WP-CLI (on the server)
+
+wp, run as the app's user, works on the live release from any folder and on the app's own PHP version.
+
+```bash
+sudo cipi package install wp-cli
+sudo su - blog
+wp plugin list
+```
+
+### 5. Ship changes with git push (in your repository)
+
+Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Add the webhook from the summary and every push deploys.
+
+```bash
+composer require wpackagist-plugin/redis-cache
+git commit -am "Add Redis Object Cache" && git push
+```
+
+### 6. Roll back when you need to (on the server)
+
+The previous release, in one step. The database is not rolled back: turn on the snapshot before deploys that change it.
+
+```bash
+sudo cipi deploy blog --rollback
+sudo cipi app deploy-config blog --predeploy-snapshot
+```
+
+**What you'll have:** A WordPress deployed like an application: reviewed in Git, released with no downtime, rolled back in one command, with uploads and configuration safe outside the releases.
+
+**Docs:** [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Packages](https://cipi.sh/docs/packages), [Page cache](https://cipi.sh/docs/page-cache)
+
+**Guides:** [WordPress from Git, step by step](https://cipi.sh/guides/wordpress-git-zero-downtime), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps)
+
+## Deploy a Symfony app with zero downtime
+
+A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check.
+
+Time: 15 min · Level: Intermediate
 
 **You need:**
 
@@ -32294,56 +33970,60 @@ Time: 20 min · Level: Intermediate
 
 ### 1. Create the app from the repository (on the server)
 
-A custom app serving the public/ folder, with its database. Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path.
+The Symfony app type: releases from Git, public/ as the document root, and a database named like the app whose DATABASE_URL is written for you (--engine=pgsql for PostgreSQL). Add the deploy key from the summary to the repository (read-only), or set a Git token first as in the Laravel path. Save the summary: it's shown once.
 
 ```bash
-sudo cipi app create --custom --user=billing --domain=billing.example.com \
-  --repository=git@github.com:acme/billing.git --branch=main \
-  --docroot=public --php=8.4 --db=billing
+sudo cipi app create --symfony --user=billing --domain=billing.example.com \
+  --repository=git@github.com:acme/billing.git --branch=main --php=8.4
 ```
 
-### 2. Configure the environment (on the server)
+### 2. Check the environment (on the server)
 
-As the app user, create ~/htdocs/.env.local (never committed) with APP_ENV=prod, an APP_SECRET and the DATABASE_URL with the saved password.
+~/shared/.env is every release's .env.local: APP_ENV=prod, an APP_SECRET, DATABASE_URL, a Messenger transport on that database and REDIS_URL for a Valkey instance of the app's own are already there. Set MAILER_DSN and add your own keys.
 
 ```bash
-ssh billing@203.0.113.10
-nano ~/htdocs/.env.local
+sudo cipi app env billing
 ```
 
-### 3. Describe the build in cipi.yml (in your repository)
+### 3. Deploy (on the server)
 
-Commit a cipi.yml at the root of the repository: Cipi runs these steps after every deploy.
-
-```yaml
-version: 1
-deploy:
-  post:
-    - composer install --no-dev --optimize-autoloader --no-interaction
-    - php bin/console doctrine:migrations:migrate --no-interaction
-    - php bin/console cache:clear
-  post_on_failure: abort
-```
-
-### 4. Deploy and turn on HTTPS (on the server)
-
-The deploy pulls the code into htdocs and runs the steps. Then the certificate, and a health check every five minutes.
+A new release beside the live one: composer install --no-dev, assets, cache:clear, Doctrine migrations — then one switch. A deploy that fails leaves the site as it was.
 
 ```bash
 sudo cipi deploy billing
+```
+
+### 4. Turn on HTTPS and a health check (on the server)
+
+The certificate, then a check every five minutes.
+
+```bash
 sudo cipi ssl install billing
 sudo cipi health set billing --url=https://billing.example.com/ --expect=200
 ```
 
-### 5. Want atomic releases and rollback? (in your repository)
+### 5. Messenger workers, if the app has them (on the server)
 
-Custom apps deploy in place. For releases with a switch in one step and rollback, give the app a Deployer recipe or a CI pipeline: the guide below has both, ready to copy.
+One worker per transport, under Supervisor: each deploy lets it finish its message and starts it again on the new release. The Scheduler component is one more worker.
 
-**What you'll have:** Your Symfony app on HTTPS from Git, with its database, Composer and migrations on every deploy, and a health check watching it.
+```bash
+sudo cipi worker add billing --queue=async
+sudo cipi worker add billing --queue=scheduler_default
+```
 
-**Docs:** [Custom PHP apps](https://cipi.sh/docs/custom-apps), [cipi.yml](https://cipi.sh/docs/yml), [Git providers & deploy keys](https://cipi.sh/docs/git), [Health checks](https://cipi.sh/docs/health-checks)
+### 6. Push to deploy, and roll back (in your repository)
 
-**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys), [Custom apps: PHP, static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
+Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.
+
+```bash
+sudo cipi deploy billing --rollback
+```
+
+**What you'll have:** Your Symfony app on HTTPS, deployed from Git with zero downtime, with its database, migrations on every deploy, rollback and a health check watching it.
+
+**Docs:** [Symfony apps](https://cipi.sh/docs/symfony-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Git providers & deploy keys](https://cipi.sh/docs/git), [Health checks](https://cipi.sh/docs/health-checks)
+
+**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
 
 ## Deploy a Next.js, Nuxt or static frontend
 
@@ -32388,6 +34068,80 @@ sudo cipi node list
 **Docs:** [Node apps](https://cipi.sh/docs/node-apps), [Node.js versions](https://cipi.sh/docs/nodejs)
 
 **Guides:** [A Laravel API with a Next.js or Nuxt front end](https://cipi.sh/guides/laravel-api-nextjs-nuxt)
+
+## Deploy a Laravel Rust app (beta)
+
+Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental.
+
+Time: 30 min · Level: Advanced
+
+**You need:**
+
+- A server with Cipi (path 1) and 4 GB of RAM, or 2 GB plus swap
+- A Laravel Rust app in a Git repository, with Cargo.lock committed
+- A domain pointing at the server
+
+### 1. Get the repository ready (in your repository)
+
+Enable the database driver of your server in Cargo.toml (database-mysql for MariaDB or MySQL, database-postgres for PostgreSQL), and trust the Nginx in front of the app in src/app.rs.
+
+```rust
+// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+})
+```
+
+### 2. Create the app (on the server)
+
+The first Laravel Rust app installs the Rust toolchain. The app gets its database (DATABASE_URL already in the .env), two slots for blue/green deploys, a queue worker and the scheduler. Save the summary: it's shown once.
+
+```bash
+sudo cipi app create --rust --user=blog --domain=blog.example.com \
+  --repository=git@github.com:acme/blog.git --branch=main
+```
+
+### 3. Deploy (on the server)
+
+Frontend build, cargo build --release, migrations, then the new binary starts beside the old one and takes the traffic once it answers on /up. The first build compiles every crate: allow several minutes.
+
+```bash
+sudo cipi deploy blog
+```
+
+### 4. Turn on HTTPS (on the server)
+
+APP_URL was written with https:// from the start.
+
+```bash
+sudo cipi ssl install blog
+```
+
+### 5. Optional: Inertia SSR, Reverb, a pinned Rust (on the server)
+
+SSR runs a Node process beside the app (one app per server). Reverb is the binary's own WebSocket server: add the reverb feature in Cargo.toml first. A rust-toolchain.toml in the repository is followed at the next deploy.
+
+```bash
+sudo cipi app edit blog --ssr=on
+sudo cipi app reverb enable blog
+sudo cipi deploy blog
+```
+
+### 6. Run commands, restart, read logs (on the server)
+
+The app's commands are compiled into its binary. A restart after changing the .env has no downtime.
+
+```bash
+sudo cipi app artisan blog migrate:status
+sudo cipi node restart blog
+sudo cipi node logs blog
+```
+
+**What you'll have:** A Laravel Rust app on HTTPS on your own server, rebuilt and switched with no downtime at every deploy, with its database, worker, scheduler and rollback.
+
+**Docs:** [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Deploy & roll back](https://cipi.sh/docs/deploying), [Databases](https://cipi.sh/docs/databases)
+
+**Guides:** [Deploy Laravel Rust, step by step](https://cipi.sh/guides/deploy-laravel-rust), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations)
 
 ## Keep server settings in Git with cipi.yml
 

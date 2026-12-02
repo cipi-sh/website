@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy Laravel Rust on your own server — Cipi docs</title>
+    <meta name="description" content="Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/laravel-rust">
+    <link rel="alternate" type="text/markdown" href="/docs/laravel-rust.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/laravel-rust">
+    <meta property="og:title" content="Deploy Laravel Rust on your own server — Cipi docs">
+    <meta property="og:description" content="Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Laravel Rust apps — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-01">
+    <meta property="article:modified_time" content="2026-12-01">
+    <meta property="article:section" content="Apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deploy Laravel Rust on your own server — Cipi docs">
+    <meta name="twitter:description" content="Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/laravel-rust#article", "headline": "Laravel Rust apps", "name": "Deploy Laravel Rust on your own server — Cipi docs", "description": "Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.", "url": "https://cipi.sh/docs/laravel-rust", "mainEntityOfPage": "https://cipi.sh/docs/laravel-rust", "datePublished": "2026-12-01", "dateModified": "2026-12-01", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/laravel-rust#breadcrumb"}, "articleSection": "Apps"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/laravel-rust#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Apps", "item": "https://cipi.sh/docs/apps"}, {"@type": "ListItem", "position": 4, "name": "Laravel Rust apps", "item": "https://cipi.sh/docs/laravel-rust"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group" open><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust" aria-current="page">Laravel Rust apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group"><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/apps">Apps</a></li><li aria-current="page">Laravel Rust apps</li></ol>
+<h1>Laravel Rust apps</h1>
+<p class="docs-lead">Laravel for Rust, compiled on deploy and switched blue/green. Experimental.</p>
+<div class="docs-meta"><span>Apps</span><span>Updated <time datetime="2026-12-01">December 1, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-app-rust">
+<p>A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>Laravel for Rust is in beta, and this app type is <strong>experimental</strong>: commands and defaults may still change with the framework. Use it for new projects and staging before you rely on it.</p></div></div>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(18 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A Laravel Rust app</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A Laravel Rust app">$ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql</pre><script type="application/json" class="term-script">[{"c": "sudo cipi app create --rust --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql"}, {"o": [["✓ ", "ok"], ["Build tools", ""]], "d": 400}, {"o": [["→ ", "info"], ["Downloading rustup (x86_64-unknown-linux-gnu)...", ""]], "d": 500}, {"o": [["→ ", "info"], ["Installing Rust (stable, minimal profile) in /opt/cipi/rust...", ""]], "d": 900}, {"o": [["✓ ", "ok"], ["Rust 1.99.0", ""]], "d": 400}, {"o": [["→ ", "info"], ["Creating 'blog' (laravel-rust)...", ""]], "d": 400}, {"o": [["✓ ", "ok"], ["User   ", ""], ["✓ ", "ok"], ["Directories   ", ""], ["✓ ", "ok"], ["Deploy key", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Database blog (PostgreSQL)", ""]], "d": 300}, {"o": [["✓ ", "ok"], [".env with DATABASE_URL (database-postgres)", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["PHP-FPM 8.5 (webhook only)   ", ""], ["✓ ", "ok"], ["Nginx → blog.example.com", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Scheduler + deploy trigger   ", ""], ["✓ ", "ok"], ["Deployer   ", ""], ["✓ ", "ok"], ["Permissions", ""]], "d": 300}, {"o": "", "d": 200}, {"o": [["  Runtime:    ", ""], ["Laravel Rust — Rust 1.99.0, blue/green on 127.0.0.1:3100, 3101", "hl"]], "d": 300}, {"o": [["  Frontend:   ", ""], ["npm run build", "hl"], ["  (Node 24; skipped without a package.json)", "dim"]], "d": 300}, {"o": [["  Health:     ", ""], ["/up", "hl"], ["     Queue: ", ""], ["queue:work", "hl"], ["   Scheduler: ", ""], ["schedule:run every minute", "hl"]], "d": 300}, {"o": [["  Next: ", ""], ["cipi deploy blog", "hl"], ["  (the first build compiles every crate: several minutes)", "dim"]], "d": 500}]</script></div>
+<h2 id="create">Create one<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># With a database named after the app, a queue worker and the scheduler</span>
+<span class="p"></span>sudo cipi app create --rust --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+<span class="c"># PostgreSQL, no worker, no scheduler</span>
+<span class="p"></span>sudo cipi app create --rust --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git --engine=pgsql \
+    --no-queue --no-scheduler
+
+<span class="c"># An API with no database of its own</span>
+<span class="p"></span>sudo cipi app create --rust --user=edge --domain=edge.example.com \
+    --repository=git@github.com:you/edge.git --no-db
+
+<span class="c"># Inertia with server-side rendering</span>
+<span class="p"></span>sudo cipi app create --rust --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --ssr</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Flag</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>--rust</code></td><td>The app type. Also <em>Laravel Rust</em> in the wizard</td><td></td></tr><tr><td><code>--repository</code></td><td>Git URL over SSH. Required</td><td>asked</td></tr><tr><td><code>--db=NAME</code> / <code>--no-db</code></td><td>The database made with the app, or none</td><td>a database named after the app</td></tr><tr><td><code>--engine</code></td><td><code>mariadb</code> or <code>pgsql</code></td><td>the server's default</td></tr><tr><td><code>--no-queue</code></td><td>No queue worker</td><td>a worker runs</td></tr><tr><td><code>--no-scheduler</code></td><td>No scheduler</td><td>it runs every minute</td></tr><tr><td><code>--ssr</code></td><td><a href="#ssr">Inertia server-side rendering</a></td><td>off</td></tr><tr><td><code>--build</code></td><td>The frontend build</td><td><code>npm run build</code>; <code>npm run build:ssr</code> with <code>--ssr</code></td></tr><tr><td><code>--node-version</code></td><td>The Node major of the frontend build: <code>22</code> or <code>24</code></td><td>the server's default</td></tr><tr><td><code>--health-path</code></td><td>The route a new release must answer on</td><td><code>/up</code></td></tr><tr><td><code>--branch</code>, <code>--env</code></td><td>As for <a href="/docs/create-app#flags">every app</a></td><td></td></tr></tbody></table></div>
+<p>The first Laravel Rust app installs the toolchain: <a href="#toolchain">Rust</a>, a C compiler and the Node version of the build.</p>
+<h2 id="prepare">Before the first deploy<a class="anchor" href="#prepare" aria-label="Link to this section">#</a></h2>
+<p>Four things in the repository make the difference between a deploy that works and one that builds for ten minutes and then fails.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>In the repository</th><th>Why</th></tr></thead><tbody><tr><td><strong>The database driver</strong> in <code>Cargo.toml</code></td><td>Laravel picks the driver from <code>DATABASE_URL</code>, and each one is a Cargo feature of <code>laravel-rust</code>. A new app comes with <code>database-postgres</code>; on MariaDB or MySQL it needs <code>database-mysql</code>. The create summary names the one your server needs, and the deploy warns when it is missing</td></tr><tr><td><strong><code>Cargo.lock</code></strong> committed</td><td>The build uses <code>--locked</code>: every deploy compiles the versions you tested. Without the file, dependencies are resolved again each time</td></tr><tr><td><strong>Trust the proxy</strong> in <code>src/app.rs</code></td><td>Nginx is in front, on the same server. Without it <code>request.ip()</code> is <code>127.0.0.1</code> and generated URLs start with <code>http://</code></td></tr><tr><td><strong>The health route</strong></td><td>New apps answer on <code>/up</code>. If yours moved it, say where: <code>--health-path=/healthz</code></td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">toml</span><button class="code-copy-btn" type="button">Copy</button></div><pre># Cargo.toml, on a server with MariaDB or MySQL
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }</pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">rust</span><button class="code-copy-btn" type="button">Copy</button></div><pre>// src/app.rs
+.with_middleware(|middleware, _| {
+    middleware.trust_proxies(["127.0.0.1"]);
+})</pre></div>
+<div class="callout info"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><p>In production Laravel answers only for the host of <code>APP_URL</code> and its subdomains; another host gets <code>400 Bad Request</code>. An app with <a href="/docs/domains">aliases</a> on other domains lists them with <code>middleware.trust_hosts([…])</code>.</p></div></div>
+<h2 id="layout">Where things live<a class="anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+<div class="tree-block"><pre>/home/blog/
+├── current -&gt; releases/7         <span class="tree-comment"># the release being served</span>
+├── releases/6/ 7/                <span class="tree-comment"># source, public/, resources/views, bin/app</span>
+├── shared/
+│   ├── .env                      <span class="tree-comment"># APP_KEY, APP_URL, DATABASE_URL…</span>
+│   └── storage/                  <span class="tree-comment"># uploads, log files, a SQLite database</span>
+├── .cache/cipi-rust/target/      <span class="tree-comment"># cargo's build cache, kept between deploys</span>
+└── .cargo/                       <span class="tree-comment"># the crates downloaded for this app</span></pre></div>
+<p>The binary is copied into each release as <code>bin/app</code>, next to the folders it reads while it runs (<code>public/</code>, <code>resources/views/</code>, <code>storage/</code>). Every release has its own, so a rollback starts the binary that release was built with.</p>
+<h2 id="env">Environment<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<p><code>~/shared/.env</code> is linked into every release, and the binary reads it when it starts.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>APP_KEY</code></td><td>Generated</td></tr><tr><td><code>APP_ENV</code>, <code>APP_DEBUG</code></td><td><code>production</code>, <code>false</code></td></tr><tr><td><code>APP_URL</code></td><td><code>https://</code> and the app's domain. It follows <code>sudo cipi app edit blog --domain=…</code>, which also restarts the app</td></tr><tr><td><code>DATABASE_URL</code></td><td><code>postgres://</code>, <code>mariadb://</code> or <code>mysql://</code> on <code>127.0.0.1</code>, for the database made with the app</td></tr><tr><td><code>SESSION_DRIVER</code>, <code>CACHE_STORE</code>, <code>QUEUE_CONNECTION</code></td><td><code>database</code>. With <code>--no-db</code>: <code>cookie</code>, <code>memory</code> and <code>sync</code></td></tr><tr><td><code>LOG_CHANNEL</code></td><td><code>stderr</code>: the log of the slot. Add <code>,daily</code> for files in <code>storage/logs</code></td></tr><tr><td><code>SERVER_HOST</code>, <code>SERVER_PORT</code></td><td><strong>Not yours</strong>: Cipi sets them for each blue/green slot, whatever the file says</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app env blog<span class="c">          # edit</span>
+<span class="p"></span>sudo cipi node restart blog<span class="c">     # apply: a zero-downtime restart</span></pre></div>
+<h2 id="deploy">Deploy<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(17 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A Laravel Rust deploy, blue/green</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A Laravel Rust deploy, blue/green">$ sudo cipi deploy blog</pre><script type="application/json" class="term-script">[{"c": "sudo cipi deploy blog"}, {"o": [["task ", "dim"], ["deploy:prepare", ""]], "d": 400}, {"o": [["task ", "dim"], ["rust:assets", ""], ["      npm ci, npm run build", "dim"]], "d": 700}, {"o": [["task ", "dim"], ["rust:build", ""], ["       cargo build --release --locked", "dim"]], "d": 500}, {"o": "   Compiling blog v0.1.0 (/home/blog/releases/7)", "d": 900}, {"o": "    Finished `release` profile [optimized] target(s) in 48.20s", "d": 900}, {"o": [["bin/app", "hl"], [" ← blog", ""]], "d": 300}, {"o": [["task ", "dim"], ["rust:migrate", ""], ["     bin/app migrate --force", "dim"]], "d": 500}, {"o": [["task ", "dim"], ["rust:switch", ""]], "d": 300}, {"o": [["[cipi-node] ", "dim"], ["starting release 7 on green (127.0.0.1:3101)", ""]], "d": 700}, {"o": [["[cipi-node] ", "dim"], ["healthy on green (HTTP 200 on /up)", "ok"]], "d": 600}, {"o": [["[cipi-node] ", "dim"], ["nginx now proxies to green", ""]], "d": 400}, {"o": [["[cipi-node] ", "dim"], ["stopped blue", ""]], "d": 400}, {"o": [["[cipi-node] ", "dim"], ["queue worker on release 7", ""]], "d": 400}, {"o": [["task ", "dim"], ["deploy:symlink", ""], ["   current → releases/7", "dim"]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy completed  (release 7, 1m52s)", ""]], "d": 500}]</script></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Clone</b><span>releases/8</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Frontend</b><span>npm ci, npm run build</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Build</b><span>cargo build --release</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Binary</b><span>bin/app</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="4"><b>Migrate</b><span>bin/app migrate --force</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="5"><b>Switch</b><span>blue ⇄ green</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="6"><b>Worker</b><span>queue:work</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 7</span><b>Clone</b></div><p>The commit of the branch, with <code>.env</code> and <code>storage/</code> linked in.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 7</span><b>Frontend</b></div><p>When the repository has a <code>package.json</code>. An API without one skips it.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 7</span><b>Build</b></div><p>At low priority, so the live release keeps its CPU. The build cache is shared between deploys: after the first one only what changed is compiled.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 7</span><b>Binary</b></div><p>The executable of <code>Cargo.toml</code>, copied into the release.</p></div><div class="fx-pane" role="tabpanel" data-i="4" hidden><div class="fx-head"><span class="fx-n">Step 5 of 7</span><b>Migrate</b></div><p>Your migrations are compiled into the binary. They run before the switch.</p></div><div class="fx-pane" role="tabpanel" data-i="5" hidden><div class="fx-head"><span class="fx-n">Step 6 of 7</span><b>Switch</b></div><p>The release starts on the idle slot. When it answers on the health route, Nginx moves to it and the old process gets time to finish its requests.</p></div><div class="fx-pane" role="tabpanel" data-i="6" hidden><div class="fx-head"><span class="fx-n">Step 7 of 7</span><b>Worker</b></div><p>Restarted on the new release: a worker runs the code it was compiled with.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<p>If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy blog
+<span class="p"></span>sudo cipi deploy blog --rollback
+<span class="p"></span>sudo cipi app deploy-config blog --no-migrate
+<span class="p"></span>sudo cipi app deploy-config blog --keep-releases=3 --build-timeout=3600</pre></div>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>A rollback moves the code back, not the database: Laravel Rust migrations go forward only. Add columns in one release and remove them in a later one, so the previous release still runs on the new schema.</p></div></div>
+<h2 id="build">How long a build takes<a class="anchor" href="#build" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>The first deploy</td><td>Compiles every crate in release mode: several minutes, more on a small server</td></tr><tr><td>The next ones</td><td>Your own code and whatever dependency changed</td></tr><tr><td>Time limit</td><td>One hour for each build step. <code>sudo cipi app deploy-config blog --build-timeout=…</code> changes it</td></tr><tr><td>Memory</td><td>Linking a release binary needs RAM. Under about 4 GB of RAM and swap together, add swap first: Cipi says so when it installs Rust</td></tr><tr><td>Disk</td><td>The build cache grows to gigabytes. <code>sudo cipi rust clean blog</code> removes it; the next deploy compiles from the start</td></tr></tbody></table></div>
+<h2 id="commands">Commands of the app<a class="anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<p>The commands of a Laravel Rust app are compiled into its binary. Run them from the release being served:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># As root</span>
+<span class="p"></span>sudo cipi app artisan blog migrate:status
+<span class="p"></span>sudo cipi app artisan blog route:list
+
+<span class="c"># As the app's user</span>
+<span class="p"></span>sudo su - blog
+<span class="p"></span>laravel queue:failed
+<span class="p"></span>laravel key:generate --show</pre></div>
+<p><code>laravel</code> is a shell function for the app's user: it runs <code>~/current/bin/app</code> from <code>~/current</code>, where the <code>.env</code> is.</p>
+<h2 id="queue">Queue worker and scheduler<a class="anchor" href="#queue" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th>What runs</th><th>Turn it on or off</th></tr></thead><tbody><tr><td>Queue worker</td><td><code>bin/app queue:work</code> under Supervisor, in the live release</td><td><code>sudo cipi app edit blog --queue=on|off</code></td></tr><tr><td>Scheduler</td><td><code>bin/app schedule:run</code>, every minute from the app's crontab</td><td><code>sudo cipi app edit blog --scheduler=on|off</code></td></tr></tbody></table></div>
+<p>The worker is restarted on the new release after every deploy, once Nginx has moved. Its log is <code>~/logs/queue.log</code>. <a href="/docs/workers"><code>sudo cipi worker</code></a> is for Laravel's PHP workers and Symfony's Messenger, and refuses a Laravel Rust app.</p>
+<h2 id="ssr">Inertia server-side rendering<a class="anchor" href="#ssr" aria-label="Link to this section">#</a></h2>
+<p>With SSR on, a Node process beside the app renders the first page on the server. Cipi runs it for you, in the release that is serving.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app edit blog --ssr=on<span class="c">      # or --ssr at create</span>
+<span class="p"></span>sudo cipi deploy blog</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What changes</th><th></th></tr></thead><tbody><tr><td>The <code>.env</code></td><td><code>INERTIA_SSR=true</code></td></tr><tr><td>The frontend build</td><td><code>npm run build:ssr</code>, which also writes <code>bootstrap/ssr/app.js</code>. A build command of your own is left as it is: it has to write that file</td></tr><tr><td>A new program</td><td><code>node bootstrap/ssr/app.js</code> under Supervisor, on the app's Node version, restarted on each new release</td></tr><tr><td>Its log</td><td><code>~/logs/ssr.log</code></td></tr></tbody></table></div>
+<p>A deploy that finds no bundle says so: without it Laravel renders every page in the browser, with no error.</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p><strong>One app per server.</strong> Laravel Rust reaches the SSR process on <code>127.0.0.1:13714</code> and has no setting for another port. A second app asking for SSR is refused, with the name of the one that has it.</p></div></div>
+<h2 id="reverb">Reverb<a class="anchor" href="#reverb" aria-label="Link to this section">#</a></h2>
+<p>Laravel Rust has a Reverb WebSocket server in its binary. Cipi can run it beside the app, with the same command a Laravel app uses:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app reverb enable blog
+<span class="p"></span>sudo cipi deploy blog
+<span class="p"></span>sudo cipi app reverb status blog
+<span class="p"></span>sudo cipi app reverb disable blog</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What <code>enable</code> does</th><th></th></tr></thead><tbody><tr><td><code>Cargo.toml</code></td><td>Nothing: add the <code>reverb</code> feature of <code>laravel-rust</code> yourself, and commit</td></tr><tr><td>The <code>.env</code></td><td><code>BROADCAST_CONNECTION=reverb</code>, <code>REVERB_APP_ID</code>, <code>REVERB_APP_KEY</code>, <code>REVERB_APP_SECRET</code>, the public host, port and scheme. They follow the certificate and the domain</td></tr><tr><td>A new program</td><td><code>bin/app reverb:start</code> on a localhost port, started by the next deploy</td></tr><tr><td>Nginx</td><td><code>/app</code> and <code>/apps</code> of the app's domain go to it, WebSocket upgrades included</td></tr><tr><td>Its log</td><td><code>~/logs/reverb.log</code></td></tr></tbody></table></div>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>Laravel documents this server as <strong>one for local development</strong>: a single process, with connections and channels kept in memory. On one server with a moderate number of clients it does the job. Every deploy and every restart drops the open connections; Laravel Echo reconnects. For more than that, point <code>REVERB_*</code> in the <code>.env</code> at another Reverb server.</p></div></div>
+<h2 id="operate">Status, restart, logs<a class="anchor" href="#operate" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi node status blog<span class="c">      # the two slots, the worker, SSR, Reverb</span>
+<span class="p"></span>sudo cipi node restart blog<span class="c">     # zero-downtime restart</span>
+<span class="p"></span>sudo cipi node logs blog<span class="c">        # what the server wrote to stderr</span></pre></div>
+<p>A Laravel Rust app shares the blue/green machinery of <a href="/docs/node-apps#blue-green">Node server apps</a>, which is why these commands start with <code>node</code>.</p>
+<h2 id="toolchain">The toolchain<a class="anchor" href="#toolchain" aria-label="Link to this section">#</a></h2>
+<p>One stable Rust for the server, in <code>/opt/cipi/rust</code>, installed by rustup (Rust's official installer, checked against its published checksum). Apps build with it as their own user; none can change it.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi rust status<span class="c">           # version, pinned toolchains, the apps</span>
+<span class="p"></span>sudo cipi rust update<span class="c">           # the latest stable</span>
+<span class="p"></span>sudo cipi rust clean blog<span class="c">       # remove one app's build cache</span>
+<span class="p"></span>sudo cipi rust prune<span class="c">            # remove pinned toolchains no app uses</span>
+<span class="p"></span>sudo cipi rust remove<span class="c">           # only when no app uses it</span></pre></div>
+<p>After an update the apps keep running the binary they have. Each is rebuilt, from the start, by its next deploy.</p>
+<h3 id="rust-toolchain">A toolchain of the app's own<a class="anchor" href="#rust-toolchain" aria-label="Link to this section">#</a></h3>
+<p>A <code>rust-toolchain.toml</code> in the repository is followed. The deploy reads its <code>channel</code>, installs that toolchain beside the server's stable the first time, and builds the app with it.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">toml</span><button class="code-copy-btn" type="button">Copy</button></div><pre># rust-toolchain.toml
+[toolchain]
+channel = "1.99.0"</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Channels</td><td><code>stable</code>, <code>beta</code>, <code>nightly</code>, a version (<code>1.99</code> or <code>1.99.0</code>), a dated nightly (<code>nightly-2026-11-30</code>)</td></tr><tr><td>Anything else</td><td>The deploy stops and says which channels it takes</td></tr><tr><td><code>components</code>, <code>targets</code>, <code>path</code></td><td>Not used: a toolchain is installed with <code>rustc</code>, <code>cargo</code> and the standard library</td></tr><tr><td>How many</td><td>Six beside stable. <code>sudo cipi rust prune</code> removes the ones no app builds with any more</td></tr><tr><td>No file</td><td>The server's stable</td></tr></tbody></table></div>
+<h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Inertia SSR</td><td><a href="#ssr">One app per server</a></td></tr><tr><td>Reverb</td><td>The binary's own server, which Laravel calls <a href="#reverb">a development one</a></td></tr><tr><td><code>rust-toolchain.toml</code></td><td>The channel is followed; components and targets are not installed</td></tr><tr><td><a href="/docs/sync">Server sync</a></td><td>Laravel Rust apps are moved like the others. On the new server Reverb is turned on again by hand, and the first deploy compiles every crate</td></tr></tbody></table></div>
+<h2 id="problems">Common problems<a class="anchor" href="#problems" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>The app builds, then fails to start with a database error</td><td>The driver of <code>DATABASE_URL</code> is not a feature in <code>Cargo.toml</code>. Add it (<a href="#prepare">above</a>) and deploy</td></tr><tr><td><code>400 Bad Request</code> on an alias</td><td>Laravel answers for <code>APP_URL</code>'s host only: list the others with <code>trust_hosts</code></td></tr><tr><td>URLs start with <code>http://</code></td><td><code>trust_proxies(["127.0.0.1"])</code> is missing</td></tr><tr><td>The build is killed after minutes</td><td>The server ran out of memory while linking. Add swap, or build with fewer jobs: <code>jobs = 1</code> under <code>[build]</code> in <code>~/.cargo/config.toml</code> of the app's user</td></tr><tr><td><em>requires rustc 1.xx or newer</em></td><td><code>sudo cipi rust update</code>, then deploy. With a <code>rust-toolchain.toml</code>, raise its <code>channel</code></td></tr><tr><td>Pages are not rendered on the server</td><td>SSR needs <code>--ssr=on</code>, a build that writes <code>bootstrap/ssr/app.js</code>, and no other app holding port 13714: <code>sudo cipi node status blog</code> shows the <code>ssr</code> program</td></tr><tr><td>The Reverb program does not stay up</td><td>The <code>reverb</code> feature is missing in <code>Cargo.toml</code>: <code>~/logs/reverb.log</code> says the command is unknown</td></tr><tr><td><em>Cargo.toml builds several binaries</em></td><td>Set <code>default-run</code> in <code>Cargo.toml</code>, or <code>sudo cipi app edit blog --rust-bin=&lt;name&gt;</code></td></tr><tr><td>The deploy times out during the first build</td><td><code>sudo cipi app deploy-config blog --build-timeout=3600</code>, and deploy again: what was compiled is kept</td></tr></tbody></table></div>
+<h2 id="questions">Questions<a class="anchor" href="#questions" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Do I need PHP for a Rust app?</td><td>Not for the app. Cipi's deploy tool and the webhook receiver run on PHP, so the server keeps it.</td></tr><tr><td>Can it share a server with PHP apps?</td><td>Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost.</td></tr><tr><td>Can I build elsewhere and upload the binary?</td><td>Not with this type: the build is part of the deploy.</td></tr><tr><td>Where are the static files served from?</td><td>By the app itself, from <code>public/</code> of the release. Nginx proxies every request to it.</td></tr><tr><td>SQLite?</td><td>Yes: <code>DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc</code> keeps it in <code>shared/storage</code>, with the <code>database-sqlite</code> feature. Create the app with <code>--no-db</code>.</td></tr><tr><td>Step by step?</td><td><a href="/guides/deploy-laravel-rust">Deploy Laravel Rust on your own VPS</a>.</td></tr></tbody></table></div>
+</section>
+
+</div>
+<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/deploy-laravel-rust"><b>Deploy Laravel Rust on your own VPS with zero downtime</b><span>Run Laravel for Rust on an Ubuntu VPS with Cipi — the Rust toolchain, cargo build on every deploy, blue/green releases behind Nginx, migrations, a queue worker, the scheduler, Inertia SSR, Reverb, HTTPS and rollback.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/symfony-apps" rel="prev"><small>Previous</small><b>Symfony apps</b></a><a class="next" href="/docs/custom-apps" rel="next"><small>Next</small><b>Custom PHP &amp; static sites</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/laravel-rust.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/best-laravel-forge-alternatives">Best Forge alternatives</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/zero-downtime-php-deploys">Zero-downtime for any PHP app</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+<script src="/assets/js/term.js" defer></script>
+
+</body>
+</html>
