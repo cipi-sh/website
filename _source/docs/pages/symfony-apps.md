@@ -127,10 +127,19 @@ $ console messenger:failed:show
 ## Logs {#logs}
 
 ```bash
-$ sudo cipi app logs api --type=laravel
+$ sudo cipi app logs api --type=app        # or --type=symfony
 ```
 
-reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](/docs/artisan-logs).
+reads `~/shared/var/log`, the app's own log. PHP-FPM and Nginx logs are the other [log types](/docs/artisan-logs#logs).
+
+> Symfony sends its production log to `stderr` by default, so `var/log` can be empty. Point Monolog at a file (`var/log/prod.log`) to read it here; until then the lines are under `--type=php`.
+
+Without a shell, run the console through Cipi — it is what the panel's **Commands** section does:
+
+```bash
+$ sudo cipi app run api php bin/console cache:clear
+$ sudo cipi app run --commands api         # the commands worth running in this app
+```
 
 ## Messenger and the Scheduler {#workers}
 

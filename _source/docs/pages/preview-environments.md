@@ -1,21 +1,137 @@
 @section preview-environments
 
-A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You open a pull request, a link appears; you push again, the preview updates; you merge or close it, the preview disappears with its data.
+A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
-For Cipi, a preview is simply **one more app on a server**, created and deleted by a short script. No special mode, no container platform: the same isolation, deploys and rollback as production.
+For Cipi, a preview is simply **one more app on a server**, made like the app it comes from. No special mode, no container platform: the same isolation, deploys and rollback as production.
+
+There are two ways to get one:
+
+| | Built in: `sudo cipi preview` | From your pipeline: a script |
+| --- | --- | --- |
+| Start here if | You want a preview of a branch now, from the server, the panel or the API | You want one **created automatically** for every pull request |
+| Set up | One wildcard DNS record ([server domain](/docs/server-domain)) | A script in the repository and a CI job |
+| Created | When you ask | When the pull request opens |
+| Updated | At every push to the branch | At every push to the branch |
+| Removed | **When the branch is deleted**, or when you ask | When the pull request closes |
+| Read | [Just below](#builtin) | [From step 1](#setup) |
+
+## The built-in way: `sudo cipi preview` {#builtin}
+
+It needs one thing: the server's [own domain](/docs/server-domain), a wildcard DNS record that points at the server.
+
+```bash
+# once per server
+$ sudo cipi server domain set '*.example.com'
+
+# the preview of a branch
+$ sudo cipi preview create myapp feature/new-cart
+```
+
+A few minutes later the branch is live:
+
+```
+  Preview    myappfeaturenewc7asfy
+  URL        https://myapp-feature-new-cart-7asfy.example.com
+  Branch     feature/new-cart
+  Database   myappfeaturenewc7asfy (new, empty)
+  Removed    when 'feature/new-cart' is deleted from the repository
+```
 
 ```flow
-Prepare a server | DNS, Git token, API | #setup
-> One time: a server for previews, a wildcard DNS record, a Git token and an API token.
-Add the script | .cipi/preview.sh | #script
-> Commit one script to the repository. It creates, updates and deletes the preview of a branch.
-Try it locally | from your laptop | #local
-> Run it once from your laptop to see a preview come up.
-Automate | GitHub, GitLab, Bitbucket… | #recipes
-> Call the same script from your CI when a pull request opens and closes.
-Clean up | merged and deleted branches | #cleanup
-> Previews of closed pull requests are deleted; a nightly sweep removes the ones nobody closed.
+Name it | readable, and unique
+> The address is `<app>-<branch>-<random>.<domain>`: the app, the branch, and five random characters so that two previews never collide. The database and the Linux user carry the same name without the dashes.
+Create it | an app like the one it comes from
+> Same type (Laravel, WordPress, Symfony, Node, Laravel Rust), same PHP, same build, same deploy options. A deploy key and a webhook of its own.
+Give it data | its own database
+> A new, empty database by default — migrated by the first deploy. Or a copy of the app's. Never the app's own database.
+HTTPS and first deploy | a few minutes
+> A Let's Encrypt certificate for its address, then the first deploy of the branch.
+Update | at every push
+> A push to the branch deploys the preview, like any app.
+Remove | when the branch is deleted
+> Delete the branch on your Git provider — after a merge, for example — and Cipi removes the preview: address, certificate, database, files.
 ```
+
+### Create {#create}
+
+```bash
+$ sudo cipi preview create myapp feature/new-cart
+$ sudo cipi preview create myapp feature/new-cart --db=copy   # with a copy of the app's database
+$ sudo cipi preview create myapp feature/new-cart --keep      # not removed when the branch is deleted
+```
+
+| Option | What it does |
+| --- | --- |
+| `--db=empty` | A new, empty database: the first deploy runs the migrations. **The default** |
+| `--db=copy` | A copy of the app's database, taken now. Takes as long as the database is large |
+| `--db=none` | No database. Not for a Laravel app, which always has one |
+| `--keep` | The preview stays when its branch is deleted. Remove it yourself |
+| `--no-deploy` | Create it without deploying: useful to change its `.env` first |
+| `--no-ssl` | No certificate now |
+
+You can write it from the app too: `sudo cipi app feature-branch myapp feature/new-cart` does the same.
+
+### What a preview copies from the app {#copies}
+
+| From the app | In the preview |
+| --- | --- |
+| Type, PHP version, Node version, build command, document root | The same |
+| Deploy options, [`cipi.yml`](/docs/yml) auto-apply | The same |
+| The `.env` | Copied, **without what belongs to the app**: its key, its URL, its database, its cache prefix, its webhook secret. The preview gets its own |
+| Database | Its own: empty, or a copy |
+| Domain, aliases, certificate | Its own address and certificate |
+| Environment label | `preview` — see [a configuration just for previews](#yml) |
+| Backups, basic auth, redirects | Not copied. Add what you need |
+
+> A copied `.env` still holds the app's third-party keys: payment, mail, storage. Read [e-mails, payments, third parties](#side-effects) before a preview sends real mail.
+
+### List, keep, delete {#manage}
+
+```bash
+$ sudo cipi preview list              # every preview on the server
+$ sudo cipi preview list myapp        # those of one app
+$ sudo cipi preview keep myappfeaturenewc7asfy on    # stays when its branch is deleted
+$ sudo cipi preview delete myappfeaturenewc7asfy     # remove it now
+```
+
+**A preview is an app.** Everything in these docs works on it by its name: `sudo cipi deploy`, `sudo cipi app logs`, `sudo cipi app env`, `sudo cipi basicauth`.
+
+### When is a preview removed? {#removed}
+
+| What happens | The preview |
+| --- | --- |
+| The branch is **deleted** on the Git provider | Removed within a few minutes. Cipi asks the repository itself before it deletes anything |
+| The branch is merged, and **not** deleted | Stays. Turn on "delete branch after merge" on your provider, or delete it yourself |
+| The pull request is closed, the branch kept | Stays |
+| You run `sudo cipi preview delete` | Removed now |
+| It was created with `--keep` | Stays until you delete it |
+| The repository can't be reached | Stays: a network error is never read as a deleted branch |
+
+Removing a preview removes its address, its certificate, its database and its files, and its deploy key and webhook on the repository.
+
+### From the panel, the API and the CLI client {#clients}
+
+| Where | How |
+| --- | --- |
+| [Web panel](/docs/gui-overview) | The app's **Previews** section: type a branch, pick the database, create. The list shows each preview with its address and a delete button |
+| [REST API](/docs/api#previews) | `POST /api/apps/{name}/previews` with `{"branch": "feature/new-cart"}`; `GET /api/previews`; `DELETE /api/previews/{name}` |
+| [CLI client](/docs/cli-client) | `cipi-cli previews create myapp feature/new-cart`, `cipi-cli previews`, `cipi-cli previews delete <preview>` |
+| [PHP SDK](/docs/php-sdk) | `$cipi->previews()->create('myapp', 'feature/new-cart')` |
+
+A pipeline that should open a preview for every pull request can simply call the API: one `POST` when the pull request opens. Deleting the branch does the rest.
+
+### Good to know {#builtin-notes}
+
+| | |
+| --- | --- |
+| Which apps | Laravel, WordPress, Symfony, Node and Laravel Rust. A custom app has no releases to preview |
+| The app's own branch | Is not a preview: `sudo cipi preview create myapp main` is refused when `main` is what the app deploys |
+| One preview per branch | A second one for the same branch is refused, with the name of the first |
+| A public repository that is not yours | The preview is created, and deploys when you ask: it has no webhook |
+| Disk and memory | Each preview is a full app. Delete the ones you no longer look at |
+| Changing the server's domain | Refused while previews exist under it |
+
+The rest of this page is the second way: previews opened and closed **by your pipeline**, with a script you keep in the repository. It also explains things that are true for both, such as [a configuration just for previews](#yml) and [keeping previews private](#private).
 
 ## How a preview works {#how}
 
@@ -460,7 +576,7 @@ It only touches apps that are labelled `preview`, named `pv…` and built from t
 
 ### A configuration just for previews {#yml}
 
-Previews are created with `--env preview`, so they read **`cipi-preview.yml`** first and fall back to `cipi.yml`. The script turns on automatic apply, so the file is applied after every deploy.
+Previews are created with the environment `preview` — by `sudo cipi preview create` and by the script alike — so they read **`cipi-preview.yml`** first and fall back to `cipi.yml`. Where the app applies its `cipi.yml` after every deploy, so does its preview; the script turns that on too.
 
 ```yaml
 # cipi-preview.yml

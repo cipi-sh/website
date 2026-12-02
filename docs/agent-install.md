@@ -2,7 +2,7 @@
 
 > Add cipi/agent to a Laravel app with Composer: push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml tooling and a database anonymizer.
 
-URL: https://cipi.sh/docs/agent-install · Last updated: 2026-11-28 · Section: Cipi Agent & AI
+URL: https://cipi.sh/docs/agent-install · Last updated: 2026-12-02 · Section: Cipi Agent & AI
 
 **Cipi Agent** (`cipi/agent`) is a Laravel package that connects your app to the server it runs on. Install it once and the app gains push-to-deploy, a health endpoint, an MCP server for AI assistants, `cipi.yml` tooling and a GDPR-friendly database anonymizer.
 
@@ -13,6 +13,8 @@ $ php artisan cipi:status        # after the next deploy
 ```
 
 On a Cipi server, `sudo cipi app create` already wrote the `.env` variables the agent needs; the service provider auto-discovers. Health, MCP, `cipi.yml` validation and the anonymizer also work on any Laravel host.
+
+> **The agent is optional.** Deploys, rollbacks, `cipi.yml` and everything else in these docs work without it. Push-to-deploy works without it too, once the server has [its own domain](https://cipi.sh/docs/server-domain). Install the agent for the features in the table below.
 
 ## What you get
 

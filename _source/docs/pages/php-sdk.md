@@ -247,6 +247,39 @@ Every bucket is reached with its keys before it is saved: a wrong key is a `Vali
 
 @section sdk-server
 
+## Server domain, webhooks and previews {#server-domain}
+
+The [server's own domain](/docs/server-domain), the [webhook of an app](/docs/auto-deploy) and the [previews of a branch](/docs/preview-environments#builtin):
+
+```php
+// One wildcard record for the server. set() and remove() are jobs.
+$cipi->wait($cipi->serverDomain()->set('*.example.com'));
+$cipi->serverDomain()->show()['data']['webhooks']['url'];   // "https://webhooks.example.com/<app>"
+
+// The webhook of an app, of any type.
+$hook = $cipi->webhooks()->show('myapp')['data'];
+$hook['mode'];                              // "agent", "server" or "app": who answers a push
+$cipi->webhooks()->disableAuto('myapp');    // pushes are ignored; enableAuto() is the default
+$cipi->webhooks()->rotate('myapp');         // a new secret
+
+// The preview of a branch: an app of its own, removed when the branch is deleted.
+$job = $cipi->wait($cipi->previews()->create('myapp', 'feature/new-cart', ['db' => 'copy']));
+$job['data']['result']['url'];              // "https://myapp-feature-new-cart-7asfy.example.com"
+$cipi->previews()->list('myapp');
+$cipi->wait($cipi->previews()->delete('myappfeaturenewc7asfy'));
+```
+
+By type of app:
+
+```php
+$cipi->run()->commandsFor('myblog')['data']['suggested'];   // ["wp core version", "wp plugin list", …]
+$cipi->logs()->get('myapp', 'app');                         // the app's own log, whatever the app is
+$cipi->apps()->create(['user' => 'docs', 'domain' => 'docs.example.com',
+    'repository' => 'https://github.com/laravel/docs.git', 'public' => true]);   // a public repository that is not yours
+```
+
+`env()` and `deployConfig()` work on WordPress, Symfony, Node and Laravel Rust apps as on Laravel ones.
+
 ## Server {#server}
 
 ```php

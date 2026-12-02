@@ -17,7 +17,7 @@ Zero-downtime releases from Git for Laravel, WordPress, Symfony, Node and Larave
 - [Customize the pipeline](https://cipi.sh/docs/deploy-script): Deploy options for Laravel apps, kept safely across updates, and how to add your own Deployer tasks and Artisan hooks to the deploy recipe.
 - [Safe deploy & DB snapshots](https://cipi.sh/docs/safe-deploy): Take a restore point before every Laravel release: a backup before the deploy and a database snapshot before migrations, so a bad release is easy to undo.
 - [Deploy audit ledger](https://cipi.sh/docs/deploy-audit): Every deploy, rollback and failure is written to a hash-chained, tamper-evident ledger, whoever started it: CLI, panel, webhook, AI agent, cron or SSH.
-- [Preview environments](https://cipi.sh/docs/preview-environments): A live copy of your app for each pull request, with its own URL, HTTPS, database and workers, from GitHub, GitLab, Bitbucket, Jenkins or your laptop.
+- [Preview environments](https://cipi.sh/docs/preview-environments): A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 - [Deploy notifications](https://cipi.sh/docs/deploy-notifications): Get notified about every successful or failed deploy on Slack, Telegram, email or a webhook, with app, branch, commit, author, duration and health verdict.
 
 ---

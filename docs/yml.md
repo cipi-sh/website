@@ -2,7 +2,7 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-01 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-02 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -147,6 +147,7 @@ Each app has an environment label (`production` by default; set with `--env` on 
 | File | Read by | Typically |
 | --- | --- | --- |
 | `cipi-staging.yml` | apps with `--env=staging` | `deploy: { branch: develop }` |
+| `cipi-preview.yml` | the [preview of a branch](https://cipi.sh/docs/preview-environments#yml) | fewer workers, no scheduled jobs |
 | `cipi.yml` (or `cipi-production.yml`) | production apps | `deploy: { branch: main }` |
 
 ```bash

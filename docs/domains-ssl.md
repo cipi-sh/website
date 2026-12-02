@@ -9,6 +9,7 @@ Domains, aliases, certificates, redirects and Nginx.
 - [Domains & aliases](https://cipi.sh/docs/domains): Give an app a primary domain and any number of aliases, redirect www to the apex or the other way round, and cover every name with one certificate.
 - [SSL certificates](https://cipi.sh/docs/ssl): Free Let's Encrypt certificates for every app, renewed automatically: HTTP and Cloudflare DNS validation, every alias in one certificate, and how renewals work.
 - [Wildcard domains](https://cipi.sh/docs/wildcard-domains): Serve tenant subdomains from one Laravel app with a wildcard domain and a wildcard Let's Encrypt certificate issued through Cloudflare DNS validation.
+- [Server domain](https://cipi.sh/docs/server-domain): Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 - [Redirects & proxies](https://cipi.sh/docs/redirects-proxies): Move pages or whole sites with redirects in one hop and route a path to another service with prefix reverse proxies, kept across every vhost change.
 - [Nginx](https://cipi.sh/docs/nginx): Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 

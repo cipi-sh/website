@@ -2,7 +2,7 @@
 
 > Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-02 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -142,6 +142,21 @@ $ sudo cipi package install wp-cli
 $ sudo su - blog
 $ wp plugin list
 $ wp search-replace 'http://old.example.com' 'https://blog.example.com' --dry-run
+```
+
+Without a shell, run WP-CLI through Cipi — it is what the panel's **Commands** section does, with a list of one-click commands made for WordPress:
+
+```bash
+$ sudo cipi app run blog wp plugin list
+$ sudo cipi app run blog wp cache flush
+$ sudo cipi app run --commands blog        # the commands worth running in this app
+```
+
+WordPress writes a log only when asked. To read it with `sudo cipi app logs blog --type=app`, set in the app's [`.env`](https://cipi.sh/docs/environment):
+
+```bash
+WP_DEBUG=true
+WP_DEBUG_LOG=/home/blog/logs/wordpress.log
 ```
 
 WP-CLI on the app's own PHP:
