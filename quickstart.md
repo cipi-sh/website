@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-01
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-02
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -451,7 +451,7 @@ Time: 30 min · Level: Advanced
 
 ### 1. Get the repository ready (in your repository)
 
-Enable the database driver of your server in Cargo.toml (database-mysql for MariaDB or MySQL, database-postgres for PostgreSQL), and trust the Nginx in front of the app in src/app.rs.
+Trust the Nginx in front of the app in src/app.rs. The database driver needs nothing: the deploy adds the one of the app's database to the build when Cargo.toml does not name it.
 
 ```rust
 // src/app.rs
