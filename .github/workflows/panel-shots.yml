@@ -1,0 +1,96 @@
+# TEMPORARY — lives on the shots/* branches only, never on main.
+#
+# Takes screenshots of the web panel (cipi-sh/gui) on its demo, for the docs, on a machine that has
+# Composer and a Chrome. The panel is cloned read-only at the commit named in .shots/gui.sha; when
+# .shots/gui.patch is there, it is applied first (demo data and extra shots that are not in the
+# panel's repository yet). The images are committed to .shots/out on this branch.
+name: Panel screenshots (temporary)
+
+on:
+  push:
+    branches: ['shots/**']
+    paths: ['.shots/gui.sha', '.shots/gui.patch', '.shots/shots.txt', '.github/workflows/panel-shots.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: panel-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  take:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, sqlite3, mbstring, iconv, intl
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: The panel, as the shots were written for
+        run: |
+          git clone --quiet https://github.com/cipi-sh/gui.git "$RUNNER_TEMP/gui"
+          cd "$RUNNER_TEMP/gui"
+          git checkout --quiet "$(tr -d '[:space:]' < "$GITHUB_WORKSPACE/.shots/gui.sha")"
+          if [ -s "$GITHUB_WORKSPACE/.shots/gui.patch" ]; then
+            git apply --whitespace=nowarn "$GITHUB_WORKSPACE/.shots/gui.patch"
+            git status --short
+          fi
+
+      - name: Set up the demo host
+        working-directory: ${{ runner.temp }}/gui
+        run: ./dev/setup.sh
+
+      - name: Start the demo
+        working-directory: ${{ runner.temp }}/gui
+        run: |
+          ./dev/demo.sh --reset > /tmp/demo.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS -o /dev/null http://127.0.0.1:8000/login && exit 0
+            sleep 2
+          done
+          cat /tmp/demo.log
+          exit 1
+
+      - name: Take the screenshots
+        working-directory: ${{ runner.temp }}/gui
+        env:
+          CIPI_SHOTS_CHROME_FLAGS: --no-sandbox
+          CIPI_SHOTS_OUT: ${{ github.workspace }}/.shots/out
+        run: |
+          shots="$(tr -cs 'a-z0-9-' ' ' < "$GITHUB_WORKSPACE/.shots/shots.txt" | xargs)"
+          echo "Shots: ${shots}"
+          mkdir -p "$CIPI_SHOTS_OUT"
+          node dev/screenshots.mjs ${shots}
+
+      - name: Demo log
+        if: failure()
+        run: |
+          cat /tmp/demo.log || true
+          tail -n 80 "$RUNNER_TEMP/gui/dev/host/storage/logs/laravel.log" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panel-shots
+          path: .shots/out
+          if-no-files-found: ignore
+
+      - name: Commit the images
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .shots/out
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit --quiet -m "Panel screenshots, from the demo"
+          git pull --quiet --rebase origin "${GITHUB_REF_NAME}"
+          git push --quiet origin "HEAD:${GITHUB_REF_NAME}"
