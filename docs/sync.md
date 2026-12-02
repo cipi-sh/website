@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-01 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-02 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 

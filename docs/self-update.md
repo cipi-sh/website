@@ -2,7 +2,7 @@
 
 > Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
 
-URL: https://cipi.sh/docs/self-update · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-02 · Section: Server & runtime
 
 Every night, at 03:50, each Cipi server installs the latest Cipi from GitHub ([Updating Cipi](https://cipi.sh/docs/server-commands#self-update)). That is how fixes reach every server without anyone logging in — and it means a server trusts what is published on GitHub. Two safeguards narrow that trust. Both are **off unless you turn them on**, alone or together:
 

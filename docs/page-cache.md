@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-11-29 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-02 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 

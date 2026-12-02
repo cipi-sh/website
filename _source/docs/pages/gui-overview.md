@@ -46,12 +46,12 @@ cipi CLI | does the work, as on SSH
 | Packages | The [optional packages](/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
 | Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](/docs/firewall#panel)) |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
-| Fleet | Many servers under one login, all apps and databases in one list with a server filter |
+| Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
 | Infrastructure | [28 connectors](/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud — Cloudflare and the registrars, with DNS records [pointed at a server by its name](/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly |
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](/docs/gui-install#two-factor-required); [passkeys](/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](/docs/gui-sso) over OpenID Connect |
 
-Light and dark themes, a phone layout, a time zone per account. A server with an older API or a narrower token keeps working for everything it supports; where it lacks something, the panel says to update Cipi on it (`sudo cipi self-update && sudo cipi api update`) and which abilities the token needs.
+Light and dark themes, a time zone per account, and a layout that follows the window: under 1024px the sidebar is a drawer, a table gives up its less important columns as its room shrinks, and on a phone it is a stack of rows with each value named. A server with an older API or a narrower token keeps working for everything it supports; where it lacks something, the panel says to update Cipi on it (`sudo cipi self-update && sudo cipi api update`) and which abilities the token needs.
 
 > [!security] Permissions are checked on every request, server-side, against the app, server and job the page works on. Installing software outside the [closed package catalog](/docs/design-decisions#packages), monitor thresholds, changes to the Cloudflare tunnel, downloading a backup run, starting a self-update and the CrowdSec rescue stay on the CLI by design, and the server refuses to close its own SSH, 80 and 443 to the panel.
 
@@ -63,7 +63,7 @@ Real screenshots of the panel against its demo environment: three fictional serv
 
 ### Apps
 
-Every app of every server in one list, with server and type filters, search and a deploy button per row.
+Every app of every server in one list, with search and a deploy button per row. Two menus narrow it: **Server** — any number of them, each with its host and how many apps it has, and a field to find one when they are many — and **Type**, each on its own: Laravel, Laravel Rust, Symfony, WordPress, Node, Custom PHP. The table fits the window it has: it gives up *Database* and *Branch* first, then *Runtime* and *Last deploy*, then *Server* and *Type*, which move under the app's name; on a phone it is a list of cards.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
@@ -101,7 +101,7 @@ The Overview's details say where to connect and as whom: the app's Linux **user*
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-overview.webp" width="1440" height="945" alt="App overview with details, configuration, healthcheck and search" loading="lazy" decoding="async">
+<img src="/img/gui/app-overview.webp" width="1440" height="1137" alt="App overview with details, configuration, healthcheck and search" loading="lazy" decoding="async">
 </div>
 <figcaption>Overview: details (user, server IP and SSH command included), configuration (PHP, Node pin, repository, branch, domain), HTTP healthcheck and Meilisearch.</figcaption>
 </figure>
@@ -119,14 +119,14 @@ The Overview's details say where to connect and as whom: the app's Linux **user*
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-routing.webp" width="1440" height="1006" alt="Routing tab with whole-app redirect, path redirects and reverse proxies" loading="lazy" decoding="async">
+<img src="/img/gui/app-routing.webp" width="1440" height="1329" alt="Routing tab with whole-app redirect, path redirects and reverse proxies" loading="lazy" decoding="async">
 </div>
 <figcaption>Routing: whole-app and path redirects, prefix proxies.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-domains.webp" width="1440" height="907" alt="Domains and SSL tab" loading="lazy" decoding="async">
+<img src="/img/gui/app-domains.webp" width="1440" height="900" alt="Domains and SSL tab" loading="lazy" decoding="async">
 </div>
 <figcaption>Domains, Let&rsquo;s Encrypt and www &harr; apex.</figcaption>
 </figure>
@@ -172,7 +172,7 @@ A job that fails says why in one line above its output, and a failed deploy adds
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-monitor.webp" width="1440" height="900" alt="System monitor checks with states and thresholds" loading="lazy" decoding="async">
+<img src="/img/gui/server-monitor.webp" width="1440" height="922" alt="System monitor checks with states and thresholds" loading="lazy" decoding="async">
 </div>
 <figcaption>Monitor checks with thresholds and last alert.</figcaption>
 </figure>
@@ -227,8 +227,8 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-transfer-light.webp" width="1440" height="1288" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-transfer.webp" width="1440" height="1288" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-transfer-light.webp" width="1440" height="1242" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-transfer.webp" width="1440" height="1242" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Transfer: production's apps to staging, the connection checked.</figcaption>
 </figure>
@@ -238,8 +238,8 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-updates-light.webp" width="1440" height="900" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-updates.webp" width="1440" height="900" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates-light.webp" width="1440" height="922" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates.webp" width="1440" height="922" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Updates: a 12-hour delay, and the release it is holding.</figcaption>
 </figure>
@@ -310,22 +310,22 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-zero-trust-light.webp" width="1440" height="1466" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-zero-trust.webp" width="1440" height="1466" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust-light.webp" width="1440" height="1421" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust.webp" width="1440" height="1421" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Zero Trust: the sites through a Cloudflare tunnel — Access on <code>/admin</code> and <code>/horizon</code> only, a preview of a branch, the API for service tokens only, MySQL for one person — and, beside it, a tailnet: SSH closed to the world, each lock with its button.</figcaption>
 </figure>
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [28 connectors](/docs/gui-connectors), with any number of accounts each. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [28 connectors](/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, in the sidebar under Connections; one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1123" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1123" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Cloudflare: a zone&rsquo;s records, <code>203.0.113.24 → production</code>.</figcaption>
 </figure>
@@ -361,7 +361,7 @@ The providers around your servers, from the same panel: [28 connectors](/docs/gu
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/connections.webp" width="1440" height="900" alt="Connections page with the three servers and the token command" loading="lazy" decoding="async">
+<img src="/img/gui/connections.webp" width="1440" height="901" alt="Connections page with the three servers and the token command" loading="lazy" decoding="async">
 </div>
 <figcaption>Connections (admins) — IPs copy on click — and token rotation.</figcaption>
 </figure>
