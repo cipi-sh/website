@@ -254,8 +254,8 @@ The app's **Cache** tab in the [web panel](/docs/gui-overview) has every step of
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-object-cache-light.webp" width="711" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-object-cache.webp" width="711" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-object-cache-light.webp" width="680" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-object-cache.webp" width="680" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-dark" loading="lazy" decoding="async">
 </div>
 </figure>
 

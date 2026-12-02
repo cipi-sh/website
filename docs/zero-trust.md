@@ -2,7 +2,7 @@
 
 > Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 
-URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-11-29 · Section: Security
+URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-02 · Section: Security
 
 Put your server behind Cloudflare: visitors reach apps through a Cloudflare Tunnel (with CDN and WAF), staging sites, admin paths, the panel, the API, databases and SSH sit behind Cloudflare Access, and finally the origin closes its ports — all of them, if you like. Every step that could lock you out is a separate, explicit command. Off until you enable it.
 

@@ -2,20 +2,20 @@
 
 > 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-11-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-02 · Section: Web panel
 
 The providers around your servers, driven from the panel: **28 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
-*Cloudflare, a zone’s DNS records: every address that is a server of the panel says which one (`203.0.113.24 → production`). Two Cloudflare accounts, one click apart.*
+*Cloudflare, a zone’s DNS records: every address that is a server of the panel says which one (`203.0.113.24 → production`). Two Cloudflare accounts, in the menu above the list.*
 
 > [!TIP]
 > **Admins only, and optional.** Connectors are a page of the panel, not of Cipi: the calls go from the panel to the provider with credentials saved in the panel. The Cipi servers, their API and the CLI are not involved, and nothing changes on a server unless you change it from there yourself.
 
 ## Every connector
 
-AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES and CloudWatch, R2 and Spaces sit where you'd look for them. Each name links to what the panel does with it and **how to make its credentials**, with the permissions they need — the same steps Settings → Connectors shows next to the form.
+AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES and CloudWatch, R2 and Spaces sit where you'd look for them. Each name links to what the panel does with it and **how to make its credentials**, with the permissions they need — the same steps the panel's **Integrations** page shows next to the form.
 
 ### Clouds and servers
 
@@ -82,11 +82,11 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 
 ## Add an account
 
-**Settings → Connectors** lists every provider by group. Open one, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others one click away.
+**Integrations**, in the sidebar right under Connections, lists every provider by group. The column on its left is shared with Connections: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
-![Settings, Connectors: every provider by group with its accounts](https://cipi.sh/img/gui/infra-connectors-light.webp)
+![Integrations: every provider by group with its accounts, and the column it shares with Connections](https://cipi.sh/img/gui/infra-connectors-light.webp)
 
-*Settings → Connectors: clouds and servers, domains and DNS, object storage, email, monitoring, security. A provider with an account shows how many.*
+*Integrations: clouds and servers, domains and DNS, object storage, email, monitoring, security — all of them, or one group from the column. A provider with an account shows how many.*
 
 > [!IMPORTANT]
 > An account is **checked with the provider before it is saved** (a wrong key never lands in the database), stored **encrypted** with the panel's `APP_KEY` and **never sent back to the page**: editing an account shows its secret fields empty, and an empty secret keeps the stored one. What a list reads is cached for two minutes, encrypted too, and forgotten after anything done from that page. Every action is written to the panel's log as `cipi-gui.infrastructure`, with who did it.
@@ -95,7 +95,7 @@ Give each connector the narrowest credentials that do what you need: the steps b
 
 ## The Infrastructure pages
 
-A provider with an account appears under **Infrastructure** in the sidebar. Its page has the provider's resources as tabs (grouped where there are many: AWS has *EC2*, *Lightsail*, *Databases*, *Storage & CDN*, *Route 53*, *SES*, *CloudWatch*), a search, filters (a region, a project, a CloudWatch log search), the actions of each row in its menu and the forms to create. A destructive action asks first. What is shown once — a secret key, a DSN, the `.env` of an app — is shown once, with a copy button.
+A provider with an account appears under **Infrastructure** in the sidebar. Its page has the provider's resources in a column on the left, like the sections of a server (grouped where there are many: AWS has *EC2*, *Lightsail*, *Databases*, *Storage & CDN*, *Route 53*, *SES*, *CloudWatch*), with *Integrations* as the way back; then a search, filters (a region, a project, a CloudWatch log search), the actions of each row in its menu and the forms to create. With several accounts, a menu at the top picks the one whose resources are listed. On a narrow window the column is the *Section* menu, and a list gives up its less important columns before it becomes a stack of rows. A destructive action asks first. What is shown once — a secret key, a DSN, the `.env` of an app — is shown once, with a copy button.
 
 ![AWS EC2 instances in Frankfurt with state, public and private IP, type and zone; the staging server shown by its name](https://cipi.sh/img/gui/infra-aws-ec2-light.webp)
 

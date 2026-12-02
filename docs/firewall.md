@@ -2,7 +2,7 @@
 
 > UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
 
-URL: https://cipi.sh/docs/firewall · Last updated: 2026-11-29 · Section: Security
+URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-02 · Section: Security
 
 UFW allows only SSH, HTTP and HTTPS; everything else is closed. Fail2ban bans addresses that keep failing SSH logins, longer each time. The [web panel](https://cipi.sh/docs/firewall#panel) shows all of it, CrowdSec included, and changes what is safe to change from a browser.
 
