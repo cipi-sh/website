@@ -69,39 +69,49 @@ $ sudo cipi app create --rust --user=shop --domain=shop.example.com \
 The first Laravel Rust app installs the toolchain: [Rust](https://cipi.sh/docs/laravel-rust#toolchain), a C compiler and the Node version of the build.
 
 > [!NOTE]
-> **Trying Laravel's own skeleton?** It has one branch, `0.x`, and builds the PostgreSQL driver only. Without `--branch` Cipi deploys the repository's [default branch](https://cipi.sh/docs/create-app#branch), and without `--engine` it gives the app a [PostgreSQL database](https://cipi.sh/docs/laravel-rust#database) where the server has one: a copy of the skeleton deploys as it is.
+> **Trying Laravel's own skeleton?** It has one branch, `0.x`, and builds the PostgreSQL driver only. Without `--branch` Cipi deploys the repository's [default branch](https://cipi.sh/docs/create-app#branch), and the deploy gives the build [the driver of the app's database](https://cipi.sh/docs/laravel-rust#database), PostgreSQL or not: a copy of the skeleton deploys as it is.
 
 Until the first deploy has gone through, the domain answers `502`: nothing runs behind Nginx before a release has started.
 
 ## The database
 
-A Laravel Rust app does not choose its database driver when it runs: the driver is **compiled into the binary**, as a Cargo feature of `laravel-rust`. The skeleton Laravel publishes enables PostgreSQL's alone. So the engine of the app's database and one line of `Cargo.toml` have to agree.
+A Laravel Rust app does not choose its database driver when it runs: the driver is **compiled into the binary**, as a Cargo feature of `laravel-rust`. The skeleton Laravel publishes enables PostgreSQL's alone. Cipi makes the binary and the app's database agree at every deploy: a driver the build lacks is **added to the build**.
 
-| The app's database | The feature `Cargo.toml` needs | With Laravel's skeleton as it is |
+| The app's database | The feature the binary needs | With Laravel's skeleton as it is |
 | --- | --- | --- |
-| PostgreSQL | `database-postgres` | Works: nothing to change |
-| MariaDB or MySQL | `database-mysql` | Add the feature and commit, before the first deploy |
-| SQLite | `database-sqlite` | Add the feature and commit; create the app with `--no-db` |
+| PostgreSQL | `database-postgres` | Works: the feature is in `Cargo.toml` |
+| MariaDB or MySQL | `database-mysql` | Works: the deploy adds the feature to the build |
+| SQLite | `database-sqlite` | Works the same way, on an app created with `--no-db` and a `sqlite:` URL in its `.env` |
+
+**Every deploy checks it first.** Before the frontend and before the build, Cipi asks cargo which drivers the binary will have. When the one `DATABASE_URL` asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi builds with it and says so:
+
+```text
+Database driver database-mysql — added to this build by Cipi (cargo build --features laravel-rust/database-mysql)
+```
+
+That flag does what naming the feature in `Cargo.toml` does. Nothing is written to your repository, nor to its `Cargo.lock`. It adds a driver to the build, not to your code: an app that writes SQL for one engine is not made to run on another.
+
+**In your own repository, name it anyway.** Then `cargo run`, your tests and your CI build the driver production runs on, and a committed `Cargo.lock` pins its crates:
 
 ```toml
 # Cargo.toml — the skeleton's line, for a database on MariaDB or MySQL
 laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] }
 ```
 
-**Which engine a new app gets.** PostgreSQL when the server has it, because that is what the skeleton is built for; otherwise the server's default, which is MariaDB unless you changed it. `--engine=mariadb` or `--engine=pgsql` chooses. A server gets PostgreSQL with one command, next to the engine it has:
+**When the deploy stops instead.** Cargo can add a feature only to a dependency of the package it builds. In a workspace without a root package, or when `laravel-rust` reaches your app through a crate of your own, the deploy stops at `rust:driver` — after a few seconds, before anything is compiled — and names the feature to add to `Cargo.toml`. Nothing changes for visitors.
+
+**Which engine a new app gets.** PostgreSQL when the server has it, because that is the driver the skeleton names; otherwise the server's default, which is MariaDB unless you changed it. `--engine=mariadb` or `--engine=pgsql` chooses. A server gets PostgreSQL with one command, next to the engine it has:
 
 ```bash
 $ sudo cipi db install pgsql
 ```
 
-**Every deploy checks it first.** Before the frontend and before the build, Cipi asks cargo which drivers the binary will have. When the one `DATABASE_URL` asks for is not among them, the deploy stops there, after a few seconds, and names the feature to add. Nothing is compiled and nothing changes for visitors.
-
 > [!NOTE]
-> The error this prevents reads *database connection `postgres` uses an unsupported or disabled driver*, and it comes after minutes of build. `postgres` there is the name of the framework's default connection, whatever its URL: the message means the driver of your `DATABASE_URL` is not in the binary.
+> The error all this prevents reads *database connection `postgres` uses an unsupported or disabled driver*, and it comes after minutes of build. `postgres` there is the name of the framework's default connection, whatever its URL: the message means the driver of your `DATABASE_URL` is not in the binary.
 
 ### Move an app to PostgreSQL
 
-For an app that was created on MariaDB and has no data to keep, such as one whose first deploy has just been stopped:
+Not something the driver asks for: this is for when you want the app on PostgreSQL. For an app that was created on MariaDB and has no data to keep:
 
 ```bash
 $ sudo cipi db install pgsql                                  # once per server
@@ -114,19 +124,13 @@ The new database is empty: nothing is copied from the old one, which stays on th
 
 ## Before the first deploy
 
-Four things in the repository make the difference between a deploy that works and one that builds for ten minutes and then fails.
+Three things about the repository are worth settling before the first deploy. The database driver is not one of them: [the deploy sees to it](https://cipi.sh/docs/laravel-rust#database).
 
 | In the repository | Why |
 | --- | --- |
-| **The database driver** in `Cargo.toml` | It is compiled in: a Cargo feature of `laravel-rust`. Laravel's skeleton has `database-postgres`; a database on MariaDB or MySQL needs `database-mysql`. [The database](https://cipi.sh/docs/laravel-rust#database) has the whole story. The create summary names the feature your app needs, and a deploy without it stops before the build |
 | **`Cargo.lock`** committed | The build uses `--locked`: every deploy compiles the versions you tested. Without the file, dependencies are resolved again each time |
 | **Trust the proxy** in `src/app.rs` | Nginx is in front, on the same server. Without it `request.ip()` is `127.0.0.1` and generated URLs start with `http://` |
 | **The health route** | New apps answer on `/up`. If yours moved it, say where: `--health-path=/healthz` |
-
-```toml
-# Cargo.toml, for a database on MariaDB or MySQL
-laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }
-```
 
 ```rust
 // src/app.rs
@@ -199,7 +203,7 @@ task deploy:symlink   current → releases/7
 1. **Clone** — releases/8
    The commit of the branch, with `.env` and `storage/` linked in.
 2. **Check** — the database driver
-   Cargo is asked which drivers the build will have. Without the one `DATABASE_URL` needs, the deploy [stops here](#database).
+   Cargo is asked which drivers the build will have. The one `DATABASE_URL` needs is [added to the build](#database) when it is missing.
 3. **Frontend** — npm ci, npm run build
    When the repository has a `package.json`. An API without one skips it.
 4. **Build** — cargo build --release
@@ -361,8 +365,8 @@ channel = "1.99.0"
 | --- | --- |
 | The deploy ends at *not a valid object name: main* | The repository has no `main`: Laravel's skeleton has `0.x` alone. `sudo cipi app edit blog --branch=0.x`, then deploy. An app created without `--branch` [takes the repository's default](https://cipi.sh/docs/create-app#branch) by itself |
 | `502 Bad Gateway` right after creating the app | No release yet: the first successful deploy starts the app. After that, `sudo cipi node status blog` shows the two slots |
-| The deploy stops at `rust:driver` | The app's database has no driver in the binary the repository builds. Add the feature the message names to `Cargo.toml`, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move) |
-| *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build: `postgres` is the name of the connection, not the engine. See [the database](https://cipi.sh/docs/laravel-rust#database) |
+| The deploy stops at `rust:driver` | The app's database has no driver in the binary, and Cipi [could not add it to the build](https://cipi.sh/docs/laravel-rust#database): the message says why. Add the feature it names to `Cargo.toml`, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move). On a server that has not been updated, every missing driver stops there: `sudo cipi self-update`, then deploy again |
+| *database connection `postgres` uses an unsupported or disabled driver* | A binary built without the driver of `DATABASE_URL`: `postgres` is the name of the connection, not the engine. A deploy adds the driver by itself; this is a server that has not been updated (`sudo cipi self-update`) or a `deploy.php` edited by hand. See [the database](https://cipi.sh/docs/laravel-rust#database) |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address: `sudo cipi app edit blog --repository=https://github.com/you/blog.git` |
 | `400 Bad Request` on an alias | Laravel answers for `APP_URL`'s host only: list the others with `trust_hosts` |
 | URLs start with `http://` | `trust_proxies(["127.0.0.1"])` is missing |

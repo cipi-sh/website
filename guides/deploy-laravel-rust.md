@@ -21,21 +21,21 @@ Cipi does the three. This guide takes a Laravel Rust app from repository to prod
 
 ## 1. Get the repository ready
 
-Four small things, all in your code. Do them before the first deploy and it works the first time.
+One decision and three small things in your code. Settle them before the first deploy and it works the first time.
 
-**The database driver.** In Laravel Rust the driver is compiled into the binary: it is a Cargo feature of `laravel-rust`, and the skeleton Laravel publishes enables PostgreSQL's alone. Decide now where the data will live.
+**Where the data lives.** In Laravel Rust the database driver is compiled into the binary: it is a Cargo feature of `laravel-rust`, and the skeleton Laravel publishes enables PostgreSQL's alone. Cipi gives the build the driver of the app's database when `Cargo.toml` does not name it, so both engines work with the repository as it is.
 
 | You want | On the server | In `Cargo.toml` |
 | --- | --- | --- |
 | **PostgreSQL**, the skeleton's own choice | `sudo cipi db install pgsql`, once | Nothing: `database-postgres` is there |
-| **MariaDB or MySQL**, what a Cipi server has from the start | Nothing | `database-mysql` in place of `database-postgres` |
+| **MariaDB or MySQL**, what a Cipi server has from the start | Nothing | Nothing needed: the deploy adds `database-mysql` to the build. Name it to have it in your own builds too |
 
 ```toml
-# Cargo.toml, only for MariaDB or MySQL
+# Cargo.toml, optional: MariaDB or MySQL in cargo run, your tests and CI as well
 laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] }
 ```
 
-This guide takes PostgreSQL. If the two ever disagree, the deploy tells you before it builds anything: [step 3](https://cipi.sh/guides/deploy-laravel-rust#3-the-first-deploy).
+This guide takes PostgreSQL. What the deploy does about the driver is in [step 3](https://cipi.sh/guides/deploy-laravel-rust#3-the-first-deploy).
 
 **Commit `Cargo.lock`.** The deploy builds with `--locked`, so production compiles exactly the versions you tested.
 
@@ -123,7 +123,7 @@ task deploy:symlink   current → releases/7
 ```
 
 1. **Check** — the database driver
-   A few seconds: cargo is asked which drivers the build will have. If your database's is missing, the deploy stops here and names the line to change.
+   A few seconds: cargo is asked which drivers the build will have. If your database's is missing, Cipi adds it to the build.
 2. **Frontend** — npm ci, npm run build
    Skipped when the repository has no `package.json`.
 3. **Build** — cargo build --release
@@ -140,7 +140,7 @@ task deploy:symlink   current → releases/7
 The first build takes several minutes: get a coffee. Later deploys compile only what changed.
 
 > [!NOTE]
-> **Stopped at `rust:driver`?** The app's database is on an engine the repository does not build a driver for: typically Laravel's skeleton, which has PostgreSQL only, on an app created with MariaDB. Either add `database-mysql` to `Cargo.toml` (step 1), or give the app a PostgreSQL database: [three commands](https://cipi.sh/docs/laravel-rust#database-move), and the next deploy goes through.
+> **`Database driver database-mysql — added to this build by Cipi`?** The app's database is on an engine `Cargo.toml` names no driver for: typically Laravel's skeleton, which has PostgreSQL only, on an app created with MariaDB. The deploy built with the driver anyway, and left the repository as it is. [The database](https://cipi.sh/docs/laravel-rust#database) has the rest, and the one case where the deploy stops instead.
 
 ## 4. HTTPS
 
@@ -251,8 +251,8 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 | --- | --- |
 | The deploy ends at *not a valid object name: main* | The app is on a branch the repository does not have: `sudo cipi app edit blog --branch=0.x` (the deploy names the branches it found), then deploy again |
 | `502 Bad Gateway` before the first deploy | Expected: no release is running yet. It goes with the first deploy that succeeds |
-| The deploy stops at `rust:driver` | The driver of the app's database is not in the binary the repository builds (step 1). Add the feature the message names, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move) |
-| *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build. `postgres` is the name of Laravel's default connection, not the engine: the driver of `DATABASE_URL` is missing in `Cargo.toml` |
+| The deploy stops at `rust:driver` | The driver of the app's database is not in the binary, and Cipi [could not add it to the build](https://cipi.sh/docs/laravel-rust#database): the message says why. Add the feature it names to `Cargo.toml`, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move). On a server that has not been updated, every missing driver stops there: `sudo cipi self-update`, then deploy again |
+| *database connection `postgres` uses an unsupported or disabled driver* | A binary built without the driver of `DATABASE_URL`. `postgres` is the name of Laravel's default connection, not the engine. A deploy adds the driver by itself: update the server (`sudo cipi self-update`) and deploy again |
 | `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it. A public repository needs none when given by its `https://` address |
 | The build is killed after a few minutes | Out of memory while linking. Add swap (2–4 GB), or set `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
 | *package requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy again. With a `rust-toolchain.toml`, raise its `channel` |
@@ -298,7 +298,7 @@ No. The new binary starts on a second port, must answer on `/up`, and only then 
 
 ### Can I use MySQL or MariaDB?
 
-Yes. Enable the `database-mysql` feature of `laravel-rust` in `Cargo.toml` and create the app with `--engine=mariadb`; Cipi writes a `mariadb://` or `mysql://` URL to match the server's engine. Laravel's skeleton is built for PostgreSQL only, and a deploy without the right driver stops before the build.
+Yes. Create the app with `--engine=mariadb`: Cipi writes a `mariadb://` or `mysql://` URL to match the server's engine, and the deploy adds the `database-mysql` feature of `laravel-rust` to the build when `Cargo.toml` does not name it. Laravel's skeleton names the PostgreSQL driver only, and deploys on either engine as it is.
 
 ### Does the queue worker restart on deploy?
 
