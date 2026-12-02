@@ -24,7 +24,7 @@ faq:
   - Do I have to compile on the server? | Yes, with this app type: the build is a step of the deploy, so the server needs the Rust toolchain (Cipi installs it) and enough memory to link a release binary.
   - How long does a deploy take? | The first one compiles every crate — several minutes, more on a small server. After that the build cache is reused and only your code and changed dependencies are compiled.
   - Is there downtime during a deploy? | No. The new binary starts on a second port, must answer on `/up`, and only then does Nginx move to it. If it never answers, the old release keeps serving and the deploy fails.
-  - Can I use MySQL or MariaDB? | Yes. Enable the `database-mysql` feature of `laravel-rust` in `Cargo.toml`; Cipi writes a `mariadb://` or `mysql://` URL to match the server's engine. New Laravel Rust apps come configured for PostgreSQL.
+  - Can I use MySQL or MariaDB? | Yes. Enable the `database-mysql` feature of `laravel-rust` in `Cargo.toml` and create the app with `--engine=mariadb`; Cipi writes a `mariadb://` or `mysql://` URL to match the server's engine. Laravel's skeleton is built for PostgreSQL only, and a deploy without the right driver stops before the build.
   - Does the queue worker restart on deploy? | Yes. A worker runs the code it was compiled with, so Cipi restarts it on the new release right after Nginx has moved.
   - Can I use Inertia server-side rendering? | Yes: `--ssr` at create, or `sudo cipi app edit blog --ssr=on`. Cipi builds the SSR bundle and runs the Node process beside the app. One app per server can have it, because Laravel Rust reaches that process on a fixed port.
   - Can I pin the Rust version? | Yes. Commit a `rust-toolchain.toml` with the channel: Cipi installs that toolchain beside the server's stable and builds your app with it.
@@ -48,14 +48,19 @@ Cipi does the three. This guide takes a Laravel Rust app from repository to prod
 
 Four small things, all in your code. Do them before the first deploy and it works the first time.
 
-**The database driver.** Laravel picks the driver from the URL, and each driver is a Cargo feature. A new app has PostgreSQL. On a Cipi server with MariaDB (the default) or MySQL, switch it:
+**The database driver.** In Laravel Rust the driver is compiled into the binary: it is a Cargo feature of `laravel-rust`, and the skeleton Laravel publishes enables PostgreSQL's alone. Decide now where the data will live.
+
+| You want | On the server | In `Cargo.toml` |
+| --- | --- | --- |
+| **PostgreSQL**, the skeleton's own choice | `sudo cipi db install pgsql`, once | Nothing: `database-postgres` is there |
+| **MariaDB or MySQL**, what a Cipi server has from the start | Nothing | `database-mysql` in place of `database-postgres` |
 
 ```toml
-# Cargo.toml
-laravel-rust = { version = "0.1", features = ["database-mysql", "redis"] }
+# Cargo.toml, only for MariaDB or MySQL
+laravel-rust = { version = "0.1", features = ["database-mysql", "redis", "sqs"] }
 ```
 
-Prefer PostgreSQL? Keep `database-postgres` and install it on the server: `sudo cipi db install pgsql`.
+This guide takes PostgreSQL. If the two ever disagree, the deploy tells you before it builds anything: [step 3](#3-the-first-deploy).
 
 **Commit `Cargo.lock`.** The deploy builds with `--locked`, so production compiles exactly the versions you tested.
 
@@ -85,7 +90,7 @@ The first Laravel Rust app on a server installs the toolchain: stable Rust throu
 | | |
 | --- | --- |
 | A Linux user | `blog`, isolated from every other app |
-| A database | Named `blog`, with its URL already in the `.env`. PostgreSQL here, with `--engine=pgsql`; without the flag it is the server's MariaDB or MySQL. `--no-db` for none |
+| A database | Named `blog`, with its URL already in the `.env`. PostgreSQL here; without the flag it is PostgreSQL too where the server has it, and the server's MariaDB or MySQL where it has not. `--engine=mariadb` to choose that, `--no-db` for none |
 | `~/shared/.env` | `APP_KEY`, `APP_ENV=production`, `APP_URL`, `DATABASE_URL`, database-backed sessions, cache and queue |
 | Two slots | Ports on localhost for blue/green deploys |
 | A queue worker and the scheduler | On by default; `--no-queue`, `--no-scheduler` to leave them out |
@@ -101,6 +106,8 @@ $ sudo cipi deploy blog
 <cipi-term name="deploy-rust"></cipi-term>
 
 ```flow
+Check | the database driver
+> A few seconds: cargo is asked which drivers the build will have. If your database's is missing, the deploy stops here and names the line to change.
 Frontend | npm ci, npm run build
 > Skipped when the repository has no `package.json`.
 Build | cargo build --release
@@ -116,6 +123,8 @@ Switch | Nginx
 ```
 
 The first build takes several minutes: get a coffee. Later deploys compile only what changed.
+
+> [!note] **Stopped at `rust:driver`?** The app's database is on an engine the repository does not build a driver for: typically Laravel's skeleton, which has PostgreSQL only, on an app created with MariaDB. Either add `database-mysql` to `Cargo.toml` (step 1), or give the app a PostgreSQL database: [three commands](/docs/laravel-rust#database-move), and the next deploy goes through.
 
 ## 4. HTTPS
 
@@ -222,7 +231,9 @@ Every release keeps its own binary, so going back does not rebuild anything: the
 
 | Problem | Fix |
 | --- | --- |
-| The build succeeds, the release never becomes healthy, the log shows a database error | The driver for `DATABASE_URL` is not enabled in `Cargo.toml` (step 1). The deploy warns about it before the build |
+| The deploy stops at `rust:driver` | The driver of the app's database is not in the binary the repository builds (step 1). Add the feature the message names, or [move the app to PostgreSQL](/docs/laravel-rust#database-move) |
+| *database connection `postgres` uses an unsupported or disabled driver* | The same thing, found after the build. `postgres` is the name of Laravel's default connection, not the engine: the driver of `DATABASE_URL` is missing in `Cargo.toml` |
+| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it. A public repository needs none when given by its `https://` address |
 | The build is killed after a few minutes | Out of memory while linking. Add swap (2–4 GB), or set `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |
 | *package requires rustc 1.xx or newer* | `sudo cipi rust update`, then deploy again. With a `rust-toolchain.toml`, raise its `channel` |
 | The deploy times out on the first build | `sudo cipi app deploy-config blog --build-timeout=3600` and deploy again: what was compiled is kept |

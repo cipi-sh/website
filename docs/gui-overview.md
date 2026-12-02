@@ -2,7 +2,7 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-01 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-02 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -62,7 +62,7 @@ Every app of every server in one list, with server and type filters, search and 
 
 ![Apps of three servers in one list, with a server column and filter](https://cipi.sh/img/gui/apps-light.webp)
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database).
 
 ![Create app dialog with the server picker and the Node type selected](https://cipi.sh/img/gui/create-app.webp)
 
