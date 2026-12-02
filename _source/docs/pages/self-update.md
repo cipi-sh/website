@@ -105,8 +105,8 @@ The server's **Updates** tab in the [web panel](/docs/gui-overview) has both swi
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-updates-light.webp" width="1440" height="900" alt="Updates tab of a server: Install only signed releases, Wait before installing a new release set to 12 hours, and the state beside it — signature not checked, delay 12 hours, trusted keys none yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-updates.webp" width="1440" height="900" alt="Updates tab of a server: Install only signed releases, Wait before installing a new release set to 12 hours, and the state beside it — signature not checked, delay 12 hours, trusted keys none yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates-light.webp" width="1440" height="922" alt="Updates tab of a server: Install only signed releases, Wait before installing a new release set to 12 hours, and the state beside it — signature not checked, delay 12 hours, trusted keys none yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates.webp" width="1440" height="922" alt="Updates tab of a server: Install only signed releases, Wait before installing a new release set to 12 hours, and the state beside it — signature not checked, delay 12 hours, trusted keys none yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
 </div>
 </figure>
 

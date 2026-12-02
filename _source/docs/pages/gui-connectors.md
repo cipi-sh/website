@@ -5,17 +5,17 @@ The providers around your servers, driven from the panel: **28 connectors** for 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1123" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1123" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1027" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1027" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
 </div>
-<figcaption>Cloudflare, a zone&rsquo;s DNS records: every address that is a server of the panel says which one (<code>203.0.113.24 → production</code>). Two Cloudflare accounts, one click apart.</figcaption>
+<figcaption>Cloudflare, a zone&rsquo;s DNS records: every address that is a server of the panel says which one (<code>203.0.113.24 → production</code>). Two Cloudflare accounts, in the menu above the list.</figcaption>
 </figure>
 
 > [!tip] **Admins only, and optional.** Connectors are a page of the panel, not of Cipi: the calls go from the panel to the provider with credentials saved in the panel. The Cipi servers, their API and the CLI are not involved, and nothing changes on a server unless you change it from there yourself.
 
 ## Every connector {#list}
 
-AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES and CloudWatch, R2 and Spaces sit where you'd look for them. Each name links to what the panel does with it and **how to make its credentials**, with the permissions they need — the same steps Settings → Connectors shows next to the form.
+AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES and CloudWatch, R2 and Spaces sit where you'd look for them. Each name links to what the panel does with it and **how to make its credentials**, with the permissions they need — the same steps the panel's **Integrations** page shows next to the form.
 
 ### Clouds and servers {#list-clouds}
 
@@ -82,15 +82,15 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 
 ## Add an account {#accounts}
 
-**Settings → Connectors** lists every provider by group. Open one, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others one click away.
+**Integrations**, in the sidebar right under Connections, lists every provider by group. The column on its left is shared with Connections: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-connectors-light.webp" width="1440" height="2106" alt="Settings, Connectors: every provider by group with its accounts" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-connectors.webp" width="1440" height="2106" alt="Settings, Connectors: every provider by group with its accounts" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-connectors-light.webp" width="1440" height="2291" alt="Integrations: every provider by group with its accounts, and the column it shares with Connections" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-connectors.webp" width="1440" height="2291" alt="Integrations: every provider by group with its accounts, and the column it shares with Connections" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Settings → Connectors: clouds and servers, domains and DNS, object storage, email, monitoring, security. A provider with an account shows how many.</figcaption>
+<figcaption>Integrations: clouds and servers, domains and DNS, object storage, email, monitoring, security — all of them, or one group from the column. A provider with an account shows how many.</figcaption>
 </figure>
 
 > [!security] An account is **checked with the provider before it is saved** (a wrong key never lands in the database), stored **encrypted** with the panel's `APP_KEY` and **never sent back to the page**: editing an account shows its secret fields empty, and an empty secret keeps the stored one. What a list reads is cached for two minutes, encrypted too, and forgotten after anything done from that page. Every action is written to the panel's log as `cipi-gui.infrastructure`, with who did it.
@@ -99,7 +99,7 @@ Give each connector the narrowest credentials that do what you need: the steps b
 
 ## The Infrastructure pages {#pages}
 
-A provider with an account appears under **Infrastructure** in the sidebar. Its page has the provider's resources as tabs (grouped where there are many: AWS has *EC2*, *Lightsail*, *Databases*, *Storage & CDN*, *Route 53*, *SES*, *CloudWatch*), a search, filters (a region, a project, a CloudWatch log search), the actions of each row in its menu and the forms to create. A destructive action asks first. What is shown once — a secret key, a DSN, the `.env` of an app — is shown once, with a copy button.
+A provider with an account appears under **Infrastructure** in the sidebar. Its page has the provider's resources in a column on the left, like the sections of a server (grouped where there are many: AWS has *EC2*, *Lightsail*, *Databases*, *Storage & CDN*, *Route 53*, *SES*, *CloudWatch*), with *Integrations* as the way back; then a search, filters (a region, a project, a CloudWatch log search), the actions of each row in its menu and the forms to create. With several accounts, a menu at the top picks the one whose resources are listed. On a narrow window the column is the *Section* menu, and a list gives up its less important columns before it becomes a stack of rows. A destructive action asks first. What is shown once — a secret key, a DSN, the `.env` of an app — is shown once, with a copy button.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
