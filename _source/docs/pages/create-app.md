@@ -65,7 +65,7 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | `--branch` | Branch to deploy | `main` |
 | `--php` | An installed PHP version (8.3–8.6) | server default |
 | `--octane` | Serve with Octane (FrankenPHP) instead of PHP-FPM | off |
-| `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | `mariadb` |
+| `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | The server's default: `mariadb`. A Laravel Rust app: [PostgreSQL where the server has it](/docs/laravel-rust#database) |
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](/docs/deploying#time-limits) to finish unless the app is given more | none |
 | `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony and Laravel Rust apps get one by default | none |
@@ -89,7 +89,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 | What is made | The database, a user **with the same name**, and a 40-character password |
 | Where you see it | In the summary of the create, once, on the line `Database`: name, password, engine |
 | Whose it is | The app's: linked to it, so `sudo cipi db list` and the panel show it under the app. Deleting the app leaves it in place |
-| Which engine | `--engine=mariadb\|pgsql`, else the server's default. At a terminal with both installed, you are asked |
+| Which engine | `--engine=mariadb\|pgsql`, else the server's default. At a terminal with both installed, you are asked. A Laravel Rust app compiles its database driver in, so it starts from PostgreSQL where the server has it: [why](/docs/laravel-rust#database) |
 | The name | Lowercase letters, digits and `_`, starting with a letter, 2 to 64 characters. `--db` with no value uses the app's name |
 | Without the flag | At a terminal the wizard asks; Enter means none. Without a terminal (a script, the API) no database is made. `--no-db` never asks |
 

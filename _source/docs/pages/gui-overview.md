@@ -73,7 +73,7 @@ Every app of every server in one list, with server and type filters, search and 
 </div>
 </figure>
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and the form says what another engine needs in `Cargo.toml`: [the database driver is compiled in](/docs/laravel-rust#database).
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">
