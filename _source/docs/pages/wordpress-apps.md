@@ -44,6 +44,16 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 
 The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
 
+In the [panel](/docs/gui-overview): **Apps → New app → WordPress**, with Bedrock as a checkbox.
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1415" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Bedrock, build command and database" loading="lazy" decoding="async">
+</div>
+<figcaption>Creating a WordPress app from the panel.</figcaption>
+</figure>
+
 ## What the repository holds {#repository}
 
 | Layout | In Git | Not in Git |
@@ -131,6 +141,14 @@ $ sudo cipi app run blog wp plugin list
 $ sudo cipi app run blog wp cache flush
 $ sudo cipi app run --commands blog        # the commands worth running in this app
 ```
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-commands-wordpress.webp" width="1440" height="900" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
+</div>
+<figcaption>The panel's <strong>Commands</strong> for a WordPress app: WP-CLI one click away.</figcaption>
+</figure>
 
 WordPress writes a log only when asked. To read it with `sudo cipi app logs blog --type=app`, set in the app's [`.env`](/docs/environment):
 

@@ -191,7 +191,7 @@ backup:
 Per environment, a staging copy rarely needs the uploads at all ([staging and production](/guides/cipi-yml-staging-production)):
 
 ```yaml
-# cipi-staging.yml (app "shop-stg"; this file doesn't inherit from cipi.yml)
+# cipi-staging.yml (app "shopstg"; this file doesn't inherit from cipi.yml)
 backup:
   profiles:
     - name: shop-stg-nightly

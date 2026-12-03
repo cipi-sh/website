@@ -2,9 +2,12 @@
 
 > Host a WooCommerce shop on an Ubuntu VPS from zero, explained for beginners: an isolated app, the database, HTTPS, PHP limits for a shop, real cron for Action Scheduler, caching, frequent backups, a staging copy and security.
 
-URL: https://cipi.sh/guides/woocommerce-vps · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/woocommerce-vps · Last updated: 2026-12-03 · By Andrea Pollastri · 6 min read · Category: PHP, WordPress & e-commerce
 
 WooCommerce turns WordPress into a shop. A shop is more demanding than a blog: orders arrive all day, payment webhooks must never be missed, and losing a day of data means losing orders. This guide sets up a WooCommerce shop on your own server with Cipi, from an empty VPS to a protected, backed-up store, explaining each step.
+
+> [!TIP]
+> **Two ways to run the shop.** This guide is the classic one: WordPress uploaded once, plugins and updates from the dashboard. If your team keeps the shop's code in Git — a theme of its own, plugins in Composer — use the [WordPress app type](https://cipi.sh/guides/wordpress-git-zero-downtime) instead: zero-downtime releases with rollback, a deploy on every push, and a [live preview of any branch](https://cipi.sh/guides/preview-branches) with a copy of the orders database to try an update on. Steps 4 to 10 below apply to both.
 
 ## What you'll build
 
@@ -38,7 +41,7 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --php=8.4
 $ sudo cipi db create --name=shop --app=shop
 ```
 
-The first command creates a Linux user `shop`, the folder `/home/shop/htdocs`, a PHP pool and the Nginx site. The second creates the database `shop` with its own user and links it to the app. **Save the database password** from the output: it's shown once.
+The first command creates a Linux user `shop`, the folder `/home/shop/htdocs`, a PHP pool and the Nginx site. The second creates the database `shop` with its own user and links it to the app. **Save the database password** from the output: it's shown once. In the [web panel](https://cipi.sh/docs/gui-overview) it is one form: **Apps → New app → Custom PHP**, with *New database* ticked.
 
 > [!TIP]
 > Check your plugins' PHP support before choosing the version. You can change it later with `sudo cipi app edit shop --php=8.5`.
@@ -109,7 +112,11 @@ Then add a real cron as the app user (`crontab -e`):
 * * * * * php ~/htdocs/wp-cron.php >/dev/null 2>&1
 ```
 
-Check it: WooCommerce → Status → Scheduled Actions should show past-due actions going to zero.
+Check it: WooCommerce → Status → Scheduled Actions should show past-due actions going to zero. Or from the server, with [WP-CLI](https://cipi.sh/guides/deploy-wordpress-custom-app#wp-cli) installed — `action_scheduler_run_queue` should be due within the minute:
+
+```bash
+$ sudo cipi app run shop wp cron event list
+```
 
 ## 6. Order e-mails that arrive
 
@@ -151,6 +158,11 @@ At worst you lose 30 minutes of orders. Full guide: [backups to S3](https://cipi
 ## 9. A staging copy for updates
 
 Never update WooCommerce, the theme or payment plugins straight on the live shop.
+
+> [!TIP]
+> A shop in Git, on the [WordPress app type](https://cipi.sh/guides/wordpress-git-zero-downtime), skips all of this: `sudo cipi preview create shop update-woo-10 --db=copy` gives the branch its own address, database copy and certificate, and removes them when the branch is deleted. [Preview branches](https://cipi.sh/guides/preview-branches) has the details — including how to keep its payment and mail keys in test mode.
+
+For the classic shop, a copy by hand:
 
 ```bash
 $ sudo cipi app create --custom --user=shopstg --domain=staging.shop.example.com --php=8.4
@@ -213,7 +225,7 @@ All of them: the server doesn't restrict outgoing HTTPS. Make sure the shop is o
 
 ### How do I update plugins safely?
 
-On the staging copy first, then on production right after a fresh database backup (`sudo cipi db backup shop`). Cipi patches PHP itself every night; plugins and WordPress core are updated by you from the dashboard.
+On the staging copy first, then on production right after a fresh database backup (`sudo cipi db backup shop`). Cipi patches PHP itself every night; plugins and WordPress core are updated by you from the dashboard. A shop kept in Git has a faster way: push the update to a branch and open a [preview](https://cipi.sh/guides/preview-branches) of it with a copy of the database.
 
 ### Does Cipi have a page cache like Varnish?
 

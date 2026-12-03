@@ -105,7 +105,6 @@ export const SLUGS_IT = {
   '/cipi-yml': '/cipi-yml',
   '/discovery': '/discovery',
   '/alternatives': '/alternative',
-  '/best-laravel-forge-alternatives': '/migliori-alternative-a-laravel-forge',
   '/alternative-to-20i': '/alternativa-a-20i',
   '/alternative-to-cleavr': '/alternativa-a-cleavr',
   '/alternative-to-cloudpanel': '/alternativa-a-cloudpanel',
@@ -206,7 +205,7 @@ export function toEnglishCanon(bare) {
 
   if (p === '/alternative') return '/alternatives';
   if (p === '/novita') return '/whats-new';
-  if (p === '/migliori-alternative-a-laravel-forge') return '/best-laravel-forge-alternatives';
+  if (p === '/migliori-alternative-a-laravel-forge') return '/alternatives';
   if (p.startsWith('/alternativa-a-')) {
     return '/alternative-to-' + p.slice('/alternativa-a-'.length);
   }

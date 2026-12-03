@@ -2,7 +2,7 @@
 
 > 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-02 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-03 · Section: Web panel
 
 The providers around your servers, driven from the panel: **28 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
@@ -82,7 +82,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 
 ## Add an account
 
-**Integrations**, in the sidebar right under Connections, lists every provider by group. The column on its left is shared with Connections: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
+**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
 ![Integrations: every provider by group with its accounts, and the column it shares with Connections](https://cipi.sh/img/gui/infra-connectors-light.webp)
 

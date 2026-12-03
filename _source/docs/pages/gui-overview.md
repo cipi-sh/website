@@ -69,12 +69,15 @@ Real screenshots of the panel against its demo environment: three fictional serv
 
 Every app of every server in one list, with search and a deploy button per row. Two menus narrow it: **Server** — any number of them, each with its host and how many apps it has, and a field to find one when they are many — and **Type**, each on its own: Laravel, Laravel Rust, Symfony, WordPress, Node, Custom PHP. The table fits the window it has: it gives up *Database* and *Branch* first, then *Runtime* and *Last deploy*, then *Server* and *Type*, which move under the app's name; on a phone it is a list of cards.
 
+The [previews of a branch](/docs/preview-environments#builtin) are rows of the app they come from, called by their branch, on a line that comes down from the app — a card under its app's on a phone. The menus and the counts are about apps (*12 of 12 apps · 3 previews of a branch*); a search finds a preview by its branch and shows it under its app.
+
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/apps-light.webp" width="1440" height="900" alt="Apps of three servers in one list, with a server column and filter" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/apps.webp" width="1440" height="900" alt="Apps of three servers in one list, with a server column and filter" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/apps-light.webp" width="1440" height="1476" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom apps, with the previews feature/new-cart and fix/invoice-rounding under shop and feature/v2-endpoints under shopapi" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/apps.webp" width="1440" height="1476" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom apps, with the previews feature/new-cart and fix/invoice-rounding under shop and feature/v2-endpoints under shopapi" class="shot-dark" loading="lazy" decoding="async">
 </div>
+<figcaption>Apps: previews sit under the app they come from.</figcaption>
 </figure>
 
 Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](/docs/laravel-rust#database), and added to the build when the repository does not name it. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](/docs/create-app#branch) otherwise.
@@ -322,7 +325,7 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [28 connectors](/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, in the sidebar under Connections; one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [28 connectors](/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">

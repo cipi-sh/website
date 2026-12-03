@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHP OPcache for many apps on one server: size and isolate | Cipi</title>
+    <meta name="description" content="One OPcache serves every app on a PHP version: how to size it for the RAM, spot a full cache after deploys.">
+    <meta name="keywords" content="php opcache memory_consumption, opcache full after deploy, opcache multiple sites one server, opcache validate_permission, php-fpm opcache shared pools, opcache tuning laravel wordpress">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/guides/php-opcache-many-apps">
+    <link rel="alternate" type="text/markdown" href="/guides/php-opcache-many-apps.md" title="This page as Markdown">
+    <link rel="alternate" type="application/rss+xml" title="Cipi guides" href="https://cipi.sh/guides/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/guides/php-opcache-many-apps">
+    <meta property="og:title" content="PHP OPcache on a server with many apps: size it, watch it, keep apps apart">
+    <meta property="og:description" content="Why one OPcache serves every app on a PHP version, what happens when it fills up after a few deploys, how Cipi sizes it for the server&#x27;s RAM and warns before it is full, and the setting that stops one app from loading another&#x27;s cached files.">
+    <meta property="og:image" content="https://cipi.sh/img/og/guide-php-opcache-many-apps.jpg?v=d103abe9">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="PHP OPcache on a server with many apps: size it, watch it, keep apps apart">
+    <meta property="article:published_time" content="2026-12-03">
+    <meta property="article:modified_time" content="2026-12-03">
+    <meta property="article:section" content="Operations">
+    <meta property="article:author" content="https://web.ap.it/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PHP OPcache on a server with many apps: size it, watch it, keep apps apart">
+    <meta name="twitter:description" content="Why one OPcache serves every app on a PHP version, what happens when it fills up after a few deploys, how Cipi sizes it for the server&#x27;s RAM and warns before it is full, and the setting that stops one app from loading another&#x27;s cached files.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/guide-php-opcache-many-apps.jpg?v=d103abe9">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/guides/php-opcache-many-apps#article", "headline": "PHP OPcache on a server with many apps: size it, watch it, keep apps apart", "description": "Why one OPcache serves every app on a PHP version, what happens when it fills up after a few deploys, how Cipi sizes it for the server's RAM and warns before it is full, and the setting that stops one app from loading another's cached files.", "url": "https://cipi.sh/guides/php-opcache-many-apps", "mainEntityOfPage": "https://cipi.sh/guides/php-opcache-many-apps", "datePublished": "2026-12-03", "dateModified": "2026-12-03", "inLanguage": "en", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "image": "https://cipi.sh/img/og/guide-php-opcache-many-apps.jpg?v=d103abe9", "articleSection": "Operations", "timeRequired": "PT5M", "wordCount": 1234, "about": {"@id": "https://cipi.sh/#software"}, "keywords": "php opcache memory_consumption, opcache full after deploy, opcache multiple sites one server, opcache validate_permission, php-fpm opcache shared pools, opcache tuning laravel wordpress", "isPartOf": {"@id": "https://cipi.sh/#website"}, "breadcrumb": {"@id": "https://cipi.sh/guides/php-opcache-many-apps#breadcrumb"}}, {"@type": "HowTo", "@id": "https://cipi.sh/guides/php-opcache-many-apps#howto", "name": "PHP OPcache on a server with many apps: size it, watch it, keep apps apart", "description": "Why one OPcache serves every app on a PHP version, what happens when it fills up after a few deploys, how Cipi sizes it for the server's RAM and warns before it is full, and the setting that stops one app from loading another's cached files.", "totalTime": "PT15M", "step": [{"@type": "HowToStep", "position": 1, "name": "Key ideas, in plain words", "url": "https://cipi.sh/guides/php-opcache-many-apps#ideas"}, {"@type": "HowToStep", "position": 2, "name": "1. Look at it", "url": "https://cipi.sh/guides/php-opcache-many-apps#look"}, {"@type": "HowToStep", "position": 3, "name": "2. Why it fills up", "url": "https://cipi.sh/guides/php-opcache-many-apps#full"}, {"@type": "HowToStep", "position": 4, "name": "3. Give it more room", "url": "https://cipi.sh/guides/php-opcache-many-apps#tune"}, {"@type": "HowToStep", "position": 5, "name": "4. Keep apps apart", "url": "https://cipi.sh/guides/php-opcache-many-apps#isolation"}, {"@type": "HowToStep", "position": 6, "name": "5. Deploys and OPcache", "url": "https://cipi.sh/guides/php-opcache-many-apps#deploys"}, {"@type": "HowToStep", "position": 7, "name": "Troubleshooting", "url": "https://cipi.sh/guides/php-opcache-many-apps#troubleshooting"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need to do anything?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not: Cipi sizes OPcache for the server's RAM when PHP is installed, turns the permission check on, and the monitor warns when a cache is full. Look at sudo cipi php opcache after resizing the server or adding many apps."}}, {"@type": "Question", "name": "Does a bigger OPcache use more RAM?", "acceptedAnswer": {"@type": "Answer", "text": "Only as code fills it. The size is a ceiling, taken from the RAM as scripts are cached, not reserved when PHP starts."}}, {"@type": "Question", "name": "Why does it fill up with deploys?", "acceptedAnswer": {"@type": "Answer", "text": "Each release is a new folder, so its files enter the cache under new names; the old ones stay until PHP notices they are gone. Many deploys a day on many apps add up."}}, {"@type": "Question", "name": "Should I reset OPcache after every deploy?", "acceptedAnswer": {"@type": "Answer", "text": "No. On Cipi each request runs the files of one release, by their real path: new files are compiled at their first request, nothing stale is served. A reset would empty the cache of every app on that PHP at once."}}, {"@type": "Question", "name": "What about Octane apps?", "acceptedAnswer": {"@type": "Answer", "text": "An Octane app runs a PHP of its own, with a cache of its own: none of this is shared with the other apps."}}, {"@type": "Question", "name": "Is the JIT the same thing?", "acceptedAnswer": {"@type": "Answer", "text": "No. The JIT compiles hot code further, per app if you want it: sudo cipi app jit shop on . OPcache is always on."}}], "@id": "https://cipi.sh/guides/php-opcache-many-apps#faq"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/guides/php-opcache-many-apps#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://cipi.sh/guides/"}, {"@type": "ListItem", "position": 3, "name": "PHP OPcache on a server with many apps: size it, watch it, keep apps apart", "item": "https://cipi.sh/guides/php-opcache-many-apps"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="article">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<main id="main">
+<header class="art-hero">
+<div class="page-w">
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">PHP OPcache on a server with many apps: size it, watch it, keep apps apart</li></ol>
+<a class="art-eyebrow" href="/guides/#ops">Operations</a>
+<h1>PHP OPcache on a server with many apps: size it, watch it, keep apps apart</h1>
+<p class="art-lead">Why one OPcache serves every app on a PHP version, what happens when it fills up after a few deploys, how Cipi sizes it for the server&#x27;s RAM and warns before it is full, and the setting that stops one app from loading another&#x27;s cached files.</p>
+<p class="art-meta"><span>By <a href="https://web.ap.it/" rel="author">Andrea Pollastri</a></span><span>Updated <time datetime="2026-12-03">December 3, 2026</time></span><span>5 min read</span></p>
+<div class="share" aria-label="Share this page"><span class="share-label">Share</span><a class="share-btn share-x" href="https://x.com/intent/post?text=PHP%20OPcache%20on%20a%20server%20with%20many%20apps%3A%20size%20it%2C%20watch%20it%2C%20keep%20apps%20apart&url=https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a><a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps" target="_blank" rel="noopener" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a><a class="share-btn share-reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps&title=PHP%20OPcache%20on%20a%20server%20with%20many%20apps%3A%20size%20it%2C%20watch%20it%2C%20keep%20apps%20apart" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.1a2.2 2.2 0 00-3.7-1.6 10.7 10.7 0 00-5.8-1.8l1-4.6 3.2.7a1.6 1.6 0 101.6-1.6 1.6 1.6 0 00-1.5 1l-3.6-.8a.4.4 0 00-.5.3l-1.1 5.1a10.8 10.8 0 00-5.9 1.8 2.2 2.2 0 10-2.4 3.6 4.3 4.3 0 000 .7c0 3.4 3.9 6.1 8.8 6.1s8.8-2.7 8.8-6.1a4.3 4.3 0 000-.7A2.2 2.2 0 0022 12.1zM7 13.7a1.6 1.6 0 113.2 0 1.6 1.6 0 01-3.2 0zm8.9 4.2a5.6 5.6 0 01-3.9 1.2 5.6 5.6 0 01-3.9-1.2.4.4 0 01.6-.6 4.8 4.8 0 003.3 1 4.8 4.8 0 003.3-1 .4.4 0 01.6.6zm-.3-2.6a1.6 1.6 0 111.6-1.6 1.6 1.6 0 01-1.6 1.6z"/></svg></a><a class="share-btn share-hn" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps&t=PHP%20OPcache%20on%20a%20server%20with%20many%20apps%3A%20size%20it%2C%20watch%20it%2C%20keep%20apps%20apart" target="_blank" rel="noopener" aria-label="Share on Hacker News" title="Share on Hacker News"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h20v20H2zm9.2 11.5V18h1.6v-4.5L17 6h-1.8l-3 5.4L9.2 6H7.4z"/></svg></a><a class="share-btn share-telegram" href="https://t.me/share/url?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps&text=PHP%20OPcache%20on%20a%20server%20with%20many%20apps%3A%20size%20it%2C%20watch%20it%2C%20keep%20apps%20apart" target="_blank" rel="noopener" aria-label="Share on Telegram" title="Share on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg></a><a class="share-btn share-whatsapp" href="https://wa.me/?text=PHP%20OPcache%20on%20a%20server%20with%20many%20apps%3A%20size%20it%2C%20watch%20it%2C%20keep%20apps%20apart%20https%3A%2F%2Fcipi.sh%2Fguides%2Fphp-opcache-many-apps" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 01-1.7-.6 13.3 13.3 0 01-5.1-4.5 5.8 5.8 0 01-1.2-3.1 3.4 3.4 0 011-2.5 1.1 1.1 0 01.8-.4h.6c.2 0 .5 0 .7.6l1 2.4a.6.6 0 010 .6 2.3 2.3 0 01-.4.6l-.5.6c-.2.2-.4.4-.2.7a10.4 10.4 0 001.9 2.4 9.4 9.4 0 002.8 1.7c.3.2.5.1.7-.1l1-1.2c.2-.3.5-.3.8-.2l2.3 1.1c.3.2.6.2.6.4a2.6 2.6 0 01-.2 1.4z"/></svg></a><button class="share-btn share-copy" type="button" data-share-copy="https://cipi.sh/guides/php-opcache-many-apps" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></svg><span class="share-done">Copied</span></button></div>
+</div>
+</header>
+<div class="page-w art-grid">
+<article class="prose art-body">
+<p>OPcache keeps the compiled form of PHP files in memory, so PHP doesn't parse them at every request. On a laptop it is a detail. On a server that hosts ten apps, it is <strong>one shared piece of memory</strong> — and two things about it matter: what happens when it is full, and who may read what is in it.</p>
+<h2 id="ideas">Key ideas, in plain words<a class="anchor" href="#ideas" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>OPcache</strong></td><td>PHP's cache of compiled scripts, in memory</td></tr><tr><td><strong>PHP-FPM</strong></td><td>The service that runs PHP for websites. One per PHP version on the server</td></tr><tr><td><strong>Pool</strong></td><td>The PHP processes of one app, running as that app's Linux user</td></tr><tr><td><strong>Shared</strong></td><td>Every pool of a PHP-FPM uses the same OPcache: all the apps on PHP 8.4 share one cache</td></tr></tbody></table></div>
+<ul class="flow stack"><li><b>PHP-FPM 8.4</b><span>one OPcache, sized for the server's RAM</span></li><li><b>Pool "shop"</b><span>Laravel, runs as shop</span></li><li><b>Pool "blog"</b><span>WordPress, runs as blog</span></li><li><b>Pool "billing"</b><span>Symfony, runs as billing</span></li></ul>
+<h2 id="look">1. Look at it<a class="anchor" href="#look" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi php opcache</pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre>OPcache — PHP 8.4  one cache for every app on PHP 8.4
+  Sized      384 MB (by Cipi, for the RAM), strings 48 MB (by Cipi, for the RAM), 65407 files (by Cipi, for the RAM)
+  Memory     180.4 MB of 384.0 MB used (47.9% with 4.0 MB wasted)
+  Strings    20.0 MB of 48.0 MB
+  Files      8412 cached — 9950 keys of 65407 (15.2%)
+  Found      99.8% of the requests for a script — restarted for room: 0 (memory), 0 (files)
+  Room left</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Line</th><th>Read it as</th></tr></thead><tbody><tr><td><strong>Memory</strong></td><td>How much of the ceiling the compiled code takes. <em>Wasted</em> is code of files that changed or went away</td></tr><tr><td><strong>Files</strong></td><td>How many scripts are cached, against the most it may hold</td></tr><tr><td><strong>Found</strong></td><td>The share of requests for a script that found it compiled. Under 95% on a busy server means work at every request</td></tr><tr><td><strong>Restarted for room</strong></td><td>PHP emptied the whole cache because it was full. More than zero: give it more room</td></tr><tr><td>The last line</td><td><em>Room left</em>, <em>Nearly full</em> (over 90%) or <em>Full</em> — with the command to run</td></tr></tbody></table></div>
+<p>Cipi asks PHP-FPM itself (the <code>php</code> command has a cache of its own), and the answer is numbers only — never which scripts are cached. <code>--json</code> for scripts, <code>sudo cipi php opcache 8.4</code> for one version.</p>
+<h2 id="full">2. Why it fills up<a class="anchor" href="#full" aria-label="Link to this section">#</a></h2>
+<p>A cache holds the code of every app on that PHP — and of <strong>every release</strong>. Each deploy is a new folder, so its files enter the cache under new names while the old ones stay until PHP notices they are gone. Ten apps that deploy a few times a day fill a small cache in days.</p>
+<p>A full OPcache says nothing on its own. PHP keeps serving, but every file that doesn't fit is compiled at every request — for every app on that version. Pages get slower, CPU climbs, nothing appears in a log. That is why Cipi:</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>Sizes it for the RAM</strong></td><td>When PHP is installed: 128 MB under 2 GB of RAM, 192 MB at 2 GB, 256 MB at 4 GB, 384 MB at 8 GB, 512 MB from 16 GB — with strings and file slots to match</td></tr><tr><td><strong>Watches it</strong></td><td>The <a href="/docs/monitor">monitor</a> checks each cache and sends <code>monitor_opcache</code> when one is full — to e-mail, Slack, Telegram or wherever your <a href="/guides/notifications-alerts">alerts</a> go — and a recovery when it has room again</td></tr><tr><td><strong>Says what to do</strong></td><td><code>sudo cipi php opcache</code> prints the <code>cipi ini set</code> that gives it room</td></tr></tbody></table></div>
+<h2 id="tune">3. Give it more room<a class="anchor" href="#tune" aria-label="Link to this section">#</a></h2>
+<p>After the server was resized — more RAM, same PHP — let Cipi size it again:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi php opcache tune</pre></div>
+<p>Or set a size of your own for one version, which wins over Cipi's and stays through updates:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi ini set opcache.memory_consumption=768 --php=8.4
+<span class="p"></span>sudo cipi ini set opcache.max_accelerated_files=130987 --php=8.4
+<span class="p"></span>sudo cipi ini list<span class="c">                  # who set each value: Cipi, you, or PHP</span>
+<span class="p"></span>sudo cipi ini unset opcache.memory_consumption --php=8.4<span class="c">   # back to Cipi's</span></pre></div>
+<p>Both restart that version's PHP-FPM — tested first, and left as it was if it refuses. A restart empties the cache; it refills in seconds as pages are visited. Pick a quiet minute.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Signal</th><th>Do</th></tr></thead><tbody><tr><td><em>Nearly full</em> after a week of deploys</td><td><code>tune</code>, or a size of your own one step up</td></tr><tr><td><em>Restarted for room</em> above zero</td><td>More memory: it has been emptying itself</td></tr><tr><td>Many apps on one version, most idle</td><td>Fine: the ceiling isn't reserved, only what is cached is used</td></tr><tr><td>One heavy app (Magento, a big monolith)</td><td>Put it on <a href="/guides/laravel-octane-frankenphp">Octane</a> if it is Laravel — a cache of its own — or on a PHP version of its own</td></tr></tbody></table></div>
+<h2 id="isolation">4. Keep apps apart<a class="anchor" href="#isolation" aria-label="Link to this section">#</a></h2>
+<p>The second thing about a shared cache: PHP gives a cached script <strong>without opening the file</strong>. So neither <code>open_basedir</code> nor the permissions on another app's home are asked — and one pool could <code>include</code> a file another app had cached: its <code>wp-config.php</code>, its <code>bootstrap/cache/config.php</code>, with every password in it. It can't read those files on disk; from the cache, it could.</p>
+<p>PHP has the check, and ships with it off. Cipi turns it on for every PHP-FPM:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">ini</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c">; /etc/php/8.4/fpm/conf.d/90-cipi-opcache.ini</span>
+opcache.validate_permission = 1</pre></div>
+<p>A cached script is given only to a pool whose user may read the file. An app that reads its own files sees no difference; an app that was broken into, or a tenant's code, gets nothing of the others. <code>sudo cipi php opcache</code> says, for each PHP-FPM, whether it runs with the check.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Still shared</th><th>Why it is left as is</th></tr></thead><tbody><tr><td><code>opcache_get_status(true)</code> lists the scripts of every app on that version</td><td><code>opcache.restrict_api</code> would hide it, and breaks tools that call it — your choice, per server</td></tr><tr><td><code>opcache_reset()</code> empties the cache of every app on that version</td><td>The same setting. A deploy on Cipi never needs a reset</td></tr><tr><td>Octane apps</td><td>Not shared at all: each runs a PHP, and a cache, of its own</td></tr></tbody></table></div>
+<h2 id="deploys">5. Deploys and OPcache<a class="anchor" href="#deploys" aria-label="Link to this section">#</a></h2>
+<p>Nothing to do after a deploy. Cipi's sites pass PHP the <strong>real path</strong> of the release (<code>…/releases/42/public/index.php</code>, never <code>…/current/…</code>), so:</p>
+<ul><li>a request that started on release 41 finishes on 41 — PHP never mixes two releases;</li><li>release 42's files are new names: they are compiled at their first request;</li><li>old releases' scripts age out of the cache.</li></ul>
+<p>No <code>opcache_reset()</code>, no PHP-FPM reload, no <code>opcache.validate_timestamps</code> tricks. The one cost is room — which is what <a href="#tune">step 3</a> is for.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>Slower after many deploys, nothing in the logs</td><td><code>sudo cipi php opcache</code>: a full cache compiles at every request. More room, step 3</td></tr><tr><td><code>Found</code> low right after a restart</td><td>Normal: the cache refills as pages are visited</td></tr><tr><td>A version shows no numbers</td><td>Its PHP-FPM is not running: <code>sudo cipi service list</code>, then <code>sudo cipi service restart php</code></td></tr><tr><td>A plugin says OPcache is off</td><td>It asked the <code>php</code> command, which has its own cache settings. The sites' PHP-FPM is what counts: <code>sudo cipi php opcache</code></td></tr><tr><td>A value you set is ignored</td><td>Another layer sets it later: <code>sudo cipi ini list</code> shows which, and from where</td></tr></tbody></table></div>
+<p>The reference: <a href="/docs/php#opcache">PHP — OPcache</a>.</p>
+<aside class="art-refs"><h2>Reference docs</h2><ul><li><a href="/docs/php">PHP versions &amp; php.ini</a></li><li><a href="/docs/monitor">Server monitor</a></li><li><a href="/docs/security-model">Security model</a></li><li><a href="/docs/octane">Laravel Octane</a></li></ul></aside><section class="art-faq"><h2 id="faq">Questions</h2><details><summary>Do I need to do anything?</summary><p>Usually not: Cipi sizes OPcache for the server's RAM when PHP is installed, turns the permission check on, and the monitor warns when a cache is full. Look at <code>sudo cipi php opcache</code> after resizing the server or adding many apps.</p></details><details><summary>Does a bigger OPcache use more RAM?</summary><p>Only as code fills it. The size is a ceiling, taken from the RAM as scripts are cached, not reserved when PHP starts.</p></details><details><summary>Why does it fill up with deploys?</summary><p>Each release is a new folder, so its files enter the cache under new names; the old ones stay until PHP notices they are gone. Many deploys a day on many apps add up.</p></details><details><summary>Should I reset OPcache after every deploy?</summary><p>No. On Cipi each request runs the files of one release, by their real path: new files are compiled at their first request, nothing stale is served. A reset would empty the cache of every app on that PHP at once.</p></details><details><summary>What about Octane apps?</summary><p>An Octane app runs a PHP of its own, with a cache of its own: none of this is shared with the other apps.</p></details><details><summary>Is the JIT the same thing?</summary><p>No. The JIT compiles hot code further, per app if you want it: <code>sudo cipi app jit shop on</code>. OPcache is always on.</p></details></section>
+</article>
+<nav class="docs-toc art-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a class="l2" href="#ideas">Key ideas, in plain words</a></li><li><a class="l2" href="#look">1. Look at it</a></li><li><a class="l2" href="#full">2. Why it fills up</a></li><li><a class="l2" href="#tune">3. Give it more room</a></li><li><a class="l2" href="#isolation">4. Keep apps apart</a></li><li><a class="l2" href="#deploys">5. Deploys and OPcache</a></li><li><a class="l2" href="#troubleshooting">Troubleshooting</a></li><li><a class="l2" href="#faq">Questions</a></li></ol></nav>
+</div>
+<div class="page-w art-after">
+<aside class="tg-card"><div><strong>Cipi on Telegram</strong><p>New guides, releases and security notes, as they ship.</p></div><a class="btn" href="https://t.me/cipicloud" target="_blank" rel="noopener">Join t.me/cipicloud</a></aside><section class="art-related"><h2>Keep reading</h2><ul class="g-cards"><li><a class="g-card" href="/guides/laravel-security-checklist"><span class="g-cat">Security</span><b>Laravel production security checklist</b><span class="g-desc">A practical checklist for a Laravel app on your own server, covering the app, the PHP and nginx stack, access, data and monitoring, with the command that covers each item.</span><span class="g-meta">2 min read</span></a></li><li><a class="g-card" href="/guides/php-version-upgrade"><span class="g-cat">Operations</span><b>Upgrade PHP for a Laravel app without downtime</b><span class="g-desc">How PHP versions work on a server, explained from zero: running several versions side by side, checking your code and Composer dependencies, moving one app at a time with zero downtime, rolling back, nightly security patches, end-of-life versions and Octane&#x27;s own PHP.</span><span class="g-meta">2 min read</span></a></li><li><a class="g-card" href="/guides/cipi-metrics-server-app-uptime"><span class="g-cat">Operations</span><b>Cipi metrics explained: server, application and uptime</b><span class="g-desc">What Cipi records every minute for the server and for each app, how uptime is measured, how long it&#x27;s kept, and how to read the numbers to find the cause of a slowdown, from the CLI, the panel, Prometheus or an AI assistant.</span><span class="g-meta">8 min read</span></a></li></ul></section><section class="art-cta"><div><h2>Try it on your own server</h2><p>Free and open source. One command on a fresh Ubuntu 24.04 or 26.04 VPS.</p></div><div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div><a class="btn btn-lime" href="/docs/quickstart">Read the quickstart</a></section>
+</div>
+</main>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/preview-branches">A live URL for every branch</a></li>
+                    <li><a href="/guides/wordpress-git-zero-downtime">WordPress from Git</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/share.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+
+</body>
+</html>

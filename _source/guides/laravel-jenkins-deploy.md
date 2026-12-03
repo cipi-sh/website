@@ -4,7 +4,7 @@ description: A Jenkinsfile that runs your Laravel tests, deploys with Cipi over 
 category: laravel
 order: 18
 published: 2026-11-23
-updated: 2026-11-30
+updated: 2026-12-03
 howto: yes
 keywords: laravel jenkins deploy, jenkinsfile laravel, jenkins deploy php vps, jenkins zero downtime laravel, jenkins pipeline laravel ssh
 related:
@@ -24,7 +24,7 @@ faq:
   - Can I keep my existing Jenkins stages? | Yes. Keep your test, lint and build stages and add the Deploy stage at the end, guarded by `when { branch 'main' }`.
   - Why does the deploy line look so long? | It does three things in order: deploy; if the deploy worked, check the app answers; only if it doesn't, roll back. A deploy that fails while building publishes nothing, so it must not be rolled back.
   - Can Jenkins deploy to several Cipi servers? | Yes. Add one credential (or one cipi-cli profile) per server and deploy them one after the other in the same stage.
-  - Do I need the Cipi agent package? | No. The agent is only needed for push-to-deploy webhooks. Jenkins works over SSH or the API.
+  - Do I need the Cipi agent package? | No. Jenkins works over SSH or the API, for every app.
   - What if a step fails? | Read the troubleshooting table above first. Then check the [Jenkins docs page](/docs/jenkins), open a GitHub issue, or ask in the community.
   - Can my team roll back without SSH access? | Yes: the rollback job in step 8 gives them a button in Jenkins that asks for confirmation.
 ---
@@ -211,7 +211,13 @@ Make your Git server notify **Jenkins**:
 | GitLab | GitLab plugin; project webhook to the URL shown in the job's triggers |
 | Others | Their Jenkins plugin, or **Scan Multibranch Pipeline Triggers → Periodically** every 1–2 minutes |
 
-Then turn **Cipi's** webhook off for this app, otherwise each push would also deploy directly. In GitHub: **Settings → Webhooks** → the hook ending in `/cipi/webhook` → untick **Active**. The Jenkins hook and the Cipi hook are two different entries: keep the first, turn off the second.
+Then turn **Cipi's** automatic deploys off for this app, otherwise each push would also deploy directly:
+
+```bash
+$ sudo cipi app webhook auto shop off
+```
+
+The Jenkins hook and Cipi's are two different entries on the repository: Cipi's stays and is acknowledged, but deploys nothing until you turn it back on.
 
 ## 7. Run the first deploy
 

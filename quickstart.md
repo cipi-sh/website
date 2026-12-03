@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-02
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-03
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -29,6 +29,7 @@ Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your
 - [Deploy a Symfony app with zero downtime](https://cipi.sh/quickstart#symfony): A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check. (15 min, intermediate)
 - [Deploy a Next.js, Nuxt or static frontend](https://cipi.sh/quickstart#node): A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts. (10 min, beginner)
 - [Deploy a Laravel Rust app (beta)](https://cipi.sh/quickstart#laravel-rust): Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental. (30 min, advanced)
+- [Preview any branch on its own URL](https://cipi.sh/quickstart#previews): A live copy of an app for one branch — its own address, database and HTTPS — deployed at every push and removed when the branch is deleted. Laravel, WordPress, Symfony, Node and Laravel Rust. (10 min, intermediate)
 - [Keep server settings in Git with cipi.yml](https://cipi.sh/quickstart#cipi-yml): PHP version, workers, scheduler, health check and deploy steps next to your code: reviewed in pull requests, applied all or nothing. (10 min, intermediate)
 - [Back up your apps and databases](https://cipi.sh/quickstart#backups): Encrypted, scheduled backups on the server and off it, to S3 or SFTP, checked and restorable. (10 min, beginner)
 - [Turn on notifications](https://cipi.sh/quickstart#notifications): Failed deploys, backups, health checks, logins and patches on Telegram, Slack, e-mail or a webhook. (5 min, beginner)
@@ -132,13 +133,12 @@ Copy the key from the summary (or print it again) and add it to the repository a
 sudo cipi deploy myapp --key
 ```
 
-### 4. Add the Cipi Agent to your project (on your laptop)
+### 4. Give the server its own domain, for push-to-deploy (on the server)
 
-The agent adds a signed deploy webhook and a health endpoint to your app. Commit and push.
+One wildcard DNS record (*.example.com → the server) and Cipi answers every app's Git webhook itself, on webhooks.example.com: nothing to install in Laravel. The same record gives any branch a live preview. No domain to spare? Add the Cipi Agent to the project instead (composer require cipi/agent).
 
 ```bash
-composer require cipi/agent
-git commit -am "Add Cipi Agent" && git push
+sudo cipi server domain set '*.example.com'
 ```
 
 ### 5. Deploy, then turn on HTTPS (on the server)
@@ -152,12 +152,13 @@ sudo cipi ssl install myapp
 
 ### 6. Push to deploy from now on (on your laptop)
 
-Every push to your branch is live about a minute later. If the webhook wasn't created for you, print its URL and secret and add them to the repository.
+Every push to your branch is live about a minute later. To see where the webhook is, or to deploy only from CI, ask Cipi.
 
 ```bash
 git push
-# on the server, if needed
-sudo cipi deploy myapp --webhook
+# on the server
+sudo cipi app webhook show myapp
+sudo cipi app webhook auto myapp off   # deploy from CI instead
 ```
 
 ### 7. Work on the app over SSH (on the server)
@@ -251,7 +252,7 @@ Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (cro
 
 **Docs:** [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Page cache](https://cipi.sh/docs/page-cache), [Valkey and the object cache](https://cipi.sh/docs/valkey), [SSL certificates](https://cipi.sh/docs/ssl)
 
-**Guides:** [WordPress run from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps), [WordPress from Git instead](https://cipi.sh/guides/wordpress-git-zero-downtime)
+**Guides:** [WordPress run from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app), [Move WordPress from shared hosting](https://cipi.sh/guides/move-wordpress-from-shared-hosting), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [Nginx page cache and purging](https://cipi.sh/guides/nginx-page-cache-purge), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps), [WordPress from Git instead](https://cipi.sh/guides/wordpress-git-zero-downtime)
 
 ## Deploy WordPress from Git, with zero downtime
 
@@ -267,11 +268,11 @@ Time: 20 min · Level: Intermediate
 
 ### 1. Create the WordPress app (on the server)
 
-The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. Save the summary: it's shown once.
+The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.
 
 ```bash
 sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
-  --repository=git@github.com:acme/blog.git --branch=main
+  --repository=git@github.com:acme/blog.git
 ```
 
 ### 2. Deploy (on the server)
@@ -290,26 +291,35 @@ Issue the certificate, then open /wp-admin/install.php: site title and admin use
 sudo cipi ssl install blog
 ```
 
-### 4. Add WP-CLI (on the server)
+### 4. Run WP-CLI and read the logs (on the server)
 
-wp, run as the app's user, works on the live release from any folder and on the app's own PHP version.
+Install WP-CLI once, then run it through Cipi: as the app's user, in the live release, on the app's own PHP. WordPress's log goes outside the releases when WP_DEBUG_LOG names a file in ~/logs.
 
 ```bash
 sudo cipi package install wp-cli
-sudo su - blog
-wp plugin list
+sudo cipi app run blog wp plugin list
+sudo cipi app logs blog --type=wordpress
 ```
 
 ### 5. Ship changes with git push (in your repository)
 
-Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Add the webhook from the summary and every push deploys.
+Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress.
 
 ```bash
 composer require wpackagist-plugin/redis-cache
 git commit -am "Add Redis Object Cache" && git push
 ```
 
-### 6. Roll back when you need to (on the server)
+### 6. Try a change on a live copy first (on the server)
+
+With the server's own domain set, a branch gets its own address, a copy of the database and HTTPS. Every push to the branch deploys it; deleting the branch removes it.
+
+```bash
+sudo cipi server domain set '*.example.com'   # once
+sudo cipi preview create blog redesign-2027 --db=copy
+```
+
+### 7. Roll back when you need to (on the server)
 
 The previous release, in one step. The database is not rolled back: turn on the snapshot before deploys that change it.
 
@@ -322,7 +332,7 @@ sudo cipi app deploy-config blog --predeploy-snapshot
 
 **Docs:** [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Packages](https://cipi.sh/docs/packages), [Page cache](https://cipi.sh/docs/page-cache)
 
-**Guides:** [WordPress from Git, step by step](https://cipi.sh/guides/wordpress-git-zero-downtime), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache), [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps)
+**Guides:** [WordPress from Git, step by step](https://cipi.sh/guides/wordpress-git-zero-downtime), [Preview branches](https://cipi.sh/guides/preview-branches), [Move WordPress from shared hosting](https://cipi.sh/guides/move-wordpress-from-shared-hosting), [Make WordPress fast](https://cipi.sh/guides/wordpress-cache)
 
 ## Deploy a Symfony app with zero downtime
 
@@ -381,17 +391,27 @@ sudo cipi worker add billing --queue=scheduler_default
 
 ### 6. Push to deploy, and roll back (in your repository)
 
-Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.
+Every push to the branch deploys — Cipi answers the webhook itself, nothing is installed in the project. The console and the app's own log are one command away, and a rollback is one step.
 
 ```bash
+sudo cipi app run billing php bin/console doctrine:migrations:status
+sudo cipi app logs billing --type=symfony
 sudo cipi deploy billing --rollback
+```
+
+### 7. Try a branch on a live copy (on the server)
+
+With the server's own domain set, a branch gets its own address and a copy of the database: try a migration on real data before production does.
+
+```bash
+sudo cipi preview create billing upgrade-symfony-8 --db=copy
 ```
 
 **What you'll have:** Your Symfony app on HTTPS, deployed from Git with zero downtime, with its database, migrations on every deploy, rollback and a health check watching it.
 
 **Docs:** [Symfony apps](https://cipi.sh/docs/symfony-apps), [Deploy & roll back](https://cipi.sh/docs/deploying), [Git providers & deploy keys](https://cipi.sh/docs/git), [Health checks](https://cipi.sh/docs/health-checks)
 
-**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
+**Guides:** [Deploy Symfony](https://cipi.sh/guides/deploy-symfony), [Preview branches](https://cipi.sh/guides/preview-branches), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations), [Zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
 
 ## Deploy a Next.js, Nuxt or static frontend
 
@@ -435,7 +455,7 @@ sudo cipi node list
 
 **Docs:** [Node apps](https://cipi.sh/docs/node-apps), [Node.js versions](https://cipi.sh/docs/nodejs)
 
-**Guides:** [A Laravel API with a Next.js or Nuxt front end](https://cipi.sh/guides/laravel-api-nextjs-nuxt)
+**Guides:** [Next.js, Nuxt, SvelteKit or Astro, step by step](https://cipi.sh/guides/deploy-nextjs-nuxt-astro), [A Laravel API with a Next.js or Nuxt front end](https://cipi.sh/guides/laravel-api-nextjs-nuxt)
 
 ## Deploy a Laravel Rust app (beta)
 
@@ -510,6 +530,67 @@ sudo cipi node logs blog
 **Docs:** [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Deploy & roll back](https://cipi.sh/docs/deploying), [Databases](https://cipi.sh/docs/databases)
 
 **Guides:** [Deploy Laravel Rust, step by step](https://cipi.sh/guides/deploy-laravel-rust), [Zero-downtime migrations](https://cipi.sh/guides/laravel-zero-downtime-migrations)
+
+## Preview any branch on its own URL
+
+A live copy of an app for one branch — its own address, database and HTTPS — deployed at every push and removed when the branch is deleted. Laravel, WordPress, Symfony, Node and Laravel Rust.
+
+Time: 10 min · Level: Intermediate
+
+**You need:**
+
+- A server with Cipi and an app deployed from Git
+- A domain where you can add a DNS record
+
+### 1. Add one wildcard DNS record (in the browser)
+
+At your DNS provider: type A, name * (or *.cipi for a level down), value the server's IP. It sends every name under the domain to the server, without touching the records you have.
+
+```bash
+*.example.com    A    203.0.113.10
+```
+
+### 2. Give the server its own domain (on the server)
+
+Cipi checks that the record is a wildcard and points here, then makes webhooks.example.com with its certificate. Every app's Git webhook moves there: push-to-deploy with nothing installed in the app.
+
+```bash
+sudo cipi server domain set '*.example.com'
+```
+
+### 3. Create the preview of a branch (on the server)
+
+An app made like the one it comes from, on the branch: its own address, a new empty database (or --db=copy), its own .env keys and URL, a certificate and the first deploy.
+
+```bash
+sudo cipi preview create shop feature/new-cart
+```
+
+### 4. Keep mail and payments in test mode (on the server)
+
+The .env is copied with the app's third-party keys. Create with --no-deploy, switch them to test values, then deploy. Basic auth keeps strangers out; pushes still deploy.
+
+```bash
+sudo cipi preview create shop feature/new-cart --db=copy --no-deploy
+sudo cipi app env shopfeaturenew7asfy --set=MAIL_MAILER=log
+sudo cipi basicauth enable shopfeaturenew7asfy
+sudo cipi deploy shopfeaturenew7asfy
+```
+
+### 5. Push, and let the branch go (in your repository)
+
+Every push to the branch deploys the preview. Delete the branch after the merge and Cipi removes the preview — address, certificate, database, files — within minutes.
+
+```bash
+git push
+git push origin --delete feature/new-cart
+```
+
+**What you'll have:** Any branch on a live URL in one command, kept in step with every push and gone with the branch — on your own server, for every type of app.
+
+**Docs:** [Preview environments](https://cipi.sh/docs/preview-environments), [Server domain](https://cipi.sh/docs/server-domain), [Auto-deploy on push](https://cipi.sh/docs/auto-deploy)
+
+**Guides:** [Preview branches, step by step](https://cipi.sh/guides/preview-branches), [What previews do for a team](https://cipi.sh/guides/preview-environments-for-teams), [Push-to-deploy for every app](https://cipi.sh/guides/cipi-agent-webhook-deploy)
 
 ## Keep server settings in Git with cipi.yml
 

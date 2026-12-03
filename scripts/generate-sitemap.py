@@ -49,7 +49,7 @@ def href(canon: str) -> str:
 def priority_for(canon: str) -> tuple[str, str]:
     if canon == "/":
         return "1.0", "weekly"
-    if canon in ("/alternatives", "/best-laravel-forge-alternatives", "/whats-new"):
+    if canon in ("/alternatives", "/whats-new"):
         return "0.9", "weekly"
     if canon in ("/docs/", "/guides/"):
         return "0.9", "weekly"

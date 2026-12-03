@@ -2,7 +2,7 @@
 
 > Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
 
-URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-11-30 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-03 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page is expensive to build. PHP starts, WordPress loads its plugins and theme, and MariaDB answers dozens of queries — the same options, the same menus, the same posts as for the visitor a second ago. Caching is not doing that work again. On a Cipi server it comes in layers, each for a different visitor, each turned on with one command.
 
@@ -13,7 +13,7 @@ A WordPress page is expensive to build. PHP starts, WordPress loads its plugins 
 | **Cipi Cache plugin** | — it purges | An edit shows up at once, the rest of the site stays cached | From WordPress |
 | **Object cache** | What WordPress asks MariaDB: options, posts, terms, metadata, transients | What the page cache never answers: `/wp-admin`, signed-in users, the cart and the checkout, the first visit to a page | `sudo cipi cache blog object on` |
 
-The app is called `blog` here: a WordPress [custom app](https://cipi.sh/docs/custom-apps), set up as in [Host WordPress on your own VPS](https://cipi.sh/guides/deploy-wordpress-custom-app), with HTTPS on. The commands run on the server as `sudo cipi …`; those of WordPress, as the app's user (`ssh blog@your-server`).
+The app is called `blog` here, with HTTPS on: a WordPress run from its dashboard ([custom app](https://cipi.sh/guides/deploy-wordpress-custom-app)) or one deployed from Git ([WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime)) — every command is the same for both. The commands run on the server as `sudo cipi …`; those of WordPress, as the app's user (`ssh blog@your-server`).
 
 1. **The page cache** — public pages without PHP
 2. **How long and where** — time, size, disk or memory
@@ -307,7 +307,11 @@ The pages in memory and the object cache are empty after a reboot, and are rebui
 
 ### Does it work with Bedrock?
 
-Yes. Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php` when the file has no "That's all, stop editing!" line.
+The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web`, the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` yourself.
+
+### Does it work with a WordPress app deployed from Git?
+
+Yes, both layers. The page cache is emptied after every deploy, and the object cache's lines go into `~/shared/wp-config.php`, which every release links — a deploy never loses them.
 
 ### What about Object Cache Pro?
 

@@ -4,7 +4,7 @@ description: What the .env file is, why it never goes in Git, where Cipi keeps i
 category: laravel
 order: 15
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: laravel env production, laravel secrets management, laravel env file server, rotate laravel app key, laravel config cache env, laravel env deploy
 docs:
@@ -42,9 +42,9 @@ Every Laravel app reads its settings and secrets (database password, Stripe key,
     .env            ← the only copy, survives deploys
     storage/
   releases/
-    20261122_101500/
+    12/
       .env -> ../../shared/.env
-  current -> releases/20261122_101500
+  current -> releases/12
 ```
 
 ## Before you start {#before}

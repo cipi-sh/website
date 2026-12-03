@@ -41,7 +41,7 @@ $ sudo cipi app create --user=api --domain=api.myapp.com \
     --node-build='npm ci && npm run build'
 
 # A staging copy of the same repository
-$ sudo cipi app create --user=myapp-stg --domain=staging.myapp.com \
+$ sudo cipi app create --user=myappstg --domain=staging.myapp.com \
     --repository=git@github.com:you/myapp.git --branch=develop --env=staging
 
 # WordPress from Git, with its database, salts and wp-config.php

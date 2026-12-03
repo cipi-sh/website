@@ -93,7 +93,7 @@ assertRedirect('/it/alternative', '/alternatives');
 assertRedirect('/it/alternatives', '/alternatives');
 assertRedirect('/it/alternativa-a-sevalla', '/alternative-to-sevalla');
 assertRedirect('/it/alternative-to-sevalla', '/alternative-to-sevalla');
-assertRedirect('/it/migliori-alternative-a-laravel-forge', '/best-laravel-forge-alternatives');
+assertRedirect('/it/migliori-alternative-a-laravel-forge', '/alternatives');
 assertRedirect('/de/docs/getting-started', '/docs/getting-started');
 assertRedirect('/fr/alternatives', '/alternatives');
 assertRedirect('/de/guides/deploy-laravel-ubuntu-vps', '/guides/deploy-laravel-ubuntu-vps');

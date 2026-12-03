@@ -95,7 +95,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 ```bash
 $ cipi-cli apps create --user=shop --domain=shop.com --php=8.6 \
     --repository=git@github.com:acme/shop.git --branch=main --node-build='npm ci && npm run build'
-$ cipi-cli apps create --user=shop-stg --domain=staging.shop.com \
+$ cipi-cli apps create --user=shopstg --domain=staging.shop.com \
     --repository=git@github.com:acme/shop.git --branch=develop --env=staging
 $ cipi-cli apps create --user=web --domain=web.acme.com --node=ssr --framework=next \
     --repository=git@github.com:acme/web.git

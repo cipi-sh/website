@@ -2,7 +2,7 @@
 
 > Everyday commands for a Cipi server: cipi status, credentials export, the nightly self-update and shell completion, with every sensitive action logged.
 
-URL: https://cipi.sh/docs/server-commands · Last updated: 2026-11-30 · Section: Server & runtime
+URL: https://cipi.sh/docs/server-commands · Last updated: 2026-12-03 · Section: Server & runtime
 
 The everyday commands for the server itself.
 
@@ -67,7 +67,7 @@ Installed for you for bash and zsh, for root and the `cipi` user, in login and n
 
 ```bash
 $ sudo cipi dep<Tab>          # → deploy
-$ sudo cipi deploy sh<Tab>    # → shop  shop-stg   (your apps)
+$ sudo cipi deploy sh<Tab>    # → shop  shopstg   (your apps)
 $ sudo cipi completion zsh --print # the script, for another user or rc file
 ```
 

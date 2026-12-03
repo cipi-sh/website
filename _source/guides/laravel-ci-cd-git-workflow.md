@@ -4,7 +4,7 @@ description: Test on every push and deploy only when tests pass, with a health c
 category: laravel
 order: 6
 published: 2026-03-24
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: laravel github actions deploy, laravel gitlab ci deploy, laravel ci cd vps, laravel deploy pipeline
 related:
@@ -12,7 +12,7 @@ related:
   - laravel-zero-downtime-migrations
   - deploy-laravel-ubuntu-vps
 faq:
-  - Webhook or pipeline? | Use the webhook when every push to a branch should deploy. Use a pipeline when deploys depend on tests, a backup or an approval; then turn the webhook off.
+  - Webhook or pipeline? | Use the webhook when every push to a branch should deploy. Use a pipeline when deploys depend on tests, a backup or an approval; then turn automatic deploys off with `sudo cipi app webhook auto shop off`.
   - Can the CI key do anything else on the server? | The `cipi` user can run `sudo cipi …` without a password, which covers every Cipi command, deleting apps included, but not other programs as root. For the least privilege, use an API token with only `deploy-manage`.
   - Webhook or CI? | The webhook deploys every push, fast and simple. CI deploys only when tests pass. You can also keep the webhook on staging and use CI for production.
   - Can I deploy without giving CI SSH access? | Yes: use `cipi-cli` with an API token that has only the `deploy-manage` ability, as shown in "Without SSH". It's also the safer choice for production.
@@ -45,7 +45,7 @@ Push-to-deploy is great until a broken test reaches production. A pipeline adds 
 
 ```flow
 Push | to main
-> You push to `main`. The webhook is off, so only the pipeline can deploy.
+> You push to `main`. Automatic deploys are off, so only the pipeline can deploy.
 Test | php artisan test
 > The pipeline runs `php artisan test`. Red tests stop it here.
 Backup | optional
@@ -68,9 +68,15 @@ $ cat ~/.ssh/ci_deploy         # → CI secret SERVER_SSH_KEY
 
 Save `SERVER_SSH_KEY` and `SERVER_HOST` as repository secrets. Never reuse a personal key or the app's deploy key.
 
-## 2. Turn the webhook off
+## 2. Turn automatic deploys off
 
-So only the pipeline deploys. Remove the webhook from the repository settings, or recreate the app's webhook only when you need it again with `sudo cipi app webhook recreate shop`.
+So only the pipeline deploys:
+
+```bash
+$ sudo cipi app webhook auto shop off
+```
+
+The webhook stays on the repository and pushes are acknowledged, but nothing deploys until the pipeline asks. `sudo cipi app webhook auto shop on` brings push-to-deploy back — handy on a staging app that should follow every push.
 
 ## 3. GitHub Actions
 
@@ -146,5 +152,5 @@ Next: a live URL for every branch with [preview environments](/guides/laravel-pr
 | --- | --- |
 | `Permission denied (publickey)` in CI | The CI public key isn't on the server: `sudo cipi ssh add "…"` |
 | `Host key verification failed` | Add the server's host key to `known_hosts` in the workflow (`ssh-keyscan`) |
-| Deploys twice per push | The webhook is still on: remove it from the repository |
+| Deploys twice per push | Automatic deploys are still on: `sudo cipi app webhook auto shop off` |
 | CI passes, site broken | Add a [health check](/docs/health-checks) with `--rollback-on-unhealthy` |

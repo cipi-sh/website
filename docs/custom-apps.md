@@ -2,7 +2,7 @@
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-03 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
@@ -77,11 +77,11 @@ For a site that changes a few times a month this is fine: keep changes backward 
 ```text
 /home/mysite/htdocs/
 ├── releases/41/ 42/ 43/     # one folder per deploy
-├── shared/                  # what survives a deploy: .env.local, uploads, logs
+├── shared/                  # what survives a deploy: .env, uploads, logs
 └── current -> releases/43   # switched in one step
 ```
 
-The app is created with the document root inside `current` (`--docroot=current/public` for Symfony, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Symfony, WordPress and plain PHP: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+The app is created with the document root inside `current` (`--docroot=current/web` for Craft or Drupal, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Craft CMS, Drupal, CodeIgniter and plain PHP: [zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys). WordPress and Symfony don't need it: their [app](https://cipi.sh/docs/wordpress-apps) [types](https://cipi.sh/docs/symfony-apps) have releases built in.
 
 ## The Coming soon page
 

@@ -4,7 +4,7 @@ description: A beginner-friendly walkthrough to run a staging copy and a product
 category: cipi-yml
 order: 2
 published: 2026-09-14
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: laravel staging environment, cipi-staging.yml, laravel staging production same server, laravel environments git branches
 docs:
@@ -15,7 +15,7 @@ docs:
   - auto-deploy
 related:
   - manage-apps-with-cipi-yml
-  - laravel-preview-environments
+  - preview-branches
   - cipi-yml-recipes
 faq:
   - What is the difference between an "app" and an "environment" here? | On Cipi every running copy of your code is an app with its own Linux user, database and domain. "Environment" is a label on the app (production, staging, preview…) that decides which settings file it reads. Two environments of the same project are two apps.
@@ -24,7 +24,7 @@ faq:
   - Which file wins if both cipi.yml and cipi-staging.yml exist? | An app with env `staging` reads `cipi-staging.yml`. If that file doesn't exist it falls back to `cipi.yml`. If it exists but is invalid, nothing is applied and the error names the file: there is no silent fallback.
   - Can a developer make production read the staging file by committing something? | No. The environment is set on the server (`--env`), never in the file. A commit can change what a file says, not which file an app reads.
   - How do I keep production settings out of staging, like backups to S3? | Put them only in `cipi.yml`. The staging file starts from nothing: it doesn't inherit from `cipi.yml`, so anything you don't write in it isn't applied to staging.
-  - What about secrets that differ, like Stripe test keys? | Keep them in each app's `.env` on the server (`sudo cipi app env shop-stg --set=STRIPE_KEY=…`). Both files can require them by name with `env.required`, so a missing key blocks the plan.
+  - What about secrets that differ, like Stripe test keys? | Keep them in each app's `.env` on the server (`sudo cipi app env shopstg --set=STRIPE_KEY=…`). Both files can require them by name with `env.required`, so a missing key blocks the plan.
 ---
 Most teams want two copies of the same app: **production**, which your customers use, and **staging**, where you try changes first. This guide sets that up on Cipi from scratch, explaining each idea along the way. No previous Cipi experience needed.
 
@@ -33,16 +33,16 @@ Most teams want two copies of the same app: **production**, which your customers
 ```stack
 Git repository | one codebase, two branches
 shop (production) | branch main → reads cipi.yml
-shop-stg (staging) | branch develop → reads cipi-staging.yml
+shopstg (staging) | branch develop → reads cipi-staging.yml
 ```
 
 | | Production | Staging |
 | --- | --- | --- |
-| App name (Linux user) | `shop` | `shop-stg` |
+| App name (Linux user) | `shop` | `shopstg` |
 | Domain | `shop.example.com` | `staging.shop.example.com` |
 | Branch that deploys | `main` | `develop` |
 | Settings file | `cipi.yml` | `cipi-staging.yml` |
-| Database | `shop` | `shop-stg` (separate) |
+| Database | `shop` | `shopstg` (separate) |
 | Who can see it | everyone | only your team (password) |
 
 ## Key ideas, in plain words {#ideas}
@@ -66,7 +66,7 @@ shop-stg (staging) | branch develop → reads cipi-staging.yml
 A **clone** copies the app's configuration (PHP version, repository, workers, deploy settings) into a new, fully separate app:
 
 ```bash
-$ sudo cipi app clone shop --domain=staging.shop.example.com --name=shop-stg \
+$ sudo cipi app clone shop --domain=staging.shop.example.com --name=shopstg \
     --branch=develop --env=staging --with-db
 ```
 
@@ -83,8 +83,8 @@ The clone gets new database credentials, its own deploy key, its own Reverb cred
 Then deploy it once and add HTTPS:
 
 ```bash
-$ sudo cipi deploy shop-stg
-$ sudo cipi ssl install shop-stg
+$ sudo cipi deploy shopstg
+$ sudo cipi ssl install shopstg
 ```
 
 <cipi-term name="deploy"></cipi-term>
@@ -94,7 +94,7 @@ $ sudo cipi ssl install shop-stg
 Staging often contains unfinished features. Put a password in front of it:
 
 ```bash
-$ sudo cipi basicauth enable shop-stg --user=preview --password='a-long-random-passphrase'
+$ sudo cipi basicauth enable shopstg --user=preview --password='a-long-random-passphrase'
 ```
 
 Pick a long password and share it with your team (without `--user` and `--password`, Cipi generates both and shows them once). Search engines and visitors now get a login prompt.
@@ -160,14 +160,14 @@ Commit and push to **both** branches (merge `develop` into `main` later, or cher
 
 ## 4. Plan, then apply on staging {#apply}
 
-After the next deploy of `shop-stg` the file is on the server. See what it would change:
+After the next deploy of `shopstg` the file is on the server. See what it would change:
 
 <cipi-term name="yml"></cipi-term>
 
 ```bash
-$ sudo cipi yml plan shop-stg
-$ sudo cipi yml apply shop-stg
-$ sudo cipi yml auto shop-stg on      # apply after every deploy from now on
+$ sudo cipi yml plan shopstg
+$ sudo cipi yml apply shopstg
+$ sudo cipi yml auto shopstg on      # apply after every deploy from now on
 ```
 
 Do the same for production with `shop`. From now on, the files are the source of truth: change them in a pull request, merge, and each app applies its own file on the next deploy.
@@ -179,15 +179,17 @@ Each app has its own webhook and only deploys its own branch:
 ```flow
 git push develop | GitHub webhook
 > You push to `develop`. GitHub calls the webhook of the staging app.
-shop-stg | deploys develop
-> The staging app `shop-stg` deploys `develop` and reads `cipi-staging.yml`.
+shopstg | deploys develop
+> The staging app `shopstg` deploys `develop` and reads `cipi-staging.yml`.
 git push main | GitHub webhook
 > You push (or merge) to `main`. GitHub calls the production app's webhook.
 shop | deploys main
 > The production app `shop` deploys `main` and reads `cipi.yml`. One repository, two apps, never mixed.
 ```
 
-Get each app's webhook URL and secret with `sudo cipi deploy shop-stg --webhook` and add it to the repository ([auto-deploy](/docs/auto-deploy)). Pushes to other branches answer `skipped`.
+With a Git provider token saved, Cipi registered both webhooks when it made the apps. `sudo cipi app webhook show shopstg` shows the URL and the secret if you add one by hand ([push-to-deploy](/guides/cipi-agent-webhook-deploy)). Pushes to other branches are acknowledged and ignored.
+
+> [!tip] **Every other branch can have its own copy too.** With the [server's own domain](/docs/server-domain) set, `sudo cipi preview create shop feature/new-cart` makes a preview of a feature branch — its own address, database and HTTPS — that reads **`cipi-preview.yml`** before `cipi.yml`, exactly as staging reads `cipi-staging.yml`. It goes when the branch is deleted: [preview branches](/guides/preview-branches).
 
 ## 6. Get realistic data into staging {#data}
 
@@ -197,7 +199,7 @@ An empty database isn't much of a test. Never copy production as is: personal da
 $ cipi-cli prod db anonymize shop --email you@example.com
 $ cipi-cli db anonymize download "<signed link>" -o shop-anon.sql
 # copy it to the server, then:
-$ sudo cipi db restore shop-stg /home/cipi/shop-anon.sql
+$ sudo cipi db restore shopstg /home/cipi/shop-anon.sql
 ```
 
 Step by step: [GDPR-safe production data](/guides/anonymized-database-dumps).
@@ -219,8 +221,8 @@ Merge to main | production deploys
 
 | Problem | Fix |
 | --- | --- |
-| `sudo cipi yml plan shop-stg` says it reads `cipi.yml` | The app's env isn't `staging`: `sudo cipi app edit shop-stg --env=staging` |
-| Plan says "blocked: STRIPE_KEY missing" | Set it on the staging app: `sudo cipi app env shop-stg --set=STRIPE_KEY=sk_test_…` |
-| Staging deploys `main` | `deploy.branch` is applied from the **next** deploy, or set it now: `sudo cipi app edit shop-stg --branch=develop` |
+| `sudo cipi yml plan shopstg` says it reads `cipi.yml` | The app's env isn't `staging`: `sudo cipi app edit shopstg --env=staging` |
+| Plan says "blocked: STRIPE_KEY missing" | Set it on the staging app: `sudo cipi app env shopstg --set=STRIPE_KEY=sk_test_…` |
+| Staging deploys `main` | `deploy.branch` is applied from the **next** deploy, or set it now: `sudo cipi app edit shopstg --branch=develop` |
 | Invalid `cipi-staging.yml` | The error names the file; validate locally with `CIPI_ENV=staging php artisan cipi:yml validate` |
 | Staging sends real e-mails | Use a mail catcher or a sandbox SMTP in the staging `.env` |

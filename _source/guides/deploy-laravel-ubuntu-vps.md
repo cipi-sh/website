@@ -4,7 +4,7 @@ description: From a fresh Ubuntu 24.04 or 26.04 server to a Laravel app on HTTPS
 category: start
 order: 2
 published: 2026-03-10
-updated: 2026-11-24
+updated: 2026-12-03
 howto: yes
 keywords: deploy laravel vps, laravel ubuntu 24.04, laravel zero downtime deploy, laravel forge alternative free
 related:
@@ -95,7 +95,7 @@ Or run `sudo cipi app create` alone and answer the wizard. Cipi creates a Linux 
 
 ## 5. Connect the repository
 
-Add the deploy key from the summary as a **read-only deploy key** (GitHub: Settings → Deploy keys), and the webhook URL and token if you want push-to-deploy. If you gave Cipi a Git token, it already did both. Check access:
+Add the deploy key from the summary as a **read-only deploy key** (GitHub: Settings → Deploy keys). If you gave Cipi a Git token, it already did — and registered the webhook of [step 8](#push) too. Check access:
 
 ```bash
 $ sudo cipi git check shop
@@ -110,10 +110,10 @@ $ sudo cipi deploy shop
 
 ```tree
 /home/shop/
-  current -> releases/20261123_101500   ← live
+  current -> releases/12   ← live
   releases/
-    20261123_101500/
-    20261122_174210/                     ← rollback target
+    11/                    ← rollback target
+    12/
   shared/
     .env
     storage/
@@ -129,9 +129,18 @@ $ sudo cipi ssl install shop
 
 The certificate covers the domain and every alias and renews by itself. `APP_URL` becomes `https://`. Behind the Cloudflare proxy, use `--dns=cloudflare` and set SSL/TLS to Full (strict).
 
-## 8. Deploy on every push
+## 8. Deploy on every push {#push}
 
-With the webhook in place, every push to `main` deploys. Prefer tests first? Turn the webhook off and deploy from [GitHub Actions](/guides/laravel-ci-cd-git-workflow). Want the server settings (PHP, workers, backups) versioned in the repository? Add a [`cipi.yml`](/guides/manage-apps-with-cipi-yml).
+Give the server [its own domain](/docs/server-domain) — one wildcard DNS record, `*.example.com` → the server — and Cipi answers every app's Git webhook itself, with nothing to install in Laravel:
+
+```bash
+$ sudo cipi server domain set '*.example.com'
+$ sudo cipi app webhook show shop      # https://webhooks.example.com/shop — registered with a Git token
+```
+
+From then on every push to `main` deploys. (Without a server domain, add [`cipi/agent`](/docs/agent-install) to the app: it answers the webhook on `https://shop.example.com/cipi/webhook`.) The same record gives any other branch a [live preview](/guides/preview-branches) with `sudo cipi preview create shop feature/new-cart`.
+
+Prefer tests first? `sudo cipi app webhook auto shop off` and deploy from [GitHub Actions](/guides/laravel-ci-cd-git-workflow). Want the server settings (PHP, workers, backups) versioned in the repository? Add a [`cipi.yml`](/guides/manage-apps-with-cipi-yml). Every option: [push-to-deploy](/guides/cipi-agent-webhook-deploy).
 
 ## What to do next
 
@@ -152,6 +161,6 @@ With the webhook in place, every push to `main` deploys. Prefer tests first? Tur
 | Composer fails on the PHP version | The app's PHP is older than `composer.lock` needs: `sudo cipi app edit shop --php=8.6` |
 | 500 error after the first deploy | Read the log: `sudo cipi app logs shop --type=laravel`; usually a missing `.env` key |
 | Certificate fails | DNS doesn't point at the server yet: `dig +short shop.example.com` |
-| Push doesn't deploy | Webhook missing or wrong branch: `sudo cipi deploy shop --webhook`, check `CIPI_DEPLOY_BRANCH` |
+| Push doesn't deploy | `sudo cipi app webhook show shop`: who answers, whether automatic deploys are on, what is missing (a server domain, the agent, a certificate) |
 | A deploy hangs or was interrupted | `sudo cipi deploy shop --status`; the next deploy removes a stale lock, `--unlock` clears it now |
 | Assets 404 | No build command: `sudo cipi app deploy-config shop --node-build='npm ci && npm run build'` |

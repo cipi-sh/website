@@ -2,7 +2,7 @@
 
 > Test on every push and deploy only when tests pass, with a health check that rolls back a broken release, a dedicated CI key, an optional backup step and zero-downtime releases.
 
-URL: https://cipi.sh/guides/laravel-ci-cd-git-workflow · Last updated: 2026-11-23 · By Andrea Pollastri · 2 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-ci-cd-git-workflow · Last updated: 2026-12-03 · By Andrea Pollastri · 2 min read · Category: Laravel
 
 Push-to-deploy is great until a broken test reaches production. A pipeline adds the gate: test, optionally back up, deploy, check that the app answers, and roll back only if it doesn't. For every other CI (Bitbucket, Azure, Forgejo, CircleCI, Jenkins, AWS CodeDeploy) see [CI/CD pipelines](https://cipi.sh/docs/ci-pipelines).
 
@@ -21,7 +21,7 @@ Push-to-deploy is great until a broken test reaches production. A pipeline adds 
 - Admin access to the repository settings to add secrets.
 
 1. **Push** — to main
-   You push to `main`. The webhook is off, so only the pipeline can deploy.
+   You push to `main`. Automatic deploys are off, so only the pipeline can deploy.
 2. **Test** — php artisan test
    The pipeline runs `php artisan test`. Red tests stop it here.
 3. **Backup** — optional
@@ -43,9 +43,15 @@ $ cat ~/.ssh/ci_deploy         # → CI secret SERVER_SSH_KEY
 
 Save `SERVER_SSH_KEY` and `SERVER_HOST` as repository secrets. Never reuse a personal key or the app's deploy key.
 
-## 2. Turn the webhook off
+## 2. Turn automatic deploys off
 
-So only the pipeline deploys. Remove the webhook from the repository settings, or recreate the app's webhook only when you need it again with `sudo cipi app webhook recreate shop`.
+So only the pipeline deploys:
+
+```bash
+$ sudo cipi app webhook auto shop off
+```
+
+The webhook stays on the repository and pushes are acknowledged, but nothing deploys until the pipeline asks. `sudo cipi app webhook auto shop on` brings push-to-deploy back — handy on a staging app that should follow every push.
 
 ## 3. GitHub Actions
 
@@ -121,7 +127,7 @@ Next: a live URL for every branch with [preview environments](https://cipi.sh/gu
 | --- | --- |
 | `Permission denied (publickey)` in CI | The CI public key isn't on the server: `sudo cipi ssh add "…"` |
 | `Host key verification failed` | Add the server's host key to `known_hosts` in the workflow (`ssh-keyscan`) |
-| Deploys twice per push | The webhook is still on: remove it from the repository |
+| Deploys twice per push | Automatic deploys are still on: `sudo cipi app webhook auto shop off` |
 | CI passes, site broken | Add a [health check](https://cipi.sh/docs/health-checks) with `--rollback-on-unhealthy` |
 
 ## Reference docs
@@ -136,7 +142,7 @@ Next: a live URL for every branch with [preview environments](https://cipi.sh/gu
 
 ### Webhook or pipeline?
 
-Use the webhook when every push to a branch should deploy. Use a pipeline when deploys depend on tests, a backup or an approval; then turn the webhook off.
+Use the webhook when every push to a branch should deploy. Use a pipeline when deploys depend on tests, a backup or an approval; then turn automatic deploys off with `sudo cipi app webhook auto shop off`.
 
 ### Can the CI key do anything else on the server?
 

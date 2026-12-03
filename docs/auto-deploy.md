@@ -2,7 +2,7 @@
 
 > Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
 
-URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-02 · Section: Deploy
+URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-03 · Section: Deploy
 
 Push to your branch and the app is live a minute later. The Git provider calls a signed webhook; the deploy itself runs on the server as the app user. CI needs no SSH key and the server opens no extra port.
 
@@ -33,12 +33,12 @@ The webhook only drops a trigger file; it never runs the deploy itself. That kee
 
 ## Who answers the webhook
 
-Every type of app can deploy on push. What differs is the address the provider calls:
+Every type of app that deploys releases can deploy on push — Laravel, WordPress, Symfony, Node and Laravel Rust. A [custom app](https://cipi.sh/docs/custom-apps) has no webhook: deploy it by hand, from the panel or from CI. What differs is the address the provider calls:
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| Any app, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
-| WordPress, Symfony, Node, Laravel Rust, custom — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
+| Any of those apps, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
+| WordPress, Symfony, Node, Laravel Rust — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](https://cipi.sh/docs/agent-install) | `https://myapp.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | none | Nobody: set a server domain, or install the agent |
 
@@ -61,7 +61,11 @@ $ sudo cipi server domain set '*.example.com'
 $ sudo cipi app webhook show myapp
 ```
 
-With a [Git token](https://cipi.sh/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab or Gitea by itself when the app is created. Without one, add it by hand with the URL and the secret that `show` prints.
+With a [Git token](https://cipi.sh/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab, Bitbucket or Azure DevOps by itself when the app is created. Without one — or on Gitea and Forgejo — add it by hand with the URL and the secret that `show` prints. In the panel, the same is the **Git webhook** card of the app's Deploy section:
+
+![The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider](https://cipi.sh/img/gui/app-webhook-light.webp)
+
+*The **Git webhook** card: who answers, whether a push deploys, the URL and the secret.*
 
 **With the agent** (a Laravel app on a server without its own domain):
 

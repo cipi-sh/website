@@ -2,7 +2,7 @@
 
 > From a fresh Ubuntu 24.04 or 26.04 server to a Laravel app on HTTPS with queues, scheduler and push-to-deploy, explained from zero: install, create the app, connect Git, deploy, HTTPS, rollbacks and the first-day problems.
 
-URL: https://cipi.sh/guides/deploy-laravel-ubuntu-vps · Last updated: 2026-11-24 · By Andrea Pollastri · 4 min read · Category: Get started
+URL: https://cipi.sh/guides/deploy-laravel-ubuntu-vps · Last updated: 2026-12-03 · By Andrea Pollastri · 4 min read · Category: Get started
 
 This guide takes a fresh VPS to a live Laravel app with HTTPS, a queue worker, the scheduler and deploys on every `git push`. It uses [Cipi](https://cipi.sh/), a free, open-source tool that installs and runs the whole stack on your own server.
 
@@ -81,7 +81,7 @@ Or run `sudo cipi app create` alone and answer the wizard. Cipi creates a Linux 
 
 ## 5. Connect the repository
 
-Add the deploy key from the summary as a **read-only deploy key** (GitHub: Settings → Deploy keys), and the webhook URL and token if you want push-to-deploy. If you gave Cipi a Git token, it already did both. Check access:
+Add the deploy key from the summary as a **read-only deploy key** (GitHub: Settings → Deploy keys). If you gave Cipi a Git token, it already did — and registered the webhook of [step 8](https://cipi.sh/guides/deploy-laravel-ubuntu-vps#push) too. Check access:
 
 ```bash
 $ sudo cipi git check shop
@@ -105,10 +105,10 @@ task deploy:symlink   current → releases/1
 
 ```text
 /home/shop/
-  current -> releases/20261123_101500   ← live
+  current -> releases/12   ← live
   releases/
-    20261123_101500/
-    20261122_174210/                     ← rollback target
+    11/                    ← rollback target
+    12/
   shared/
     .env
     storage/
@@ -126,7 +126,16 @@ The certificate covers the domain and every alias and renews by itself. `APP_URL
 
 ## 8. Deploy on every push
 
-With the webhook in place, every push to `main` deploys. Prefer tests first? Turn the webhook off and deploy from [GitHub Actions](https://cipi.sh/guides/laravel-ci-cd-git-workflow). Want the server settings (PHP, workers, backups) versioned in the repository? Add a [`cipi.yml`](https://cipi.sh/guides/manage-apps-with-cipi-yml).
+Give the server [its own domain](https://cipi.sh/docs/server-domain) — one wildcard DNS record, `*.example.com` → the server — and Cipi answers every app's Git webhook itself, with nothing to install in Laravel:
+
+```bash
+$ sudo cipi server domain set '*.example.com'
+$ sudo cipi app webhook show shop      # https://webhooks.example.com/shop — registered with a Git token
+```
+
+From then on every push to `main` deploys. (Without a server domain, add [`cipi/agent`](https://cipi.sh/docs/agent-install) to the app: it answers the webhook on `https://shop.example.com/cipi/webhook`.) The same record gives any other branch a [live preview](https://cipi.sh/guides/preview-branches) with `sudo cipi preview create shop feature/new-cart`.
+
+Prefer tests first? `sudo cipi app webhook auto shop off` and deploy from [GitHub Actions](https://cipi.sh/guides/laravel-ci-cd-git-workflow). Want the server settings (PHP, workers, backups) versioned in the repository? Add a [`cipi.yml`](https://cipi.sh/guides/manage-apps-with-cipi-yml). Every option: [push-to-deploy](https://cipi.sh/guides/cipi-agent-webhook-deploy).
 
 ## What to do next
 
@@ -147,7 +156,7 @@ With the webhook in place, every push to `main` deploys. Prefer tests first? Tur
 | Composer fails on the PHP version | The app's PHP is older than `composer.lock` needs: `sudo cipi app edit shop --php=8.6` |
 | 500 error after the first deploy | Read the log: `sudo cipi app logs shop --type=laravel`; usually a missing `.env` key |
 | Certificate fails | DNS doesn't point at the server yet: `dig +short shop.example.com` |
-| Push doesn't deploy | Webhook missing or wrong branch: `sudo cipi deploy shop --webhook`, check `CIPI_DEPLOY_BRANCH` |
+| Push doesn't deploy | `sudo cipi app webhook show shop`: who answers, whether automatic deploys are on, what is missing (a server domain, the agent, a certificate) |
 | A deploy hangs or was interrupted | `sudo cipi deploy shop --status`; the next deploy removes a stale lock, `--unlock` clears it now |
 | Assets 404 | No build command: `sudo cipi app deploy-config shop --node-build='npm ci && npm run build'` |
 

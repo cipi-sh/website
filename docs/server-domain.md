@@ -2,7 +2,7 @@
 
 > Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 
-URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-02 · Section: Domains & SSL
+URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-03 · Section: Domains & SSL
 
 Give the server **a domain of its own** — one wildcard DNS record — and Cipi makes the names it needs under it: an address that answers every app's Git webhook, a name for the API, and a URL for the preview of any branch. Your apps keep the domains they have.
 
@@ -70,6 +70,10 @@ $ sudo cipi server domain
 ```
 
 It shows the domain, the webhook address with the state of its certificate, the apps that answer there, and the previews under the domain.
+
+![The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, the options to issue the certificate and skip the DNS check, what Cipi does with the domain, and the previews that live under it](https://cipi.sh/img/gui/server-domain-light.webp)
+
+*Server → **Domain**: the record, the webhook address and its certificate, and the previews under the domain.*
 
 The installer asks for the domain too, as an optional step. You can leave it empty and set it later.
 

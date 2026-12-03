@@ -4,7 +4,7 @@ description: Host a WooCommerce shop on an Ubuntu VPS from zero, explained for b
 category: php
 order: 3
 published: 2026-11-23
-updated: 2026-11-30
+updated: 2026-12-03
 howto: yes
 keywords: woocommerce vps hosting, woocommerce nginx php-fpm, woocommerce performance server, self-hosted woocommerce, woocommerce cron action scheduler
 docs:
@@ -17,21 +17,23 @@ docs:
   - malware-scan
 related:
   - wordpress-cache
-  - deploy-wordpress-custom-app
-  - php-ecommerce-vps
-  - backup-vps-s3
+  - wordpress-git-zero-downtime
+  - preview-branches
+  - move-wordpress-from-shared-hosting
 faq:
   - How big a server do I need? | For a small shop with up to a few hundred orders a day, 2 GB of RAM and 2 vCPU are comfortable. Large catalogues, many concurrent shoppers or heavy plugins need 4 GB or more. Watch `sudo cipi status` and add RAM before CPU.
   - Can WooCommerce share the server with my Laravel apps? | Yes. Each app runs as its own Linux user with its own PHP pool and `open_basedir`, so a vulnerable plugin can't read the other apps' files.
   - Why disable WP-Cron? | WP-Cron only runs when someone visits the site. Orders, stock holds, subscription renewals and webhooks scheduled by Action Scheduler can wait or pile up. A real cron runs them every minute, whatever the traffic.
   - Which payment plugins work? | All of them: the server doesn't restrict outgoing HTTPS. Make sure the shop is on HTTPS (`sudo cipi ssl force`) before you enable live payments, and keep test keys on staging.
-  - How do I update plugins safely? | On the staging copy first, then on production right after a fresh database backup (`sudo cipi db backup shop`). Cipi patches PHP itself every night; plugins and WordPress core are updated by you from the dashboard.
+  - How do I update plugins safely? | On the staging copy first, then on production right after a fresh database backup (`sudo cipi db backup shop`). Cipi patches PHP itself every night; plugins and WordPress core are updated by you from the dashboard. A shop kept in Git has a faster way: push the update to a branch and open a [preview](/guides/preview-branches) of it with a copy of the database.
   - Does Cipi have a page cache like Varnish? | Yes: `sudo cipi cache shop on` turns on Nginx's own page cache. Catalogue pages are answered without running PHP; the cart, the checkout, the account and every signed-in visitor are never cached. No plugin needed.
   - And an object cache for the cart and the checkout? | `sudo cipi cache shop object on` gives the shop a Valkey of its own and writes its lines in `wp-config.php`; install Redis Object Cache and enable it. Every layer, step by step: [caching WordPress with Cipi](/guides/wordpress-cache).
   - What if the shop gets hacked? | Restore files and database from the last clean backup, rotate passwords (`sudo cipi db password shop`), update every plugin, and run `sudo cipi scan shop`. Backups every 30 minutes keep the loss small.
   - Can I send order e-mails from the server? | Send them through an SMTP or API provider (Postmark, Mailgun, SES, Brevo…) with an SMTP plugin. Direct mail from a VPS usually lands in spam, and many providers block port 25.
 ---
 WooCommerce turns WordPress into a shop. A shop is more demanding than a blog: orders arrive all day, payment webhooks must never be missed, and losing a day of data means losing orders. This guide sets up a WooCommerce shop on your own server with Cipi, from an empty VPS to a protected, backed-up store, explaining each step.
+
+> [!tip] **Two ways to run the shop.** This guide is the classic one: WordPress uploaded once, plugins and updates from the dashboard. If your team keeps the shop's code in Git — a theme of its own, plugins in Composer — use the [WordPress app type](/guides/wordpress-git-zero-downtime) instead: zero-downtime releases with rollback, a deploy on every push, and a [live preview of any branch](/guides/preview-branches) with a copy of the orders database to try an update on. Steps 4 to 10 below apply to both.
 
 ## What you'll build
 
@@ -67,7 +69,7 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --php=8.4
 $ sudo cipi db create --name=shop --app=shop
 ```
 
-The first command creates a Linux user `shop`, the folder `/home/shop/htdocs`, a PHP pool and the Nginx site. The second creates the database `shop` with its own user and links it to the app. **Save the database password** from the output: it's shown once.
+The first command creates a Linux user `shop`, the folder `/home/shop/htdocs`, a PHP pool and the Nginx site. The second creates the database `shop` with its own user and links it to the app. **Save the database password** from the output: it's shown once. In the [web panel](/docs/gui-overview) it is one form: **Apps → New app → Custom PHP**, with *New database* ticked.
 
 > [!tip] Check your plugins' PHP support before choosing the version. You can change it later with `sudo cipi app edit shop --php=8.5`.
 
@@ -137,7 +139,11 @@ Then add a real cron as the app user (`crontab -e`):
 * * * * * php ~/htdocs/wp-cron.php >/dev/null 2>&1
 ```
 
-Check it: WooCommerce → Status → Scheduled Actions should show past-due actions going to zero.
+Check it: WooCommerce → Status → Scheduled Actions should show past-due actions going to zero. Or from the server, with [WP-CLI](/guides/deploy-wordpress-custom-app#wp-cli) installed — `action_scheduler_run_queue` should be due within the minute:
+
+```bash
+$ sudo cipi app run shop wp cron event list
+```
 
 ## 6. Order e-mails that arrive {#mail}
 
@@ -181,6 +187,10 @@ At worst you lose 30 minutes of orders. Full guide: [backups to S3](/guides/back
 ## 9. A staging copy for updates {#staging}
 
 Never update WooCommerce, the theme or payment plugins straight on the live shop.
+
+> [!tip] A shop in Git, on the [WordPress app type](/guides/wordpress-git-zero-downtime), skips all of this: `sudo cipi preview create shop update-woo-10 --db=copy` gives the branch its own address, database copy and certificate, and removes them when the branch is deleted. [Preview branches](/guides/preview-branches) has the details — including how to keep its payment and mail keys in test mode.
+
+For the classic shop, a copy by hand:
 
 ```bash
 $ sudo cipi app create --custom --user=shopstg --domain=staging.shop.example.com --php=8.4

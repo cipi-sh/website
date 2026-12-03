@@ -4,7 +4,7 @@ description: Let AWS CodeDeploy orchestrate releases while Cipi does the zero-do
 category: laravel
 order: 19
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: laravel aws codedeploy, codedeploy laravel ubuntu, codedeploy appspec laravel, codedeploy on-premises laravel, aws codepipeline laravel deploy
 related:
@@ -161,7 +161,7 @@ What happens at each hook:
 | `ApplicationStart` | `sudo cipi deploy shop`: pull, build, migrate, switch | Nothing was published; the deployment stops here, and the old release keeps serving |
 | `ValidateService` | Health check; Cipi rollback if the app doesn't answer | The release is rolled back and the deployment is marked failed, so CodeDeploy doesn't touch the next server |
 
-If the app also deploys on push, turn its webhook off now (GitHub: **Settings → Webhooks** → the `/cipi/webhook` hook → untick **Active**), otherwise every push would deploy before CodeDeploy does.
+If the app also deploys on push, turn its automatic deploys off now — `sudo cipi app webhook auto shop off` on each server — otherwise every push would deploy before CodeDeploy does.
 
 ## 5. Run the first deployment from your laptop
 

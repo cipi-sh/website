@@ -2,7 +2,7 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-02 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-03 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -151,8 +151,8 @@ Each app has an environment label (`production` by default; set with `--env` on 
 | `cipi.yml` (or `cipi-production.yml`) | production apps | `deploy: { branch: main }` |
 
 ```bash
-$ sudo cipi app clone shop --domain=staging.shop.com --name=shop-stg --env=staging
-$ sudo cipi yml plan shop-stg  # deploy branch: main → develop (from the next deploy)
+$ sudo cipi app clone shop --domain=staging.shop.com --name=shopstg --env=staging
+$ sudo cipi yml plan shopstg  # deploy branch: main → develop (from the next deploy)
 ```
 
 The **server** decides which file an app reads, never the file itself: a commit cannot point production at the staging file. An invalid `cipi-<env>.yml` does not fall back silently; the error names it.

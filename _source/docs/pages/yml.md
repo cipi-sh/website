@@ -131,8 +131,8 @@ Each app has an environment label (`production` by default; set with `--env` on 
 | `cipi.yml` (or `cipi-production.yml`) | production apps | `deploy: { branch: main }` |
 
 ```bash
-$ sudo cipi app clone shop --domain=staging.shop.com --name=shop-stg --env=staging
-$ sudo cipi yml plan shop-stg  # deploy branch: main → develop (from the next deploy)
+$ sudo cipi app clone shop --domain=staging.shop.com --name=shopstg --env=staging
+$ sudo cipi yml plan shopstg  # deploy branch: main → develop (from the next deploy)
 ```
 
 The **server** decides which file an app reads, never the file itself: a commit cannot point production at the staging file. An invalid `cipi-<env>.yml` does not fall back silently; the error names it.
