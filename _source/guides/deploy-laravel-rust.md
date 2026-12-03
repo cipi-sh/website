@@ -6,7 +6,7 @@ seo_description: Self-host Laravel for Rust on an Ubuntu VPS. Cipi builds it wit
 category: laravel
 order: 3
 published: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-03
 howto: yes
 keywords: deploy laravel rust, laravel rust vps, laravel rust self hosted, laravel rust nginx, laravel rust zero downtime, laravel for rust production
 related:
@@ -140,7 +140,14 @@ $ sudo cipi ssl install blog
 
 ## 5. Push to deploy
 
-The create summary has a webhook URL and a secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch deploys. With a provider token saved, the webhook is already registered.
+Every push to the app's branch deploys: Cipi answers the Git webhook itself, nothing is added to the project. With a provider token saved, the webhook is already registered — on `https://webhooks.example.com/blog` when the server has [its own domain](/docs/server-domain), on `https://blog.example.com/cipi/webhook` otherwise.
+
+```bash
+$ sudo cipi app webhook show blog        # the URL, the secret, whether a push deploys
+$ sudo cipi app webhook auto blog off    # deploy only from CI or by hand
+```
+
+No token? Add the URL and the secret from `webhook show` to the repository (GitHub: *Settings → Webhooks*, content type JSON). A branch can also get a [preview](/guides/preview-branches) of its own, compiled and switched the same way.
 
 ## 6. Day to day
 
@@ -160,6 +167,7 @@ $ sudo cipi node restart blog
 # What is running, and what it says
 $ sudo cipi node status blog
 $ sudo cipi node logs blog
+$ sudo cipi app logs blog --type=rust      # the process and storage/logs together
 ```
 
 Logs go to standard error, which Cipi keeps per slot. For files in `storage/logs` as well, set `LOG_CHANNEL=stderr,daily`.

@@ -2,7 +2,7 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-URL: https://cipi.sh/ · Last updated: 2026-12-01
+URL: https://cipi.sh/ · Last updated: 2026-12-03
 
 The self-hosted deploy platform for PHP
 
@@ -151,24 +151,24 @@ Real screens of the panel against its demo servers. [Discover the web panel](htt
 
 ### Two ways to ship. The same zero-downtime deploy.
 
-For a Laravel app the server always does the work: it pulls your branch from Git, builds a new release, migrates and switches in one step. You only choose who says “go”.
+For Laravel, WordPress, Symfony and Node apps the server always does the work: it pulls your branch from Git, builds a new release, migrates and switches in one step. You only choose who says “go”.
 
 #### Push to deploy
 
-agent mode
+webhook mode
 
-Every push to your branch is live about a minute later. Nobody gets a key to the server.
+Every push to your branch is live about a minute later. Nobody gets a key to the server, and nothing is installed in the app.
 
 1. `git push`
-2. Signed webhook to your app
-3. `cipi/agent` checks it
+2. Signed webhook to the server
+3. Cipi checks it
 4. Server deploys
 
-`composer require cipi/agent`
+`sudo cipi server domain set '*.example.com'`
 
-GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps. Webhook created for you.
+GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps. Webhook created for you; any other branch gets a live preview.
 
-[Set up push to deploy](https://cipi.sh/docs/auto-deploy)
+[Set up push to deploy](https://cipi.sh/guides/cipi-agent-webhook-deploy)
 
 #### From your pipeline
 
@@ -199,7 +199,7 @@ Ready-made recipes
 - [CircleCI](https://cipi.sh/docs/ci-pipelines#circleci)
 - [Laravel Envoy](https://cipi.sh/docs/ci-pipelines#envoy)
 
-Or deploy by hand from the server, your laptop (`cipi-cli`), the web panel, the REST API or an AI assistant. [How deploys work](https://cipi.sh/docs/how-deploys-work) · [Agent or pipeline: which one?](https://cipi.sh/guides/agent-vs-pipeline-deploys) · [Symfony, WordPress, plain PHP: zero-downtime too](https://cipi.sh/guides/zero-downtime-php-deploys)
+Or deploy by hand from the server, your laptop (`cipi-cli`), the web panel, the REST API or an AI assistant. [How deploys work](https://cipi.sh/docs/how-deploys-work) · [Webhook or pipeline: which one?](https://cipi.sh/guides/agent-vs-pipeline-deploys) · [A live URL for every branch](https://cipi.sh/guides/preview-branches) · [Craft, Drupal, plain PHP: zero-downtime too](https://cipi.sh/guides/zero-downtime-php-deploys)
 
 ### Everything a production server needs
 

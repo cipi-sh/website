@@ -23,12 +23,12 @@ The webhook only drops a trigger file; it never runs the deploy itself. That kee
 
 ## Who answers the webhook {#receivers}
 
-Every type of app can deploy on push. What differs is the address the provider calls:
+Every type of app that deploys releases can deploy on push — Laravel, WordPress, Symfony, Node and Laravel Rust. A [custom app](/docs/custom-apps) has no webhook: deploy it by hand, from the panel or from CI. What differs is the address the provider calls:
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| Any app, on a server with [its own domain](/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
-| WordPress, Symfony, Node, Laravel Rust, custom — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
+| Any of those apps, on a server with [its own domain](/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
+| WordPress, Symfony, Node, Laravel Rust — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](/docs/agent-install) | `https://myapp.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | none | Nobody: set a server domain, or install the agent |
 
@@ -51,7 +51,17 @@ $ sudo cipi server domain set '*.example.com'
 $ sudo cipi app webhook show myapp
 ```
 
-With a [Git token](/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab or Gitea by itself when the app is created. Without one, add it by hand with the URL and the secret that `show` prints.
+With a [Git token](/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab, Bitbucket or Azure DevOps by itself when the app is created. Without one — or on Gitea and Forgejo — add it by hand with the URL and the secret that `show` prints. In the panel, the same is the **Git webhook** card of the app's Deploy section:
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-webhook-light.webp" width="347" height="331" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-webhook.webp" width="347" height="331" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>The <strong>Git webhook</strong> card: who answers, whether a push deploys, the URL and the secret.</figcaption>
+</figure>
+
 
 **With the agent** (a Laravel app on a server without its own domain):
 

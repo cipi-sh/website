@@ -57,7 +57,7 @@ Installed for you for bash and zsh, for root and the `cipi` user, in login and n
 
 ```bash
 $ sudo cipi dep<Tab>          # → deploy
-$ sudo cipi deploy sh<Tab>    # → shop  shop-stg   (your apps)
+$ sudo cipi deploy sh<Tab>    # → shop  shopstg   (your apps)
 $ sudo cipi completion zsh --print # the script, for another user or rc file
 ```
 

@@ -1,10 +1,13 @@
-# Preview environments for every Laravel pull request
+# Preview environments for every Laravel pull request, driven by your pipeline
 
 > Give every pull request its own live URL with a database, workers and HTTPS, created when it opens, updated on every push and deleted when it closes, with one script and GitHub Actions or GitLab review apps.
 
-URL: https://cipi.sh/guides/laravel-preview-environments · Last updated: 2026-11-23 · By Andrea Pollastri · 4 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-preview-environments · Last updated: 2026-12-03 · By Andrea Pollastri · 4 min read · Category: Laravel
 
 Reviewers click a link instead of pulling a branch. Each pull request gets a complete, isolated Cipi app at an address like `feature-cart-3a1f9c2e4b.preview.example.com`, updated on every push and removed when the pull request closes. This guide sets it up end to end; the reference with every recipe is in the [preview environments docs](https://cipi.sh/docs/preview-environments).
+
+> [!TIP]
+> **Cipi has previews built in.** `sudo cipi preview create shop feature/new-cart` gives a branch its own address, database and HTTPS under the server's domain, follows every push and goes when the branch is deleted — no script, for Laravel, WordPress, Symfony, Node and Laravel Rust apps. Start there: [preview branches](https://cipi.sh/guides/preview-branches). This guide is the other way, for teams that want previews opened and closed **by the pipeline**, with stable names, on a server of their own and a script they control.
 
 ## Key ideas, in plain words
 
@@ -29,7 +32,7 @@ Reviewers click a link instead of pulling a branch. Each pull request gets a com
 ## Before you start
 
 - A Laravel app on GitHub, GitLab or Bitbucket, already deployed with Cipi somewhere.
-- [`cipi/agent`](https://cipi.sh/docs/agent-install) in the app, so each preview updates through its own webhook.
+- [`cipi/agent`](https://cipi.sh/docs/agent-install) in the app, so each preview updates through its own webhook — or a preview server with [its own domain](https://cipi.sh/docs/server-domain), where Cipi answers the webhook itself. Without either, use `PREVIEW_MODE=deploy`.
 - A domain where you can add a DNS record.
 - A Cipi server for previews: a small separate one is best (4 GB of RAM is a good start).
 
@@ -168,7 +171,11 @@ Each idle preview is light: a PHP pool, a worker, a small database. A 4 GB serve
 
 ### How do I keep previews private?
 
-Cloudflare Zero Trust works with every setup. Basic auth works too, but it also blocks the Git webhook, so use `PREVIEW_MODE=deploy` with it.
+Cloudflare Zero Trust works with every setup. Basic auth works too, but here it also blocks the Git webhook (on the app's own domain), so use `PREVIEW_MODE=deploy` with it. The [built-in previews](https://cipi.sh/guides/preview-branches) don't have that limit: their webhook is on the server's domain.
+
+### Is there a way without a script?
+
+Yes: `sudo cipi preview create <app> <branch>` is built into Cipi, for Laravel, WordPress, Symfony, Node and Laravel Rust apps — removed when the branch is deleted. [Preview branches](https://cipi.sh/guides/preview-branches) walks through it; a pipeline can open one per pull request with a single API call.
 
 ### Do I need a wildcard certificate?
 

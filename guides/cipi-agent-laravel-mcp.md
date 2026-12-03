@@ -1,18 +1,21 @@
 # Cipi Agent: connect your Laravel app to its server
 
-> Install cipi/agent to get push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml validation and GDPR-safe database dumps in any Laravel app.
+> Install cipi/agent to get a health endpoint, an MCP server for AI assistants, cipi.yml validation, GDPR-safe database dumps and a deploy webhook inside any Laravel app.
 
-URL: https://cipi.sh/guides/cipi-agent-laravel-mcp · Last updated: 2026-11-23 · By Andrea Pollastri · 2 min read · Category: Cipi Agent & AI
+URL: https://cipi.sh/guides/cipi-agent-laravel-mcp · Last updated: 2026-12-03 · By Andrea Pollastri · 2 min read · Category: Cipi Agent & AI
 
 `cipi/agent` is a Laravel package that lets your app talk to the server it runs on. One `composer require` and the app gains five features, each behind its own token and each off until you want it.
 
+> [!NOTE]
+> **Push-to-deploy doesn't need the agent any more.** Give the server [its own domain](https://cipi.sh/docs/server-domain) and Cipi answers every app's webhook itself ([push-to-deploy](https://cipi.sh/guides/cipi-agent-webhook-deploy)). The agent is for what happens *inside* the app: health, MCP, `cipi.yml` tooling, safe dumps — and, where you want it, the webhook too.
+
 | Feature | Endpoint / command | Guide |
 | --- | --- | --- |
-| Push-to-deploy | `POST /cipi/webhook` | [Webhook deploys](https://cipi.sh/guides/cipi-agent-webhook-deploy) |
 | Health | `GET /cipi/health` | [Uptime monitoring](https://cipi.sh/guides/cipi-agent-health-monitoring) |
 | MCP for AI assistants | `/cipi/mcp` | [Claude, Cursor and the Cipi MCP](https://cipi.sh/guides/cipi-mcp-ai-agents) |
 | `cipi.yml` tooling | `php artisan cipi:yml` | [cipi.yml](https://cipi.sh/guides/manage-apps-with-cipi-yml) |
 | Anonymized dumps | `php artisan cipi:anonymize`, `/cipi/db` | [Safe data for developers](https://cipi.sh/guides/anonymized-database-dumps) |
+| Push-to-deploy (optional) | `POST /cipi/webhook` | [Webhook deploys](https://cipi.sh/guides/cipi-agent-webhook-deploy) |
 
 ## Key ideas, in plain words
 
@@ -83,6 +86,10 @@ The agent works **inside one app**, on its domain. The [Cipi API](https://cipi.s
 ### Does the agent slow my app down?
 
 No. It adds routes under `/cipi/*` that are off until enabled, and does work only when called.
+
+### Do I need it to deploy on push?
+
+No longer. On a server with [its own domain](https://cipi.sh/docs/server-domain), Cipi answers every app's Git webhook itself. Install the agent for what only it does — health, MCP inside the app, anonymized dumps. Where it is installed, its webhook comes first, and Cipi moves the provider's hook to it at the next deploy.
 
 ### Can I change the `/cipi` prefix?
 

@@ -2,7 +2,7 @@
 
 > Let AWS CodeDeploy orchestrate releases while Cipi does the zero-downtime deploy on each server, on EC2 or outside AWS, with a health check, a correct rollback and GitHub Actions on top.
 
-URL: https://cipi.sh/guides/laravel-aws-codedeploy · Last updated: 2026-11-23 · By Andrea Pollastri · 4 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-aws-codedeploy · Last updated: 2026-12-03 · By Andrea Pollastri · 4 min read · Category: Laravel
 
 AWS CodeDeploy is good at deciding **when** and **where** a release goes: after an approval, to one server at a time, stopping if one fails. Cipi is good at **how**: pulling the app from Git, building a release, migrating and switching with zero downtime. This guide plugs them together, so CodeDeploy orchestrates and Cipi deploys.
 
@@ -137,7 +137,7 @@ What happens at each hook:
 | `ApplicationStart` | `sudo cipi deploy shop`: pull, build, migrate, switch | Nothing was published; the deployment stops here, and the old release keeps serving |
 | `ValidateService` | Health check; Cipi rollback if the app doesn't answer | The release is rolled back and the deployment is marked failed, so CodeDeploy doesn't touch the next server |
 
-If the app also deploys on push, turn its webhook off now (GitHub: **Settings → Webhooks** → the `/cipi/webhook` hook → untick **Active**), otherwise every push would deploy before CodeDeploy does.
+If the app also deploys on push, turn its automatic deploys off now — `sudo cipi app webhook auto shop off` on each server — otherwise every push would deploy before CodeDeploy does.
 
 ## 5. Run the first deployment from your laptop
 

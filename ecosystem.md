@@ -2,7 +2,7 @@
 
 > Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, cipi-cli, the PHP SDK and the WHMCS module. Free, MIT, self-hosted.
 
-URL: https://cipi.sh/ecosystem · Last updated: 2026-11-30
+URL: https://cipi.sh/ecosystem · Last updated: 2026-12-03
 
 Ecosystem · 9 pieces, 1 core
 
@@ -88,9 +88,9 @@ Laravel 12, 13
 
 The app, connected to its server.
 
-A Laravel package that gives your app what the server can't see from outside: signed push-to-deploy, a health endpoint, an MCP server and a GDPR-safe anonymizer.
+A Laravel package that gives your app what the server can't see from outside: a health endpoint, an MCP server, a GDPR-safe anonymizer and, if you want it inside the app, the signed push-to-deploy webhook — which Cipi also answers by itself on the server's own domain.
 
-- Push-to-deploy from GitHub, GitLab, Bitbucket, Gitea, Azure DevOps
+- Optional push-to-deploy webhook in the app (GitHub, GitLab, Bitbucket, Gitea, Azure DevOps)
 - `/cipi/health`: database, cache, queue, storage, live release
 - `cipi.yml` validation in CI and in your editor
 - Anonymized database dumps for developers, staging and AI

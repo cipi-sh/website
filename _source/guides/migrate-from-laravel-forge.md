@@ -4,7 +4,7 @@ description: A step-by-step migration from Laravel Forge or Ploi to a free, open
 category: start
 order: 3
 published: 2026-11-23
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: migrate from laravel forge, laravel forge alternative migration, leave forge, ploi to cipi, move laravel app new server, forge to self hosted
 docs:
@@ -50,15 +50,16 @@ Keep old | a week, then delete | #rollback
 | Forge / Ploi | Cipi |
 | --- | --- |
 | Server provisioning | `wget -O - https://cipi.sh/setup.sh \| bash` on a fresh VPS |
-| Site | `sudo cipi app create` (Laravel, Node or custom) |
+| Site | `sudo cipi app create` (Laravel, WordPress, Symfony, Node, Laravel Rust or custom) |
 | Deploy script | Built-in steps plus `sudo cipi app deploy-config`, `deploy.post` in `cipi.yml` |
-| Quick deploy | Push-to-deploy webhook, created with the app |
+| Quick deploy | Push-to-deploy webhook, created with the app — answered by Cipi on the [server's own domain](/docs/server-domain), nothing to install |
+| Deployment branches, review apps | [Preview branches](/guides/preview-branches): `sudo cipi preview create shop feature/x` |
 | Environment | `sudo cipi app env` (`/home/<app>/shared/.env`) |
 | Daemons / queue workers | `sudo cipi worker add`, `sudo cipi worker horizon enable` |
 | Scheduler | On by default per app |
 | Databases | `sudo cipi db` (MariaDB, PostgreSQL) |
 | SSL (Let's Encrypt) | `sudo cipi ssl install` |
-| Backups | `sudo cipi backup` (local and S3, encrypted) |
+| Backups | `sudo cipi backup` (local, S3 and SFTP, encrypted) |
 | Monitoring, health checks | `sudo cipi monitor`, health checks with auto-rollback |
 | Team access | Panel roles, API tokens with abilities |
 | Monthly plan | None: MIT licensed |

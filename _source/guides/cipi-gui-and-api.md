@@ -4,13 +4,13 @@ description: Add an optional, self-hosted web panel for your team and clients, a
 category: ops
 order: 4
 published: 2026-04-28
-updated: 2026-11-25
+updated: 2026-12-03
 howto: yes
 keywords: laravel server panel self-hosted, forge alternative with gui, server management api laravel, cipi panel
 related:
+  - what-cipi-can-do
   - cipi-mcp-ai-agents
-  - cloudflare-zero-trust-laravel
-  - server-monitoring-alerts
+  - preview-branches
 docs:
   - gui-overview
   - gui-install
@@ -51,7 +51,18 @@ The API checks DNS, issues its certificate and runs as `www-data`, calling an al
 $ sudo cipi gui panel.example.com
 ```
 
-Log in with the admin account it asks for, then **Connections → add server** with the API URL and token. Add more servers the same way: the panel shows them as one fleet.
+Log in with the admin account it asks for, then **Connections → add server** with the API URL and token. Add more servers the same way: the panel shows them as one fleet. (A server with [its own domain](/docs/server-domain) needs no name invented for the API: `sudo cipi api` alone suggests `api.example.com`.)
+
+What you get, for every server and every app on it: apps of every type in one list — Laravel, WordPress, Symfony, Node, Laravel Rust, custom — with the [previews of a branch](/guides/preview-branches) under the app they come from; deploys followed live; each app's commands (Artisan, WP-CLI, Symfony's console) and its own logs; environment, domains and SSL, cache, Git webhook; and per server the domain, databases, backups, firewall, Zero Trust, metrics and updates. **Connections** also leads to the integrations: Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([connectors](/docs/gui-connectors)).
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/apps-light.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/apps.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>Apps: three servers, every type of app, previews under their app.</figcaption>
+</figure>
 
 ## 3. Invite the team
 

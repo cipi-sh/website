@@ -4,7 +4,7 @@ Pipeline mode lets your CI decide **when** an app goes live: usually right after
 
 This page has everything you need: how to connect CI to the server safely, a deploy command that never makes things worse, and ready-to-copy recipes for every popular CI.
 
-> [!note] The recipes are written for a **Laravel app** (they work as they are for a Node app): `sudo cipi deploy` builds a release and switches to it, and `--rollback` goes back. For a [custom app](/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same command pulls the branch into `~/htdocs` in place, and there is no release to roll back to. A pipeline that makes atomic releases for those, on GitHub Actions and GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
+> [!note] The recipes are written for a **Laravel app** (they work as they are for a Node app): `sudo cipi deploy` builds a release and switches to it, and `--rollback` goes back. They work the same for a [WordPress](/docs/wordpress-apps) or a [Symfony](/docs/symfony-apps) app, which deploy releases too. For a [custom app](/docs/custom-apps#deploys) — Craft, Drupal, plain PHP — the same command pulls the branch into `~/htdocs` in place, and there is no release to roll back to. A pipeline that makes atomic releases for those, on GitHub Actions and GitLab CI: [zero-downtime deploys for any PHP app](/guides/zero-downtime-php-deploys).
 
 ```flow
 Choose how CI calls | SSH, API or webhook | #connect

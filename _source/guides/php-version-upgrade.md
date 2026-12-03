@@ -76,12 +76,12 @@ The install adds the version next to the others. Nothing changes for running app
 With a staging app (or a clone):
 
 ```bash
-$ sudo cipi app clone shop --domain=shop-86.example.com --name=shop-86
-$ sudo cipi app edit shop-86 --php=8.6
-$ sudo cipi deploy shop-86
+$ sudo cipi app clone shop --domain=shop-86.example.com --name=shop86
+$ sudo cipi app edit shop86 --php=8.6
+$ sudo cipi deploy shop86
 ```
 
-Click through, run the queue, check `sudo cipi app logs shop-86 --type=laravel` for deprecations.
+Click through, run the queue, check `sudo cipi app logs shop86 --type=laravel` for deprecations.
 
 ## 4. Move the app {#switch}
 

@@ -2,7 +2,7 @@
 
 > Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
 
-URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-01 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
 
@@ -62,7 +62,7 @@ $ rsync -avz ./site/ legacy@203.0.113.10:htdocs/
 $ sudo cipi deploy docs
 ```
 
-Push-to-deploy works as for Laravel apps: [auto-deploy](https://cipi.sh/docs/auto-deploy). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
+A custom app has no Git webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](https://cipi.sh/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
 
 ```yaml
 version: 1
@@ -124,7 +124,7 @@ $ sudo cipi app logs legacy
 
 ### What can a custom app run?
 
-Anything PHP-FPM and Nginx can serve from a folder: plain PHP, WordPress, Drupal, Joomla, Grav, Kirby, PrestaShop, a Symfony app, or static files.
+Anything PHP-FPM and Nginx can serve from a folder: plain PHP, a WordPress run from its dashboard, Drupal, Joomla, Grav, Kirby, PrestaShop, or static files.
 
 ### Git or SFTP?
 
@@ -132,7 +132,7 @@ Git when the site lives in a repository (`sudo cipi deploy` pulls it); SFTP when
 
 ### Are deploys zero-downtime?
 
-Not the built-in one: Deployer's zero-downtime releases are for Laravel apps, and a custom app pulls into `htdocs` in place. To give a PHP app atomic releases with rollback, with Deployer, GitHub Actions or GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+Not the built-in one: zero-downtime releases are built into the Laravel, WordPress, Symfony, Node and Laravel Rust types, and a custom app pulls into `htdocs` in place. To give another PHP app atomic releases with rollback, with Deployer, GitHub Actions or GitLab CI: [zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 ### Can it have a database?
 
@@ -140,7 +140,11 @@ Yes: `--db=NAME` when creating it, or `sudo cipi db create --name=… --app=…`
 
 ### Can it run cron jobs?
 
-Yes, in the app user's crontab. Long-running workers are for Laravel apps.
+Yes, in the app user's crontab. Long-running workers are for Laravel and Symfony apps.
+
+### Does a push deploy it?
+
+No: a custom app has no Git webhook. Deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](https://cipi.sh/docs/api). Push-to-deploy comes with the app types that deploy releases.
 
 ### Does Node build a static site here?
 

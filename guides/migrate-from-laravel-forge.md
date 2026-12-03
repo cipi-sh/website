@@ -2,7 +2,7 @@
 
 > A step-by-step migration from Laravel Forge or Ploi to a free, open-source Cipi server: mapping each Forge feature to its Cipi equivalent, a fresh server, the app, the .env, the database, files, workers and scheduler, a DNS switch with almost no downtime, and a rollback plan.
 
-URL: https://cipi.sh/guides/migrate-from-laravel-forge · Last updated: 2026-11-23 · By Andrea Pollastri · 3 min read · Category: Get started
+URL: https://cipi.sh/guides/migrate-from-laravel-forge · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: Get started
 
 This guide moves one Laravel app from a Forge (or Ploi) server to a new server running Cipi. The old server keeps running until the very last step, so you can stop at any point and nothing breaks.
 
@@ -26,15 +26,16 @@ This guide moves one Laravel app from a Forge (or Ploi) server to a new server r
 | Forge / Ploi | Cipi |
 | --- | --- |
 | Server provisioning | `wget -O - https://cipi.sh/setup.sh \| bash` on a fresh VPS |
-| Site | `sudo cipi app create` (Laravel, Node or custom) |
+| Site | `sudo cipi app create` (Laravel, WordPress, Symfony, Node, Laravel Rust or custom) |
 | Deploy script | Built-in steps plus `sudo cipi app deploy-config`, `deploy.post` in `cipi.yml` |
-| Quick deploy | Push-to-deploy webhook, created with the app |
+| Quick deploy | Push-to-deploy webhook, created with the app — answered by Cipi on the [server's own domain](https://cipi.sh/docs/server-domain), nothing to install |
+| Deployment branches, review apps | [Preview branches](https://cipi.sh/guides/preview-branches): `sudo cipi preview create shop feature/x` |
 | Environment | `sudo cipi app env` (`/home/<app>/shared/.env`) |
 | Daemons / queue workers | `sudo cipi worker add`, `sudo cipi worker horizon enable` |
 | Scheduler | On by default per app |
 | Databases | `sudo cipi db` (MariaDB, PostgreSQL) |
 | SSL (Let's Encrypt) | `sudo cipi ssl install` |
-| Backups | `sudo cipi backup` (local and S3, encrypted) |
+| Backups | `sudo cipi backup` (local, S3 and SFTP, encrypted) |
 | Monitoring, health checks | `sudo cipi monitor`, health checks with auto-rollback |
 | Team access | Panel roles, API tokens with abilities |
 | Monthly plan | None: MIT licensed |

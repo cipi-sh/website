@@ -2,7 +2,7 @@
 
 > Add an optional, self-hosted web panel for your team and clients, a REST API for automation, a CLI client for your laptop, and roles, 2FA and SSO, without giving up the terminal.
 
-URL: https://cipi.sh/guides/cipi-gui-and-api · Last updated: 2026-11-25 · By Andrea Pollastri · 2 min read · Category: Operations
+URL: https://cipi.sh/guides/cipi-gui-and-api · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: Operations
 
 Cipi is CLI-first, but not CLI-only. Two optional pieces, each on its own subdomain, open it up: the **API** (for automation, the panel, the CLI client and AI assistants) and the **web panel** (for people).
 
@@ -25,7 +25,13 @@ The API checks DNS, issues its certificate and runs as `www-data`, calling an al
 $ sudo cipi gui panel.example.com
 ```
 
-Log in with the admin account it asks for, then **Connections → add server** with the API URL and token. Add more servers the same way: the panel shows them as one fleet.
+Log in with the admin account it asks for, then **Connections → add server** with the API URL and token. Add more servers the same way: the panel shows them as one fleet. (A server with [its own domain](https://cipi.sh/docs/server-domain) needs no name invented for the API: `sudo cipi api` alone suggests `api.example.com`.)
+
+What you get, for every server and every app on it: apps of every type in one list — Laravel, WordPress, Symfony, Node, Laravel Rust, custom — with the [previews of a branch](https://cipi.sh/guides/preview-branches) under the app they come from; deploys followed live; each app's commands (Artisan, WP-CLI, Symfony's console) and its own logs; environment, domains and SSL, cache, Git webhook; and per server the domain, databases, backups, firewall, Zero Trust, metrics and updates. **Connections** also leads to the integrations: Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([connectors](https://cipi.sh/docs/gui-connectors)).
+
+![The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi](https://cipi.sh/img/gui/apps-light.webp)
+
+*Apps: three servers, every type of app, previews under their app.*
 
 ## 3. Invite the team
 

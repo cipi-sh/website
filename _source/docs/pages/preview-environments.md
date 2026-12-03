@@ -120,6 +120,17 @@ Removing a preview removes its address, its certificate, its database and its fi
 
 A pipeline that should open a preview for every pull request can simply call the API: one `POST` when the pull request opens. Deleting the branch does the rest.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-previews-light.webp" width="1440" height="900" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-previews.webp" width="1440" height="900" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>An app's <strong>Previews</strong>. In the Apps list, each preview is a row under its app.</figcaption>
+</figure>
+
+The whole walk-through, with the safety settings and a GitHub Actions recipe: [preview branches](/guides/preview-branches).
+
 ### Good to know {#builtin-notes}
 
 | | |
@@ -170,7 +181,7 @@ After the first deploy, new pushes to the branch must reach the preview. There a
 | CI work per push | None | One deploy step |
 | Set with | `PREVIEW_MODE=webhook` | `PREVIEW_MODE=deploy` |
 
-> [!warning] **Basic auth blocks the webhook.** A preview protected with a password answers `401` to the Git provider too, so the webhook can't deploy it. For password-protected previews use `PREVIEW_MODE=deploy`. To keep previews private without that limit, put them behind [Cloudflare Zero Trust](/docs/zero-trust), which lets `/cipi/webhook` through.
+> [!warning] **Basic auth blocks a webhook on the app's own domain.** A preview protected with a password answers `401` to the Git provider on `/cipi/webhook`, so that webhook can't deploy it: use `PREVIEW_MODE=deploy`, or give the preview server [its own domain](/docs/server-domain) — its webhooks are then on `webhooks.<domain>`, outside the password. [Cloudflare Zero Trust](/docs/zero-trust) lets `/cipi/webhook` through too.
 
 ## 1. One-time setup {#setup}
 
@@ -605,7 +616,7 @@ See [cipi.yml](/docs/yml) for every key.
 | --- | --- | --- |
 | [Cloudflare Zero Trust](/docs/zero-trust) | Both update modes | Login with your company accounts; `/cipi/webhook` stays reachable |
 | [`sudo cipi zt preview create`](/docs/zero-trust#previews) | One branch by hand, no script | The preview on the tunnel, behind Access, on `feature-cart-shop.example.com`; `sudo cipi deploy` updates it, `sudo cipi zt preview remove` deletes it with its database |
-| Basic auth (`app.basic_auth` in `cipi-preview.yml`, or `sudo cipi basicauth enable`) | `PREVIEW_MODE=deploy` only | Blocks the Git webhook too |
+| Basic auth (`app.basic_auth` in `cipi-preview.yml`, or `sudo cipi basicauth enable`) | Built-in previews, and any preview on a server with [its own domain](/docs/server-domain); otherwise `PREVIEW_MODE=deploy` only | The webhook on `webhooks.<domain>` is not behind the password. One on the app's own domain (`/cipi/webhook`) is |
 | Unguessable names only | Both | The ID in the address is not a secret: search engines and link scanners can still find a preview |
 
 ### E-mails, payments, third parties {#side-effects}

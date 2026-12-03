@@ -2,7 +2,7 @@
 
 > After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 
-URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-03 · Section: Apps
 
 Everything you do to an app after creating it: inspect, change, convert, clone, delete. Every change is applied in place, with zero downtime where the runtime allows it.
 
@@ -67,7 +67,7 @@ It is stored on the server; `CIPI_APP=shop` sets it for one shell only. For safe
 Make a staging or review copy of a Laravel app with its own domain, user and (optionally) a fresh database.
 
 ```bash
-$ sudo cipi app clone myapp --domain=staging.myapp.com --name=myapp-stg \
+$ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
     --branch=develop --env=staging --with-db
 ```
 

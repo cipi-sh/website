@@ -2,12 +2,12 @@
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-02 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-03 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
 > [!NOTE]
-> **This is the deploy of a Laravel app.** Zero-downtime releases — a folder per release made by [Deployer](https://deployer.org), one atomic switch, rollback — are built in for **Laravel apps**, on PHP-FPM and on Octane. A [Node app](https://cipi.sh/docs/node-apps) has a release flow of its own. A [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — deploys **in place**: `sudo cipi deploy` pulls the branch into `~/htdocs`, with no releases and no rollback. To give one of those atomic releases too, with a Deployer recipe of your own or from GitHub Actions and GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+> **This is the deploy of a Laravel app.** Zero-downtime releases — a folder per release made by [Deployer](https://deployer.org), one atomic switch, rollback — are built in for **Laravel apps**, on PHP-FPM and on Octane, and for [WordPress](https://cipi.sh/docs/wordpress-apps) and [Symfony](https://cipi.sh/docs/symfony-apps) apps, which follow the same steps with their own. A [Node app](https://cipi.sh/docs/node-apps) and a [Laravel Rust app](https://cipi.sh/docs/laravel-rust) have a blue/green flow of their own. A [custom app](https://cipi.sh/docs/custom-apps#deploys) — Craft, Drupal, plain PHP, a WordPress run from its dashboard — deploys **in place**: `sudo cipi deploy` pulls the branch into `~/htdocs`, with no releases and no rollback. To give one of those atomic releases too, with a Deployer recipe of your own or from GitHub Actions and GitLab CI: [zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 Deploy, list releases, roll back:
 

@@ -67,9 +67,9 @@
         {"title": "Let Cipi talk to your Git provider", "where": "server", "text": "Optional, but it saves clicks: with a token, Cipi adds the read-only deploy key and the push webhook to the repository for you.", "cmd": "sudo cipi git github-token ghp_xxx"},
         {"title": "Create the app", "where": "server", "text": "The wizard asks for the type (Laravel), PHP-FPM or Octane, the database, the name, the domain and the repository. It builds an isolated app: Linux user, database, PHP pool, Nginx, worker, scheduler and deploy key.", "cmd": "sudo cipi app create\n# or in one line\nsudo cipi app create --user=myapp --domain=myapp.com \\\n  --repository=git@github.com:you/myapp.git --branch=main --php=8.6"},
         {"title": "No token? Add the deploy key", "where": "browser", "text": "Copy the key from the summary (or print it again) and add it to the repository as a read-only deploy key.", "cmd": "sudo cipi deploy myapp --key"},
-        {"title": "Add the Cipi Agent to your project", "where": "laptop", "text": "The agent adds a signed deploy webhook and a health endpoint to your app. Commit and push.", "cmd": "composer require cipi/agent\ngit commit -am \"Add Cipi Agent\" && git push"},
+        {"title": "Give the server its own domain, for push-to-deploy", "where": "server", "text": "One wildcard DNS record (*.example.com → the server) and Cipi answers every app's Git webhook itself, on webhooks.example.com: nothing to install in Laravel. The same record gives any branch a live preview. No domain to spare? Add the Cipi Agent to the project instead (composer require cipi/agent).", "cmd": "sudo cipi server domain set '*.example.com'"},
         {"title": "Deploy, then turn on HTTPS", "where": "server", "text": "The first deploy builds a release next to nothing and goes live. Then a free Let's Encrypt certificate, renewed automatically.", "cmd": "sudo cipi deploy myapp\nsudo cipi ssl install myapp"},
-        {"title": "Push to deploy from now on", "where": "laptop", "text": "Every push to your branch is live about a minute later. If the webhook wasn't created for you, print its URL and secret and add them to the repository.", "cmd": "git push\n# on the server, if needed\nsudo cipi deploy myapp --webhook"},
+        {"title": "Push to deploy from now on", "where": "laptop", "text": "Every push to your branch is live about a minute later. To see where the webhook is, or to deploy only from CI, ask Cipi.", "cmd": "git push\n# on the server\nsudo cipi app webhook show myapp\nsudo cipi app webhook auto myapp off   # deploy from CI instead"},
         {"title": "Work on the app over SSH", "where": "server", "text": "Your admin key also opens the app's own shell. Run Artisan, read the logs, edit the .env, roll back in a second.", "cmd": "sudo cipi app artisan myapp migrate:status\nsudo cipi app logs myapp\nsudo cipi app env myapp\nsudo cipi deploy myapp --rollback"}
       ],
       "done": "Your Laravel app on HTTPS, with its own database, a queue worker and the scheduler, deploying with zero downtime on every push and keeping five releases for rollback.",
@@ -96,7 +96,7 @@
       ],
       "done": "A fast WordPress on HTTPS, isolated from your other apps, with a page cache, an object cache, real cron, PHP patched every night and malware scans available.",
       "docs": [["Custom PHP & static sites", "/docs/custom-apps"], ["Page cache", "/docs/page-cache"], ["Valkey and the object cache", "/docs/valkey"], ["SSL certificates", "/docs/ssl"]],
-      "guides": [["WordPress run from its dashboard", "/guides/deploy-wordpress-custom-app"], ["Make WordPress fast", "/guides/wordpress-cache"], ["Nginx page cache and purging", "/guides/nginx-page-cache-purge"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"], ["WordPress from Git instead", "/guides/wordpress-git-zero-downtime"]]
+      "guides": [["WordPress run from its dashboard", "/guides/deploy-wordpress-custom-app"], ["Move WordPress from shared hosting", "/guides/move-wordpress-from-shared-hosting"], ["Make WordPress fast", "/guides/wordpress-cache"], ["Nginx page cache and purging", "/guides/nginx-page-cache-purge"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"], ["WordPress from Git instead", "/guides/wordpress-git-zero-downtime"]]
     },
     {
       "id": "wordpress-git",
@@ -108,16 +108,17 @@
       "level": "Intermediate",
       "need": ["A server with Cipi (path 1)", "A WordPress site in a Git repository (classic or Bedrock)", "A domain pointing at the server"],
       "steps": [
-        {"title": "Create the WordPress app", "where": "server", "text": "The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. Save the summary: it's shown once.", "cmd": "sudo cipi app create --wordpress --user=blog --domain=blog.example.com \\\n  --repository=git@github.com:acme/blog.git --branch=main"},
+        {"title": "Create the WordPress app", "where": "server", "text": "The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.", "cmd": "sudo cipi app create --wordpress --user=blog --domain=blog.example.com \\\n  --repository=git@github.com:acme/blog.git"},
         {"title": "Deploy", "where": "server", "text": "A new release beside the live one: the code, Composer when there is a composer.json, your asset build — then one switch. Uploads and wp-config.php are linked in, never replaced.", "cmd": "sudo cipi deploy blog"},
         {"title": "HTTPS, then the installer", "where": "browser", "text": "Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.", "cmd": "sudo cipi ssl install blog"},
-        {"title": "Add WP-CLI", "where": "server", "text": "wp, run as the app's user, works on the live release from any folder and on the app's own PHP version.", "cmd": "sudo cipi package install wp-cli\nsudo su - blog\nwp plugin list"},
-        {"title": "Ship changes with git push", "where": "repo", "text": "Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Add the webhook from the summary and every push deploys.", "cmd": "composer require wpackagist-plugin/redis-cache\ngit commit -am \"Add Redis Object Cache\" && git push"},
+        {"title": "Run WP-CLI and read the logs", "where": "server", "text": "Install WP-CLI once, then run it through Cipi: as the app's user, in the live release, on the app's own PHP. WordPress's log goes outside the releases when WP_DEBUG_LOG names a file in ~/logs.", "cmd": "sudo cipi package install wp-cli\nsudo cipi app run blog wp plugin list\nsudo cipi app logs blog --type=wordpress"},
+        {"title": "Ship changes with git push", "where": "repo", "text": "Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress.", "cmd": "composer require wpackagist-plugin/redis-cache\ngit commit -am \"Add Redis Object Cache\" && git push"},
+        {"title": "Try a change on a live copy first", "where": "server", "text": "With the server's own domain set, a branch gets its own address, a copy of the database and HTTPS. Every push to the branch deploys it; deleting the branch removes it.", "cmd": "sudo cipi server domain set '*.example.com'   # once\nsudo cipi preview create blog redesign-2027 --db=copy"},
         {"title": "Roll back when you need to", "where": "server", "text": "The previous release, in one step. The database is not rolled back: turn on the snapshot before deploys that change it.", "cmd": "sudo cipi deploy blog --rollback\nsudo cipi app deploy-config blog --predeploy-snapshot"}
       ],
       "done": "A WordPress deployed like an application: reviewed in Git, released with no downtime, rolled back in one command, with uploads and configuration safe outside the releases.",
       "docs": [["WordPress apps", "/docs/wordpress-apps"], ["Deploy & roll back", "/docs/deploying"], ["Packages", "/docs/packages"], ["Page cache", "/docs/page-cache"]],
-      "guides": [["WordPress from Git, step by step", "/guides/wordpress-git-zero-downtime"], ["Make WordPress fast", "/guides/wordpress-cache"], ["WooCommerce on a VPS", "/guides/woocommerce-vps"]]
+      "guides": [["WordPress from Git, step by step", "/guides/wordpress-git-zero-downtime"], ["Preview branches", "/guides/preview-branches"], ["Move WordPress from shared hosting", "/guides/move-wordpress-from-shared-hosting"], ["Make WordPress fast", "/guides/wordpress-cache"]]
     },
     {
       "id": "symfony",
@@ -134,11 +135,12 @@
         {"title": "Deploy", "where": "server", "text": "A new release beside the live one: composer install --no-dev, assets, cache:clear, Doctrine migrations — then one switch. A deploy that fails leaves the site as it was.", "cmd": "sudo cipi deploy billing"},
         {"title": "Turn on HTTPS and a health check", "where": "server", "text": "The certificate, then a check every five minutes.", "cmd": "sudo cipi ssl install billing\nsudo cipi health set billing --url=https://billing.example.com/ --expect=200"},
         {"title": "Messenger workers, if the app has them", "where": "server", "text": "One worker per transport, under Supervisor: each deploy lets it finish its message and starts it again on the new release. The Scheduler component is one more worker.", "cmd": "sudo cipi worker add billing --queue=async\nsudo cipi worker add billing --queue=scheduler_default"},
-        {"title": "Push to deploy, and roll back", "where": "repo", "text": "Add the webhook URL and secret from the summary to the repository: every push deploys. If a release misbehaves, one command goes back to the previous one.", "cmd": "sudo cipi deploy billing --rollback"}
+        {"title": "Push to deploy, and roll back", "where": "repo", "text": "Every push to the branch deploys — Cipi answers the webhook itself, nothing is installed in the project. The console and the app's own log are one command away, and a rollback is one step.", "cmd": "sudo cipi app run billing php bin/console doctrine:migrations:status\nsudo cipi app logs billing --type=symfony\nsudo cipi deploy billing --rollback"},
+        {"title": "Try a branch on a live copy", "where": "server", "text": "With the server's own domain set, a branch gets its own address and a copy of the database: try a migration on real data before production does.", "cmd": "sudo cipi preview create billing upgrade-symfony-8 --db=copy"}
       ],
       "done": "Your Symfony app on HTTPS, deployed from Git with zero downtime, with its database, migrations on every deploy, rollback and a health check watching it.",
       "docs": [["Symfony apps", "/docs/symfony-apps"], ["Deploy & roll back", "/docs/deploying"], ["Git providers & deploy keys", "/docs/git"], ["Health checks", "/docs/health-checks"]],
-      "guides": [["Deploy Symfony", "/guides/deploy-symfony"], ["Zero-downtime migrations", "/guides/laravel-zero-downtime-migrations"], ["Zero-downtime deploys for any PHP app", "/guides/zero-downtime-php-deploys"]]
+      "guides": [["Deploy Symfony", "/guides/deploy-symfony"], ["Preview branches", "/guides/preview-branches"], ["Zero-downtime migrations", "/guides/laravel-zero-downtime-migrations"], ["Zero-downtime deploys for any PHP app", "/guides/zero-downtime-php-deploys"]]
     },
     {
       "id": "node",
@@ -156,7 +158,7 @@
       ],
       "done": "Your frontend on HTTPS, rebuilt on every deploy, with releases and rollback like a Laravel app — next to your API on the same server.",
       "docs": [["Node apps", "/docs/node-apps"], ["Node.js versions", "/docs/nodejs"]],
-      "guides": [["A Laravel API with a Next.js or Nuxt front end", "/guides/laravel-api-nextjs-nuxt"]]
+      "guides": [["Next.js, Nuxt, SvelteKit or Astro, step by step", "/guides/deploy-nextjs-nuxt-astro"], ["A Laravel API with a Next.js or Nuxt front end", "/guides/laravel-api-nextjs-nuxt"]]
     },
     {
       "id": "laravel-rust",
@@ -178,6 +180,26 @@
       "done": "A Laravel Rust app on HTTPS on your own server, rebuilt and switched with no downtime at every deploy, with its database, worker, scheduler and rollback.",
       "docs": [["Laravel Rust apps", "/docs/laravel-rust"], ["Deploy & roll back", "/docs/deploying"], ["Databases", "/docs/databases"]],
       "guides": [["Deploy Laravel Rust, step by step", "/guides/deploy-laravel-rust"], ["Zero-downtime migrations", "/guides/laravel-zero-downtime-migrations"]]
+    },
+    {
+      "id": "previews",
+      "tag": "apps",
+      "icon": "globe",
+      "title": "Preview any branch on its own URL",
+      "summary": "A live copy of an app for one branch — its own address, database and HTTPS — deployed at every push and removed when the branch is deleted. Laravel, WordPress, Symfony, Node and Laravel Rust.",
+      "time": "10 min",
+      "level": "Intermediate",
+      "need": ["A server with Cipi and an app deployed from Git", "A domain where you can add a DNS record"],
+      "steps": [
+        {"title": "Add one wildcard DNS record", "where": "browser", "text": "At your DNS provider: type A, name * (or *.cipi for a level down), value the server's IP. It sends every name under the domain to the server, without touching the records you have.", "cmd": "*.example.com    A    203.0.113.10"},
+        {"title": "Give the server its own domain", "where": "server", "text": "Cipi checks that the record is a wildcard and points here, then makes webhooks.example.com with its certificate. Every app's Git webhook moves there: push-to-deploy with nothing installed in the app.", "cmd": "sudo cipi server domain set '*.example.com'"},
+        {"title": "Create the preview of a branch", "where": "server", "text": "An app made like the one it comes from, on the branch: its own address, a new empty database (or --db=copy), its own .env keys and URL, a certificate and the first deploy.", "cmd": "sudo cipi preview create shop feature/new-cart"},
+        {"title": "Keep mail and payments in test mode", "where": "server", "text": "The .env is copied with the app's third-party keys. Create with --no-deploy, switch them to test values, then deploy. Basic auth keeps strangers out; pushes still deploy.", "cmd": "sudo cipi preview create shop feature/new-cart --db=copy --no-deploy\nsudo cipi app env shopfeaturenew7asfy --set=MAIL_MAILER=log\nsudo cipi basicauth enable shopfeaturenew7asfy\nsudo cipi deploy shopfeaturenew7asfy"},
+        {"title": "Push, and let the branch go", "where": "repo", "text": "Every push to the branch deploys the preview. Delete the branch after the merge and Cipi removes the preview — address, certificate, database, files — within minutes.", "cmd": "git push\ngit push origin --delete feature/new-cart"}
+      ],
+      "done": "Any branch on a live URL in one command, kept in step with every push and gone with the branch — on your own server, for every type of app.",
+      "docs": [["Preview environments", "/docs/preview-environments"], ["Server domain", "/docs/server-domain"], ["Auto-deploy on push", "/docs/auto-deploy"]],
+      "guides": [["Preview branches, step by step", "/guides/preview-branches"], ["What previews do for a team", "/guides/preview-environments-for-teams"], ["Push-to-deploy for every app", "/guides/cipi-agent-webhook-deploy"]]
     },
     {
       "id": "cipi-yml",

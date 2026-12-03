@@ -2,7 +2,7 @@
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-02 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-03 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -63,7 +63,7 @@ $ sudo cipi app create --user=api --domain=api.myapp.com \
     --node-build='npm ci && npm run build'
 
 # A staging copy of the same repository
-$ sudo cipi app create --user=myapp-stg --domain=staging.myapp.com \
+$ sudo cipi app create --user=myappstg --domain=staging.myapp.com \
     --repository=git@github.com:you/myapp.git --branch=develop --env=staging
 
 # WordPress from Git, with its database, salts and wp-config.php

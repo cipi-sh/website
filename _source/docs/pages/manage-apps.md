@@ -67,7 +67,7 @@ It is stored on the server; `CIPI_APP=shop` sets it for one shell only. For safe
 Make a staging or review copy of a Laravel app with its own domain, user and (optionally) a fresh database.
 
 ```bash
-$ sudo cipi app clone myapp --domain=staging.myapp.com --name=myapp-stg \
+$ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
     --branch=develop --env=staging --with-db
 ```
 

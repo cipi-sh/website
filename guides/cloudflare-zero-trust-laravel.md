@@ -59,14 +59,14 @@ $ sudo cipi zt status
 
 ```bash
 $ sudo cipi zt hostname add shop          # public site, through CDN and WAF
-$ sudo cipi zt hostname add shop-stg      # staging
+$ sudo cipi zt hostname add shopstg      # staging
 $ sudo cipi zt hostname add --gui         # the web panel, if installed
 ```
 
 Each command points the app's hostname at the tunnel (a DNS record in Cloudflare). Now add a login wall where only your team should enter:
 
 ```bash
-$ sudo cipi zt access enable shop-stg
+$ sudo cipi zt access enable shopstg
 $ sudo cipi zt access enable --gui
 ```
 

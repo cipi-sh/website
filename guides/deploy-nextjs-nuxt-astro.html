@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy Next.js, Nuxt or Astro on a VPS, zero downtime | Cipi</title>
+    <meta name="description" content="Deploy Next.js, Nuxt, SvelteKit, Astro or a Vite SPA on your own VPS: built on push, blue/green with a health check, HTTPS, env, logs and branch previews.">
+    <meta name="keywords" content="deploy nextjs vps, nextjs self-hosted ubuntu, deploy nuxt vps, astro ssr vps, sveltekit adapter node deploy, vite spa nginx deploy, blue green deployment node, vercel alternative self-hosted">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/guides/deploy-nextjs-nuxt-astro">
+    <link rel="alternate" type="text/markdown" href="/guides/deploy-nextjs-nuxt-astro.md" title="This page as Markdown">
+    <link rel="alternate" type="application/rss+xml" title="Cipi guides" href="https://cipi.sh/guides/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/guides/deploy-nextjs-nuxt-astro">
+    <meta property="og:title" content="Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime">
+    <meta property="og:description" content="Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.">
+    <meta property="og:image" content="https://cipi.sh/img/og/guide-deploy-nextjs-nuxt-astro.jpg?v=8afd2730">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime">
+    <meta property="article:published_time" content="2026-12-03">
+    <meta property="article:modified_time" content="2026-12-03">
+    <meta property="article:section" content="Get started">
+    <meta property="article:author" content="https://web.ap.it/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime">
+    <meta name="twitter:description" content="Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/guide-deploy-nextjs-nuxt-astro.jpg?v=8afd2730">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <link rel="stylesheet" href="/assets/css/article.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#article", "headline": "Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime", "description": "Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro", "mainEntityOfPage": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro", "datePublished": "2026-12-03", "dateModified": "2026-12-03", "inLanguage": "en", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "image": "https://cipi.sh/img/og/guide-deploy-nextjs-nuxt-astro.jpg?v=8afd2730", "articleSection": "Get started", "timeRequired": "PT5M", "wordCount": 1403, "about": {"@id": "https://cipi.sh/#software"}, "keywords": "deploy nextjs vps, nextjs self-hosted ubuntu, deploy nuxt vps, astro ssr vps, sveltekit adapter node deploy, vite spa nginx deploy, blue green deployment node, vercel alternative self-hosted", "isPartOf": {"@id": "https://cipi.sh/#website"}, "breadcrumb": {"@id": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#breadcrumb"}}, {"@type": "HowTo", "@id": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#howto", "name": "Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime", "description": "Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.", "totalTime": "PT15M", "step": [{"@type": "HowToStep", "position": 1, "name": "Before you start", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#before"}, {"@type": "HowToStep", "position": 2, "name": "1. Create the app", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#create"}, {"@type": "HowToStep", "position": 3, "name": "2. The environment", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#env"}, {"@type": "HowToStep", "position": 4, "name": "3. Deploy", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#deploy"}, {"@type": "HowToStep", "position": 5, "name": "4. Push to deploy", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#push"}, {"@type": "HowToStep", "position": 6, "name": "5. Logs, restarts, Node versions", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#run"}, {"@type": "HowToStep", "position": 7, "name": "6. A preview of any branch", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#preview"}, {"@type": "HowToStep", "position": 8, "name": "7. Next to a Laravel API", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#laravel"}, {"@type": "HowToStep", "position": 9, "name": "Troubleshooting", "url": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#troubleshooting"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this a Vercel or Netlify alternative?", "acceptedAnswer": {"@type": "Answer", "text": "For apps that run on one Node server, yes: build on push, HTTPS, previews of any branch, rollback — on a VPS with a fixed price, next to your PHP apps. What it doesn't have is an edge network: put Cloudflare in front for that."}}, {"@type": "Question", "name": "Which frameworks?", "acceptedAnswer": {"@type": "Answer", "text": "Vite SPAs (React, Vue, Svelte), static builds (Astro, Nuxt generate, Next export, Eleventy), and Node servers: Next.js, Nuxt, SvelteKit (adapter-node), Astro (the Node adapter, standalone) and Remix. Anything with a build command and a start command works with --build and --start ."}}, {"@type": "Question", "name": "Is it really zero downtime for a Node server?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each app has two slots. A deploy starts the new release on the idle one, waits until it answers its health path, switches Nginx, then lets the old one finish its requests. A release that never answers never gets traffic."}}, {"@type": "Question", "name": "Which package manager?", "acceptedAnswer": {"@type": "Answer", "text": "npm, pnpm, Yarn or Bun — whichever lockfile the repository has; the install is frozen to it."}}, {"@type": "Question", "name": "Where do environment variables go?", "acceptedAnswer": {"@type": "Answer", "text": "In ~/shared/.env , edited with sudo cipi app env shop . It is read at build time (for NEXT_PUBLIC_* , VITE_* ) and by the server at runtime. PORT and HOST are set by Cipi."}}, {"@type": "Question", "name": "Does it need a database?", "acceptedAnswer": {"@type": "Answer", "text": "No. Add one with --db when the server reads it directly (Prisma, Drizzle); a front end that calls a Laravel API needs none."}}, {"@type": "Question", "name": "Can it share a domain with a Laravel API?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: one app per domain and a proxy, or two domains. Laravel API + Next.js or Nuxt walks through both."}}], "@id": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#faq"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://cipi.sh/guides/"}, {"@type": "ListItem", "position": 3, "name": "Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime", "item": "https://cipi.sh/guides/deploy-nextjs-nuxt-astro"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="article">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<main id="main">
+<header class="art-hero">
+<div class="page-w">
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime</li></ol>
+<a class="art-eyebrow" href="/guides/#start">Get started</a>
+<h1>Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime</h1>
+<p class="art-lead">Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.</p>
+<p class="art-meta"><span>By <a href="https://web.ap.it/" rel="author">Andrea Pollastri</a></span><span>Updated <time datetime="2026-12-03">December 3, 2026</time></span><span>5 min read</span></p>
+<div class="share" aria-label="Share this page"><span class="share-label">Share</span><a class="share-btn share-x" href="https://x.com/intent/post?text=Deploy%20Next.js%2C%20Nuxt%2C%20SvelteKit%20or%20Astro%20on%20your%20own%20VPS%20with%20zero%20downtime&url=https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a><a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro" target="_blank" rel="noopener" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a><a class="share-btn share-reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro&title=Deploy%20Next.js%2C%20Nuxt%2C%20SvelteKit%20or%20Astro%20on%20your%20own%20VPS%20with%20zero%20downtime" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.1a2.2 2.2 0 00-3.7-1.6 10.7 10.7 0 00-5.8-1.8l1-4.6 3.2.7a1.6 1.6 0 101.6-1.6 1.6 1.6 0 00-1.5 1l-3.6-.8a.4.4 0 00-.5.3l-1.1 5.1a10.8 10.8 0 00-5.9 1.8 2.2 2.2 0 10-2.4 3.6 4.3 4.3 0 000 .7c0 3.4 3.9 6.1 8.8 6.1s8.8-2.7 8.8-6.1a4.3 4.3 0 000-.7A2.2 2.2 0 0022 12.1zM7 13.7a1.6 1.6 0 113.2 0 1.6 1.6 0 01-3.2 0zm8.9 4.2a5.6 5.6 0 01-3.9 1.2 5.6 5.6 0 01-3.9-1.2.4.4 0 01.6-.6 4.8 4.8 0 003.3 1 4.8 4.8 0 003.3-1 .4.4 0 01.6.6zm-.3-2.6a1.6 1.6 0 111.6-1.6 1.6 1.6 0 01-1.6 1.6z"/></svg></a><a class="share-btn share-hn" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro&t=Deploy%20Next.js%2C%20Nuxt%2C%20SvelteKit%20or%20Astro%20on%20your%20own%20VPS%20with%20zero%20downtime" target="_blank" rel="noopener" aria-label="Share on Hacker News" title="Share on Hacker News"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h20v20H2zm9.2 11.5V18h1.6v-4.5L17 6h-1.8l-3 5.4L9.2 6H7.4z"/></svg></a><a class="share-btn share-telegram" href="https://t.me/share/url?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro&text=Deploy%20Next.js%2C%20Nuxt%2C%20SvelteKit%20or%20Astro%20on%20your%20own%20VPS%20with%20zero%20downtime" target="_blank" rel="noopener" aria-label="Share on Telegram" title="Share on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg></a><a class="share-btn share-whatsapp" href="https://wa.me/?text=Deploy%20Next.js%2C%20Nuxt%2C%20SvelteKit%20or%20Astro%20on%20your%20own%20VPS%20with%20zero%20downtime%20https%3A%2F%2Fcipi.sh%2Fguides%2Fdeploy-nextjs-nuxt-astro" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 01-1.7-.6 13.3 13.3 0 01-5.1-4.5 5.8 5.8 0 01-1.2-3.1 3.4 3.4 0 011-2.5 1.1 1.1 0 01.8-.4h.6c.2 0 .5 0 .7.6l1 2.4a.6.6 0 010 .6 2.3 2.3 0 01-.4.6l-.5.6c-.2.2-.4.4-.2.7a10.4 10.4 0 001.9 2.4 9.4 9.4 0 002.8 1.7c.3.2.5.1.7-.1l1-1.2c.2-.3.5-.3.8-.2l2.3 1.1c.3.2.6.2.6.4a2.6 2.6 0 01-.2 1.4z"/></svg></a><button class="share-btn share-copy" type="button" data-share-copy="https://cipi.sh/guides/deploy-nextjs-nuxt-astro" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></svg><span class="share-done">Copied</span></button></div>
+</div>
+</header>
+<div class="page-w art-grid">
+<article class="prose art-body">
+<p>A Node front end doesn't need a platform of its own. On a Cipi server it is one more app, next to your Laravel and WordPress sites: built from Git on every push, served by Nginx with HTTPS, and — for a Node server — switched <strong>blue/green</strong>, so a release only gets traffic once it answers.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What you deploy</th><th>Mode</th><th>Served by</th></tr></thead><tbody><tr><td>A Vite SPA (React, Vue, Svelte)</td><td><code>spa</code></td><td>Nginx, from the build; unknown paths fall back to <code>/index.html</code></td></tr><tr><td>A pre-rendered site (Astro, Nuxt generate, Next export)</td><td><code>static</code></td><td>Nginx, from the build; real 404s from <code>/404.html</code></td></tr><tr><td>A Node server (Next.js, Nuxt, SvelteKit, Astro SSR, Remix)</td><td><code>ssr</code></td><td>Your Node process on localhost, behind Nginx, blue/green</td></tr></tbody></table></div>
+<nav class="flow-nav" aria-label="Steps on this page"><ol><li><a href="#create"><b>Create</b><span>one command</span></a></li><li><a href="#env"><b>Environment</b><span>.env at build and runtime</span></a></li><li><a href="#deploy"><b>Deploy</b><span>build, health, switch</span></a></li><li><a href="#push"><b>Push</b><span>deploys by itself</span></a></li><li><a href="#run"><b>Run</b><span>logs, restarts, versions</span></a></li><li><a href="#preview"><b>Preview</b><span>any branch, live</span></a></li></ol></nav>
+<h2 id="before">Before you start<a class="anchor" href="#before" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>You need</th><th>Why</th></tr></thead><tbody><tr><td>A server with Cipi (<a href="/docs/installation">install</a>)</td><td>Ubuntu 24.04 or 26.04. Builds want memory: 2 GB of RAM for a Next.js app, more with several</td></tr><tr><td>The repository on GitHub, GitLab, Bitbucket, Gitea or Azure DevOps</td><td>Every deploy is a build of it</td></tr><tr><td>A lockfile in the repository</td><td><code>package-lock.json</code>, <code>pnpm-lock.yaml</code>, <code>yarn.lock</code> or <code>bun.lockb</code>: the install is frozen to it</td></tr><tr><td>A domain</td><td>An <code>A</code> record to the server</td></tr><tr><td><em>For SSR:</em> the framework's Node server</td><td>Next.js as is; Nuxt as is (Nitro's node preset); SvelteKit with <code>@sveltejs/adapter-node</code>; Astro with <code>@astrojs/node</code> in <code>standalone</code> mode</td></tr></tbody></table></div>
+<h2 id="create">1. Create the app<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<p>The <code>--framework</code> preset fills the mode, the build and the start command:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># Next.js, on Node 24</span>
+<span class="p"></span>sudo cipi app create --user=shop --domain=shop.example.com \
+    --repository=git@github.com:acme/shop.git --node=ssr --framework=next --node-version=24
+
+<span class="c"># Nuxt (server), SvelteKit, Astro SSR, Remix: the same with --framework=nuxt|sveltekit|astro|remix</span>
+
+<span class="c"># A Vite SPA</span>
+<span class="p"></span>sudo cipi app create --user=web --domain=app.example.com \
+    --repository=git@github.com:acme/web.git --node=spa --framework=vite
+
+<span class="c"># A static Astro or Nuxt-generate site</span>
+<span class="p"></span>sudo cipi app create --user=docs --domain=docs.example.com \
+    --repository=git@github.com:acme/docs.git --node=static --output=dist</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Preset</th><th>Build</th><th>Start</th></tr></thead><tbody><tr><td><code>next</code></td><td><code>npm run build</code></td><td><code>npx next start -H 127.0.0.1</code></td></tr><tr><td><code>nuxt</code></td><td><code>npm run build</code></td><td><code>node .output/server/index.mjs</code></td></tr><tr><td><code>sveltekit</code></td><td><code>npm run build</code></td><td><code>node build</code></td></tr><tr><td><code>astro</code></td><td><code>npm run build</code></td><td><code>node ./dist/server/entry.mjs</code></td></tr><tr><td><code>remix</code></td><td><code>npm run build</code></td><td><code>npm run start</code></td></tr><tr><td><code>vite</code></td><td><code>npm run build</code></td><td>— (Nginx serves <code>dist/</code>)</td></tr></tbody></table></div>
+<p>Anything else is a flag away: <code>--build=</code>, <code>--start=</code>, <code>--output=</code>, <code>--health-path=</code> (the path that must answer below 500 before a release takes traffic, <code>/</code> by default), <code>--db=</code> for a database of the app's own. In the <a href="/docs/gui-overview">web panel</a>: <strong>Apps → New app → Node</strong>, with the same presets.</p>
+<p>With a provider token saved (<a href="/docs/git">Git providers</a>), the deploy key and the webhook are already on the repository. Otherwise add the deploy key — <code>sudo cipi deploy shop --key</code> — as a read-only key.</p>
+<h2 id="env">2. The environment<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app env shop</pre></div>
+<p><code>~/shared/.env</code> is read <strong>at build time</strong> — so <code>NEXT_PUBLIC_*</code>, <code>NUXT_PUBLIC_*</code> and <code>VITE_*</code> end up in the bundle — and <strong>by the server at runtime</strong>. Put your API's address, keys and feature flags there:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app env shop --set=NEXT_PUBLIC_API_URL=https://api.example.com
+<span class="p"></span>sudo cipi app env shop --set=SESSION_SECRET=…</pre></div>
+<p><code>PORT</code> and <code>HOST</code> are Cipi's: each slot gets its own port on <code>127.0.0.1</code> (<code>NITRO_PORT</code> and <code>NITRO_HOST</code> for Nuxt), and a value in the <code>.env</code> can't move the server off localhost. A change to a runtime variable takes effect with a restart; one that ends up in the bundle needs a deploy.</p>
+<h2 id="deploy">3. Deploy<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy shop</pre></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Clone</b><span>a new release</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Install</b><span>frozen to the lockfile</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Build</b><span>your build command</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Start</b><span>on the idle slot</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="4"><b>Health</b><span>below 500 within 60 seconds</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="5"><b>Switch</b><span>Nginx, then drain</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 6</span><b>Clone</b></div><p>The branch's commit, in a folder of its own.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 6</span><b>Install</b></div><p><code>npm ci</code>, <code>pnpm install --frozen-lockfile</code>, <code>yarn install --immutable</code> or <code>bun install --frozen-lockfile</code>, with <code>NODE_ENV=production</code>.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 6</span><b>Build</b></div><p>With the <code>.env</code> in place. Up to 30 minutes, raised per app.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 6</span><b>Start</b></div><p>SSR: the new release starts beside the one that is serving.</p></div><div class="fx-pane" role="tabpanel" data-i="4" hidden><div class="fx-head"><span class="fx-n">Step 5 of 6</span><b>Health</b></div><p>It must answer its health path. If it never does, it is stopped and visitors never see it.</p></div><div class="fx-pane" role="tabpanel" data-i="5" hidden><div class="fx-head"><span class="fx-n">Step 6 of 6</span><b>Switch</b></div><p>Nginx moves to the new slot; the old one finishes its open requests and stops.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<p>For a SPA or a static site the last three steps are one: the build folder must have an <code>index.html</code>, then <code>current</code> moves. A rollback is the same switch backwards:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy shop --rollback</pre></div>
+<p>Then HTTPS, once the domain points at the server:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi ssl install shop</pre></div>
+<p>Hashed assets (<code>_next/static</code>, <code>_nuxt</code>, <code>_astro</code>, <code>assets</code>, <code>_app/immutable</code>) are served as immutable; HTML never is.</p>
+<h2 id="push">4. Push to deploy<a class="anchor" href="#push" aria-label="Link to this section">#</a></h2>
+<p>A push to the app's branch deploys it. Nothing is added to the project: Cipi's own receiver checks the provider's signature.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Server</th><th>The webhook</th></tr></thead><tbody><tr><td>With <a href="/docs/server-domain">its own domain</a></td><td><code>https://webhooks.example.com/shop</code></td></tr><tr><td>Without</td><td><code>https://shop.example.com/cipi/webhook</code>, once the app has HTTPS</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app webhook show shop<span class="c">          # the URL, the secret, whether a push deploys</span>
+<span class="p"></span>sudo cipi app webhook auto shop off<span class="c">      # deploy from CI instead</span></pre></div>
+<p>Full details: <a href="/guides/cipi-agent-webhook-deploy">push-to-deploy</a>.</p>
+<h2 id="run">5. Logs, restarts, Node versions<a class="anchor" href="#run" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi node status shop<span class="c">               # mode, commands, which slot serves</span>
+<span class="p"></span>sudo cipi node logs shop --lines=100<span class="c">     # the serving slot's output</span>
+<span class="p"></span>sudo cipi app logs shop --type=node<span class="c">      # both slots, followed</span>
+<span class="p"></span>sudo cipi node restart shop<span class="c">              # zero downtime: the idle slot first</span>
+<span class="p"></span>sudo cipi app run shop npm ls --depth=0<span class="c">  # a command in the live release, as the app</span></pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Node</th><th>Command</th></tr></thead><tbody><tr><td>Install another major</td><td><code>sudo cipi node install 24</code></td></tr><tr><td>Move one app</td><td><code>sudo cipi app edit shop --node-version=24</code>, then deploy</td></tr><tr><td>Latest patch, SSR restarted without downtime</td><td><code>sudo cipi node upgrade 24 --restart</code></td></tr><tr><td>What runs where</td><td><code>sudo cipi node list</code></td></tr></tbody></table></div>
+<p>Builds come from the official Node releases, checked against their published checksums. The settings can also live in the repository, in the <code>node:</code> section of <a href="/docs/yml#cli-yml-node">cipi.yml</a>.</p>
+<h2 id="preview">6. A preview of any branch<a class="anchor" href="#preview" aria-label="Link to this section">#</a></h2>
+<p>With <a href="/docs/server-domain">the server's own domain</a> set:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi preview create shop feature/checkout-v2</pre></div>
+<p>The branch is built and served on <code>https://shop-feature-checkout-v2-k3m9q.example.com</code>, with its own <code>.env</code> (copied from the app's), its own slots and its own certificate. Every push to the branch deploys it; deleting the branch removes it. <a href="/guides/preview-branches">Preview branches</a> has the rest — including the panel and opening one per pull request from CI.</p>
+<h2 id="laravel">7. Next to a Laravel API<a class="anchor" href="#laravel" aria-label="Link to this section">#</a></h2>
+<p>The usual pair — a Laravel API and a Next.js or Nuxt front end — is two apps on the same server: <code>api.example.com</code> and <code>example.com</code>, or one domain with the API behind a <a href="/docs/redirects-proxies">proxy route</a>. Server-side calls from the Node app to the API stay on the machine. Step by step: <a href="/guides/laravel-api-nextjs-nuxt">Laravel API + Next.js or Nuxt on one server</a>.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><em>no index.html</em> after the build</td><td><code>--output</code> points at the wrong folder: <code>sudo cipi app edit web --output=build</code></td></tr><tr><td>An SSR release never goes live</td><td>It must answer the health path within 60 seconds: check <code>--start</code> (<code>sudo cipi node status shop</code>) and <code>sudo cipi node logs shop</code>. A server that listens on a fixed port, not <code>PORT</code>, never answers</td></tr><tr><td>Astro or SvelteKit starts but answers nothing</td><td>The Node adapter is missing: <code>@astrojs/node</code> in standalone mode, <code>@sveltejs/adapter-node</code></td></tr><tr><td><code>NEXT_PUBLIC_…</code> is empty in the browser</td><td>It was set after the build: deploy again</td></tr><tr><td>The build is killed, or slow on some days</td><td>Memory: add swap or RAM, or give the build more time — <code>sudo cipi app deploy-config shop --build-timeout=2700</code> (<a href="/guides/deploy-timeouts-slow-builds">slow builds</a>)</td></tr><tr><td>The install fails on the lockfile</td><td>The lockfile and <code>package.json</code> disagree: run the install locally, commit the lockfile</td></tr><tr><td>A push doesn't deploy</td><td><code>sudo cipi app webhook show shop</code> says what the provider must call and what is missing</td></tr></tbody></table></div>
+<p>The reference page, with every option: <a href="/docs/node-apps">Node apps</a>.</p>
+<aside class="art-refs"><h2>Reference docs</h2><ul><li><a href="/docs/node-apps">Node apps</a></li><li><a href="/docs/nodejs">Node.js</a></li><li><a href="/docs/environment">Environment variables</a></li><li><a href="/docs/auto-deploy">Auto-deploy on push</a></li><li><a href="/docs/preview-environments">Preview environments</a></li></ul></aside><section class="art-faq"><h2 id="faq">Questions</h2><details><summary>Is this a Vercel or Netlify alternative?</summary><p>For apps that run on one Node server, yes: build on push, HTTPS, previews of any branch, rollback — on a VPS with a fixed price, next to your PHP apps. What it doesn't have is an edge network: put Cloudflare in front for that.</p></details><details><summary>Which frameworks?</summary><p>Vite SPAs (React, Vue, Svelte), static builds (Astro, Nuxt generate, Next export, Eleventy), and Node servers: Next.js, Nuxt, SvelteKit (adapter-node), Astro (the Node adapter, standalone) and Remix. Anything with a build command and a start command works with <code>--build</code> and <code>--start</code>.</p></details><details><summary>Is it really zero downtime for a Node server?</summary><p>Yes. Each app has two slots. A deploy starts the new release on the idle one, waits until it answers its health path, switches Nginx, then lets the old one finish its requests. A release that never answers never gets traffic.</p></details><details><summary>Which package manager?</summary><p>npm, pnpm, Yarn or Bun — whichever lockfile the repository has; the install is frozen to it.</p></details><details><summary>Where do environment variables go?</summary><p>In <code>~/shared/.env</code>, edited with <code>sudo cipi app env shop</code>. It is read at build time (for <code>NEXT_PUBLIC_*</code>, <code>VITE_*</code>) and by the server at runtime. <code>PORT</code> and <code>HOST</code> are set by Cipi.</p></details><details><summary>Does it need a database?</summary><p>No. Add one with <code>--db</code> when the server reads it directly (Prisma, Drizzle); a front end that calls a Laravel API needs none.</p></details><details><summary>Can it share a domain with a Laravel API?</summary><p>Yes: one app per domain and a proxy, or two domains. <a href="/guides/laravel-api-nextjs-nuxt">Laravel API + Next.js or Nuxt</a> walks through both.</p></details></section>
+</article>
+<nav class="docs-toc art-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a class="l2" href="#before">Before you start</a></li><li><a class="l2" href="#create">1. Create the app</a></li><li><a class="l2" href="#env">2. The environment</a></li><li><a class="l2" href="#deploy">3. Deploy</a></li><li><a class="l2" href="#push">4. Push to deploy</a></li><li><a class="l2" href="#run">5. Logs, restarts, Node versions</a></li><li><a class="l2" href="#preview">6. A preview of any branch</a></li><li><a class="l2" href="#laravel">7. Next to a Laravel API</a></li><li><a class="l2" href="#troubleshooting">Troubleshooting</a></li><li><a class="l2" href="#faq">Questions</a></li></ol></nav>
+</div>
+<div class="page-w art-after">
+<aside class="tg-card"><div><strong>Cipi on Telegram</strong><p>New guides, releases and security notes, as they ship.</p></div><a class="btn" href="https://t.me/cipicloud" target="_blank" rel="noopener">Join t.me/cipicloud</a></aside><section class="art-related"><h2>Keep reading</h2><ul class="g-cards"><li><a class="g-card" href="/guides/laravel-api-nextjs-nuxt"><span class="g-cat">Laravel</span><b>A Laravel API with a Next.js or Nuxt front end on one server</b><span class="g-desc">Run a Laravel API and a server-rendered Next.js or Nuxt front end side by side, each with its own domain, zero-downtime deploys and HTTPS, plus Sanctum for authentication.</span><span class="g-meta">2 min read</span></a></li><li><a class="g-card" href="/guides/preview-branches"><span class="g-cat">Laravel</span><b>Preview branches: a live URL for every branch, built into Cipi</b><span class="g-desc">Give any branch of a Laravel, WordPress, Symfony, Node or Laravel Rust app its own address, database and HTTPS with one command — updated on every push, removed when the branch is deleted. From the CLI, the panel, the API or your pipeline, on your own VPS.</span><span class="g-meta">11 min read</span></a></li><li><a class="g-card" href="/guides/cipi-agent-webhook-deploy"><span class="g-cat">Get started</span><b>Push-to-deploy from GitHub, GitLab, Bitbucket or Gitea, for every app</b><span class="g-desc">Deploy Laravel, WordPress, Symfony and Node apps on every git push — signed webhooks answered by Cipi on the server&#x27;s own domain (no package in the app) or by the Cipi Agent, branch filtering, automatic deploys on and off, secret rotation and an audit trail of who pushed.</span><span class="g-meta">5 min read</span></a></li></ul></section><section class="art-cta"><div><h2>Try it on your own server</h2><p>Free and open source. One command on a fresh Ubuntu 24.04 or 26.04 VPS.</p></div><div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div><a class="btn btn-lime" href="/docs/quickstart">Read the quickstart</a></section>
+</div>
+</main>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/preview-branches">A live URL for every branch</a></li>
+                    <li><a href="/guides/wordpress-git-zero-downtime">WordPress from Git</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/share.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+
+</body>
+</html>

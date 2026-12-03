@@ -2,7 +2,7 @@
 
 > Run Laravel for Rust on an Ubuntu VPS with Cipi — the Rust toolchain, cargo build on every deploy, blue/green releases behind Nginx, migrations, a queue worker, the scheduler, Inertia SSR, Reverb, HTTPS and rollback.
 
-URL: https://cipi.sh/guides/deploy-laravel-rust · Last updated: 2026-12-01 · By Andrea Pollastri · 7 min read · Category: Laravel
+URL: https://cipi.sh/guides/deploy-laravel-rust · Last updated: 2026-12-03 · By Andrea Pollastri · 8 min read · Category: Laravel
 
 Laravel for Rust compiles your application to a single binary that serves HTTP by itself: no PHP-FPM, no Octane. On a VPS that leaves three jobs for whoever runs it — build the binary, keep it running behind a web server, and replace it without dropping requests.
 
@@ -154,7 +154,14 @@ $ sudo cipi ssl install blog
 
 ## 5. Push to deploy
 
-The create summary has a webhook URL and a secret. Add them to the repository (GitHub: *Settings → Webhooks*, content type JSON) and every push to the branch deploys. With a provider token saved, the webhook is already registered.
+Every push to the app's branch deploys: Cipi answers the Git webhook itself, nothing is added to the project. With a provider token saved, the webhook is already registered — on `https://webhooks.example.com/blog` when the server has [its own domain](https://cipi.sh/docs/server-domain), on `https://blog.example.com/cipi/webhook` otherwise.
+
+```bash
+$ sudo cipi app webhook show blog        # the URL, the secret, whether a push deploys
+$ sudo cipi app webhook auto blog off    # deploy only from CI or by hand
+```
+
+No token? Add the URL and the secret from `webhook show` to the repository (GitHub: *Settings → Webhooks*, content type JSON). A branch can also get a [preview](https://cipi.sh/guides/preview-branches) of its own, compiled and switched the same way.
 
 ## 6. Day to day
 
@@ -174,6 +181,7 @@ $ sudo cipi node restart blog
 # What is running, and what it says
 $ sudo cipi node status blog
 $ sudo cipi node logs blog
+$ sudo cipi app logs blog --type=rust      # the process and storage/logs together
 ```
 
 Logs go to standard error, which Cipi keeps per slot. For files in `storage/logs` as well, set `LOG_CHANNEL=stderr,daily`.

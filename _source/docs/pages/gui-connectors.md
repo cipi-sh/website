@@ -82,7 +82,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 
 ## Add an account {#accounts}
 
-**Integrations**, in the sidebar right under Connections, lists every provider by group. The column on its left is shared with Connections: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
+**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">

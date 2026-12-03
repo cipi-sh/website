@@ -1,12 +1,12 @@
 # What preview environments can do for your team
 
-> Why a live URL for every pull request changes how Laravel teams review, test, demo and ship, with ten concrete uses, an end-to-end testing recipe and the rules that keep previews cheap and safe on your own servers.
+> Why a live URL for every branch changes how Laravel, WordPress and Symfony teams review, test, demo and ship, with ten concrete uses, an end-to-end testing recipe and the rules that keep previews cheap and safe on your own servers.
 
-URL: https://cipi.sh/guides/preview-environments-for-teams · Last updated: 2026-11-23 · By Andrea Pollastri · 6 min read · Category: Laravel
+URL: https://cipi.sh/guides/preview-environments-for-teams · Last updated: 2026-12-03 · By Andrea Pollastri · 6 min read · Category: Laravel
 
 Without previews, a change lives on one developer's laptop until it's merged. Everyone else reviews a diff, imagines the result, and finds out what it really does on staging, where three other changes are already waiting. A preview environment fixes that: **every pull request gets a real, running copy of the app at its own address**, created when the pull request opens and gone when it closes.
 
-With Cipi a preview is just another isolated app on a server you own, so you get the idea without a platform bill per environment. Setup is in the [how-to guide](https://cipi.sh/guides/laravel-preview-environments); this one is about what to do with them.
+With Cipi a preview is just another isolated app on a server you own, so you get the idea without a platform bill per environment — and it is built in: `sudo cipi preview create shop feature/new-cart` and the branch is live. Setup is in [preview branches](https://cipi.sh/guides/preview-branches) (or [the pipeline-driven way](https://cipi.sh/guides/laravel-preview-environments)); this guide is about what to do with them.
 
 ## In 30 seconds
 
@@ -203,11 +203,11 @@ Put them behind Cloudflare Zero Trust or basic auth, use seeded or anonymized da
 
 ### Can a preview use a different PHP version?
 
-Yes. `PREVIEW_PHP=8.5 .cipi/preview.sh up` creates that branch's preview on PHP 8.5, as long as the preview server has it installed.
+A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.5` moves it. With the pipeline script, `PREVIEW_PHP=8.5 .cipi/preview.sh up`. Either way the server must have that PHP installed.
 
 ### What happens to previews nobody closes?
 
-The nightly cleanup script deletes previews whose branch no longer exists. Open pull requests keep theirs.
+A built-in preview goes when its branch is deleted from the repository. With the pipeline script, the nightly cleanup deletes previews whose branch no longer exists.
 
 ### Can I run end-to-end tests against previews?
 
@@ -215,7 +215,11 @@ Yes: the recipe in this guide waits for the preview to finish deploying, then ru
 
 ### Where do I start?
 
-Follow [Preview environments for every Laravel pull request](https://cipi.sh/guides/laravel-preview-environments): one script, one CI file, about 30 minutes.
+With the built-in command: one wildcard DNS record, then `sudo cipi preview create <app> <branch>` — [preview branches](https://cipi.sh/guides/preview-branches), about ten minutes. For previews opened and closed by your pipeline, with a script of your own: [the pipeline-driven way](https://cipi.sh/guides/laravel-preview-environments).
+
+### Is it only for Laravel?
+
+No. Built-in previews work for Laravel, WordPress, Symfony, Node and Laravel Rust apps — a WordPress redesign or a WooCommerce update is reviewed the same way, on a copy of the site's database.
 
 ---
 

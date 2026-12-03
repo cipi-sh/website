@@ -1,10 +1,10 @@
 ---
 title: Cipi Agent: connect your Laravel app to its server
-description: Install cipi/agent to get push-to-deploy, a health endpoint, an MCP server for AI assistants, cipi.yml validation and GDPR-safe database dumps in any Laravel app.
+description: Install cipi/agent to get a health endpoint, an MCP server for AI assistants, cipi.yml validation, GDPR-safe database dumps and a deploy webhook inside any Laravel app.
 category: agent
 order: 2
 published: 2026-04-02
-updated: 2026-11-23
+updated: 2026-12-03
 howto: yes
 keywords: cipi agent, laravel deploy webhook package, laravel health endpoint, laravel mcp package
 related:
@@ -19,6 +19,7 @@ docs:
   - anonymizer
 faq:
   - Does the agent slow my app down? | No. It adds routes under `/cipi/*` that are off until enabled, and does work only when called.
+  - Do I need it to deploy on push? | No longer. On a server with [its own domain](/docs/server-domain), Cipi answers every app's Git webhook itself. Install the agent for what only it does — health, MCP inside the app, anonymized dumps. Where it is installed, its webhook comes first, and Cipi moves the provider's hook to it at the next deploy.
   - Can I change the `/cipi` prefix? | Yes, with `CIPI_ROUTE_PREFIX` in `.env`. Update webhooks and monitors that use the old path.
   - Does it work outside Cipi servers? | The `cipi.yml` validator and the anonymizer work anywhere; deploy, health and MCP features expect a Cipi server.
   - How do I remove it? | `composer remove cipi/agent`, deploy. Routes and tokens go with it.
@@ -28,13 +29,15 @@ faq:
 ---
 `cipi/agent` is a Laravel package that lets your app talk to the server it runs on. One `composer require` and the app gains five features, each behind its own token and each off until you want it.
 
+> [!note] **Push-to-deploy doesn't need the agent any more.** Give the server [its own domain](/docs/server-domain) and Cipi answers every app's webhook itself ([push-to-deploy](/guides/cipi-agent-webhook-deploy)). The agent is for what happens *inside* the app: health, MCP, `cipi.yml` tooling, safe dumps — and, where you want it, the webhook too.
+
 | Feature | Endpoint / command | Guide |
 | --- | --- | --- |
-| Push-to-deploy | `POST /cipi/webhook` | [Webhook deploys](/guides/cipi-agent-webhook-deploy) |
 | Health | `GET /cipi/health` | [Uptime monitoring](/guides/cipi-agent-health-monitoring) |
 | MCP for AI assistants | `/cipi/mcp` | [Claude, Cursor and the Cipi MCP](/guides/cipi-mcp-ai-agents) |
 | `cipi.yml` tooling | `php artisan cipi:yml` | [cipi.yml](/guides/manage-apps-with-cipi-yml) |
 | Anonymized dumps | `php artisan cipi:anonymize`, `/cipi/db` | [Safe data for developers](/guides/anonymized-database-dumps) |
+| Push-to-deploy (optional) | `POST /cipi/webhook` | [Webhook deploys](/guides/cipi-agent-webhook-deploy) |
 
 ## Key ideas, in plain words {#ideas}
 

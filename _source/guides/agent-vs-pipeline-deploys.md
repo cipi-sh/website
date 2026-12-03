@@ -1,17 +1,17 @@
 ---
-title: "Push to deploy or CI pipeline? Agent vs pipeline deploys for Laravel"
+title: "Push to deploy or CI pipeline? Webhook vs pipeline deploys for Laravel"
 seo_title: "Push-to-deploy or CI pipeline? Laravel deploys compared | Cipi"
-description: How Cipi's two deploy modes work, side by side, with an honest verdict on when to use the agent's push-to-deploy webhook, when to use a CI pipeline, and how to switch between them.
+description: How Cipi's two deploy modes work, side by side, with an honest verdict on when to deploy on every push through the Git webhook, when to use a CI pipeline, and how to switch between them with one command.
 category: laravel
 order: 17
 published: 2026-11-23
-updated: 2026-11-30
+updated: 2026-12-03
 howto: no
-keywords: laravel push to deploy vs ci, laravel deploy webhook or github actions, laravel auto deploy vs pipeline, cipi agent webhook, laravel continuous deployment self-hosted
+keywords: laravel push to deploy vs ci, laravel deploy webhook or github actions, laravel auto deploy vs pipeline, cipi webhook deploy, laravel continuous deployment self-hosted
 related:
+  - cipi-agent-webhook-deploy
   - laravel-ci-cd-git-workflow
-  - laravel-jenkins-deploy
-  - laravel-aws-codedeploy
+  - preview-branches
 docs:
   - how-deploys-work
   - auto-deploy
@@ -21,19 +21,19 @@ docs:
   - aws-codedeploy
 faq:
   - Is one mode faster? | Push to deploy starts within a minute of the push. A pipeline starts the deploy after your tests, so it takes as long as the tests plus the deploy. The deploy itself is the same in both.
-  - Is one mode more secure? | Push to deploy gives nobody access to the server: the Git provider only calls a signed URL on your app. A pipeline needs a secret on the CI side; with an API token limited to `deploy-manage`, the exposure is small.
-  - Can I use both on the same app? | Not on the same branch: both would deploy every push, and the second one hits the deploy lock. Use one mode per app, or the webhook on staging and a pipeline on production.
-  - Do I need the agent for pipelines? | No. Pipelines work over SSH or the API for every app. The agent is needed for push to deploy in Laravel apps.
+  - Is one mode more secure? | Push to deploy gives nobody access to the server: the Git provider only calls a signed URL. A pipeline needs a secret on the CI side; with an API token limited to `deploy-manage`, the exposure is small.
+  - Can I use both on the same app? | Not both deploying: every push would deploy twice. Keep the webhook but turn automatic deploys off (`sudo cipi app webhook auto shop off`) on the app the pipeline deploys — or the webhook on staging and a pipeline on production.
+  - Do I need the Cipi Agent for either? | No. Pipelines work over SSH or the API for every app. Push to deploy needs either the [server's own domain](/docs/server-domain) — Cipi answers the webhook itself — or the agent in a Laravel app.
   - What does the agent install in my app? | A Composer package with a few routes under `/cipi`: the deploy webhook, a health endpoint and, if you turn them on, an MCP server and a database anonymizer. See [Install the agent](/docs/agent-install).
   - Which mode do most people use? | Start with push to deploy: it takes two minutes and covers most apps. Move to a pipeline when a broken test has reached production once, or when the team grows.
   - Does the mode change how migrations run? | No. In both modes the server runs migrations inside the new release, before it goes live.
   - Can I deploy a specific commit? | Neither mode pins a commit: the server deploys the latest commit of the app's branch. Keep one deploy per branch at a time and it's the commit you just pushed or tested.
 ---
-Every Cipi deploy runs on your server and does the same thing: pull the branch from Git, build a new release, migrate, switch to it with zero downtime, check it. The only question is **who presses the button**: your Git provider, every time you push (agent mode), or your CI, when the tests pass (pipeline mode).
+Every Cipi deploy runs on your server and does the same thing: pull the branch from Git, build a new release, migrate, switch to it with zero downtime, check it. The only question is **who presses the button**: your Git provider, every time you push (webhook mode), or your CI, when the tests pass (pipeline mode).
 
 ## In 30 seconds {#tldr}
 
-| | Push to deploy (agent) | CI pipeline |
+| | Push to deploy (webhook) | CI pipeline |
 | --- | --- | --- |
 | Starts | On every push to the branch | When the pipeline's deploy job runs |
 | Tests before going live | No | Yes |
@@ -48,8 +48,8 @@ Every Cipi deploy runs on your server and does the same thing: pull the branch f
 | Term | Meaning |
 | --- | --- |
 | **Deploy branch** | The Git branch an app follows, `main` by default. Only pushes to it deploy |
-| **Webhook** | A URL your Git provider calls after every push. Cipi's is `https://your-app/cipi/webhook` |
-| **Agent** | [`cipi/agent`](/docs/agent-install), a Composer package that receives the webhook in a Laravel app |
+| **Webhook** | A URL your Git provider calls after every push: `https://webhooks.example.com/shop` on a server with [its own domain](/docs/server-domain), `https://your-app/cipi/webhook` otherwise |
+| **Agent** | [`cipi/agent`](/docs/agent-install), a Composer package that can receive the webhook inside a Laravel app — optional once the server has its own domain |
 | **Pipeline** | The steps your CI runs on each push: install, test, then deploy |
 | **Deploy lock** | Cipi lets only one deploy per app run at a time |
 
@@ -58,18 +58,18 @@ Every Cipi deploy runs on your server and does the same thing: pull the branch f
 ```flow
 git push | to main
 > You push to the deploy branch.
-Signed webhook | provider → your app
-> GitHub, GitLab, Bitbucket, Gitea, Forgejo or Azure DevOps call `/cipi/webhook` on your app, signed with a secret only they and your server know.
-Agent queues | answers in milliseconds
-> The agent checks the signature and the branch, leaves a small trigger file for the server and answers immediately.
+Signed webhook | provider → server
+> GitHub, GitLab, Bitbucket, Gitea, Forgejo or Azure DevOps call the app's webhook, signed with a secret only they and your server know.
+Verify and queue | answers in milliseconds
+> Cipi — or the agent, where it is installed — checks the signature and the branch, leaves a small trigger file and answers immediately.
 Server deploys | within a minute
-> A cron job on the server picks up the trigger and runs the normal deploy as the app user.
+> The server picks up the trigger and runs the normal deploy as the app user.
 ```
 
 What makes it good:
 
-- **Nothing to configure.** With a Git provider token saved on the server, Cipi creates the webhook and its secret when it creates the app. You add `composer require cipi/agent` once.
-- **No access for anyone.** No SSH key, no API token leaves the server. The provider only calls your app over HTTPS.
+- **Nothing to configure.** With a Git provider token saved on the server, Cipi creates the webhook and its secret when it creates the app. With the [server's own domain](/docs/server-domain) set, there is nothing to install in the app either.
+- **No access for anyone.** No SSH key, no API token leaves the server. The provider only calls a signed URL over HTTPS.
 - **Fast feedback.** Push, and about a minute later it's live.
 
 What it doesn't do: it deploys every push to the branch, **including a push with a failing test**. Cipi's [health check](/docs/health-checks) can roll back a release that doesn't answer, but it can't know your tests failed.
@@ -78,7 +78,7 @@ What it doesn't do: it deploys every push to the branch, **including a push with
 
 ```flow
 git push | to main
-> You push. The webhook is off for this app, so nothing deploys yet.
+> You push. Automatic deploys are off for this app, so the webhook deploys nothing.
 Tests | on CI machines
 > Your CI installs the app and runs `php artisan test`. Red tests stop everything here.
 Deploy | SSH or API
@@ -97,16 +97,16 @@ What it costs: a secret in CI, a workflow file to maintain, and slower releases 
 
 ## Side by side {#compare}
 
-| | Push to deploy (agent) | CI pipeline |
+| | Push to deploy (webhook) | CI pipeline |
 | --- | --- | --- |
 | Who starts the deploy | The Git provider | Your CI job |
 | Time from push to live | About a minute | Test time + about a minute |
 | Failing tests | Still deployed | Never deployed |
 | Bad release that crashes | Rolled back by Cipi if [automatic rollback](/docs/health-checks#auto-rollback) is on | Rolled back by the pipeline's health check, or by Cipi |
 | Secret outside the server | None | API token (`deploy-manage` only) or SSH key |
-| Network | Provider → your app over HTTPS | CI → server over SSH (port 22) or the API |
+| Network | Provider → server over HTTPS | CI → server over SSH (port 22) or the API |
 | Works with | GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps | Any CI: GitHub Actions, GitLab, Bitbucket, Azure, Jenkins, CircleCI, AWS CodeDeploy… |
-| App requirement | `cipi/agent` (Laravel); built in for Node apps | None |
+| App requirement | None with a [server domain](/docs/server-domain); otherwise `cipi/agent` in a Laravel app (built in for WordPress, Symfony and Node) | None |
 | Approvals before production | No | Yes, with your CI's environments |
 | Several servers | One webhook per app on each server | One pipeline deploys them in order |
 | Where you see the result | [Deploy notifications](/docs/deploy-notifications), panel, `sudo cipi deploy --status` | The CI job, plus the same notifications |
@@ -119,7 +119,7 @@ What it costs: a secret in CI, a workflow file to maintain, and slower releases 
 - A team that deploys many times a day and has good tests running elsewhere (pull request checks), so `main` is always green.
 - You don't want any server secret stored in a third-party CI.
 
-Set it up: [Auto-deploy on push](/docs/auto-deploy).
+Set it up: [Push-to-deploy from GitHub, GitLab, Bitbucket or Gitea](/guides/cipi-agent-webhook-deploy).
 
 ## When to choose a pipeline {#choose-pipeline}
 
@@ -136,18 +136,19 @@ Two Cipi apps from the same repository, one per environment, each with its own b
 
 | App | Branch | Mode |
 | --- | --- | --- |
-| `shop-staging` | `develop` | Push to deploy: every push is live on staging a minute later |
+| `shopstaging` | `develop` | Push to deploy: every push is live on staging a minute later |
 | `shop` | `main` | Pipeline: merge `develop` into `main`, tests run, then deploy |
 
 ```bash
-# staging follows develop and keeps its webhook
-$ sudo cipi app create --user=shop-staging --domain=staging.shop.example.com \
+# staging follows develop and deploys on every push
+$ sudo cipi app create --user=shopstaging --domain=staging.shop.example.com \
     --repository=git@github.com:you/shop.git --branch=develop --env=staging
-# production follows main; turn its webhook off and deploy from CI
+# production follows main; pushes are ignored, CI deploys it
 $ sudo cipi app edit shop --branch=main
+$ sudo cipi app webhook auto shop off
 ```
 
-Each app can read its own [`cipi-staging.yml`](/docs/yml) or `cipi.yml`, so workers, crons and limits can differ.
+Each app can read its own [`cipi-staging.yml`](/docs/yml) or `cipi.yml`, so workers, crons and limits can differ. And any other branch can get a [preview](/guides/preview-branches) of its own.
 
 ## Switching from one mode to the other {#switch}
 
@@ -156,23 +157,25 @@ Each app can read its own [`cipi-staging.yml`](/docs/yml) or `cipi.yml`, so work
 ```flow
 Add the pipeline | workflow file + secrets
 > Add the workflow for your CI and its secrets. Don't push yet.
-Turn the webhook off | in the Git provider
-> GitHub: Settings → Webhooks → the `/cipi/webhook` hook → untick Active. Other providers: see the docs.
+Turn automatic deploys off | one command
+> `sudo cipi app webhook auto shop off`: pushes are acknowledged and ignored. The webhook stays, so switching back is one command too.
 Push | first pipeline deploy
 > Push a small change. Only the pipeline deploys now.
 Verify | audit origin
 > `sudo cipi deploy shop --audit`: the newest entry should not say `webhook`.
 ```
 
-Keep the agent installed: its health endpoint and MCP server are still useful.
+If the app has the agent, keep it: its health endpoint and MCP server are still useful.
 
 ### From a pipeline back to push to deploy {#to-agent}
 
 ```bash
-$ composer require cipi/agent          # if the app doesn't have it yet; commit and push
-$ sudo cipi deploy shop                # once, so the /cipi/webhook route exists
-$ sudo cipi app webhook recreate shop  # re-create the webhook in the Git provider
+$ sudo cipi app webhook auto shop on   # pushes deploy again
+$ sudo cipi app webhook show shop      # the URL and whether the provider has it
+$ sudo cipi app webhook recreate shop  # if the hook was deleted on the provider
 ```
+
+A Laravel app on a server without its own domain needs the agent for this: `composer require cipi/agent`, push, and `sudo cipi deploy shop` once.
 
 Then remove the deploy job from your pipeline (keep the tests: they still protect pull requests).
 
@@ -180,18 +183,18 @@ Then remove the deploy job from your pipeline (keep the tests: they still protec
 
 | Mistake | What happens | Instead |
 | --- | --- | --- |
-| Webhook and pipeline both on | Two deploys per push; the second hits the lock and fails | One mode per app |
+| Webhook and pipeline both deploying | Two deploys per push; the second hits the lock and fails | `sudo cipi app webhook auto shop off` on the app CI deploys |
 | Rolling back whenever the deploy command fails | A failed build publishes nothing; the rollback takes you to older code | Roll back only when the new release is live and unhealthy ([why](/docs/ci-pipelines#deploy-step)) |
 | Giving CI a personal SSH key | Leaks your access with the CI | A dedicated key, or an API token with `deploy-manage` |
-| Calling the agent webhook from CI and expecting a result | CI turns green before the deploy even starts | Use SSH or the API when CI must wait |
+| Calling the webhook from CI and expecting a result | CI turns green before the deploy even starts | Use SSH or the API when CI must wait |
 | No health URL | A release that returns 500 counts as deployed | Set `sudo cipi health set shop --url=https://shop.example.com/up` |
 
 ## Troubleshooting {#troubleshooting}
 
 | Problem | Fix |
 | --- | --- |
-| Push doesn't deploy (agent mode) | Wrong branch, or no webhook: `sudo cipi git status`, then `sudo cipi app webhook recreate shop` |
-| 404 on `/cipi/webhook` | The agent isn't deployed yet: `sudo cipi deploy shop` once after adding it |
-| Two deploys per push | Turn the webhook off for the app that uses a pipeline |
+| Push doesn't deploy (webhook mode) | `sudo cipi app webhook show shop`: wrong branch, automatic deploys off, or no hook on the provider (`sudo cipi app webhook recreate shop`) |
+| 404 on `/cipi/webhook` of a Laravel app | No agent and no server domain: set the [server's domain](/docs/server-domain), or add the agent and `sudo cipi deploy shop` once |
+| Two deploys per push | `sudo cipi app webhook auto shop off` on the app that uses a pipeline |
 | *A deploy of 'shop' is running* in CI | Limit your CI to one deploy at a time and keep one trigger per app; a stale lock is removed by the next deploy |
 | Pipeline green, site broken | Add the health check step from the [recipes](/docs/ci-pipelines#recipes) |

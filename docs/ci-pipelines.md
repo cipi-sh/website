@@ -2,14 +2,14 @@
 
 > Deploy Laravel from CI after the tests pass: ready-to-copy pipelines for GitHub Actions, GitLab CI, Bitbucket, Azure, Forgejo, CircleCI and Envoy.
 
-URL: https://cipi.sh/docs/ci-pipelines · Last updated: 2026-11-29 · Section: Deploy
+URL: https://cipi.sh/docs/ci-pipelines · Last updated: 2026-12-03 · Section: Deploy
 
 Pipeline mode lets your CI decide **when** an app goes live: usually right after the tests pass, sometimes after a backup or a manual approval. The server still does the deploy itself, exactly as with `sudo cipi deploy`. Your pipeline only gives the order and reads the result.
 
 This page has everything you need: how to connect CI to the server safely, a deploy command that never makes things worse, and ready-to-copy recipes for every popular CI.
 
 > [!NOTE]
-> The recipes are written for a **Laravel app** (they work as they are for a Node app): `sudo cipi deploy` builds a release and switches to it, and `--rollback` goes back. For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — WordPress, Symfony, plain PHP — the same command pulls the branch into `~/htdocs` in place, and there is no release to roll back to. A pipeline that makes atomic releases for those, on GitHub Actions and GitLab CI: [zero-downtime deploys for Symfony, WordPress and any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
+> The recipes are written for a **Laravel app** (they work as they are for a Node app): `sudo cipi deploy` builds a release and switches to it, and `--rollback` goes back. They work the same for a [WordPress](https://cipi.sh/docs/wordpress-apps) or a [Symfony](https://cipi.sh/docs/symfony-apps) app, which deploy releases too. For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — Craft, Drupal, plain PHP — the same command pulls the branch into `~/htdocs` in place, and there is no release to roll back to. A pipeline that makes atomic releases for those, on GitHub Actions and GitLab CI: [zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys).
 
 1. **Choose how CI calls** — SSH, API or webhook
    Pick one of three ways for the pipeline to reach the server. The API is the safest; SSH is the quickest to set up.

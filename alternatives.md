@@ -50,10 +50,6 @@ Built for shared hosting and resellers.
 - [Cipi vs DirectAdmin](https://cipi.sh/alternative-to-directadmin): Cipi vs DirectAdmin: a lightweight hosting panel compared with a free platform for deploying your own apps, with licence costs, pros and cons, and a step-by-step migration from a DirectAdmin backup.
 - [Cipi vs Plesk](https://cipi.sh/alternative-to-plesk): Cipi vs Plesk: a commercial hosting panel compared with a free app platform, with licence tiers, pros and cons, and a step-by-step migration from Plesk to Cipi.
 
-## Round-ups
-
-- [The best Laravel Forge alternatives in 2026](https://cipi.sh/best-laravel-forge-alternatives): Free and paid alternatives to Laravel Forge for deploying Laravel, grouped by model (self-hosted panels, SaaS panels, managed platforms, Docker platforms), with prices and who each one suits.
-
 ---
 
 Index of every page: https://cipi.sh/llms.txt · Everything in one file: https://cipi.sh/llms-full.txt · Source: https://github.com/cipi-sh/cipi (MIT)

@@ -2,7 +2,7 @@
 
 > A Jenkinsfile that runs your Laravel tests, deploys with Cipi over SSH or the API, checks the release and rolls back only when it should, plus approvals and a one-click rollback job.
 
-URL: https://cipi.sh/guides/laravel-jenkins-deploy · Last updated: 2026-11-30 · By Andrea Pollastri · 5 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-jenkins-deploy · Last updated: 2026-12-03 · By Andrea Pollastri · 5 min read · Category: Laravel
 
 Your company already runs Jenkins, and you want Laravel releases to follow the same path as everything else: tests in Jenkins, then a zero-downtime deploy on your own server. With Cipi on the server, the Jenkins side is one short stage: Cipi does the deploy, Jenkins gives the order and reads the result.
 
@@ -186,7 +186,13 @@ Make your Git server notify **Jenkins**:
 | GitLab | GitLab plugin; project webhook to the URL shown in the job's triggers |
 | Others | Their Jenkins plugin, or **Scan Multibranch Pipeline Triggers → Periodically** every 1–2 minutes |
 
-Then turn **Cipi's** webhook off for this app, otherwise each push would also deploy directly. In GitHub: **Settings → Webhooks** → the hook ending in `/cipi/webhook` → untick **Active**. The Jenkins hook and the Cipi hook are two different entries: keep the first, turn off the second.
+Then turn **Cipi's** automatic deploys off for this app, otherwise each push would also deploy directly:
+
+```bash
+$ sudo cipi app webhook auto shop off
+```
+
+The Jenkins hook and Cipi's are two different entries on the repository: Cipi's stays and is acknowledged, but deploys nothing until you turn it back on.
 
 ## 7. Run the first deploy
 
@@ -284,7 +290,7 @@ Yes. Add one credential (or one cipi-cli profile) per server and deploy them one
 
 ### Do I need the Cipi agent package?
 
-No. The agent is only needed for push-to-deploy webhooks. Jenkins works over SSH or the API.
+No. Jenkins works over SSH or the API, for every app.
 
 ### What if a step fails?
 

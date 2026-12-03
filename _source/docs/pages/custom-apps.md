@@ -71,11 +71,11 @@ For a site that changes a few times a month this is fine: keep changes backward 
 ```tree
 /home/mysite/htdocs/
 ├── releases/41/ 42/ 43/     # one folder per deploy
-├── shared/                  # what survives a deploy: .env.local, uploads, logs
+├── shared/                  # what survives a deploy: .env, uploads, logs
 └── current -> releases/43   # switched in one step
 ```
 
-The app is created with the document root inside `current` (`--docroot=current/public` for Symfony, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Symfony, WordPress and plain PHP: [zero-downtime deploys for Symfony, WordPress and any PHP app](/guides/zero-downtime-php-deploys).
+The app is created with the document root inside `current` (`--docroot=current/web` for Craft or Drupal, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Craft CMS, Drupal, CodeIgniter and plain PHP: [zero-downtime deploys for any PHP app](/guides/zero-downtime-php-deploys). WordPress and Symfony don't need it: their [app](/docs/wordpress-apps) [types](/docs/symfony-apps) have releases built in.
 
 ## The Coming soon page {#coming-soon}
 
