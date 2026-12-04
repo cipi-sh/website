@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-02 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-04 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -90,10 +90,10 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Item | Included |
 | --- | --- |
 | `.env`, `auth.json`, `deploy.php` | Always |
-| App types | Laravel, custom, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps) and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. Plain Node apps are [not moved yet](https://cipi.sh/docs/sync#limits) |
+| App types | Laravel, custom, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps. Plain Node apps are [not moved yet](https://cipi.sh/docs/sync#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db`. For WordPress, Symfony and Laravel Rust apps: the database linked to the app |
+| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
 | `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, or `web/app/uploads` on Bedrock) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
@@ -108,15 +108,16 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Database data | Imported | Tables replaced |
 | PHP version | As source (must be installed) | Migrated if it changed |
 
-**WordPress, Symfony and Laravel Rust apps** are not rebuilt piece by piece: the import runs `sudo cipi app create` with the options the app had, so the pool, the vhost, the blue/green slots and the Rust toolchain are the ones a new app gets on this server. Then the archive goes over it: the deploy key, the `.env` with the new database (and Valkey) in it, the data, the uploads or the storage, Symfony's workers, the aliases and deploy settings.
+**WordPress, Symfony, Laravel Rust and Laravel Go apps** are not rebuilt piece by piece: the import runs `sudo cipi app create` with the options the app had, so the pool, the vhost, the blue/green slots and the Rust or Go toolchain are the ones a new app gets on this server. Then the archive goes over it: the deploy key, the `.env` with the new database (and Valkey) in it, the data, the uploads or the storage, Symfony's workers, the aliases and deploy settings.
 
 | On the target, for these three | |
 | --- | --- |
 | Ports, PHP version, Valkey instance | The target's own |
 | The webhook secret | The source's: the Git provider keeps signing with it |
-| Reverb (Laravel Rust) | Off: `sudo cipi app reverb enable <app>` |
+| Reverb (Laravel Rust, Laravel Go) | Off: `sudo cipi app reverb enable <app>` |
 | Inertia SSR (Laravel Rust) | Off when another app has it on the target, and said |
-| A Laravel Rust app's code | Compiled by its first deploy there: several minutes |
+| Inertia SSR (Laravel Go) | Kept, on a port that is free on the target |
+| A Laravel Rust or Laravel Go app's code | Compiled by its first deploy there: several minutes |
 
 Pre-flight checks block an import that would clash with an existing app or domain. New passwords are printed once at the end. `push --import` imports with `--update`: apps that are already on the target are updated, the others created.
 

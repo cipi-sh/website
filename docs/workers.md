@@ -2,12 +2,12 @@
 
 > Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.
 
-URL: https://cipi.sh/docs/workers · Last updated: 2026-12-01 · Section: Apps
+URL: https://cipi.sh/docs/workers · Last updated: 2026-12-04 · Section: Apps
 
 Every Laravel app starts with one Supervisor worker on the `default` queue. Add queues, scale processes, or hand everything to Horizon.
 
 > [!NOTE]
-> Most of this page is about Laravel's queue workers. On a **Symfony app** the same commands run [Messenger workers](https://cipi.sh/docs/symfony-apps#workers): `sudo cipi worker add api --queue=async`, where `--queue` names a transport. A [Laravel Rust app](https://cipi.sh/docs/laravel-rust#queue) has a worker of its own, restarted on every release. On a WordPress, a Node or a custom app `sudo cipi worker` is refused.
+> Most of this page is about Laravel's queue workers. On a **Symfony app** the same commands run [Messenger workers](https://cipi.sh/docs/symfony-apps#workers): `sudo cipi worker add api --queue=async`, where `--queue` names a transport. A [Laravel Rust](https://cipi.sh/docs/laravel-rust#queue) or [Laravel Go](https://cipi.sh/docs/laravel-go#queue) app has a worker of its own, restarted on every release. On a WordPress, a Node or a custom app `sudo cipi worker` is refused.
 
 Queue workers:
 

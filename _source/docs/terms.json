@@ -4288,6 +4288,463 @@
    }
   ]
  },
+ "create-go": {
+  "title": "A Laravel Go app",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi app create --go --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Go: looking up the latest stable release...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Go 1.27.2 → /opt/cipi/go",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Creating 'blog' (laravel-go)...",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "User   ",
+      ""
+     ],
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Directories   ",
+      ""
+     ],
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Deploy key",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Database blog (PostgreSQL)",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      ".env with DATABASE_URL (postgres driver)",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "PHP-FPM 8.5 (webhook only)   ",
+      ""
+     ],
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Nginx → blog.example.com",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Scheduler + deploy trigger   ",
+      ""
+     ],
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Deployer   ",
+      ""
+     ],
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Permissions",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": "",
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  Runtime:    ",
+      ""
+     ],
+     [
+      "Laravel Go — Go 1.27.2, blue/green on 127.0.0.1:3100, 3101",
+      "hl"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "  Frontend:   ",
+      ""
+     ],
+     [
+      "npm run build",
+      "hl"
+     ],
+     [
+      "  (Node 24; skipped without a package.json)",
+      "dim"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "  Health:     ",
+      ""
+     ],
+     [
+      "/up",
+      "hl"
+     ],
+     [
+      "     Queue: ",
+      ""
+     ],
+     [
+      "queue:work",
+      "hl"
+     ],
+     [
+      "   Scheduler: ",
+      ""
+     ],
+     [
+      "schedule:run every minute",
+      "hl"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "  Next: ",
+      ""
+     ],
+     [
+      "cipi deploy blog",
+      "hl"
+     ],
+     [
+      "  (the first build downloads every module: a minute or two)",
+      "dim"
+     ]
+    ],
+    "d": 500
+   }
+  ]
+ },
+ "deploy-go": {
+  "title": "A Laravel Go deploy, blue/green",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi deploy blog"
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "deploy:prepare",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "go:driver",
+      ""
+     ],
+     [
+      "        postgres",
+      "dim"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "go:assets",
+      ""
+     ],
+     [
+      "        npm ci, npm run build",
+      "dim"
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "go:build",
+      ""
+     ],
+     [
+      "         go build -o bin/app .",
+      "dim"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "bin/app",
+      "hl"
+     ],
+     [
+      " ← go build",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "go:migrate",
+      ""
+     ],
+     [
+      "       bin/app migrate --force",
+      "dim"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "go:switch",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "[cipi-node] ",
+      "dim"
+     ],
+     [
+      "starting release 7 on green (127.0.0.1:3101)",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "[cipi-node] ",
+      "dim"
+     ],
+     [
+      "healthy on green (HTTP 200 on /up)",
+      "ok"
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "o": [
+     [
+      "[cipi-node] ",
+      "dim"
+     ],
+     [
+      "nginx now proxies to green",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "[cipi-node] ",
+      "dim"
+     ],
+     [
+      "stopped blue",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "[cipi-node] ",
+      "dim"
+     ],
+     [
+      "queue worker on release 7",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "task ",
+      "dim"
+     ],
+     [
+      "deploy:symlink",
+      ""
+     ],
+     [
+      "   current → releases/7",
+      "dim"
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Deploy completed  (release 7, 41s)",
+      ""
+     ]
+    ],
+    "d": 500
+   }
+  ]
+ },
  "nginx-wildcards": {
   "title": "Names held under another app's wildcard",
   "prompt": "cipi@vps:~$",

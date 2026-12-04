@@ -2,7 +2,7 @@
 
 > Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 
-URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-03 · Section: Domains & SSL
+URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-04 · Section: Domains & SSL
 
 Give the server **a domain of its own** — one wildcard DNS record — and Cipi makes the names it needs under it: an address that answers every app's Git webhook, a name for the API, and a URL for the preview of any branch. Your apps keep the domains they have.
 
@@ -85,7 +85,7 @@ Nothing changes in how an app is served. What changes is **who answers the Git w
 | --- | --- | --- |
 | Laravel, **without** `cipi/agent` | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>` |
 | Laravel, **with** `cipi/agent` | The agent answers at `https://<app domain>/cipi/webhook` | The same: the agent comes first wherever it is installed |
-| WordPress, Symfony, Node, Laravel Rust, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| WordPress, Symfony, Node, Laravel Rust, Laravel Go, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
 
 So the [Cipi Agent](https://cipi.sh/docs/agent-install) becomes **optional**: install it for what only it does — the health endpoint, the MCP server, the database anonymizer — not to deploy on push.
 

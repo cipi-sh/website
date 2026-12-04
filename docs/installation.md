@@ -2,7 +2,7 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-11-24 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-04 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
 
@@ -12,7 +12,7 @@ One command turns a fresh Ubuntu server into a hardened, production-ready host. 
 | --- | --- |
 | **Ubuntu 24.04 or 26.04 LTS**, fresh install | Cipi owns the whole stack; an existing web stack would conflict |
 | **Full VM or bare metal** (KVM, VMware, Hyper-V, Xen HVM) | Cipi tunes the firewall, swap and kernel, which needs its own kernel |
-| **Public IPv4**, ports 22, 80, 443 open | Let's Encrypt and your visitors must reach the server |
+| **An IPv4 address**, ports 22, 80, 443 open | A public one, so Let's Encrypt and your visitors reach the server. A server on a private network installs too, with [its internal address](https://cipi.sh/docs/installation#address) |
 | Root or sudo access | To install packages and harden SSH |
 
 Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scaleway and any KVM or bare-metal host. The installer checks the environment first: in a container (Docker, LXC, OpenVZ, WSL, OrbStack…) it stops and tells you why.
@@ -72,7 +72,7 @@ $ wget -O - https://cipi.sh/setup.sh | bash
 
 On AWS, log in as `ubuntu` and run `sudo -s` first. The installer then:
 
-1. Asks for your public key (and any more: a second laptop, a colleague) before installing anything.
+1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
 3. Installs Nginx, PHP, MariaDB, Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
 4. Prints the credentials (root, MariaDB, Valkey) and waits until you confirm you saved them.
@@ -86,16 +86,65 @@ Pass the key in `SSH_PUBKEY` (several keys: one per line). Without a terminal th
 $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 ```
 
+| Variable | Meaning | Without it |
+| --- | --- | --- |
+| `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
+| `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
+| `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
+
 ## What the installer secures
 
 | Area | Setting |
 | --- | --- |
-| SSH | Root login off; `cipi` user with **key only**; 3 attempts, 20 s grace; X11 off |
+| SSH | Root login off; `cipi` user with **key only**; 3 attempts, 20 s grace; X11 off — at the default [level](https://cipi.sh/docs/installation#ssh-level) |
 | Firewall | UFW allows only 22, 80, 443 |
 | Brute force | Fail2ban with progressive bans |
 | Patches | Unattended security upgrades |
 | Secrets | Root, database and Valkey passwords are random and stored **encrypted** (AES-256) in `/etc/cipi/server.json` |
 | Logs | Rotation and retention for app, security and HTTP logs ([Log retention](https://cipi.sh/docs/log-retention)) |
+
+### The SSH level
+
+The installer asks one question about SSH. **Enter keeps `high`**, and so does an install without a terminal: only an explicit `low` chooses the other.
+
+| | High (default) | Low |
+| --- | --- | --- |
+| Who logs in | The `cipi` user only | Whoever the server's image already lets in: root, other users |
+| How | With a key | As the image has it: keys, and passwords where it allows them |
+| Root over SSH | Off | As the image has it |
+| A key for `cipi` | Required | Optional |
+| Everything else | Firewall, Fail2ban, patches, encrypted secrets | The same |
+
+Low is for a server whose SSH access is decided somewhere else: a provider's bastion, a configuration tool, a team that logs in as root. It changes what Cipi writes to `sshd_config`, and nothing else.
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | SSH_HARDENING=low bash   # at install
+$ sudo cipi ssh hardening            # the level, and what sshd applies
+$ sudo cipi ssh hardening high       # raise a server installed low
+```
+
+A server installed low is [raised with one command](https://cipi.sh/docs/ssh-keys#hardening), once the `cipi` user has a key. No command lowers a server.
+
+### The server's address
+
+Cipi shows the address the server is reached at in its summaries, and checks DNS records against it before it asks for a certificate. The installer asks public services for it. When none answers — a server on a private network, in a VPC with no public address — it takes the address of the server's own network interface.
+
+| The server | The address Cipi uses |
+| --- | --- |
+| Has a public address | That one |
+| Is behind NAT: the public address is not on the server | The public one, with the internal one shown next to it |
+| Is on a private network only | The internal one |
+| You say which | `SERVER_IP=…` at install, `sudo cipi server ip <address>` later |
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash
+$ sudo cipi server ip               # public, internal, and the one declared
+$ sudo cipi server ip 10.0.0.5      # declare it
+$ sudo cipi server ip auto          # forget it: found by itself again
+```
+
+> [!NOTE]
+> Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom).
 
 ## Log in after the install
 
@@ -121,6 +170,7 @@ $ su root                   # full root shell when you need one
 | Installer refuses the OS | Reinstall the VPS with plain Ubuntu 24.04 or 26.04 LTS |
 | Pasted key refused | Paste the **public** key (`.pub`), one line starting with `ssh-ed25519` or `ssh-rsa` |
 | Can't log in after the install | Root login is disabled: `ssh cipi@IP`. Lost the key? Use the provider's web console |
+| The summary shows a private address | No public address was found: fine on a private network. Otherwise say which it is: `sudo cipi server ip <address>` |
 | Install interrupted | Run the same command again; steps already done are skipped |
 
 ## Questions

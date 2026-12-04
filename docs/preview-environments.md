@@ -2,7 +2,7 @@
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-03 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-04 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
@@ -44,7 +44,7 @@ A few minutes later the branch is live:
 1. **Name it** — readable, and unique
    The address is `<app>-<branch>-<random>.<domain>`: the app, the branch, and five random characters so that two previews never collide. The database and the Linux user carry the same name without the dashes.
 2. **Create it** — an app like the one it comes from
-   Same type (Laravel, WordPress, Symfony, Node, Laravel Rust), same PHP, same build, same deploy options. A deploy key and a webhook of its own.
+   Same type (Laravel, WordPress, Symfony, Node, Laravel Rust, Laravel Go), same PHP, same build, same deploy options. A deploy key and a webhook of its own.
 3. **Give it data** — its own database
    A new, empty database by default — migrated by the first deploy. Or a copy of the app's. Never the app's own database.
 4. **HTTPS and first deploy** — a few minutes
@@ -132,7 +132,7 @@ The whole walk-through, with the safety settings and a GitHub Actions recipe: [p
 
 | | |
 | --- | --- |
-| Which apps | Laravel, WordPress, Symfony, Node and Laravel Rust. A custom app has no releases to preview |
+| Which apps | Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. A custom app has no releases to preview |
 | The app's own branch | Is not a preview: `sudo cipi preview create myapp main` is refused when `main` is what the app deploys |
 | One preview per branch | A second one for the same branch is refused, with the name of the first |
 | A public repository that is not yours | The preview is created, and deploys when you ask: it has no webhook |

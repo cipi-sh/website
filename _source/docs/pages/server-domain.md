@@ -88,7 +88,7 @@ Nothing changes in how an app is served. What changes is **who answers the Git w
 | --- | --- | --- |
 | Laravel, **without** `cipi/agent` | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>` |
 | Laravel, **with** `cipi/agent` | The agent answers at `https://<app domain>/cipi/webhook` | The same: the agent comes first wherever it is installed |
-| WordPress, Symfony, Node, Laravel Rust, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| WordPress, Symfony, Node, Laravel Rust, Laravel Go, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
 
 So the [Cipi Agent](/docs/agent-install) becomes **optional**: install it for what only it does — the health endpoint, the MCP server, the database anonymizer — not to deploy on push.
 

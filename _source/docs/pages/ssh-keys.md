@@ -20,6 +20,18 @@ $ sudo cipi ssh remove 2
 
 Also via REST (`GET|POST /api/ssh/keys`) and the panel.
 
+## The hardening level {#hardening}
+
+A server is installed at one of two [SSH levels](/docs/installation#ssh-level): high, the default this page describes, or low, where who logs in and how is left as the server's image has it.
+
+```bash
+$ sudo cipi ssh hardening            # the level, and what sshd actually applies
+$ sudo cipi ssh hardening --json
+$ sudo cipi ssh hardening high       # from low to high
+```
+
+Raising asks for a key of the `cipi` user first, so you are not locked out. The new `sshd_config` is tested on a copy, the old one is kept as a backup, and SSH is reloaded, not restarted: open sessions stay. Nothing lowers the level: that is an edit of `sshd_config`, yours to make.
+
 @section cli-ssh-apps
 
 ## App users' SSH and SFTP {#cli-ssh-apps}

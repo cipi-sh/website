@@ -2,7 +2,7 @@
 
 > Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 
-URL: https://cipi.sh/docs/environment · Last updated: 2026-12-02 · Section: Apps
+URL: https://cipi.sh/docs/environment · Last updated: 2026-12-04 · Section: Apps
 
 Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
 
@@ -13,6 +13,7 @@ Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, link
 | Symfony | Yes | After `cache:clear`, or the next deploy |
 | Node | Yes | When the app is built and when its process starts: deploy, or restart it |
 | Laravel Rust | Yes | When the app starts: deploy, or restart it |
+| Laravel Go | Yes | When the app starts: deploy, or restart it |
 | Custom PHP | No | — a custom app reads its settings from its own files |
 
 The commands below are the same for all of them, from the server, the [panel](https://cipi.sh/docs/gui-overview) (the app's **Environment** section) and the [API](https://cipi.sh/docs/api).

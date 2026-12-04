@@ -37,7 +37,7 @@ Every app is a separate Linux user. If one app is compromised, the others' files
 | PHP | Version per app, changeable any time; `php.ini` via [cipi ini](/docs/php#cli-ini) |
 | Data | Its own database and user (MariaDB or PostgreSQL); its own Valkey instance |
 | Processes | Queue workers or Horizon, scheduler, optional Reverb |
-| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app pulls into `htdocs` ([deploys](/docs/custom-apps#deploys)) |
+| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps. A custom app pulls into `htdocs` ([deploys](/docs/custom-apps#deploys)) |
 | TLS | Let's Encrypt, HTTP or Cloudflare DNS validation, wildcards |
 | Safety nets | Health check after each deploy with automatic rollback, backups, monitoring |
 

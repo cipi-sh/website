@@ -79,6 +79,10 @@ $cipi->apps()->create(['user' => 'api', 'domain' => 'api.example.com',
 $cipi->apps()->create(['user' => 'fast', 'domain' => 'fast.example.com',
     'repository' => 'git@github.com:acme/fast.git', 'framework' => 'laravel-rust',
     'scheduler' => false]);
+// Laravel Go, with Inertia SSR; go_main only when the program is not in the root
+$cipi->apps()->create(['user' => 'gopher', 'domain' => 'gopher.example.com',
+    'repository' => 'git@github.com:acme/gopher.git', 'framework' => 'laravel-go',
+    'ssr' => true, 'go_main' => './cmd/server']);
 
 $cipi->apps()->update('shop', ['php' => '8.6']);
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
@@ -156,6 +160,18 @@ $cipi->ssl()->install('shop');
 $cipi->ssl()->install('shop', dns: 'cloudflare', account: 'prod', wildcard: true);
 $cipi->ssl()->setDnsAccount($cloudflareToken, 'prod');   // sync, never returned
 ```
+
+[A certificate of your own](/docs/ssl#custom) instead of the Let's Encrypt one:
+
+```php
+$cipi->ssl()->installCustomFromFiles('shop', '/secure/fullchain.pem', '/secure/privkey.pem');
+$cipi->ssl()->installCustom('shop', $certificatePem, $privateKeyPem, $chainPem);
+$cipi->ssl()->custom('shop')['data']['days_left'];        // nothing renews it: watch this
+$cipi->ssl()->removeCustom('shop');                        // back to Let's Encrypt
+$cipi->ssl()->install('shop', replaceCustom: true);        // Let's Encrypt over yours
+```
+
+The call that installs it is synchronous: the private key is handed to the server in that request and is never queued or returned. A key that is not the certificate's, an expired certificate or one that is not valid for the app's domain is a `ValidationException` with the server's message; `notes` in the answer lists what it only warned about. `install()` on an app served with its own certificate is a `ConflictException` without `replaceCustom`.
 
 Redirects and proxies are tested with `nginx -t` and reverted on failure; the proxy loopback guard can't be bypassed.
 
@@ -278,7 +294,7 @@ $cipi->apps()->create(['user' => 'docs', 'domain' => 'docs.example.com',
     'repository' => 'https://github.com/laravel/docs.git', 'public' => true]);   // a public repository that is not yours
 ```
 
-`env()` and `deployConfig()` work on WordPress, Symfony, Node and Laravel Rust apps as on Laravel ones.
+`env()` and `deployConfig()` work on WordPress, Symfony, Node, Laravel Rust and Laravel Go apps as on Laravel ones.
 
 ## Server {#server}
 
@@ -299,6 +315,8 @@ $cipi->notifications()->setTriggers(['deploy_success' => false]);
 $cipi->wait($cipi->node()->upgrade(24, restart: true));
 $cipi->rust()->status()['data']['toolchains'];      // what a rust-toolchain.toml pins, and which apps
 $cipi->wait($cipi->rust()->update());              // also install(), prune(), clean('fast')
+$cipi->go()->status()['data']['apps'];             // each Laravel Go app, with the Go its binary was built with
+$cipi->wait($cipi->go()->update());                // also install(), clean('gopher')
 $cipi->nginx()->wildcards()['data']['names'];      // names held under another app's wildcard
 $cipi->wait($cipi->packages()->install('browsershot'));
 $cipi->ipWhitelist()->replace(['203.0.113.10'], ensureClientIp: true);

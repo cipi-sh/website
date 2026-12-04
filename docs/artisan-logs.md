@@ -2,7 +2,7 @@
 
 > Run Artisan, Tinker and shell commands as the app user with the app's PHP version, and read the app's logs from the CLI, the API or the web panel.
 
-URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-12-02 · Section: Apps
+URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-12-04 · Section: Apps
 
 Run commands as the app user, with the app's PHP version and restrictions, exactly as a deploy would. No need to switch users.
 
@@ -13,7 +13,7 @@ $ sudo cipi app artisan myapp cache:clear
 $ sudo cipi app tinker myapp
 ```
 
-Artisan is for Laravel and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. Every other type has its own tool, below.
+Artisan is for Laravel, [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps. Every other type has its own tool, below.
 
 ## Other commands: `sudo cipi app run`
 
@@ -24,7 +24,7 @@ A safe, non-interactive runner used by the CLI, the API and the panel's **Comman
 | Laravel | Composer, npm | `sudo cipi app run myapp composer install --no-dev` |
 | WordPress | WP-CLI (`wp`) | `sudo cipi app run myblog wp plugin list` |
 | Symfony | The console | `sudo cipi app run myapi php bin/console cache:clear` |
-| Node, Laravel Rust | npm, node | `sudo cipi app run myfront npm run build` |
+| Node, Laravel Rust, Laravel Go | npm, node | `sudo cipi app run myfront npm run build` |
 | Custom PHP | Composer, git, php | `sudo cipi app run mysite git status` |
 
 Not sure what to run? Ask for the commands that fit an app:
@@ -80,6 +80,7 @@ $ sudo cipi app logs myapp --type=deploy  # every deploy, timestamped
 | WordPress | `wp-content/debug.log`, or the file you name | `--type=wordpress` |
 | Node | what the process prints (`logs/node-*.log`) | `--type=node` |
 | Laravel Rust | what the process prints, and `storage/logs` | `--type=rust` |
+| Laravel Go | what the process prints, and `storage/logs` | `--type=go` |
 | Custom PHP | none of its own: nginx and PHP-FPM | — |
 
 ```bash

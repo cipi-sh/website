@@ -64,6 +64,26 @@ php_admin_flag[fatal_error_backtraces] = off
 
 They are set as admin flags, so neither `.user.ini` nor `ini_set()` can turn them back on. Vhosts never enable `fastcgi_keep_conn`. Real-world walkthrough: [How Cipi handles PHP and nginx CVEs](/guides/php-nginx-cve-patching).
 
+### The PHP files an app runs {#entry}
+
+A Laravel app has one PHP file a browser should ever reach: `public/index.php`. With an entry list, Nginx hands PHP only the files on it and answers `404` for any other `.php`: a file dropped among uploads is never run.
+
+```bash
+$ sudo cipi php entry myapp                           # the list, or off
+$ sudo cipi php entry myapp index.php                 # only index.php
+$ sudo cipi php entry myapp index.php,admin/tool.php  # ten at most
+$ sudo cipi php entry myapp off                       # every .php again
+```
+
+| | |
+| --- | --- |
+| New Laravel apps on PHP-FPM | Created with `index.php`. `--php-entry=…` or `--php-entry=off` at create says otherwise |
+| Apps you already have | Unchanged until you run the command |
+| Custom PHP apps | Off until you set a list: a CMS runs many `.php` files |
+| WordPress, Symfony, Octane, Node | Not needed, and refused with the reason: WordPress keeps its uploads folder from running PHP, a Symfony app runs `index.php` alone, the others are proxied to their own server |
+| A clone, a preview | Takes the list of the app it comes from |
+| If Nginx refuses the vhost | The one before is put back |
+
 ## OPcache {#opcache}
 
 Every app on a PHP version is served by that version's PHP-FPM, and its **OPcache** — the compiled code PHP keeps in memory — is one for all of them. PHP ships it at one size for every server; Cipi sizes it for the server's RAM when PHP is installed:

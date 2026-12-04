@@ -2,7 +2,7 @@
 
 > The cipi admin user is key-only: no passwords, no root login. Add, list and remove SSH keys from the CLI, the API or the panel, with guards against lock-out.
 
-URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-11-28 · Section: Security
+URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-12-04 · Section: Security
 
 The `cipi` user is the admin entry point: **key-only**, no passwords, no root login. Manage its keys from the CLI, with guards against locking yourself out.
 
@@ -23,6 +23,18 @@ $ sudo cipi ssh remove 2
 | Alerts | Every add, remove, rename notified with fingerprint and remaining count |
 
 Also via REST (`GET|POST /api/ssh/keys`) and the panel.
+
+## The hardening level
+
+A server is installed at one of two [SSH levels](https://cipi.sh/docs/installation#ssh-level): high, the default this page describes, or low, where who logs in and how is left as the server's image has it.
+
+```bash
+$ sudo cipi ssh hardening            # the level, and what sshd actually applies
+$ sudo cipi ssh hardening --json
+$ sudo cipi ssh hardening high       # from low to high
+```
+
+Raising asks for a key of the `cipi` user first, so you are not locked out. The new `sshd_config` is tested on a copy, the old one is kept as a backup, and SSH is reloaded, not restarted: open sessions stay. Nothing lowers the level: that is an edit of `sshd_config`, yours to make.
 
 ## App users' SSH and SFTP
 

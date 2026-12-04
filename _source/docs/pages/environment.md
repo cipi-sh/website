@@ -9,6 +9,7 @@ Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, link
 | Symfony | Yes | After `cache:clear`, or the next deploy |
 | Node | Yes | When the app is built and when its process starts: deploy, or restart it |
 | Laravel Rust | Yes | When the app starts: deploy, or restart it |
+| Laravel Go | Yes | When the app starts: deploy, or restart it |
 | Custom PHP | No | — a custom app reads its settings from its own files |
 
 The commands below are the same for all of them, from the server, the [panel](/docs/gui-overview) (the app's **Environment** section) and the [API](/docs/api).

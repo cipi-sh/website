@@ -2,7 +2,7 @@
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-04 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
@@ -62,7 +62,7 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 ## Deploys
 
-Releases and the zero-downtime switch are built in for Laravel, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Node](https://cipi.sh/docs/node-apps) and [Laravel Rust](https://cipi.sh/docs/laravel-rust) apps. A custom app is deployed in place:
+Releases and the zero-downtime switch are built in for Laravel, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Node](https://cipi.sh/docs/node-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps. A custom app is deployed in place:
 
 | | |
 | --- | --- |
