@@ -59,7 +59,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust app |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -72,6 +72,8 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps node status\|restart <app>` | Node status, blue/green restart |
 | `rust status` | [The Rust toolchain](/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
 | `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |
+| `go status` | [The server's Go](/docs/laravel-go#toolchain), the Laravel Go apps and the Go each runs on |
+| `go install\|update`, `go clean <app>` | The latest stable Go; remove an app's module cache and build cache |
 | `apps search enable\|disable <app>` | Meilisearch for one app |
 | `apps webhook recreate <app> [--rotate-secret]` | New Git webhook, optionally a new secret |
 | `apps fix-permissions <app>` | Restore home permissions |
@@ -86,10 +88,11 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
 | `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
-| `--wordpress`, `--symfony`, `--rust` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps) or [Laravel Rust](/docs/laravel-rust) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
-| `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony and Laravel Rust get one named after the app) |
+| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Laravel Rust](/docs/laravel-rust) or [Laravel Go](/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony, Laravel Rust and Laravel Go get one named after the app) |
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](/docs/symfony-apps#workers) made with the app |
-| `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust: [Inertia SSR](/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
+| `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
+| `--go-main` | Laravel Go: [the main package](/docs/laravel-go#main) when it is not the repository's root, e.g. `./cmd/server` |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](/docs/node-apps) |
 
 ```bash
@@ -105,6 +108,8 @@ $ cipi-cli apps create --user=api --domain=api.acme.com --symfony --engine=pgsql
     --repository=git@github.com:acme/api.git
 $ cipi-cli apps create --user=fast --domain=fast.acme.com --rust --no-scheduler \
     --repository=git@github.com:acme/fast.git
+$ cipi-cli apps create --user=gopher --domain=gopher.acme.com --go --ssr \
+    --repository=git@github.com:acme/gopher.git
 $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL
@@ -157,8 +162,18 @@ Deployed to release #14. Zero downtime.
 
 | Command | Does |
 | --- | --- |
-| `ssl install <app>` | Let's Encrypt for the primary domain and all aliases |
+| `ssl install <app>` | Let's Encrypt for the primary domain and all aliases. `--replace-custom` issues it over a certificate of your own |
 | `ssl force <app>` | Re-apply the HTTP → HTTPS redirect |
+| `ssl custom show <app>` | [The certificate of its own](/docs/ssl#custom) an app has: names, issuer, expiry |
+| `ssl custom install <app> --cert … --key … [--chain …]` | Install one, or the next one over it |
+| `ssl custom remove <app>` | Remove it: back to Let's Encrypt |
+
+```bash
+$ cipi-cli ssl custom install shop --cert fullchain.pem --key privkey.pem
+$ cipi-cli ssl custom show shop
+```
+
+The files are read on your machine and sent in one request. What can be told from them is refused before anything leaves — a key where the certificate goes, a key with a passphrase, a `.p12` — and the server checks the rest: its refusal is the error, in its words. Nothing renews such a certificate: `show` says how many days are left.
 
 @section cli-www
 

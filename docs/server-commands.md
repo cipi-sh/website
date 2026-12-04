@@ -2,7 +2,7 @@
 
 > Everyday commands for a Cipi server: cipi status, credentials export, the nightly self-update and shell completion, with every sensitive action logged.
 
-URL: https://cipi.sh/docs/server-commands · Last updated: 2026-12-03 · Section: Server & runtime
+URL: https://cipi.sh/docs/server-commands · Last updated: 2026-12-04 · Section: Server & runtime
 
 The everyday commands for the server itself.
 
@@ -25,6 +25,7 @@ Migrations 5.15.0 → 5.18.0 … done
 | `sudo cipi status` | CPU, RAM, disk, services, PHP versions, apps, pending items |
 | `sudo cipi disk` | Disk usage of the server and each app ([Disk usage](https://cipi.sh/docs/disk)) |
 | `sudo cipi pending` | What needs a human ([Stack upgrades](https://cipi.sh/docs/stack-upgrades#pending)) |
+| `sudo cipi server ip` | The server's address: public, internal, the one you declared ([the address](https://cipi.sh/docs/installation#address)) |
 | `sudo cipi version` | Installed Cipi version |
 | `sudo cipi help [topic]` | Every command, grouped |
 

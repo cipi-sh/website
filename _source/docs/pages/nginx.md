@@ -145,6 +145,26 @@ $ sudo cipi nginx real-ip off       # back to the address of each connection
 
 > [!info] A firewall ban stops direct connections only. A visitor who comes through Cloudflare is blocked at Cloudflare (WAF rules), not on the server. With a [Zero Trust tunnel](/docs/zero-trust), `sudo cipi zt enable` already sets the same thing and the two share one file.
 
+### Only Cloudflare reaches 80 and 443 {#real-ip-lock}
+
+With real IP on, a request that comes straight to the server is treated as what it is: a direct visitor. The lock closes that door: ports 80 and 443 answer Cloudflare's ranges only, so nobody goes around its proxy, its WAF and its rate limits.
+
+```bash
+$ sudo cipi nginx real-ip lock        # 80/443 from Cloudflare only
+$ sudo cipi nginx real-ip unlock      # open to everyone again
+$ sudo cipi nginx real-ip status      # says whether it is locked
+```
+
+| Before it locks | |
+| --- | --- |
+| Certificates that renew over HTTP | Let's Encrypt could no longer reach port 80. The apps that renew that way are named and the lock is refused: move them to [Cloudflare DNS](/docs/ssl#validation), or to [a certificate of your own](/docs/ssl#custom) |
+| Names that do not go through Cloudflare | DNS only, or pointing somewhere else: they would stop answering. They are named, and the lock is refused |
+| `--force` | Locks anyway |
+| The firewall | The rules are UFW's, written again every night with Cloudflare's ranges |
+| Zero Trust | A server with a [tunnel](/docs/zero-trust) has a lock of its own: `sudo cipi zt lock http` |
+
+`sudo cipi nginx real-ip off` is refused while the lock is on: unlock first.
+
 ### From the panel {#real-ip-panel}
 
 The server's [Firewall tab](/docs/firewall#panel) has a **Cloudflare real IP** card: **Turn on**, **Fetch the ranges again** and **Turn off**, with the ranges trusted, when they were fetched and who keeps it on. It takes **Manage** on the server.

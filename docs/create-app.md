@@ -2,7 +2,7 @@
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-04 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -34,12 +34,13 @@ Asset build (Enter to skip): npm ci && npm run build
 | **Symfony** | Symfony apps: API Platform, EasyAdmin, Sylius | `--symfony` | Zero-downtime releases with rollback; Composer, cache, Doctrine migrations |
 | **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
+| **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
 
-Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
 
 > [!NOTE]
-> **Git or SFTP?** Laravel, WordPress, Symfony, Node and Laravel Rust apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
+> **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
 
 ## Interactive
 
@@ -83,21 +84,22 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | `--user` | Linux user and app name: unique, lowercase, alphanumeric | asked |
 | `--domain` | Primary domain; sets the vhost and `APP_URL` | asked |
 | `--repository` | Git URL over **SSH** (`git@…`), read with the app's deploy key. A public repository can be given by its `https://` address, which needs no key | asked (required for every type but custom) |
-| `--wordpress`, `--symfony`, `--rust` | The app type: [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) | Laravel |
+| `--wordpress`, `--symfony`, `--rust`, `--go` | The app type: [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust), [Laravel Go](https://cipi.sh/docs/laravel-go) | Laravel |
 | `--branch` | Branch to deploy | `main` when the repository has it, otherwise the repository's default branch: [how](https://cipi.sh/docs/create-app#branch) |
 | `--php` | An installed PHP version (8.3–8.6) | server default |
 | `--octane` | Serve with Octane (FrankenPHP) instead of PHP-FPM | off |
-| `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | The server's default: `mariadb`. A Laravel Rust app: [PostgreSQL where the server has it](https://cipi.sh/docs/laravel-rust#database) |
+| `--engine` | `mariadb` or `pgsql` (after `sudo cipi db install pgsql`) | The server's default: `mariadb`. A Laravel Rust or Laravel Go app: [PostgreSQL where the server has it](https://cipi.sh/docs/laravel-rust#database) |
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](https://cipi.sh/docs/deploying#time-limits) to finish unless the app is given more | none |
-| `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](https://cipi.sh/docs/create-app#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony and Laravel Rust apps get one by default | none |
+| `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](https://cipi.sh/docs/create-app#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony, Laravel Rust and Laravel Go apps get one by default | none |
 | `--worker`, `--scheduler` | **Symfony**: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app | none |
-| `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust**: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
+| `--php-entry` | **Laravel on PHP-FPM**: [the `.php` files PHP runs](https://cipi.sh/docs/php#entry), or `off` | `index.php` |
+| `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust and Laravel Go**: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
 | `--env` | Environment label: sets `APP_ENV` and picks `cipi-<env>.yml` | `production` |
 
 ## A database with the other types
 
-A Laravel app is created with its own database, named like the app and already written to its `.env`. So are a WordPress, a Symfony and a Laravel Rust app (unless `--no-db`). A custom or a Node app has none unless you ask:
+A Laravel app is created with its own database, named like the app and already written to its `.env`. So are a WordPress, a Symfony, a Laravel Rust and a Laravel Go app (unless `--no-db`). A custom or a Node app has none unless you ask:
 
 ```bash
 $ sudo cipi app create --custom --user=blog --domain=blog.example.com --db=blog
@@ -111,13 +113,13 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 | What is made | The database, a user **with the same name**, and a 40-character password |
 | Where you see it | In the summary of the create, once, on the line `Database`: name, password, engine |
 | Whose it is | The app's: linked to it, so `sudo cipi db list` and the panel show it under the app. Deleting the app leaves it in place |
-| Which engine | `--engine=mariadb\|pgsql`, else the server's default. At a terminal with both installed, you are asked. A Laravel Rust app compiles its database driver in, so it starts from PostgreSQL where the server has it: [why](https://cipi.sh/docs/laravel-rust#database) |
+| Which engine | `--engine=mariadb\|pgsql`, else the server's default. At a terminal with both installed, you are asked. A Laravel Rust app compiles its database driver in, so it starts from PostgreSQL where the server has it: [why](https://cipi.sh/docs/laravel-rust#database). The same for a [Laravel Go app](https://cipi.sh/docs/laravel-go#database) |
 | The name | Lowercase letters, digits and `_`, starting with a letter, 2 to 64 characters. `--db` with no value uses the app's name |
 | Without the flag | At a terminal the wizard asks; Enter means none. Without a terminal (a script, the API) no database is made. `--no-db` never asks |
 
 The name has to be new: a database that already exists is refused before anything is created, with the command that links it instead (`sudo cipi db link <database> <app>`). `--db` on a Laravel app is refused too — it has its own; one more is `sudo cipi db create --name=<name> --app=<app>` afterwards.
 
-A WordPress, a Symfony and a Laravel Rust app have the credentials written to their `.env` for you. A custom or a Node app is not told them: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](https://cipi.sh/docs/environment). The same from the [web panel](https://cipi.sh/docs/gui) (*New database* in the create form), the [REST API](https://cipi.sh/docs/api) (`db` on `POST /api/apps`), [cipi-cli](https://cipi.sh/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](https://cipi.sh/docs/php-sdk).
+A WordPress, a Symfony, a Laravel Rust and a Laravel Go app have the credentials written to their `.env` for you. A custom or a Node app is not told them: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](https://cipi.sh/docs/environment). The same from the [web panel](https://cipi.sh/docs/gui) (*New database* in the create form), the [REST API](https://cipi.sh/docs/api) (`db` on `POST /api/apps`), [cipi-cli](https://cipi.sh/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](https://cipi.sh/docs/php-sdk).
 
 ## After creation
 

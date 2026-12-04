@@ -2,7 +2,7 @@
 
 > Run several PHP versions side by side on one server, give each app its own, tune php.ini and keep every version patched from packages.sury.org.
 
-URL: https://cipi.sh/docs/php · Last updated: 2026-11-29 · Section: Server & runtime
+URL: https://cipi.sh/docs/php · Last updated: 2026-12-04 · Section: Server & runtime
 
 Run several PHP versions side by side, give each app its own, and keep all of them patched. Cipi installs from packages.sury.org (fastest with security releases), then the ondrej PPA, then Ubuntu.
 
@@ -77,6 +77,26 @@ php_admin_flag[fatal_error_backtraces] = off
 ```
 
 They are set as admin flags, so neither `.user.ini` nor `ini_set()` can turn them back on. Vhosts never enable `fastcgi_keep_conn`. Real-world walkthrough: [How Cipi handles PHP and nginx CVEs](https://cipi.sh/guides/php-nginx-cve-patching).
+
+### The PHP files an app runs
+
+A Laravel app has one PHP file a browser should ever reach: `public/index.php`. With an entry list, Nginx hands PHP only the files on it and answers `404` for any other `.php`: a file dropped among uploads is never run.
+
+```bash
+$ sudo cipi php entry myapp                           # the list, or off
+$ sudo cipi php entry myapp index.php                 # only index.php
+$ sudo cipi php entry myapp index.php,admin/tool.php  # ten at most
+$ sudo cipi php entry myapp off                       # every .php again
+```
+
+| | |
+| --- | --- |
+| New Laravel apps on PHP-FPM | Created with `index.php`. `--php-entry=…` or `--php-entry=off` at create says otherwise |
+| Apps you already have | Unchanged until you run the command |
+| Custom PHP apps | Off until you set a list: a CMS runs many `.php` files |
+| WordPress, Symfony, Octane, Node | Not needed, and refused with the reason: WordPress keeps its uploads folder from running PHP, a Symfony app runs `index.php` alone, the others are proxied to their own server |
+| A clone, a preview | Takes the list of the app it comes from |
+| If Nginx refuses the vhost | The one before is put back |
 
 ## OPcache
 

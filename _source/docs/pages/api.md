@@ -125,7 +125,7 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony` or `laravel-rust` creates [a WordPress](/docs/wordpress-apps), [a Symfony](/docs/symfony-apps) or [a Laravel Rust](/docs/laravel-rust) app: `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](/docs/wordpress-apps), [a Symfony](/docs/symfony-apps), [a Laravel Rust](/docs/laravel-rust) or [a Laravel Go](/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
 
 `PUT /api/apps/{name}/env` takes `set` (keys and values), `unset` (keys) and `order`: every key of the file after `set`/`unset`, each once, in the order they should be in (comments above a key move with it; an `order` alone is enough). It answers `vars` in file order. `GET /api/apps/{name}/basicauth` returns `enabled`, `users` and `agent` (`mode`, `public_prefix`).
 
@@ -151,7 +151,8 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | --- | --- | --- |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/aliases[/{alias}]` | `aliases-*` |
 | `GET`, `POST` | `/api/apps/{name}/www`, `/add`, `/force-to-root`, `/force-from-root`, `/clear` | `www-manage` |
-| `POST` | `/api/apps/{name}/ssl` (`dns`, `account`, `wildcard`, `http`), `/ssl/force` | `ssl-manage` |
+| `POST` | `/api/apps/{name}/ssl` (`dns`, `account`, `wildcard`, `http`, `replace_custom`), `/ssl/force` | `ssl-manage` |
+| `GET`, `PUT`, `DELETE` | `/api/apps/{name}/ssl/custom` ([a certificate of your own](#endpoints-ssl-custom)) | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/ssl/dns[/{account}]` (Cloudflare accounts; token never returned) | `ssl-manage` |
 | `GET` | `/api/apps/{name}/redirects` | `redirects-view` |
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
@@ -160,6 +161,29 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `GET`, `POST` | `/api/nginx/wildcards`, `/nginx/wildcards/sync` ([names under another app's wildcard](#endpoints-wildcards)) | `nginx-view` / `nginx-manage` |
 
 Redirects and proxies use the CLI's own validation, regenerate the vhost and revert if `nginx -t` fails. The loopback guard on proxies is **never bypassed from the API**.
+
+### A certificate of your own {#endpoints-ssl-custom}
+
+[A certificate of your own](/docs/ssl#custom) for an app, served instead of the Let's Encrypt one. The three routes answer at once.
+
+| Method | What it does |
+| --- | --- |
+| `GET` | `installed`, `active` (the app is served with it), `names`, `issuer`, `self_signed`, `not_after`, `expires_at`, `days_left`, `chain_length`, `fingerprint_sha256`. Never the certificate, never the key |
+| `PUT` | `certificate` and `private_key` in PEM, `chain` when the authority's certificates are not after the certificate. Installs it, or the next one over it. `notes` lists what the server warned about and did anyway |
+| `DELETE` | Back to the Let's Encrypt certificate, or to `http://` for an app that has none: `notes` says which. `404` for an app without one |
+
+```bash
+$ curl -X PUT https://api.example.com/api/apps/shop/ssl/custom \
+    -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+    --data "$(jq -n --rawfile c fullchain.pem --rawfile k privkey.pem '{certificate: $c, private_key: $k}')"
+```
+
+| Status | Means |
+| --- | --- |
+| `422` | Not a PEM certificate or key, a key with a passphrase, a key that is not the certificate's, an expired certificate, one that is not valid for the app's domain. The message is the server's |
+| `409` on `POST /api/apps/{name}/ssl` | The app is served with a certificate of its own: send `"replace_custom": true` to issue Let's Encrypt's over it |
+
+The private key goes to Cipi on standard input in the request that carries it: it is never in a job, a log or an answer. Nothing renews such a certificate: `days_left` is what to watch.
 
 ### Databases and backups {#endpoints-databases}
 
@@ -217,6 +241,8 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `POST`, `PUT`, `DELETE` | `/api/node`, `/node/install`, `/node/upgrade`, `/node/default`, `/node/{major}` | `node-view` / `node-runtimes-manage` |
 | `GET`, `POST` | `/api/rust`, `/rust/install`, `/rust/update`, `/rust/prune` ([the Rust toolchain](#endpoints-rust)) | `node-view` / `node-runtimes-manage` |
 | `POST` | `/api/apps/{name}/rust/clean` (a Laravel Rust app's build cache) | `node-manage` |
+| `GET`, `POST` | `/api/go`, `/go/install`, `/go/update` ([the server's Go](#endpoints-go)) | `node-view` / `node-runtimes-manage` |
+| `POST` | `/api/apps/{name}/go/clean` (a Laravel Go app's build caches) | `node-manage` |
 | `GET`, `POST` | `/api/apps/{name}/node`, `/node/restart` (blue/green) | `node-view` / `node-manage` |
 | `GET`, `POST` | `/api/search`, `/api/apps/{name}/search/enable`, `/disable` | `search-view` / `search-manage` |
 | `GET` | `/api/disk`, `/api/disk/dbs` | `disk-view` |
@@ -390,13 +416,13 @@ $ curl -fsS -X POST https://api.example.com/api/apps/myapp/previews \
 
 | Route | What changes by type |
 | --- | --- |
-| `GET|PUT /api/apps/{name}/env` | Works for Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app has no `.env` |
-| `GET|PUT /api/apps/{name}/deploy-config` | Each type takes the options its deploy has: migrations for Symfony and Laravel Rust, the asset build for WordPress and Symfony |
+| `GET|PUT /api/apps/{name}/env` | Works for Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps. A custom app has no `.env` |
+| `GET|PUT /api/apps/{name}/deploy-config` | Each type takes the options its deploy has: migrations for Symfony, Laravel Rust and Laravel Go, the asset build for WordPress and Symfony |
 | `GET /api/apps/{name}/run-commands` | `type` and `suggested`: the commands worth running in that app (WP-CLI, the Symfony console, npm) |
 | `GET /api/apps/{name}/logs?type=app` | The app's own log, whatever the app is. `available_types` lists the logs it has |
 | `POST /api/apps`, `PUT /api/apps/{name}` | `"public": true` for [a public repository that is not yours](/docs/auto-deploy#public) |
 
-`GET /api/apps` and `GET /api/apps/{name}` report `kind` (`laravel`, `wordpress`, `symfony`, `laravel-rust`, `node`, `custom`), `public_repository` and `webhook_auto`.
+`GET /api/apps` and `GET /api/apps/{name}` report `kind` (`laravel`, `wordpress`, `symfony`, `laravel-rust`, `laravel-go`, `node`, `custom`), `public_repository` and `webhook_auto`.
 
 ### The Rust toolchain {#endpoints-rust}
 
@@ -410,6 +436,18 @@ $ curl -fsS -X POST https://api.example.com/api/apps/myapp/previews \
 | `rust-clean` | `POST /api/apps/{name}/rust/clean`: `409` for an app that is not a Laravel Rust app |
 
 No route removes Rust: that is `sudo cipi rust remove`, on the server.
+
+### The server's Go {#endpoints-go}
+
+`GET /api/go` answers what [Laravel Go apps](/docs/laravel-go#toolchain) are compiled with: `installed`, `version`, `min_version` and `meets_minimum` of the server's Go; and `apps`, every Laravel Go app with `queue`, `scheduler`, `ssr` and `ssr_port` (each app's SSR server has a port of its own), `reverb`, `main` and `built_with` — the Go the binary being served was built with: the server's, or the one its `go.mod` asks for.
+
+| Job | Route |
+| --- | --- |
+| `go-install` | `POST /api/go/install` |
+| `go-update` | `POST /api/go/update`: the latest stable. Nothing restarts |
+| `go-clean` | `POST /api/apps/{name}/go/clean`: `409` for an app that is not a Laravel Go app |
+
+No route removes Go: that is `sudo cipi go remove`, on the server.
 
 ### Page cache {#endpoints-cache}
 

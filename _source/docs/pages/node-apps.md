@@ -55,7 +55,7 @@ Two Supervisor programs (`shop-node-blue`, `shop-node-green`) each own a local p
 
 > [!security] The switch runs as root through a narrow rule: ports, start command, Node version and health path come from a root-owned file, not from the app. `.env` is read as data, never executed; `HOST` is forced to `127.0.0.1` and the start command runs without a shell.
 
-> [!tip] The same blue/green switch serves [Laravel Rust apps](/docs/laravel-rust): the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
+> [!tip] The same blue/green switch serves [Laravel Rust](/docs/laravel-rust) and [Laravel Go](/docs/laravel-go) apps: the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
 
 ## Manage {#manage}
 

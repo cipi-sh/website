@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deploy Laravel Go on your own server — Cipi docs</title>
+    <meta name="description" content="Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/laravel-go">
+    <link rel="alternate" type="text/markdown" href="/docs/laravel-go.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/laravel-go">
+    <meta property="og:title" content="Deploy Laravel Go on your own server — Cipi docs">
+    <meta property="og:description" content="Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Laravel Go apps — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-04">
+    <meta property="article:modified_time" content="2026-12-04">
+    <meta property="article:section" content="Apps">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deploy Laravel Go on your own server — Cipi docs">
+    <meta name="twitter:description" content="Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/laravel-go#article", "headline": "Laravel Go apps", "name": "Deploy Laravel Go on your own server — Cipi docs", "description": "Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.", "url": "https://cipi.sh/docs/laravel-go", "mainEntityOfPage": "https://cipi.sh/docs/laravel-go", "datePublished": "2026-12-04", "dateModified": "2026-12-04", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/laravel-go#breadcrumb"}, "articleSection": "Apps"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/laravel-go#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Apps", "item": "https://cipi.sh/docs/apps"}, {"@type": "ListItem", "position": 4, "name": "Laravel Go apps", "item": "https://cipi.sh/docs/laravel-go"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search docs &amp; guides</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group" open><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
+<li><a href="/docs/laravel-go" aria-current="page">Laravel Go apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/server-domain">Server domain</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group"><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/apps">Apps</a></li><li aria-current="page">Laravel Go apps</li></ol>
+<h1>Laravel Go apps</h1>
+<p class="docs-lead">Laravel for Go, compiled on deploy and switched blue/green. Experimental.</p>
+<div class="docs-meta"><span>Apps</span><span>Updated <time datetime="2026-12-04">December 4, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-app-go">
+<p>A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with <code>go build</code>, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>Laravel for Go is in beta, and this app type is <strong>experimental</strong>: commands and defaults may still change with the framework. Use it for new projects and staging before you rely on it.</p></div></div>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(16 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A Laravel Go app</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A Laravel Go app">$ sudo cipi app create --go --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql</pre><script type="application/json" class="term-script">[{"c": "sudo cipi app create --go --user=blog --domain=blog.example.com --repository=git@github.com:acme/blog.git --engine=pgsql"}, {"o": [["→ ", "info"], ["Go: looking up the latest stable release...", ""]], "d": 500}, {"o": [["✓ ", "ok"], ["Go 1.27.2 → /opt/cipi/go", ""]], "d": 700}, {"o": [["→ ", "info"], ["Creating 'blog' (laravel-go)...", ""]], "d": 400}, {"o": [["✓ ", "ok"], ["User   ", ""], ["✓ ", "ok"], ["Directories   ", ""], ["✓ ", "ok"], ["Deploy key", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Database blog (PostgreSQL)", ""]], "d": 300}, {"o": [["✓ ", "ok"], [".env with DATABASE_URL (postgres driver)", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["PHP-FPM 8.5 (webhook only)   ", ""], ["✓ ", "ok"], ["Nginx → blog.example.com", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Scheduler + deploy trigger   ", ""], ["✓ ", "ok"], ["Deployer   ", ""], ["✓ ", "ok"], ["Permissions", ""]], "d": 300}, {"o": "", "d": 200}, {"o": [["  Runtime:    ", ""], ["Laravel Go — Go 1.27.2, blue/green on 127.0.0.1:3100, 3101", "hl"]], "d": 300}, {"o": [["  Frontend:   ", ""], ["npm run build", "hl"], ["  (Node 24; skipped without a package.json)", "dim"]], "d": 300}, {"o": [["  Health:     ", ""], ["/up", "hl"], ["     Queue: ", ""], ["queue:work", "hl"], ["   Scheduler: ", ""], ["schedule:run every minute", "hl"]], "d": 300}, {"o": [["  Next: ", ""], ["cipi deploy blog", "hl"], ["  (the first build downloads every module: a minute or two)", "dim"]], "d": 500}]</script></div>
+<h2 id="create">Create one<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># With a database named after the app, a queue worker and the scheduler</span>
+<span class="p"></span>sudo cipi app create --go --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git
+
+<span class="c"># On MariaDB or MySQL, no worker, no scheduler</span>
+<span class="p"></span>sudo cipi app create --go --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git --engine=mariadb \
+    --no-queue --no-scheduler
+
+<span class="c"># An API with no database of its own</span>
+<span class="p"></span>sudo cipi app create --go --user=edge --domain=edge.example.com \
+    --repository=git@github.com:you/edge.git --no-db
+
+<span class="c"># Inertia with server-side rendering</span>
+<span class="p"></span>sudo cipi app create --go --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git --ssr
+
+<span class="c"># The program is not in the repository's root</span>
+<span class="p"></span>sudo cipi app create --go --user=svc --domain=svc.example.com \
+    --repository=git@github.com:you/svc.git --go-main=./cmd/server</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Flag</th><th>Meaning</th><th>Default</th></tr></thead><tbody><tr><td><code>--go</code></td><td>The app type. Also <em>Laravel Go</em> in the wizard</td><td></td></tr><tr><td><code>--repository</code></td><td>Git URL. Required</td><td>asked</td></tr><tr><td><code>--db=NAME</code> / <code>--no-db</code></td><td>The database made with the app, or none</td><td>a database named after the app</td></tr><tr><td><code>--engine</code></td><td><code>mariadb</code> or <code>pgsql</code>: <a href="#database">the database</a></td><td>PostgreSQL where the server has it, otherwise the server's default</td></tr><tr><td><code>--no-queue</code></td><td>No queue worker</td><td>a worker runs</td></tr><tr><td><code>--no-scheduler</code></td><td>No scheduler</td><td>it runs every minute</td></tr><tr><td><code>--ssr</code></td><td><a href="#ssr">Inertia server-side rendering</a></td><td>off</td></tr><tr><td><code>--go-main</code></td><td><a href="#main">The main package</a>, when it is not the repository's root</td><td><code>.</code></td></tr><tr><td><code>--build</code></td><td>The frontend build</td><td><code>npm run build</code>; <code>npm run build:ssr</code> with <code>--ssr</code></td></tr><tr><td><code>--node-version</code></td><td>The Node major of the frontend build: <code>22</code> or <code>24</code></td><td>the server's default</td></tr><tr><td><code>--health-path</code></td><td>The route a new release must answer on</td><td><code>/up</code></td></tr><tr><td><code>--branch</code>, <code>--env</code></td><td>As for <a href="/docs/create-app#flags">every app</a></td><td></td></tr></tbody></table></div>
+<p>The first Laravel Go app installs <a href="#toolchain">Go</a> and the Node version of the build.</p>
+<div class="callout info"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><p><strong>Trying Laravel's own skeleton?</strong> It has one branch, <code>0.x</code>, and lists the PostgreSQL driver only. Without <code>--branch</code> Cipi deploys the repository's <a href="/docs/create-app#branch">default branch</a>, and the deploy gives the build <a href="#database">the driver of the app's database</a>, PostgreSQL or not: a copy of the skeleton deploys as it is.</p></div></div>
+<p>Until the first deploy has gone through, the domain answers <code>502</code>: nothing runs behind Nginx before a release has started.</p>
+<h2 id="database">The database<a class="anchor" href="#database" aria-label="Link to this section">#</a></h2>
+<p>A Laravel Go app does not choose its database driver when it runs: the driver is <strong>Go code of the app</strong>, a line of <code>Options.Drivers</code> in <code>bootstrap/app.go</code>, compiled into the binary. The skeleton Laravel publishes lists PostgreSQL's alone. Cipi makes the binary and the app's database agree at every deploy: a driver the build lacks is <strong>added to the build</strong>.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>The app's database</th><th>The driver the binary needs</th><th>With Laravel's skeleton as it is</th></tr></thead><tbody><tr><td>PostgreSQL</td><td><code>postgres.Driver</code></td><td>Works: the driver is in <code>bootstrap/app.go</code></td></tr><tr><td>MariaDB or MySQL</td><td><code>mysql.Driver</code></td><td>Works: the deploy adds the driver to the build</td></tr></tbody></table></div>
+<p><strong>Every deploy checks it first.</strong> Before the frontend and before the build, Cipi asks the go command which packages the binary is built from. When the driver <code>DATABASE_URL</code> asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi adds it to <strong>the release's own copy</strong> of <code>bootstrap/app.go</code> — the import and the line in the <code>Drivers</code> list — builds with it and says so:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">text</span><button class="code-copy-btn" type="button">Copy</button></div><pre>Database driver mysql — added to this build by Cipi (cipimysql.Driver in the Drivers list of this release's bootstrap/app.go)</pre></div>
+<p>Nothing is written to your repository: the next deploy does the same, until the repository lists the driver itself. It adds a driver to the build, not to your code: an app that writes SQL for one engine is not made to run on another.</p>
+<p><strong>In your own repository, name it anyway.</strong> Then <code>go run</code>, your tests and your CI build the driver production runs on:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">go</span><button class="code-copy-btn" type="button">Copy</button></div><pre>// bootstrap/app.go — for a database on MariaDB or MySQL
+import "go.laravel.com/db/mysql"
+
+Drivers: []db.Driver{postgres.Driver, mysql.Driver},</pre></div>
+<p>Run <code>go mod tidy</code> and commit <code>go.mod</code> and <code>go.sum</code> with it.</p>
+<p><strong>When the deploy stops instead.</strong> Cipi adds a driver only where it can see how: one <code>Drivers: []db.Driver{…}</code> list in <code>bootstrap/app.go</code>, and a module the go command can fetch. Otherwise the deploy stops at <code>go:driver</code> — after a few seconds, before anything is compiled — the file is as it was, and the message has the go command's own words and the two lines to write. Nothing changes for visitors.</p>
+<p><strong>Which engine a new app gets.</strong> PostgreSQL when the server has it, because that is the driver the skeleton lists; otherwise the server's default, which is MariaDB unless you changed it. <code>--engine=mariadb</code> or <code>--engine=pgsql</code> chooses. A server gets PostgreSQL with one command, next to the engine it has:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi db install pgsql</pre></div>
+<h2 id="prepare">Before the first deploy<a class="anchor" href="#prepare" aria-label="Link to this section">#</a></h2>
+<p>Three things about the repository are worth settling before the first deploy. The database driver is not one of them: <a href="#database">the deploy sees to it</a>.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>In the repository</th><th>Why</th></tr></thead><tbody><tr><td><strong><code>go.sum</code></strong> committed</td><td>The build takes the versions it names. Without it, a build with dependencies stops at <em>missing go.sum entry</em>: run <code>go mod tidy</code> and commit the file</td></tr><tr><td><strong>Trust the proxy</strong> in <code>bootstrap/app.go</code></td><td>Nginx is in front, on the same server. Without it the visitor's address is <code>127.0.0.1</code> and generated URLs start with <code>http://</code></td></tr><tr><td><strong>The health route</strong></td><td>New apps answer on <code>/up</code>. If yours moved it, say where: <code>--health-path=/healthz</code></td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">go</span><button class="code-copy-btn" type="button">Copy</button></div><pre>// bootstrap/app.go
+m.Proxies = []string{"127.0.0.1"}</pre></div>
+<h2 id="main">The main package<a class="anchor" href="#main" aria-label="Link to this section">#</a></h2>
+<p>Cipi builds the package in the repository's root, where Laravel's skeleton has its <code>main.go</code>. A repository that keeps its program elsewhere says where:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app create --go … --go-main=./cmd/server<span class="c">   # at create</span>
+<span class="p"></span>sudo cipi app edit blog --go-main=./cmd/server<span class="c">        # later, then deploy</span></pre></div>
+<p>The build and the <a href="#database">driver check</a> both use it. A directory that is not in the repository, or a package that is not <code>main</code>, stops the deploy with its name.</p>
+<h2 id="layout">Where things live<a class="anchor" href="#layout" aria-label="Link to this section">#</a></h2>
+<div class="tree-block"><pre>/home/blog/
+├── current -&gt; releases/7         <span class="tree-comment"># the release being served</span>
+├── releases/6/ 7/                <span class="tree-comment"># source, public/, bin/app</span>
+├── shared/
+│   ├── .env                      <span class="tree-comment"># APP_KEY, APP_URL, DATABASE_URL…</span>
+│   └── storage/                  <span class="tree-comment"># uploads, sessions, log files</span>
+└── .cache/cipi-go/               <span class="tree-comment"># Go's module cache and build cache, kept between deploys</span></pre></div>
+<p>The binary is written into each release as <code>bin/app</code>. Every release has its own, so a rollback starts the binary that release was built with.</p>
+<h2 id="env">Environment<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<p><code>~/shared/.env</code> is linked into every release, and the binary reads it when it starts.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Variable</th><th>Value</th></tr></thead><tbody><tr><td><code>APP_KEY</code></td><td>Generated</td></tr><tr><td><code>APP_ENV</code>, <code>APP_DEBUG</code></td><td><code>production</code>, <code>false</code></td></tr><tr><td><code>APP_URL</code></td><td><code>https://</code> and the app's domain. It follows <code>sudo cipi app edit blog --domain=…</code>, which also restarts the app</td></tr><tr><td><code>DATABASE_URL</code></td><td>For the database made with the app, on <code>127.0.0.1</code></td></tr><tr><td>Sessions, cache, queue</td><td>In the database. With <code>--no-db</code>: cookie, memory and sync</td></tr><tr><td>Logs</td><td>To stderr: the log of the slot</td></tr><tr><td><code>INERTIA_SSR</code>, <code>INERTIA_SSR_URL</code></td><td>With <a href="#ssr">SSR</a> on: where the app finds its SSR server</td></tr><tr><td><code>SERVER_HOST</code>, <code>SERVER_PORT</code></td><td><strong>Not yours</strong>: Cipi sets them for each blue/green slot, whatever the file says</td></tr></tbody></table></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app env blog<span class="c">          # edit</span>
+<span class="p"></span>sudo cipi node restart blog<span class="c">     # apply: a zero-downtime restart</span></pre></div>
+<h2 id="deploy">Deploy<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<div class="term" data-term data-autoplay="view" style="--term-min:calc(16 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">A Laravel Go deploy, blue/green</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: A Laravel Go deploy, blue/green">$ sudo cipi deploy blog</pre><script type="application/json" class="term-script">[{"c": "sudo cipi deploy blog"}, {"o": [["task ", "dim"], ["deploy:prepare", ""]], "d": 400}, {"o": [["task ", "dim"], ["go:driver", ""], ["        postgres", "dim"]], "d": 300}, {"o": [["task ", "dim"], ["go:assets", ""], ["        npm ci, npm run build", "dim"]], "d": 700}, {"o": [["task ", "dim"], ["go:build", ""], ["         go build -o bin/app .", "dim"]], "d": 500}, {"o": [["bin/app", "hl"], [" ← go build", ""]], "d": 300}, {"o": [["task ", "dim"], ["go:migrate", ""], ["       bin/app migrate --force", "dim"]], "d": 500}, {"o": [["task ", "dim"], ["go:switch", ""]], "d": 300}, {"o": [["[cipi-node] ", "dim"], ["starting release 7 on green (127.0.0.1:3101)", ""]], "d": 700}, {"o": [["[cipi-node] ", "dim"], ["healthy on green (HTTP 200 on /up)", "ok"]], "d": 600}, {"o": [["[cipi-node] ", "dim"], ["nginx now proxies to green", ""]], "d": 400}, {"o": [["[cipi-node] ", "dim"], ["stopped blue", ""]], "d": 400}, {"o": [["[cipi-node] ", "dim"], ["queue worker on release 7", ""]], "d": 400}, {"o": [["task ", "dim"], ["deploy:symlink", ""], ["   current → releases/7", "dim"]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy completed  (release 7, 41s)", ""]], "d": 500}]</script></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Clone</b><span>releases/8</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Check</b><span>the database driver</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Frontend</b><span>npm ci, npm run build</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Build</b><span>go build -o bin/app</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="4"><b>Migrate</b><span>bin/app migrate --force</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="5"><b>Switch</b><span>blue ⇄ green</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="6"><b>Worker</b><span>queue:work</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 7</span><b>Clone</b></div><p>The commit of the branch, with <code>.env</code> and <code>storage/</code> linked in.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 7</span><b>Check</b></div><p>The go command is asked which packages the build has. The driver <code>DATABASE_URL</code> needs is <a href="#database">added to the build</a> when it is missing.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 7</span><b>Frontend</b></div><p>When the repository has a <code>package.json</code>. An API without one skips it.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 7</span><b>Build</b></div><p>With the server's Go, or the one <code>go.mod</code> asks for. The module cache and the build cache are shared between deploys: after the first one only what changed is compiled.</p></div><div class="fx-pane" role="tabpanel" data-i="4" hidden><div class="fx-head"><span class="fx-n">Step 5 of 7</span><b>Migrate</b></div><p>Your migrations are compiled into the binary. They run before the switch.</p></div><div class="fx-pane" role="tabpanel" data-i="5" hidden><div class="fx-head"><span class="fx-n">Step 6 of 7</span><b>Switch</b></div><p>The release starts on the idle slot. When it answers on the health route, Nginx moves to it and the old process gets time to finish its requests.</p></div><div class="fx-pane" role="tabpanel" data-i="6" hidden><div class="fx-head"><span class="fx-n">Step 7 of 7</span><b>Worker</b></div><p>Restarted on the new release: a worker runs the code it was compiled with.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<p>If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi deploy blog
+<span class="p"></span>sudo cipi deploy blog --rollback
+<span class="p"></span>sudo cipi app deploy-config blog --no-migrate
+<span class="p"></span>sudo cipi app deploy-config blog --keep-releases=3 --build-timeout=3600</pre></div>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>A rollback moves the code back, not the database. Add columns in one release and remove them in a later one, so the previous release still runs on the new schema.</p></div></div>
+<h2 id="commands">Commands of the app<a class="anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<p>The commands of a Laravel Go app are compiled into its binary. Run them from the release being served:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># As root</span>
+<span class="p"></span>sudo cipi app artisan blog migrate:status
+<span class="p"></span>sudo cipi app artisan blog route:list
+
+<span class="c"># As the app's user</span>
+<span class="p"></span>sudo su - blog
+<span class="p"></span>laravel queue:failed</pre></div>
+<p><code>laravel</code> is a shell function for the app's user: it runs <code>~/current/bin/app</code> from <code>~/current</code>, where the <code>.env</code> is.</p>
+<h2 id="queue">Queue worker and scheduler<a class="anchor" href="#queue" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th>What runs</th><th>Turn it on or off</th></tr></thead><tbody><tr><td>Queue worker</td><td><code>bin/app queue:work</code> under Supervisor, in the live release</td><td><code>sudo cipi app edit blog --queue=on|off</code></td></tr><tr><td>Scheduler</td><td><code>bin/app schedule:run</code>, every minute from the app's crontab</td><td><code>sudo cipi app edit blog --scheduler=on|off</code></td></tr></tbody></table></div>
+<p>The worker is restarted on the new release after every deploy, once Nginx has moved, and is given two and a half minutes to finish the job it has. <a href="/docs/workers"><code>sudo cipi worker</code></a> is for Laravel's PHP workers and Symfony's Messenger, and refuses a Laravel Go app.</p>
+<h2 id="ssr">Inertia server-side rendering<a class="anchor" href="#ssr" aria-label="Link to this section">#</a></h2>
+<p>With SSR on, a Node process beside the app renders the first page on the server. Cipi runs it for you, in the release that is serving.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app edit blog --ssr=on<span class="c">      # or --ssr at create</span>
+<span class="p"></span>sudo cipi deploy blog</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What changes</th><th></th></tr></thead><tbody><tr><td>The <code>.env</code></td><td><code>INERTIA_SSR=true</code>, and <code>INERTIA_SSR_URL</code> with the app's own port</td></tr><tr><td>The frontend build</td><td><code>npm run build:ssr</code>, which also writes <code>bootstrap/ssr/app.js</code>. A build command of your own is left as it is: it has to write that file</td></tr><tr><td>A new program</td><td><code>node bootstrap/ssr/app.js</code> under Supervisor, on the app's Node version, restarted on each new release</td></tr></tbody></table></div>
+<p><strong>Every app has a port of its own.</strong> The bundle Inertia builds listens on the same port for every app. Cipi starts it so that it listens on a port kept for this app, on localhost, and tells the app where it is: several Laravel Go apps of one server can have SSR, and none is reachable from outside.</p>
+<p>If the SSR process is down, pages are rendered in the browser instead, with no error.</p>
+<h2 id="reverb">Reverb<a class="anchor" href="#reverb" aria-label="Link to this section">#</a></h2>
+<p>Laravel Go has a Reverb WebSocket server in its binary. Cipi can run it beside the app, with the same command a Laravel app uses:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi app reverb enable blog
+<span class="p"></span>sudo cipi deploy blog
+<span class="p"></span>sudo cipi app reverb status blog
+<span class="p"></span>sudo cipi app reverb disable blog</pre></div>
+<p>Every Laravel Go binary has the command: there is nothing to add to the build. Nginx sends <code>/app</code> and <code>/apps</code> of the app's domain to it, WebSocket upgrades included.</p>
+<h2 id="operate">Status, restart, logs<a class="anchor" href="#operate" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi node status blog<span class="c">          # the two slots, the worker, SSR, Reverb</span>
+<span class="p"></span>sudo cipi node restart blog<span class="c">         # zero-downtime restart</span>
+<span class="p"></span>sudo cipi app logs blog --type=go<span class="c">   # what the process printed, and storage/logs</span></pre></div>
+<p>A Laravel Go app shares the blue/green machinery of <a href="/docs/node-apps#blue-green">Node server apps</a>, which is why these commands start with <code>node</code>.</p>
+<h2 id="toolchain">The toolchain<a class="anchor" href="#toolchain" aria-label="Link to this section">#</a></h2>
+<p>One Go for the server, in <code>/opt/cipi/go</code>: the latest stable release from go.dev, checked against the checksum go.dev publishes for it. Apps build with it as their own user; none can change it.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi go status<span class="c">             # the server's Go, and the Go each app was built with</span>
+<span class="p"></span>sudo cipi go update<span class="c">             # the latest stable</span>
+<span class="p"></span>sudo cipi go clean blog<span class="c">         # remove one app's module cache and build cache</span>
+<span class="p"></span>sudo cipi go remove<span class="c">             # only when no app uses it</span></pre></div>
+<p>After an update the apps keep running the binary they have. Each is rebuilt by its next deploy.</p>
+<h3 id="go-version">A Go of the app's own<a class="anchor" href="#go-version" aria-label="Link to this section">#</a></h3>
+<p>A <code>go.mod</code> that asks for a newer Go than the server's, or names a <code>toolchain</code>, is followed. The go command downloads that toolchain itself, verified against Go's checksum database, into the cache of that app: no other app sees it, and nothing is installed for the server.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">text</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c">// go.mod</span>
+go 1.27
+toolchain go1.27.2</pre></div>
+<p><code>sudo cipi go status</code> says which Go each app's binary was built with.</p>
+<h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th></th></tr></thead><tbody><tr><td>Reverb</td><td>The binary's own server: a single process, with connections kept in memory. Every deploy and every restart drops the open connections; Laravel Echo reconnects</td></tr><tr><td>Build elsewhere</td><td>Not with this type: the build is part of the deploy</td></tr><tr><td><a href="/docs/sync">Server sync</a></td><td>Laravel Go apps are moved like the others. On the new server Reverb is turned on again by hand, and the first deploy compiles from the start</td></tr></tbody></table></div>
+<h2 id="problems">Common problems<a class="anchor" href="#problems" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td>The deploy ends at <em>not a valid object name: main</em></td><td>The repository has no <code>main</code>: Laravel's skeleton has <code>0.x</code> alone. <code>sudo cipi app edit blog --branch=0.x</code>, then deploy. An app created without <code>--branch</code> <a href="/docs/create-app#branch">takes the repository's default</a> by itself</td></tr><tr><td><code>502 Bad Gateway</code> right after creating the app</td><td>No release yet: the first successful deploy starts the app. After that, <code>sudo cipi node status blog</code> shows the two slots</td></tr><tr><td>The deploy stops at <code>go:driver</code></td><td>The app's database has no driver in the binary, and Cipi <a href="#database">could not add it to the build</a>: the message says why. Add the two lines it names to <code>bootstrap/app.go</code>, run <code>go mod tidy</code>, commit</td></tr><tr><td><em>missing go.sum entry</em></td><td><code>go.sum</code> is not committed, or is behind <code>go.mod</code>: <code>go mod tidy</code>, commit both</td></tr><tr><td><em>The main package of this app is … and the repository has no such directory</em></td><td><a href="#main"><code>--go-main</code></a> names a directory the repository does not have: <code>sudo cipi app edit blog --go-main=&lt;directory&gt;</code></td></tr><tr><td><em>go.mod not found in the repository root</em></td><td>Not a Go module: the repository of a Laravel Go app has its <code>go.mod</code> in the root</td></tr><tr><td><code>Permission denied (publickey)</code> while cloning</td><td>The repository does not have the app's deploy key: <code>sudo cipi deploy blog --key</code> shows it, to add as a read-only deploy key. A public repository needs none when given by its <code>https://</code> address</td></tr><tr><td>URLs start with <code>http://</code></td><td><code>m.Proxies = []string{"127.0.0.1"}</code> is missing in <code>bootstrap/app.go</code></td></tr><tr><td>Pages are not rendered on the server</td><td>SSR needs <code>--ssr=on</code> and a build that writes <code>bootstrap/ssr/app.js</code>: <code>sudo cipi node status blog</code> shows the <code>ssr</code> program</td></tr><tr><td>The deploy times out during the first build</td><td><code>sudo cipi app deploy-config blog --build-timeout=3600</code>, and deploy again: what was compiled is kept</td></tr></tbody></table></div>
+<h2 id="questions">Questions<a class="anchor" href="#questions" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody><tr><td>Do I need PHP for a Go app?</td><td>Not for the app. Cipi's deploy tool and the webhook receiver run on PHP, so the server keeps it.</td></tr><tr><td>Can it share a server with PHP apps?</td><td>Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost.</td></tr><tr><td>Which Go builds it?</td><td>The server's, unless <code>go.mod</code> asks for a newer one: <a href="#toolchain">the toolchain</a>.</td></tr><tr><td>Where are the static files served from?</td><td>By the app itself, from <code>public/</code> of the release. Nginx proxies every request to it.</td></tr><tr><td>Laravel Rust or Laravel Go?</td><td>Both are deployed the same way: built at every deploy, switched blue/green. <a href="/docs/laravel-rust">Laravel Rust apps</a>.</td></tr></tbody></table></div>
+</section>
+
+</div>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/laravel-rust" rel="prev"><small>Previous</small><b>Laravel Rust apps</b></a><a class="next" href="/docs/custom-apps" rel="next"><small>Next</small><b>Custom PHP &amp; static sites</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/laravel-go.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <a class="sf-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    <span><strong>Follow on Telegram</strong><small>Releases and security notes, first.</small></span>
+                </a>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/preview-branches">A live URL for every branch</a></li>
+                    <li><a href="/guides/wordpress-git-zero-downtime">WordPress from Git</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+<script src="/assets/js/term.js" defer></script>
+
+</body>
+</html>

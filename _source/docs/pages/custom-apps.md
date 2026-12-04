@@ -56,7 +56,7 @@ The app is not told the credentials: put them in its own configuration (`wp-conf
 
 ## Deploys {#deploys}
 
-Releases and the zero-downtime switch are built in for Laravel, [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Node](/docs/node-apps) and [Laravel Rust](/docs/laravel-rust) apps. A custom app is deployed in place:
+Releases and the zero-downtime switch are built in for Laravel, [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Node](/docs/node-apps), [Laravel Rust](/docs/laravel-rust) and [Laravel Go](/docs/laravel-go) apps. A custom app is deployed in place:
 
 | | |
 | --- | --- |

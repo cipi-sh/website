@@ -9,6 +9,7 @@ The everyday commands for the server itself.
 | `sudo cipi status` | CPU, RAM, disk, services, PHP versions, apps, pending items |
 | `sudo cipi disk` | Disk usage of the server and each app ([Disk usage](/docs/disk)) |
 | `sudo cipi pending` | What needs a human ([Stack upgrades](/docs/stack-upgrades#pending)) |
+| `sudo cipi server ip` | The server's address: public, internal, the one you declared ([the address](/docs/installation#address)) |
 | `sudo cipi version` | Installed Cipi version |
 | `sudo cipi help [topic]` | Every command, grouped |
 

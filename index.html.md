@@ -2,7 +2,7 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-URL: https://cipi.sh/ · Last updated: 2026-12-03
+URL: https://cipi.sh/ · Last updated: 2026-12-04
 
 The self-hosted deploy platform for PHP
 
@@ -96,10 +96,10 @@ The frontend lives here too: built on the server at every deploy, served by Ngin
 
 - React, Vue, Svelte, Astro: SPA and static builds
 - Next.js, Nuxt, SvelteKit, Remix: SSR with blue/green restarts
-- Laravel Rust (beta): compiled on deploy, switched blue/green
+- Laravel Rust and Laravel Go (beta): compiled on deploy, switched blue/green
 - Its own Node version per app; plain HTML over SFTP works too
 
-[Node apps](https://cipi.sh/docs/node-apps) [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
+[Node apps](https://cipi.sh/docs/node-apps) [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) [Laravel Go](https://cipi.sh/docs/laravel-go) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
 
 Zero-downtime releases are built in for Laravel, WordPress, Symfony and Node apps. Any other PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with [a recipe of a few lines](https://cipi.sh/guides/zero-downtime-php-deploys).
 

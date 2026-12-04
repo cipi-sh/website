@@ -2,7 +2,7 @@
 
 > The open-source stack Cipi installs on your VPS (Nginx, PHP-FPM, MariaDB, Valkey, Supervisor) and how each app is isolated in its own Linux user and database.
 
-URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-12-01 · Section: Start here
+URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-12-04 · Section: Start here
 
 Cipi is a command-line tool that lives on your server. It installs a proven open-source stack, then creates and runs apps on it, each one sealed off from the others. There is no external service in the loop: no account, no agent phoning home, nothing to pay.
 
@@ -39,7 +39,7 @@ Every app is a separate Linux user. If one app is compromised, the others' files
 | PHP | Version per app, changeable any time; `php.ini` via [cipi ini](https://cipi.sh/docs/php#cli-ini) |
 | Data | Its own database and user (MariaDB or PostgreSQL); its own Valkey instance |
 | Processes | Queue workers or Horizon, scheduler, optional Reverb |
-| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel, WordPress, Symfony, Node and Laravel Rust apps. A custom app pulls into `htdocs` ([deploys](https://cipi.sh/docs/custom-apps#deploys)) |
+| Deploys | Zero-downtime releases, last 5 kept, one-command rollback: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps. A custom app pulls into `htdocs` ([deploys](https://cipi.sh/docs/custom-apps#deploys)) |
 | TLS | Let's Encrypt, HTTP or Cloudflare DNS validation, wildcards |
 | Safety nets | Health check after each deploy with automatic rollback, backups, monitoring |
 

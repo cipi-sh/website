@@ -23,12 +23,12 @@ The webhook only drops a trigger file; it never runs the deploy itself. That kee
 
 ## Who answers the webhook {#receivers}
 
-Every type of app that deploys releases can deploy on push — Laravel, WordPress, Symfony, Node and Laravel Rust. A [custom app](/docs/custom-apps) has no webhook: deploy it by hand, from the panel or from CI. What differs is the address the provider calls:
+Every type of app that deploys releases can deploy on push — Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. A [custom app](/docs/custom-apps) has no webhook: deploy it by hand, from the panel or from CI. What differs is the address the provider calls:
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
 | Any of those apps, on a server with [its own domain](/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
-| WordPress, Symfony, Node, Laravel Rust — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
+| WordPress, Symfony, Node, Laravel Rust, Laravel Go — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](/docs/agent-install) | `https://myapp.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | none | Nobody: set a server domain, or install the agent |
 
