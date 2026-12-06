@@ -43,7 +43,7 @@ Fork [github.com/andreapollastri/indiestats](https://github.com/andreapollastri/
 ```bash
 $ ssh cipi@YOUR_SERVER
 $ sudo cipi app create --user=stats --domain=stats.example.com \
-    --repository=git@github.com:YOU/indiestats.git --branch=main --php=8.5
+    --repository=git@github.com:YOU/indiestats.git --branch=main --php=8.6
 ```
 
 Add the deploy key to your fork, then:

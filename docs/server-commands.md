@@ -12,7 +12,7 @@ Server status and updates:
 $ sudo cipi status
 Cipi 5.18.0  production  203.0.113.10  up 6 weeks
   CPU 18%    RAM 66% of 7.8 GB    Disk 40% of 154 GB    Apps 6
-  ● nginx  ● php8.5-fpm  ● mariadb  ● postgresql  ● valkey  ● supervisor
+  ● nginx  ● php8.6-fpm  ● mariadb  ● postgresql  ● valkey  ● supervisor
 $ sudo cipi self-update --check
 Installed 5.15.0, latest 5.18.0
 $ sudo cipi self-update

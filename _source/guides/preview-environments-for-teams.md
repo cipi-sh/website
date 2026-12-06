@@ -22,7 +22,7 @@ faq:
   - How much do previews cost? | They run on a server you already pay for. Each idle preview is a PHP pool, a worker and a small database; a 4 GB server holds about a dozen. There is no charge per environment.
   - Can non-developers use them? | That's the point: product managers, designers, clients and support open a link. They never need Git, Docker or a local setup.
   - Are previews safe to share with clients? | Put them behind Cloudflare Zero Trust or basic auth, use seeded or anonymized data, and sandbox keys for anything with side effects. Never copy production data into a preview.
-  - Can a preview use a different PHP version? | A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.5` moves it. With the pipeline script, `PREVIEW_PHP=8.5 .cipi/preview.sh up`. Either way the server must have that PHP installed.
+  - Can a preview use a different PHP version? | A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.6` moves it. With the pipeline script, `PREVIEW_PHP=8.6 .cipi/preview.sh up`. Either way the server must have that PHP installed.
   - What happens to previews nobody closes? | A built-in preview goes when its branch is deleted from the repository. With the pipeline script, the nightly cleanup deletes previews whose branch no longer exists.
   - Can I run end-to-end tests against previews? | Yes: the recipe in this guide waits for the preview to finish deploying, then runs Playwright or Cypress against its URL.
   - Where do I start? | With the built-in command: one wildcard DNS record, then `sudo cipi preview create <app> <branch>` — [preview branches](/guides/preview-branches), about ten minutes. For previews opened and closed by your pipeline, with a script of your own: [the pipeline-driven way](/guides/laravel-preview-environments).
@@ -135,10 +135,10 @@ Your Playwright config reads `process.env.BASE_URL` as `use.baseURL`. The tests 
 Testing Laravel's next major version or a new PHP release? Open a branch and give its preview a different PHP version:
 
 ```bash
-$ PREVIEW_PHP=8.5 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.5
+$ PREVIEW_PHP=8.6 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.6
 ```
 
-The preview server needs that PHP installed (`sudo cipi php install 8.5`). Production stays on its version until you merge and change it there.
+The preview server needs that PHP installed (`sudo cipi php install 8.6`). Production stays on its version until you merge and change it there.
 
 ### 8. Demos that don't break {#demos}
 

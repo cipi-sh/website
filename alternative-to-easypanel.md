@@ -122,7 +122,7 @@ Create a new VPS with Ubuntu 24.04 or 26.04 and run `wget -O - https://cipi.sh/s
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:you/shop.git --branch=main --php=8.5
+    --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
 What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](https://cipi.sh/cipi-yml). Node front ends become [Node apps](https://cipi.sh/docs/node-apps).

@@ -13,7 +13,7 @@ $ sudo cipi nginx security
 ✓ nginx 1.31.9 (nginx.org mainline): CVE fixes of 18 Nov 2026 applied
 ✓ HTTP/2 and HTTP/3 are off: their advisories don't reach this server
 $ sudo cipi php upgrade
-✓ PHP 8.5.13, 8.4.28 installed; FPM pools restarted
+✓ PHP 8.6.0, 8.5.13 installed; FPM pools restarted
 Runs nightly at 03:30 and exits 1 while a vulnerable build is installed
 ```
 

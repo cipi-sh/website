@@ -45,7 +45,7 @@ $ ssh cipi@203.0.113.10
 $ sudo cipi status
 Cipi 5.18.0  up 12 min
   CPU 3%    RAM 21% of 3.8 GB    Disk 9% of 76 GB
-  ● nginx  ● php8.5-fpm  ● mariadb  ● valkey  ● supervisor
+  ● nginx  ● php8.6-fpm  ● mariadb  ● valkey  ● supervisor
 $ su root
 Password: (the root password from the install summary)
 ```
@@ -67,7 +67,7 @@ Username:   myapp
 Domain:     myapp.com
 Repository: git@github.com:you/myapp.git
 ✓ Deploy key can read you/myapp (main)
-✓ User   ✓ Database (MariaDB)   ✓ PHP-FPM 8.5   ✓ Nginx → myapp.com
+✓ User   ✓ Database (MariaDB)   ✓ PHP-FPM 8.6   ✓ Nginx → myapp.com
 ✓ Worker (default queue)   ✓ Scheduler + deploy trigger   ✓ Deployer
 Credentials are shown once: save them.
 ```

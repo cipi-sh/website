@@ -12,6 +12,19 @@
         var btabs = {};
         bz.querySelectorAll('[data-tab]').forEach(function (t) { btabs[t.getAttribute('data-tab')] = t; });
         var load = bz.querySelector('.bz-load');
+        // The server's apps, one cell each: they join, deploy and go live with the terminal.
+        var cells = {};
+        bz.querySelectorAll('[data-cell]').forEach(function (c) { cells[c.getAttribute('data-cell')] = c; });
+        var STATES = ['is-on', 'is-deploying', 'is-live'];
+        function cell(name, state) {
+            var c = cells[name]; if (!c) return;
+            c.classList.remove.apply(c.classList, STATES);
+            c.classList.add('is-on');
+            if (state !== 'on') c.classList.add('is-' + state);
+        }
+        function count() {
+            return Object.keys(cells).filter(function (k) { return cells[k].classList.contains('is-on'); }).length;
+        }
         var timers = [];
         function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
         function setView(v) { view.setAttribute('data-view', v); }
@@ -27,6 +40,7 @@
                 bz.className = 'bz'; setView('down'); setBadge('', '');
                 chips.forEach(function (c) { c.classList.remove('on'); c.style.transitionDelay = ''; });
                 Object.keys(btabs).forEach(function (k) { btabs[k].classList.remove('is-on', 'is-live'); });
+                Object.keys(cells).forEach(function (k) { cells[k].classList.remove.apply(cells[k].classList, STATES); });
                 btabs.shop.classList.add('is-on'); load.classList.remove('run');
             } else if (n === 'stack') {
                 chips.forEach(function (c, i) { c.style.transitionDelay = (i * 0.3) + 's'; c.classList.add('on'); });
@@ -46,8 +60,20 @@
                 bz.classList.add('is-r2'); setBadge('release 2 · 0 errors', 'ok');
             } else if (n.indexOf('tab:') === 0) {
                 var t = btabs[n.slice(4)]; if (t) t.classList.add('is-on');
-            } else if (/^cell:(api|docs):live$/.test(n)) {
-                btabs[n.split(':')[1]].classList.add('is-live');
+            } else if (n === 'notonlyphp') {
+                bz.classList.add('is-np'); setBadge('not only PHP', 'ok');
+            }
+            // Every app is a cell of the server; past the first three, the cells take the page.
+            var m = /^cell:([a-z]+):(on|deploying|live)$/.exec(n);
+            if (m) {
+                cell(m[1], m[2]);
+                if (m[2] === 'live' && m[1] !== 'shop' && btabs[m[1]]) btabs[m[1]].classList.add('is-live');
+                if (m[1] === 'blog' && m[2] === 'on') { bz.classList.add('is-cells'); }
+                if (bz.classList.contains('is-cells')) {
+                    var busy = Object.keys(cells).some(function (k) { return cells[k].classList.contains('is-deploying'); });
+                    if (busy) { setBadge('deploying', 'busy'); }
+                    else { setBadge(count() + ' apps live', 'ok'); }
+                }
             }
         });
     }

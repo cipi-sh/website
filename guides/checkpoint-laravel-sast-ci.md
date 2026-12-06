@@ -138,7 +138,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.5', coverage: none }
+        with: { php-version: '8.6', coverage: none }
       - run: composer install --prefer-dist --no-progress --no-interaction
       - run: php artisan checkpoint:scan
   deploy:

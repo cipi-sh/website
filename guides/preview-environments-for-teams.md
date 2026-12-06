@@ -111,10 +111,10 @@ Your Playwright config reads `process.env.BASE_URL` as `use.baseURL`. The tests 
 Testing Laravel's next major version or a new PHP release? Open a branch and give its preview a different PHP version:
 
 ```bash
-$ PREVIEW_PHP=8.5 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.5
+$ PREVIEW_PHP=8.6 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.6
 ```
 
-The preview server needs that PHP installed (`sudo cipi php install 8.5`). Production stays on its version until you merge and change it there.
+The preview server needs that PHP installed (`sudo cipi php install 8.6`). Production stays on its version until you merge and change it there.
 
 ### 8. Demos that don't break
 
@@ -203,7 +203,7 @@ Put them behind Cloudflare Zero Trust or basic auth, use seeded or anonymized da
 
 ### Can a preview use a different PHP version?
 
-A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.5` moves it. With the pipeline script, `PREVIEW_PHP=8.5 .cipi/preview.sh up`. Either way the server must have that PHP installed.
+A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.6` moves it. With the pipeline script, `PREVIEW_PHP=8.6 .cipi/preview.sh up`. Either way the server must have that PHP installed.
 
 ### What happens to previews nobody closes?
 

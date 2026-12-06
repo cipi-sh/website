@@ -41,7 +41,7 @@ $ sudo cipi app create --symfony --user=api --domain=api.example.com --repositor
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database api (PostgreSQL)
 ✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → api.example.com
 ✓ Deploy trigger   ✓ Deployer   ✓ Permissions
 
   Runtime:    Symfony — PHP-FPM, zero-downtime releases
