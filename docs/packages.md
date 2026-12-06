@@ -2,7 +2,7 @@
 
 > Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
 
-URL: https://cipi.sh/docs/packages · Last updated: 2026-12-01 · Section: Server & runtime
+URL: https://cipi.sh/docs/packages · Last updated: 2026-12-06 · Section: Server & runtime
 
 Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog covers what apps need (Browsershot's libraries, ffmpeg, OCR), the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly and three [developer tools](https://cipi.sh/docs/packages#dev-tools): WP-CLI, Claude Code and OpenClaw. The [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
 
@@ -93,12 +93,12 @@ $ sudo su - blog
 $ wp option get siteurl
 https://blog.example.com
 $ wp --info | grep 'PHP binary'
-PHP binary:    /usr/bin/php8.5
+PHP binary:    /usr/bin/php8.6
 $ wp cache flush
 Success: The cache was flushed.
 ```
 
-**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.6. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
 
 **`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
 

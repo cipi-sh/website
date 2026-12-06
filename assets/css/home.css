@@ -301,7 +301,11 @@
 /* Hero browser: the site goes online */
 .bz { position: relative; z-index: 1; background: var(--card); border: 1px solid var(--rule-2); border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 30px 60px -40px rgba(20, 32, 26, .45); }
 .bz-tabs { display: flex; gap: 2px; padding: 8px 10px 0; background: var(--paper-2); }
-.bz-tab { display: none; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 8px 8px 0 0; font: 500 12px/1 var(--f-mono); color: var(--muted); background: transparent; }
+.bz-tabs { overflow: hidden; }
+.bz-tab { display: none; align-items: center; gap: 7px; min-width: 0; flex: 0 1 auto; padding: 7px 12px; border-radius: 8px 8px 0 0; font: 500 12px/1 var(--f-mono); color: var(--muted); background: transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bz-tab i { flex: none; }
+/* Seven apps: the tabs shrink, as a browser's do */
+.bz.is-cells .bz-tab { padding: 7px 9px; gap: 6px; }
 .bz-tab.is-on { display: inline-flex; animation: bzIn .35s ease both; }
 .bz-tab:first-child { background: var(--card); color: var(--ink); }
 .bz-tab i { width: 7px; height: 7px; border-radius: 50%; background: var(--rule-2); transition: background-color .3s; }
@@ -362,6 +366,35 @@
 .bz-stack span.on { opacity: 1; color: var(--lime-ink); }
 .bz-meter { margin-left: auto; white-space: nowrap; opacity: 0; transition: opacity .3s; color: var(--lime-ink); }
 .bz.is-meter .bz-meter { opacity: 1; }
+/* The server's cells: one per app, over the page once there are more than three */
+.bz-cells { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 14px; background: color-mix(in srgb, var(--card) 94%, transparent); backdrop-filter: blur(3px); opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s; }
+.bz.is-cells .bz-cells { opacity: 1; visibility: visible; }
+.bz-cells-head { display: flex; flex-direction: column; gap: 3px; }
+.bz-cells-head b { font-size: 17px; letter-spacing: -.01em; color: var(--ink); }
+.bz-cells-head small { font-size: 12.5px; color: var(--muted); }
+.bz-cells-np { display: none; }
+.bz.is-np .bz-cells-one { display: none; }
+.bz.is-np .bz-cells-np { display: inline; animation: bzIn .4s ease both; }
+.bz.is-np .bz-cells-head b { font-size: 21px; color: var(--lime-ink); }
+.bz-cells ul { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bz-cells li { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; min-width: 0; padding: 9px 10px; border: 1px dashed var(--rule-2); border-radius: 9px; opacity: .3; transition: opacity .35s, border-color .35s, background-color .35s; }
+.bz-cells li b { font: 600 12.5px/1.2 var(--f-mono); color: var(--ink); }
+.bz-cells li small { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bz-cells li i { position: absolute; top: 9px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--rule-2); transition: background-color .3s; }
+.bz-cells li.is-on { opacity: 1; border-style: solid; background: var(--card); animation: bzIn .35s ease both; }
+.bz-cells li.is-deploying i { background: var(--amber); }
+.bz-cells li.is-live i { background: var(--lime); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 25%, transparent); }
+.bz-cells li.is-np { visibility: hidden; }
+.bz.is-np .bz-cells li.is-np { visibility: visible; }
+.bz.is-np .bz-cells li.is-np.is-on { border-color: var(--lime); background: var(--lime-soft); }
+.bz.is-np .bz-cells li.is-np small { color: var(--lime-ink); font-weight: 600; }
+@media (max-width: 680px) {
+    .bz-cells { gap: 8px; padding: 12px; }
+    .bz-cells-head small { display: none; }
+    .bz-cells ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .bz-cells li { padding: 7px 8px; }
+    .bz-cells li small { font-size: 10.5px; }
+}
 @keyframes bzIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes bzDrop { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
 @media (max-width: 680px) {

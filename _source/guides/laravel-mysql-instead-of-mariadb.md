@@ -143,7 +143,7 @@ Nothing in the app workflow changes. The default engine is still `mariadb`, whic
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:acme/shop.git --branch=main --php=8.5
+    --repository=git@github.com:acme/shop.git --branch=main --php=8.6
 ```
 
 | Thing | Value on a MySQL server |

@@ -96,7 +96,7 @@ $ sudo cipi preview create shop feature/new-cart --db=copy
 [INFO] Preview of 'shop', branch 'feature/new-cart' → shopfeaturenew7asfy
 → Creating 'shopfeaturenew7asfy' (laravel)...
 ✓ User   ✓ Database   ✓ Deploy key on GitHub   ✓ Webhook
-✓ PHP-FPM 8.5   ✓ Nginx → shop-feature-new-cart-7asfy.example.com
+✓ PHP-FPM 8.6   ✓ Nginx → shop-feature-new-cart-7asfy.example.com
 ✓ The .env of 'shop', with the preview's own keys, database and URL
 → Copying database shop → shopfeaturenew7asfy...
 ✓ Database copied

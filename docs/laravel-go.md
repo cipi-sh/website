@@ -19,7 +19,7 @@ $ sudo cipi app create --go --user=blog --domain=blog.example.com --repository=g
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database blog (PostgreSQL)
 ✓ .env with DATABASE_URL (postgres driver)
-✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (webhook only)   ✓ Nginx → blog.example.com
 ✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
 ✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
 

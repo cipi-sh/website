@@ -92,7 +92,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 ✓ Deploy key can read acme/blog (main)
 ✓ Database blog (MariaDB)
 ✓ shared/: .env, wp-config.php, wp-content/uploads
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → blog.example.com
 ✓ Deploy trigger + WordPress cron   ✓ Deployer   ✓ Permissions
 
   Runtime:    WordPress — PHP-FPM, zero-downtime releases
