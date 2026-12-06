@@ -128,7 +128,7 @@ $ sudo cipi app run blog wp plugin install https://github.com/cipi-sh/cache-wp/r
 $ sudo cipi app run blog wp cipi-cache status
 ```
 
-Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi. The toolbar gets *Purge this page*, and the list of posts *Purge from cache*.
+Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: the plugin's own menu, **Cipi Cache**, has **Check the connection**, which says whether it reaches Cipi, and **Purge a path**, for a page or a section by hand. The toolbar gets *Purge this page*, and the list of posts *Purge from cache*.
 
 Now pages can be kept far longer, since an edit no longer waits for them to expire:
 

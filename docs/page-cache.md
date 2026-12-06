@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-02 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-06 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -311,21 +311,48 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. **Tools → Cipi Cache → Check the connection** says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them.
+Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. The plugin has its own menu in wp-admin, **Cipi Cache**: **Check the connection**, at the top of its page, says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them. It needs WordPress 6.6 or later and PHP 8.1 or later.
 
 | In WordPress | |
 | --- | --- |
-| **Tools → Cipi Cache** | **The page cache**: how Cipi caches the site — on or off, how long a page is kept, the size, on disk or in memory, the pages it holds, the paths never cached — each with the `sudo cipi cache` command that changes it. **Settings**: purge on changes (on by default); the pages a change touches, or every page on any change; pages to purge every time (a landing page with the latest posts: `/`, `/events/*`). **Last purges**: when, why, what, and what Cipi answered |
-| **Toolbar** | *Purge this page*, *Purge every page* |
+| **Cipi Cache → Settings** | At the top, *Check the connection* and *Purge every page*. **The page cache**: how Cipi caches the site — on or off, how long a page is kept, the size, on disk or in memory, the pages it holds, the paths never cached — each with the `sudo cipi cache` command that changes it. **What Cipi never caches**: the rules Cipi applies to every site, whatever its settings. **Purge a path**: one page, a section or a URL, [by hand](https://cipi.sh/docs/page-cache#wordpress-purge). **Settings**: purge on changes (on by default); the pages a change touches, or every page on any change; pages to purge every time (a landing page with the latest posts: `/`, `/events/*`) |
+| **Cipi Cache → Log** | The last 20 purges: when, why (*Updated: Post “hello-world”*, *Plugin activated: akismet/akismet.php*, *Purged by hand: /hello-world/*), what, and what Cipi answered |
+| **Toolbar** | **Cipi Cache**, on every page of the admin and of the site: *Settings*, *Log*, *Purge this page*, *Purge every page* |
 | **Posts and pages** | *Purge from cache* on each row |
 | **WP-CLI** | `wp cipi-cache purge /hello-world/ '/category/news/*'`, `--post=123`, `--all` (on a multisite, the site; `--network` for every site); `wp cipi-cache status` — the app, whether Cipi answers, how the cache is set up, the last purges |
 | **In a theme or a plugin** | `cipi_cache_purge(['/landing/', '/events/*'])`, `cipi_cache_purge(true)` for every page; the `cipi_cache_post_pages` and `cipi_cache_term_pages` filters add pages for a post or a term |
 
 What **The page cache** shows is the server's, not a setting of WordPress: the plugin [reads it](https://cipi.sh/docs/page-cache#app-status) and changes nothing — the time, the size and the rest are set with `sudo cipi cache`, or in the panel. What needs a look is in bold: the cache off, memory asked for and not mounted, the app suspended. If it says that Cipi on the server is too old to tell the site, run `sudo cipi self-update`; purging works all the same.
 
-On a **multisite** the sites are one app with one cache. Each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone — and what is on every page of one site (a menu, its theme, *Purge every page*) purges every page **of that site**: the administrator of one site can't empty the others'. What changes them all purges them all: an update, a plugin activated for the network, `wp cipi-cache purge --network`. Every site's domain must be a domain or an alias of the app.
+**What Cipi never caches**, below it, answers *why is this page never a `HIT`?* without leaving WordPress: signed-in visitors and carts, wp-admin and the login page, forms and API calls (anything but `GET` and `HEAD`), query strings — links from ads apart, [cached as one page](https://cipi.sh/docs/page-cache#tracking) — and a response that sets a cookie or says `private`, `no-cache` or `no-store`, `DONOTCACHEPAGE` included. Those rules are Cipi's, in Nginx, and always on; the site's own paths are added on the server: `sudo cipi cache blog exclude add '/pricing*'` ([paths never cached](https://cipi.sh/docs/page-cache#exclude)).
+
+On a **multisite** the sites are one app with one cache. Each site's pages are sent as whole URLs, so a change on one site leaves the others' cache alone — and what is on every page of one site (a menu, its theme, *Purge every page*) purges every page **of that site**: the administrator of one site can't empty the others'. *Purge a path* is the same: a path is this site's (`/hello-world/` is `https://this-site/hello-world/`, `/*` every page of this site), a URL of another site of the network is refused, and in a network in sub-folders a site's paths are under its folder (`/shop/…`). What changes them all purges them all: an update, a plugin activated for the network, `wp cipi-cache purge --network`. Every site's domain must be a domain or an alias of the app.
 
 If the app runs as another user than its name, define `CIPI_CACHE_APP` in `wp-config.php`. On WordPress before 7.0 the plugin also tells Site Health that the page cache is there. The plugin is in English, whatever the language of the site.
+
+### Purge by hand
+
+The plugin purges what a change touches by itself. For what it can't know — a page that shows content from elsewhere, a listing after an import, a whole section — purge from WordPress, without a shell, and only what's needed: the rest of the cache stays warm.
+
+| Where | What it purges |
+| --- | --- |
+| **Cipi Cache → Settings → Purge a path** | One path: a page (`/hello-world/`), every page under one (`/blog/*`), or a URL of the site pasted from the browser. Enter purges it, and the field empties when Cipi has |
+| **Toolbar → Purge this page** | The page you are on |
+| **Posts and pages → Purge from cache** | Every page that post is on, as an edit would |
+| **Purge every page** (toolbar, or the top of the plugin's page) | The whole cache — on a multisite, of this site |
+| **`POST /wp-json/cipi-cache/v1/purge`** | Every page, or one with `{"path": "/hello-world/"}`: the same as the page, for a script |
+
+A path is written as for [`sudo cipi cache <app> purge`](https://cipi.sh/docs/page-cache#purge): `/hello-world/` and `/hello-world` are two different paths (WordPress ends its own with a slash), and `/blog/*` is `/blog/` with everything under it. A query string goes — the path purges its tracking variants too — and spaces and accents are encoded as the browser does. What isn't a path (`hello world`, `blog`) is refused with the reason, and nothing is purged or logged. Every purge goes in **Cipi Cache → Log** with what it purged: *Purged by hand: /hello-world/*.
+
+The REST route is for users who may manage the site's options, with WordPress's own authentication — from a script, an [application password](https://developer.wordpress.org/rest-api/using-the-rest-api/authentication/#basic-authentication-with-application-passwords):
+
+```bash
+$ curl -X POST https://example.com/wp-json/cipi-cache/v1/purge \
+    -u admin:'abcd efgh ijkl mnop qrst uvwx' \
+    -H 'Content-Type: application/json' -d '{"path": "/blog/*"}'
+```
+
+It answers `ok` (whether Cipi purged), `text` (*1 page purged from the cache.*) and `log`, the last purges; a path that isn't one — or, on a multisite, isn't this site's — is a `400` with the reason in `message`. Without `path`, every page.
 
 ### Pages that must not be cached
 

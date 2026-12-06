@@ -73,7 +73,7 @@ $ sudo cipi cache blog ttl 8h            # on the server: pages can now live muc
 | WooCommerce stock changes | The product, its categories, the shop |
 | Menus, widgets, theme, Customizer, permalinks, updates | Every page |
 
-All changes of one request go to Nginx in one call, at its end. *Purge this page* in the toolbar and *Purge from cache* on each post are there for the rest. A page that shows content from elsewhere — a landing page with the latest events — goes in **Tools → Cipi Cache → Also purge, every time**, or in code:
+All changes of one request go to Nginx in one call, at its end. For the rest there is *Purge this page* in the toolbar, *Purge from cache* on each post and, on the plugin's page, **Purge a path**: a page (`/hello-world/`), every page under one (`/blog/*`) or a URL of the site, by hand ([purge by hand](https://cipi.sh/docs/page-cache#wordpress-purge)). A page that shows content from elsewhere — a landing page with the latest events — goes in **Cipi Cache → Settings → Also purge, every time**, or in code:
 
 ```php
 add_filter('cipi_cache_post_pages', function (array $pages, WP_Post $post) {

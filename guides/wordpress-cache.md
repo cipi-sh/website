@@ -99,7 +99,7 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure: **Tools → Cipi Cache → Check the connection** says whether it reaches Cipi, and **The page cache**, on the same screen, how the server caches the site — on or off, how long a page is kept, on disk or in memory — with the command that changes each. A page a plugin marks `DONOTCACHEPAGE` (a form with a one-time token, a page made for one visitor) [stays out of the cache](https://cipi.sh/docs/page-cache#wordpress-private). The toolbar gets *Purge this page*, the list of posts *Purge from cache*.
+Or upload [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip) under **Plugins → Add New → Upload Plugin**. There is nothing to configure. The plugin has its own menu, **Cipi Cache**: **Check the connection**, at the top of its page, says whether it reaches Cipi; **The page cache**, on the same screen, how the server caches the site — on or off, how long a page is kept, on disk or in memory — with the command that changes each, and **What Cipi never caches**, the rules every site gets. A page a plugin marks `DONOTCACHEPAGE` (a form with a one-time token, a page made for one visitor) [stays out of the cache](https://cipi.sh/docs/page-cache#wordpress-private). The toolbar gets *Purge this page*, the list of posts *Purge from cache*.
 
 Now an edit no longer waits for pages to expire, so keep them much longer:
 
@@ -107,7 +107,7 @@ Now an edit no longer waits for pages to expire, so keep them much longer:
 $ sudo cipi cache blog ttl 8h
 ```
 
-Pages of your own, by hand, from the server or the panel: `sudo cipi cache blog purge /hello-world/ '/category/news/*'`. Everything the plugin purges, and when: [the WordPress plugin](https://cipi.sh/docs/page-cache#wordpress).
+Pages of your own, by hand: from WordPress, **Cipi Cache → Settings → Purge a path** — a page (`/hello-world/`), a section (`/category/news/*`) or a URL pasted from the browser; from the server or the panel, `sudo cipi cache blog purge /hello-world/ '/category/news/*'`. Everything the plugin purges, and when: [the WordPress plugin](https://cipi.sh/docs/page-cache#wordpress); every way to purge by hand: [purge by hand](https://cipi.sh/docs/page-cache#wordpress-purge).
 
 ## 4. Campaign links: cached as one page
 
