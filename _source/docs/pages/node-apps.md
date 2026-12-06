@@ -35,6 +35,8 @@ Hashed assets (`assets/`, `_astro/`, `_nuxt/`, `_app/immutable/`) are cached as 
 | `--output` | Build folder for spa/static; the deploy fails if it has no `index.html` |
 | `--health-path` | SSR path that must answer below 500 before a release takes traffic (default `/`) |
 | `--db=NAME` | A new database made with the app and shown as its own ([below](#database)) |
+| `--shared-dirs` | Folders the app writes to while it runs (`media`, `data`), kept in `shared/` and linked into every release; `none` for none. Not the build output ([Shared directories](/docs/shared-directories)) |
+| `--switch` | SSR: `bluegreen` (default) or `recreate` ([below](#recreate)) |
 
 The build installs from your lockfile (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `bun install --frozen-lockfile`) with `NODE_ENV=production`. `shared/.env` is read at build time and by SSR servers at runtime; edit it with [cipi app env](/docs/environment).
 
@@ -56,6 +58,24 @@ Two Supervisor programs (`shop-node-blue`, `shop-node-green`) each own a local p
 > [!security] The switch runs as root through a narrow rule: ports, start command, Node version and health path come from a root-owned file, not from the app. `.env` is read as data, never executed; `HOST` is forced to `127.0.0.1` and the start command runs without a shell.
 
 > [!tip] The same blue/green switch serves [Laravel Rust](/docs/laravel-rust) and [Laravel Go](/docs/laravel-go) apps: the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
+
+### Stop, then start {#recreate}
+
+Blue/green runs two releases at once for a few seconds. Some apps cannot: one that holds a session or a connection only one process may have — a client of an outside service that allows one login, a socket to a device, an SQLite file opened in exclusive mode, a lock. For those, the switch can stop the serving release first:
+
+```bash
+$ sudo cipi app edit shop --switch=recreate   # stop, then start
+$ sudo cipi app edit shop --switch=bluegreen  # back to the default
+$ sudo cipi app create … --node=ssr --switch=recreate
+```
+
+| | Blue/green (default) | Recreate |
+| --- | --- | --- |
+| During a deploy | The old release serves until the new one answers | Nginx answers 502 until the new one answers |
+| Two releases at once | For a few seconds | Never |
+| The new one never answers | It is stopped; the old one never stopped | It is stopped; the old one is started again |
+
+On a [Laravel Rust](/docs/laravel-rust) or [Laravel Go](/docs/laravel-go) app, what runs beside the release — the queue worker, Reverb, SSR — stops with it. Rollback and `sudo cipi node restart` switch the same way. `sudo cipi app show` and `sudo cipi node status` say which one the app uses.
 
 ## Manage {#manage}
 
@@ -101,7 +121,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 `--db=NAME` creates the database, a user of the same name and a password, shown once in the summary next to the app's own credentials, and links the database to the app: it is listed as the app's in `sudo cipi db list` and in the panel, and it is what `--predeploy-snapshot` dumps before each deploy. Deleting the app leaves a linked database in place. `--db` without a name uses the app's name; `--engine=pgsql` picks the engine where more than one is installed. At a terminal, without the flag, `sudo cipi app create` asks *New database for this app*: a name, or Enter for none. Put the credentials in `shared/.env` with [cipi app env](/docs/environment) (`DATABASE_URL=…`). Later, or for a second one: [cipi db create --app=shop](/docs/databases).
 
-> [!note] `sudo cipi sync` and `sudo cipi app clone` do not handle Node apps yet: create the app on the other server, and it deploys from Git.
+> [!note] `sudo cipi sync` does not handle Node apps yet: create the app on the other server, and it deploys from Git. A copy of a Node app on the same server is the [preview of a branch](/docs/preview-environments).
 
 ## Common problems {#problems}
 

@@ -2,7 +2,7 @@
 
 > HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
 
-URL: https://cipi.sh/docs/health-checks · Last updated: 2026-11-28 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-06 · Section: Backups & monitoring
 
 Two different questions, two checks: *is the site up?* and *did the release I just shipped break it?* Combined with automatic rollback, a bad deploy can undo itself within seconds.
 
@@ -69,6 +69,40 @@ $ sudo cipi deploy myapp --rollback-on-unhealthy  # this deploy only
 > Off by default on purpose: **migrations are not undone**. Enable it for apps whose migrations are backwards-compatible, or pair it with [pre-deploy snapshots](https://cipi.sh/docs/safe-deploy).
 
 Also in [cipi.yml](https://cipi.sh/docs/yml) (`health:`), the REST API and the panel. To watch the server rather than the app, see [Server monitor](https://cipi.sh/docs/monitor).
+
+## App status: inside the app
+
+A site can answer `200` on `/up` while its scheduler stopped two days ago, Horizon is down and `APP_DEBUG` is on. `sudo cipi app status` looks inside:
+
+```bash
+$ sudo cipi app status shop
+$ sudo cipi app status shop --json
+```
+
+| Part | What it says |
+| --- | --- |
+| Scheduler | When `schedule:run` last ended and its exit code: on time, late (no run for longer than it should), last run failed, no run yet, or off |
+| Processes | Every program Supervisor runs for the app — queue workers, Horizon, Reverb, Octane, the blue/green slots, SSR — and its state |
+| Databases | The size and the number of tables of each database of the app |
+| Valkey | Memory used of its limit, keys, or that it does not answer |
+| Checks | What is wrong, to fix (`crit`) or to look at (`warn`) |
+
+The checks read the app's `.env` (`.env.local` for Symfony, `wp-config.php` for WordPress) and what runs:
+
+| Check | Level |
+| --- | --- |
+| `APP_KEY` empty, `APP_DEBUG` on in production, Symfony's `APP_SECRET` empty | crit |
+| A driver on Redis with no Valkey for the app, a Valkey that does not answer | crit |
+| Horizon on and not running, a program in `FATAL` | crit |
+| An [SQLite database inside the release](https://cipi.sh/docs/shared-directories#sqlite): the next deploy would lose it | crit |
+| `APP_ENV=local` or `LOG_LEVEL=debug` in production, `APP_URL` on another domain or on `http://` with a certificate, mail written to the log | warn |
+| A queue with no worker, Horizon installed and not running the queues, a Messenger transport with no worker | warn |
+| Tasks scheduled in `routes/console.php` with the scheduler off, the scheduler late or failing, `WP_DEBUG` in production | warn |
+
+It is read-only and measured when you ask: nothing runs in the background. The same report is the **Health** section of an app in the [web panel](https://cipi.sh/docs/gui-overview), `GET /api/apps/{name}/status` in the [API](https://cipi.sh/docs/api#endpoints), `AppStatus` for [MCP clients](https://cipi.sh/docs/mcp), `apps()->status()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#apps) and `cipi-cli apps status` in the [CLI client](https://cipi.sh/docs/cli-client#apps).
+
+> [!NOTE]
+> The scheduler's last run is recorded by the crontab line Cipi writes (`~/logs/.schedule-last`). A line you wrote yourself is not followed: keep Cipi's (`sudo cipi schedule on myapp` puts it back).
 
 ## Uptime history
 

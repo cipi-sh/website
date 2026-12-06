@@ -650,7 +650,7 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 
 > Run Laravel on Octane with FrankenPHP: create Octane apps, convert existing PHP-FPM apps, pin FrankenPHP builds and run both kinds side by side on one server.
 
-URL: https://cipi.sh/docs/octane · Last updated: 2026-11-28 · Section: Apps
+URL: https://cipi.sh/docs/octane · Last updated: 2026-12-06 · Section: Apps
 
 Laravel Octane keeps your app booted in memory and serves requests with FrankenPHP. Typical result: much lower response times for the same hardware. Octane and PHP-FPM apps run side by side on one server.
 
@@ -686,15 +686,19 @@ $ sudo cipi app limits myapp --octane-workers=4
    Octane listens on `127.0.0.1` on a port Cipi picks between 8100 and 8999. It's never reachable from the internet directly.
 3. **FrankenPHP build** — pinned per app
    Each Octane app uses its own FrankenPHP binary, pinned so a deploy never changes the PHP version by surprise.
-4. **Supervisor** — keeps it running, reloads on deploy
-   Supervisor keeps Octane running, restarts it if it crashes, and reloads it on every deploy.
+4. **Supervisor** — keeps it running, restarts on deploy
+   Supervisor keeps Octane running, restarts it if it crashes, and restarts it on the new release at every deploy.
+5. **PHP-FPM** — while Octane restarts
+   In the seconds Octane takes to start again, Nginx sends requests to the app's PHP-FPM pool, on the same release: no 500 or 502 during a deploy.
 
 | Piece | Setting |
 | --- | --- |
-| Nginx | `proxy_pass` to the app's local port; static files from `current/public`; no PHP-FPM pool |
+| Nginx | `proxy_pass` to an upstream with the app's local port first and its PHP-FPM pool as the backup; static files from `current/public` |
 | Process | Supervisor program `myapp-octane`, next to the queue workers |
-| Deploys | The pinned FrankenPHP binary is linked into each release, then Octane reloads |
+| Deploys | The pinned FrankenPHP binary is linked into each release, then Octane restarts on it |
 | `.env` | `OCTANE_SERVER=frankenphp`, `OCTANE_HTTPS=true` |
+
+A FrankenPHP server serves the release it was started from, so a deploy restarts it. A request that arrives before the new server listens never reached Octane: Nginx hands it to PHP-FPM, which runs the same release. A request Octane did receive is never sent a second time, whatever happens to it.
 
 Converting rewrites the vhost, process, deploy recipe and `.env`, and keeps the certificate. It turns [JIT](https://cipi.sh/docs/php-jit) off; enable it again if you use it.
 
@@ -1355,7 +1359,7 @@ Next to the page cache, the tab has the cache that fits the app:
 
 > Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
 
-URL: https://cipi.sh/docs/node-apps · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/node-apps · Last updated: 2026-12-06 · Section: Apps
 
 Node apps build and serve modern front-ends with the same lifecycle as Laravel apps: releases, rollback, webhook, SSL, basic auth, redirects, proxies and the deploy audit.
 
@@ -1392,6 +1396,8 @@ Hashed assets (`assets/`, `_astro/`, `_nuxt/`, `_app/immutable/`) are cached as 
 | `--output` | Build folder for spa/static; the deploy fails if it has no `index.html` |
 | `--health-path` | SSR path that must answer below 500 before a release takes traffic (default `/`) |
 | `--db=NAME` | A new database made with the app and shown as its own ([below](https://cipi.sh/docs/node-apps#database)) |
+| `--shared-dirs` | Folders the app writes to while it runs (`media`, `data`), kept in `shared/` and linked into every release; `none` for none. Not the build output ([Shared directories](https://cipi.sh/docs/shared-directories)) |
+| `--switch` | SSR: `bluegreen` (default) or `recreate` ([below](https://cipi.sh/docs/node-apps#recreate)) |
 
 The build installs from your lockfile (`npm ci`, `pnpm install --frozen-lockfile`, `yarn install --immutable`, `bun install --frozen-lockfile`) with `NODE_ENV=production`. `shared/.env` is read at build time and by SSR servers at runtime; edit it with [cipi app env](https://cipi.sh/docs/environment).
 
@@ -1413,6 +1419,24 @@ Two Supervisor programs (`shop-node-blue`, `shop-node-green`) each own a local p
 
 > [!TIP]
 > The same blue/green switch serves [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps: the binary is compiled on deploy, started on the idle slot and given the traffic once it answers.
+
+### Stop, then start
+
+Blue/green runs two releases at once for a few seconds. Some apps cannot: one that holds a session or a connection only one process may have — a client of an outside service that allows one login, a socket to a device, an SQLite file opened in exclusive mode, a lock. For those, the switch can stop the serving release first:
+
+```bash
+$ sudo cipi app edit shop --switch=recreate   # stop, then start
+$ sudo cipi app edit shop --switch=bluegreen  # back to the default
+$ sudo cipi app create … --node=ssr --switch=recreate
+```
+
+| | Blue/green (default) | Recreate |
+| --- | --- | --- |
+| During a deploy | The old release serves until the new one answers | Nginx answers 502 until the new one answers |
+| Two releases at once | For a few seconds | Never |
+| The new one never answers | It is stopped; the old one never stopped | It is stopped; the old one is started again |
+
+On a [Laravel Rust](https://cipi.sh/docs/laravel-rust) or [Laravel Go](https://cipi.sh/docs/laravel-go) app, what runs beside the release — the queue worker, Reverb, SSR — stops with it. Rollback and `sudo cipi node restart` switch the same way. `sudo cipi app show` and `sudo cipi node status` say which one the app uses.
 
 ## Manage
 
@@ -1459,7 +1483,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 `--db=NAME` creates the database, a user of the same name and a password, shown once in the summary next to the app's own credentials, and links the database to the app: it is listed as the app's in `sudo cipi db list` and in the panel, and it is what `--predeploy-snapshot` dumps before each deploy. Deleting the app leaves a linked database in place. `--db` without a name uses the app's name; `--engine=pgsql` picks the engine where more than one is installed. At a terminal, without the flag, `sudo cipi app create` asks *New database for this app*: a name, or Enter for none. Put the credentials in `shared/.env` with [cipi app env](https://cipi.sh/docs/environment) (`DATABASE_URL=…`). Later, or for a second one: [cipi db create --app=shop](https://cipi.sh/docs/databases).
 
 > [!NOTE]
-> `sudo cipi sync` and `sudo cipi app clone` do not handle Node apps yet: create the app on the other server, and it deploys from Git.
+> `sudo cipi sync` does not handle Node apps yet: create the app on the other server, and it deploys from Git. A copy of a Node app on the same server is the [preview of a branch](https://cipi.sh/docs/preview-environments).
 
 ## Common problems
 
@@ -1483,7 +1507,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 > Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-06 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -1576,6 +1600,8 @@ Before a release goes live, the deploy checks that it has a WordPress to serve (
 ```
 
 Each release gets links to the three shared entries. Bedrock shares `.env` and `web/app/uploads` and reads the `.env` itself.
+
+A plugin that writes outside the uploads folder — generated files, `wp-content/languages` when you let WordPress fetch translations — writes into the release, and the next deploy starts without it. Keep that folder in `shared/` with [`--shared-dirs`](https://cipi.sh/docs/shared-directories): `sudo cipi app edit blog --shared-dirs=wp-content/languages`.
 
 ## Configuration
 
@@ -1715,7 +1741,7 @@ Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cac
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-06 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -1779,6 +1805,14 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 ```
 
 `var/cache` is each release's own: the new cache is built before the release goes live, and the old one keeps serving until the switch.
+
+Anything else the app writes is the release's own too, and the next deploy starts without it: uploads in `public/uploads` (a VichUploader mapping's `upload_destination`), an SQLite database in `var/`. Keep them in `shared/` with [`--shared-dirs`](https://cipi.sh/docs/shared-directories):
+
+```bash
+$ sudo cipi app edit api --shared-dirs=public/uploads,var/data
+```
+
+With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
 
 ## Environment
 
@@ -1943,7 +1977,7 @@ Symfony's front controller as its documentation writes it: a path that is a file
 
 > Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-02 · Section: Apps
+URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-06 · Section: Apps
 
 A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -2098,6 +2132,8 @@ Three things about the repository are worth settling before the first deploy. Th
 
 The binary is copied into each release as `bin/app`, next to the folders it reads while it runs (`public/`, `resources/views/`, `storage/`). Every release has its own, so a rollback starts the binary that release was built with.
 
+The `public` disk lives in `storage/app/public` and the app serves it at `/storage` itself: there is no `public/storage` link to make. A folder the app writes to outside `storage/` is kept between releases with [`--shared-dirs`](https://cipi.sh/docs/shared-directories), and a deploy whose [SQLite database](https://cipi.sh/docs/shared-directories#sqlite) is inside the release stops before it builds: `DATABASE_URL=sqlite://storage/app.db?mode=rwc` keeps it in `shared/storage`.
+
 ## Environment
 
 `~/shared/.env` is linked into every release, and the binary reads it when it starts.
@@ -2158,7 +2194,7 @@ task deploy:symlink   current → releases/7
 8. **Worker** — queue:work
    Restarted on the new release: a worker runs the code it was compiled with.
 
-If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published. An app that cannot run twice at once — an SQLite file in exclusive mode, a lock — switches [stop, then start](https://cipi.sh/docs/node-apps#recreate) instead: `sudo cipi app edit blog --switch=recreate`.
 
 ```bash
 $ sudo cipi deploy blog
@@ -2334,7 +2370,7 @@ channel = "1.99.0"
 
 > Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-06 · Section: Apps
 
 A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with `go build`, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -2484,6 +2520,8 @@ The build and the [driver check](https://cipi.sh/docs/laravel-go#database) both 
 
 The binary is written into each release as `bin/app`. Every release has its own, so a rollback starts the binary that release was built with.
 
+The `public` disk lives in `storage/app/public` and the app serves it at `/storage` itself: there is no `public/storage` link to make. A folder the app writes to outside `storage/` is kept between releases with [`--shared-dirs`](https://cipi.sh/docs/shared-directories), and a deploy whose [SQLite database](https://cipi.sh/docs/shared-directories#sqlite) is inside the release stops before it builds: `DATABASE_URL=sqlite:storage/app.db` keeps it in `shared/storage`.
+
 ## Environment
 
 `~/shared/.env` is linked into every release, and the binary reads it when it starts.
@@ -2541,7 +2579,7 @@ task deploy:symlink   current → releases/7
 7. **Worker** — queue:work
    Restarted on the new release: a worker runs the code it was compiled with.
 
-If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published. An app that cannot run twice at once — an SQLite file in exclusive mode, a lock — switches [stop, then start](https://cipi.sh/docs/node-apps#recreate) instead: `sudo cipi app edit blog --switch=recreate`.
 
 ```bash
 $ sudo cipi deploy blog
@@ -2802,7 +2840,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 
 > After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 
-URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-06 · Section: Apps
 
 Everything you do to an app after creating it: inspect, change, convert, clone, delete. Every change is applied in place, with zero downtime where the runtime allows it.
 
@@ -2811,7 +2849,8 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | Command | Shows |
 | --- | --- |
 | `sudo cipi app list` | Every app: domain, PHP, status (`suspended` when offline) |
-| `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies |
+| `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies, shared directories |
+| `sudo cipi app status myapp` | How it is doing inside: the scheduler's last run, its processes, the size of its databases and Valkey, what is wrong in its `.env` ([App status](https://cipi.sh/docs/health-checks#app-status)) |
 
 ## Change
 
@@ -2827,6 +2866,8 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | `sudo cipi app edit myapp --node-build='npm ci && npm run build'` | Front-end build in every deploy, with [30 minutes](https://cipi.sh/docs/deploying#time-limits) to finish; `--no-node-build` removes it |
 | `sudo cipi app edit myapp --node-version=24` | Pin Node for this app's builds; `default` follows the server |
 | `sudo cipi app edit myapp --predeploy-snapshot` | Dump the database before every deploy ([Safe deploy](https://cipi.sh/docs/safe-deploy)) |
+| `sudo cipi app edit myapp --shared-dirs=public/uploads` | Folders kept between releases beyond what the type shares; `none` for only those ([Shared directories](https://cipi.sh/docs/shared-directories)) |
+| `sudo cipi app edit myapp --switch=recreate` | Node SSR, Laravel Rust, Laravel Go: the serving release stops before the new one starts ([Stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
 | `sudo cipi app convert myapp --to=octane\|fpm` | Switch runtime ([Laravel Octane](https://cipi.sh/docs/octane)) |
 | `sudo cipi app jit myapp on\|off` | PHP JIT for this app ([PHP JIT](https://cipi.sh/docs/php-jit)) |
 
@@ -2864,22 +2905,36 @@ It is stored on the server; `CIPI_APP=shop` sets it for one shell only. For safe
 
 ## Clone an app
 
-Make a staging or review copy of a Laravel app with its own domain, user and (optionally) a fresh database.
+A staging or demo copy of an app, with its own domain, user and data.
 
 ```bash
 $ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
-    --branch=develop --env=staging --with-db
+    --branch=develop --env=staging
 ```
 
 | Flag | Meaning |
 | --- | --- |
 | `--domain` | Required. The clone's domain |
-| `--name` | Linux user for the clone |
-| `--branch` / `--env` | Deploy branch and environment (default: the source's) |
-| `--with-db` / `--no-db` | Create a fresh database, or none |
+| `--name` | Linux user for the clone (from the domain when omitted) |
+| `--branch` / `--env` | Deploy branch (Laravel apps) and environment (default: the source's) |
+| `--with-db` / `--no-db` | A copy of the data (default), or empty databases |
+
+**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](https://cipi.sh/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`.
+
+**A custom app** gets a copy of its `htdocs` and, for each of its databases, one of its own:
+
+```bash
+$ sudo cipi app clone blog --domain=demo.blog.com --name=blogdemo
+```
+
+- The clone's database user signs in with **the source's password**, so the copied configuration keeps working.
+- The lines of the copied files that name the database and its user — `wp-config.php`'s `DB_NAME` and `DB_USER`, an `.env`'s `DB_DATABASE`, a DSN — are **pointed at the clone's**: the copy never writes into the source's data. What still names the source's database is listed at the end, to check by hand.
+- A WordPress copy answers on its new domain once [WP-CLI](https://cipi.sh/docs/packages#dev-tools) is on the server (`wp search-replace` runs for you); without it, the command to run is shown.
+
+Node, Laravel Rust, Laravel Go, WordPress and Symfony apps are releases of a repository: their copy is the [preview of a branch](https://cipi.sh/docs/preview-environments) (`sudo cipi preview create myapp feature-x --db=copy`).
 
 > [!IMPORTANT]
-> A clone never talks to production by accident: it gets its own Reverb credentials, its own search key and prefix (production search keys are not copied), and no webhook or Git IDs from the source.
+> A clone never talks to production by accident: it gets its own Reverb credentials, its own search key and prefix (production search keys are not copied), its own database user, and no webhook or Git IDs from the source.
 
 ## Repair permissions
 
@@ -3116,7 +3171,7 @@ $ sudo cipi-worker restart myapp
 
 > Every Laravel app runs schedule:run every minute as its own user, with its own PHP version. Turn the scheduler on or off and add cron jobs to the app's crontab.
 
-URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-06 · Section: Apps
 
 Every Laravel app runs `schedule:run` every minute, as its own user, with its own PHP version. You only turn it on or off.
 
@@ -3140,14 +3195,14 @@ $ crontab -e
 
 ```bash
 # Laravel scheduler (managed by Cipi, keep it)
-* * * * * /usr/bin/php8.6 /home/myapp/current/artisan schedule:run >> /dev/null 2>&1
+* * * * * /usr/bin/php8.6 /home/myapp/current/artisan schedule:run >> /dev/null 2>&1; s=$?; echo "$(date +\%s) $s" 2>/dev/null > /home/myapp/logs/.schedule-last
 # your job, every 15 minutes
 */15 * * * * /home/myapp/current/scripts/sync.sh >> /home/myapp/logs/sync.log 2>&1
 ```
 
 | Rule | Why |
 | --- | --- |
-| Keep the `schedule:run` line | If removed, `sudo cipi schedule on myapp` puts it back |
+| Keep the `schedule:run` line | If removed, `sudo cipi schedule on myapp` puts it back; its end tells [app status](https://cipi.sh/docs/health-checks#app-status) when it last ran |
 | Write only inside `/home/myapp` | Jobs have the app's permissions, nothing more |
 | Prefer Laravel's scheduler | Jobs stay in code, deployed and versioned with the app |
 | Root jobs go in root's crontab | Never give an app more rights than it needs |
@@ -3155,9 +3210,12 @@ $ crontab -e
 ## Check it runs
 
 ```bash
+$ sudo cipi app status myapp      # when schedule:run last ended, and how
 $ sudo cipi app artisan myapp schedule:list
 $ grep CRON /var/log/syslog | grep myapp | tail -20
 ```
+
+The end of Cipi's line records when each run ended and its exit code: [`sudo cipi app status`](https://cipi.sh/docs/health-checks#app-status) says *late* when no run ended for longer than it should, and *last run failed* when the last one ended with an error.
 
 ## Common problems
 
@@ -3681,7 +3739,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-04 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-06 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
@@ -3723,7 +3781,9 @@ $ sudo cipi deploy shop --rollback
 6. **Restart & verify** — workers, health check
    Horizon and the queue workers finish the job in hand and start again on the new code; Octane and Reverb reload. With a health check set, Cipi probes the site and can roll back automatically.
 
-Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps reload Octane; apps with a [front-end build](https://cipi.sh/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](https://cipi.sh/docs/deploying#time-limits).
+Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps restart Octane on the new release, with PHP-FPM answering in the seconds it takes ([Octane](https://cipi.sh/docs/octane#octane-setup)); apps with a [front-end build](https://cipi.sh/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](https://cipi.sh/docs/deploying#time-limits).
+
+What the app writes while it runs stays in the release it was written to: the `.env` and the folders each type shares are linked from `shared/`, and any other one is kept with [shared directories](https://cipi.sh/docs/shared-directories). A deploy whose SQLite database is inside the release stops before it builds.
 
 Workers are not stopped before the swap: the deploy never waits for a long job, and jobs keep running on the previous release until it is live. Write migrations the previous release can live with for a minute — add columns before using them, drop them a release later — as you would for any zero-downtime deploy. See [workers during deploys](https://cipi.sh/docs/workers#deploys).
 
@@ -3734,7 +3794,7 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | `sudo cipi deploy myapp` | Deploy the latest commit of the branch |
 | `sudo cipi deploy myapp --rollback` | Back to the previous release, instantly |
 | `sudo cipi deploy myapp --status` | Is a deploy running, queued or interrupted? (safe to poll) |
-| `sudo cipi deploy myapp --history` | Past deploys and rollbacks: result, release, duration, trigger |
+| `sudo cipi deploy myapp --history` | Past deploys and rollbacks: result, release, duration, trigger, and the commit with its title |
 | `sudo cipi deploy --last` | The last deploy of every app |
 | `sudo cipi deploy myapp --releases` | Releases on disk with date, duration, commit |
 | `sudo cipi deploy myapp --log=200` | Timestamped deploy log |
@@ -3752,7 +3812,7 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | Exit code | Non-zero on failure, so CI and scripts can react |
 | Email / alerts | Success and failure, with branch, release, commit, author, duration and health verdict ([notifications](https://cipi.sh/docs/notifications)) |
 | Log | `~/logs/deploy.log`: every line timestamped, each run framed by trigger, branch, release and duration |
-| History | `--history` reads rotated logs too, so last month's webhook deploy still shows how long it took |
+| History | `--history` reads rotated logs too, so last month's webhook deploy still shows how long it took; each release that went live shows its commit and title (`commit` and `subject` with `--json`) |
 
 The success notice is sent only **after** the post-deploy health check, so it never announces a release that returns errors.
 
@@ -3883,6 +3943,89 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 | Can I change the limits for every app at once? | They are per app. Put `deploy.build_timeout` and `deploy.step_timeout` in each repository's [cipi.yml](https://cipi.sh/docs/yml), or run `sudo cipi app deploy-config` for each app. |
 | My build takes more than 5 minutes. Is that a problem? | No: the build has 30. |
 | Are migrations rolled back too? | No: rollback restores code. Use a [pre-deploy snapshot](https://cipi.sh/docs/safe-deploy) for data. |
+
+
+# Shared directories
+
+> Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
+
+URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-06 · Section: Deploy
+
+Every deploy is a new checkout of the repository in `releases/<n>`. What the app writes while it runs — uploads, generated files, an SQLite database — would stay behind in the old release. What must outlive a release lives in `~/shared` and is linked into every new one: the `.env`, and the folders each type shares already. Anything else the app writes, you name once.
+
+```bash
+$ sudo cipi app edit shop --shared-dirs=public/uploads
+$ sudo cipi deploy shop
+```
+
+## What each type shares already
+
+| App | Shared without asking | Add with `--shared-dirs` |
+| --- | --- | --- |
+| [Laravel](https://cipi.sh/docs/create-app) and [Octane](https://cipi.sh/docs/octane) | `storage/` (the `public` disk, logs, sessions, cache), `.env` | A package that writes to `public/` (`public/uploads`, `public/media`) |
+| [Symfony](https://cipi.sh/docs/symfony-apps) | `var/log`, `var/sessions`, `.env.local` | Uploads (`public/uploads`, a VichUploader mapping), `var/data` for an SQLite database |
+| [WordPress](https://cipi.sh/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`, `web/app/uploads` with Bedrock), `.env`, `wp-config.php` | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
+| [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) | `storage/` — the `public` disk is served from it at `/storage`, no link to make — and `.env` | A disk outside `storage/` |
+| [Node](https://cipi.sh/docs/node-apps#deploy-options) | `.env` | What the server writes: `media`, `data` |
+| [Custom](https://cipi.sh/docs/custom-apps) | — its folder is the app, not a release | — |
+
+## Set the list
+
+```bash
+$ sudo cipi app create --symfony --user=api --domain=api.example.com --shared-dirs=public/uploads,var/data
+$ sudo cipi app edit api --shared-dirs=public/uploads,var/data   # the whole list
+$ sudo cipi app edit api --shared-dirs=none                      # only what the type shares
+$ sudo cipi app show api                                         # Shared dirs
+```
+
+- **The list is the whole list.** It takes effect on the next deploy.
+- **The first deploy after a folder is added** copies it from the release that is serving into `shared/`, so what the app wrote there until then is kept. The copy is whole or not at all.
+- **A folder taken off the list keeps its files** in `~/shared/<dir>`; new releases no longer link it.
+- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine); a folder that overlaps what the type shares, or another one of the list; more than 10.
+
+The same list in [`cipi.yml`](https://cipi.sh/docs/yml#file):
+
+```yaml
+deploy:
+  shared_dirs:
+    - public/uploads
+    - var/data
+```
+
+A Node app declares its own as `node.shared_dirs` ([Node apps](https://cipi.sh/docs/node-apps#deploy-options)). [Previews](https://cipi.sh/docs/preview-environments) get the same folders, empty; [`sudo cipi app clone`](https://cipi.sh/docs/manage-apps#clone) and [`sudo cipi sync`](https://cipi.sh/docs/sync) carry them with their files.
+
+## SQLite: kept, or the deploy stops
+
+An SQLite database inside the release is the one thing a deploy would lose without a word: the next checkout starts without it. A deploy that would do that **stops before anything is built or migrated**, and says where to keep the file:
+
+| App | Where the database goes |
+| --- | --- |
+| Laravel | `DB_DATABASE=/home/shop/shared/storage/database.sqlite` (`sudo cipi app env shop`) |
+| Laravel Rust | `DATABASE_URL=sqlite://storage/app.db?mode=rwc` |
+| Laravel Go | `DATABASE_URL=sqlite:storage/app.db` |
+| Symfony | `DATABASE_URL="sqlite:///%kernel.project_dir%/var/data/app.db"` and `--shared-dirs=var/data` |
+| Any other folder | `--shared-dirs=<that folder>` |
+
+The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is `database/database.sqlite`: inside the release) and `DATABASE_URL`. When the release that is serving has the file, copy it to the new place first, as the app, then deploy again. A database file that comes with the repository is the repository's: the deploy goes on and says so. An in-memory database has nothing to keep.
+
+[`sudo cipi app status`](https://cipi.sh/docs/health-checks#app-status) reports the same before you deploy.
+
+## Common problems
+
+| Problem | Fix |
+| --- | --- |
+| Uploads gone after a deploy | The app writes them outside what its type shares: `--shared-dirs=<that folder>`, then deploy |
+| `Shared directory 'public' is code or a build of each release` | Share the folder inside it: `public/uploads` |
+| `overlaps storage, which every laravel app shares already` | It is shared already: nothing to do |
+| The deploy stops on `The SQLite database of this app … is inside the release` | Move the file as the table above says, then deploy again |
+
+## Questions
+
+| Question | Answer |
+| --- | --- |
+| Does it change anything on apps that exist? | No: nothing is shared that was not, until you set a list. |
+| Is a shared folder backed up? | Yes: backups take `shared/` with the rest of the app. |
+| Where are the files on disk? | `/home/<app>/shared/<dir>`; each release has a link to it. |
 
 
 # Git providers & deploy keys
@@ -5094,7 +5237,7 @@ Step by step from an empty AWS account: [Deploy Laravel with AWS CodeDeploy](htt
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-03 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-06 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -5181,6 +5324,7 @@ deploy:
   node_build: "npm ci && npm run build"
   build_timeout: 2700              # seconds the front-end build may run (60-3600; 1800 unless set)
   step_timeout: 600                # seconds every other command may run (60-1800; 300 unless set)
+  shared_dirs: [public/uploads]    # kept between releases, beyond what the type shares
   post:
     - artisan cache:clear
 
@@ -5206,7 +5350,7 @@ backup:
 | `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel (PHP) apps only |
 | `search` | [cipi search](https://cipi.sh/docs/search) | Needs `sudo cipi search install` by root first |
 | `health` | [Health checks](https://cipi.sh/docs/health-checks) | Probed every 5 minutes and after every deploy |
-| `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan |
+| `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan. `shared_dirs` is the whole list of [shared directories](https://cipi.sh/docs/shared-directories) (`[]` for only what the type shares); a folder the type cannot share blocks the plan |
 | `ssl.force_https` | `sudo cipi ssl force` | Can only be turned on from the file |
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
@@ -5257,11 +5401,12 @@ node:
   mode: ssr                        # spa | static | ssr
   version: 22
   start: npx next start -H 127.0.0.1
+  shared_dirs: [media]             # kept between releases (not the build output)
 ```
 
 Applied by the deploy itself, from the release being deployed, so the commit that changes the build is built with it. Requires `sudo cipi yml auto myapp on`.
 
-Under `deploy:`, a Node app takes `branch`, `keep_releases`, `build_timeout`, `step_timeout`, `predeploy_snapshot` and `post`. The artisan hooks (`migrate`, `optimize`, `storage_link`, `queue_restart`, `horizon_terminate`, `extra_artisan`) and `node_build` are for Laravel apps: in a Node app's file they block the plan, with a line that says which (its build is `node.build`).
+Under `deploy:`, a Node app takes `branch`, `keep_releases`, `build_timeout`, `step_timeout`, `predeploy_snapshot` and `post`; its shared directories are `node.shared_dirs`. The artisan hooks (`migrate`, `optimize`, `storage_link`, `queue_restart`, `horizon_terminate`, `extra_artisan`) and `node_build` are for Laravel apps: in a Node app's file they block the plan, with a line that says which (its build is `node.build`).
 
 ## Post-deploy steps: `deploy.post`
 
@@ -8644,7 +8789,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 
 > HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
 
-URL: https://cipi.sh/docs/health-checks · Last updated: 2026-11-28 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-06 · Section: Backups & monitoring
 
 Two different questions, two checks: *is the site up?* and *did the release I just shipped break it?* Combined with automatic rollback, a bad deploy can undo itself within seconds.
 
@@ -8711,6 +8856,40 @@ $ sudo cipi deploy myapp --rollback-on-unhealthy  # this deploy only
 > Off by default on purpose: **migrations are not undone**. Enable it for apps whose migrations are backwards-compatible, or pair it with [pre-deploy snapshots](https://cipi.sh/docs/safe-deploy).
 
 Also in [cipi.yml](https://cipi.sh/docs/yml) (`health:`), the REST API and the panel. To watch the server rather than the app, see [Server monitor](https://cipi.sh/docs/monitor).
+
+## App status: inside the app
+
+A site can answer `200` on `/up` while its scheduler stopped two days ago, Horizon is down and `APP_DEBUG` is on. `sudo cipi app status` looks inside:
+
+```bash
+$ sudo cipi app status shop
+$ sudo cipi app status shop --json
+```
+
+| Part | What it says |
+| --- | --- |
+| Scheduler | When `schedule:run` last ended and its exit code: on time, late (no run for longer than it should), last run failed, no run yet, or off |
+| Processes | Every program Supervisor runs for the app — queue workers, Horizon, Reverb, Octane, the blue/green slots, SSR — and its state |
+| Databases | The size and the number of tables of each database of the app |
+| Valkey | Memory used of its limit, keys, or that it does not answer |
+| Checks | What is wrong, to fix (`crit`) or to look at (`warn`) |
+
+The checks read the app's `.env` (`.env.local` for Symfony, `wp-config.php` for WordPress) and what runs:
+
+| Check | Level |
+| --- | --- |
+| `APP_KEY` empty, `APP_DEBUG` on in production, Symfony's `APP_SECRET` empty | crit |
+| A driver on Redis with no Valkey for the app, a Valkey that does not answer | crit |
+| Horizon on and not running, a program in `FATAL` | crit |
+| An [SQLite database inside the release](https://cipi.sh/docs/shared-directories#sqlite): the next deploy would lose it | crit |
+| `APP_ENV=local` or `LOG_LEVEL=debug` in production, `APP_URL` on another domain or on `http://` with a certificate, mail written to the log | warn |
+| A queue with no worker, Horizon installed and not running the queues, a Messenger transport with no worker | warn |
+| Tasks scheduled in `routes/console.php` with the scheduler off, the scheduler late or failing, `WP_DEBUG` in production | warn |
+
+It is read-only and measured when you ask: nothing runs in the background. The same report is the **Health** section of an app in the [web panel](https://cipi.sh/docs/gui-overview), `GET /api/apps/{name}/status` in the [API](https://cipi.sh/docs/api#endpoints), `AppStatus` for [MCP clients](https://cipi.sh/docs/mcp), `apps()->status()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#apps) and `cipi-cli apps status` in the [CLI client](https://cipi.sh/docs/cli-client#apps).
+
+> [!NOTE]
+> The scheduler's last run is recorded by the crontab line Cipi writes (`~/logs/.schedule-last`). A line you wrote yourself is not followed: keep Cipi's (`sudo cipi schedule on myapp` puts it back).
 
 ## Uptime history
 
@@ -10766,7 +10945,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-04 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-06 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -10788,8 +10967,9 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; aliases, www ↔ apex, SSL, basic auth |
-| Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth |
+| Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
+| Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
 | Git webhook | For every type of app: who answers a push, the payload URL, the secret (shown on request), [automatic deploys on or off](https://cipi.sh/docs/auto-deploy#auto), a new secret with one click, and whether your Git provider has it. A [public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) is a checkbox in the create and edit forms |
 | Previews | An app's **Previews** section: the [preview of a branch](https://cipi.sh/docs/preview-environments#builtin) with its own address and database — create (empty database, or a copy), keep, delete. Removed by itself when the branch is deleted |
 | Server domain | **Server → Domain**: the [wildcard record of the server](https://cipi.sh/docs/server-domain), set as a job that checks the DNS and issues the certificate; the webhook address, the apps that answer there, the previews |
@@ -11846,7 +12026,7 @@ Roles and grants stay the panel's; SSO-linked accounts carry a badge in Team.
 
 > Keep the web panel current with Composer and migrations, upgrade it, repair an install or remove it, and keep each server's API in step with it.
 
-URL: https://cipi.sh/docs/gui-maintenance · Last updated: 2026-11-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-maintenance · Last updated: 2026-12-06 · Section: Web panel
 
 ## Update
 
@@ -11870,6 +12050,33 @@ The panel is the `cipi/gui` Composer package, so updating is Composer plus migra
 | `sudo cipi gui reset-user` | Rewrites an admin's e-mail, name and password and clears their 2FA (alias `reset-password`); with [2FA required](https://cipi.sh/docs/gui-install#two-factor-required) they set it up again at the next sign-in. For other accounts, *Reset 2FA* in Team does it from the panel |
 
 Locked out by [SSO-only](https://cipi.sh/docs/gui-sso)? `sudo cipi gui sso only off` brings password sign-in back first.
+
+## Move the panel to another server
+
+The panel keeps everything it knows in its own database: its users with their 2FA and passkeys, the servers it manages and their API tokens, teams, connectors, notification settings. Moving it takes two commands, not an afternoon of adding every server again.
+
+On the server the panel runs on now:
+
+```bash
+$ sudo cipi gui export
+✓ Panel exported: /root/cipi-gui-old-20261206_101500.tar.gz.enc (184K)
+```
+
+On the new server, with the panel installed (`sudo cipi gui panel.example.com`), copy the archive over and:
+
+```bash
+$ sudo cipi gui import cipi-gui-old-20261206_101500.tar.gz.enc
+```
+
+| | |
+| --- | --- |
+| What the archive holds | The panel's database, the `APP_KEY` that decrypts the tokens in it, and the single sign-on settings |
+| How it is protected | Encrypted with a passphrase you choose (asked, or `--passphrase-stdin` for scripts); keep the file as you keep the API tokens it holds |
+| What the import does | Keeps the new panel's own database and key aside, puts the old ones in, and migrates them to the panel installed there |
+| What it does not move | The panel's domain and certificate: the new server has its own, from `sudo cipi gui <domain>` |
+| `--output=FILE` / `--yes` | Where to write the archive / no question before replacing the new panel's data |
+
+The servers the panel manages keep their addresses. An API that admits clients by address ([IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist)) has to admit the new panel's before it can reach it. The old panel keeps working until you remove it.
 
 ## Remove
 
@@ -11942,7 +12149,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-04 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-06 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -12061,6 +12268,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | --- | --- | --- |
 | `GET` | `/api/apps`, `/api/apps/{name}` | `apps-view` |
 | `POST` | `/api/apps` | `apps-create` |
+| `POST` | `/api/apps/{name}/clone` ([a copy of the app](https://cipi.sh/docs/manage-apps#clone): `domain`, optional `name`, `branch`, `env`, `with_db`; job `app-clone`) | `apps-create` |
 | `PUT` | `/api/apps/{name}` | `apps-edit` |
 | `DELETE` | `/api/apps/{name}` | `apps-delete` |
 | `POST` | `/api/apps/{name}/suspend`, `/unsuspend` | `apps-suspend` |
@@ -12075,8 +12283,11 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET`, `PUT` | `/api/apps/{name}/jit` ([the OPcache JIT of one app](https://cipi.sh/docs/php-jit): `enabled`, optional `buffer`) | `apps-view` / `apps-edit` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
+| `GET` | `/api/apps/{name}/status` ([how the app is doing inside](https://cipi.sh/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks) | `apps-view` or `health-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps), [a Laravel Rust](https://cipi.sh/docs/laravel-rust) or [a Laravel Go](https://cipi.sh/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](https://cipi.sh/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies` and `databases`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps), [a Laravel Rust](https://cipi.sh/docs/laravel-rust) or [a Laravel Go](https://cipi.sh/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](https://cipi.sh/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `POST` and `PUT` also take `shared_dirs` — the [folders kept between releases](https://cipi.sh/docs/shared-directories) beyond what the type shares, a list or a string with commas, `[]` on `PUT` for only those — and `switch` (`bluegreen` or `recreate`) for an app with [a server of its own](https://cipi.sh/docs/node-apps#recreate). `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, `laravel-go`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies`, `databases`, `shared_dirs` and `switch`.
+
+`POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](https://cipi.sh/docs/api#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 
 `PUT /api/apps/{name}/env` takes `set` (keys and values), `unset` (keys) and `order`: every key of the file after `set`/`unset`, each once, in the order they should be in (comments above a key move with it; an `order` alone is enough). It answers `vars` in file order. `GET /api/apps/{name}/basicauth` returns `enabled`, `users` and `agent` (`mode`, `public_prefix`).
 
@@ -12564,7 +12775,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), logs, Artisan and job polling. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -12593,7 +12804,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-04 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-06 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -12662,7 +12873,9 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one; `--shared-dirs` (the whole list, `none` for none) and `--switch` (`bluegreen\|recreate`) |
+| `apps clone <app> --domain=D [--name --branch --env --no-db]` | [A copy of the app](https://cipi.sh/docs/manage-apps#clone): a Laravel app, or a custom app with its files and databases |
+| `apps status <app>` | [How the app is doing inside](https://cipi.sh/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks on the `.env` |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -12696,6 +12909,8 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app |
 | `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
 | `--go-main` | Laravel Go: [the main package](https://cipi.sh/docs/laravel-go#main) when it is not the repository's root, e.g. `./cmd/server` |
+| `--shared-dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories), e.g. `public/uploads,var/data`; not for a custom app |
+| `--switch` | Node SSR, Laravel Rust, Laravel Go: `recreate` to [stop, then start](https://cipi.sh/docs/node-apps#recreate) |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](https://cipi.sh/docs/node-apps) |
 
 ```bash
@@ -12717,6 +12932,8 @@ $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL
 $ cipi-cli apps logs shop --type=deploy
+$ cipi-cli apps clone blog --domain=demo.blog.com --env=staging
+$ cipi-cli apps status shop
 ```
 
 Subcommands need the matching token abilities (`apps-artisan`, `apps-run`, `apps-env`, `apps-auth`).
@@ -13242,7 +13459,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-04 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-06 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -13324,6 +13541,10 @@ $cipi->apps()->create(['user' => 'gopher', 'domain' => 'gopher.example.com',
     'ssr' => true, 'go_main' => './cmd/server']);
 
 $cipi->apps()->update('shop', ['php' => '8.6']);
+$cipi->apps()->update('shop', ['shared_dirs' => ['public/uploads']]);   // kept between releases
+$cipi->apps()->update('fast', ['switch' => 'recreate']);                // stop, then start
+$cipi->wait($cipi->apps()->clone('blog', ['domain' => 'demo.blog.example.com', 'env' => 'staging']));
+$cipi->apps()->status('shop');   // scheduler, processes, databases, Valkey, checks
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
 $cipi->apps()->recreateWebhook('shop', rotateSecret: true);
 $cipi->wait($cipi->limits()->update('shop', ['fpm_max_children' => 10, 'disk_limit_gb' => 5]));
@@ -13341,6 +13562,10 @@ Create accepts the fields of `POST /api/apps`: `user` and `domain` required, plu
 | `env` | `^[a-z0-9][a-z0-9_-]{0,31}$`, default `production`; picks `cipi-<env>.yml` |
 | `node_build` | Starts with `npm`, `npx`, `yarn`, `pnpm`, `bun` or `node`; `&&` and `;` allowed; no pipes, redirects or substitutions; max 200 characters |
 | `limits()` | FPM children, `memory_limit`, Octane workers, queue workers, `disk_limit_gb` (soft, `null` removes it) |
+| `shared_dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories): a list or a string with commas, inside the repository, at most 10; not for a custom app. `[]` on `update()` for only what the type shares |
+| `switch` | `bluegreen` or `recreate`, for Node SSR, Laravel Rust and Laravel Go ([stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
+| `clone()` | `domain` required; `name`, `branch` (Laravel apps), `env`, `with_db`. A Laravel or a custom app; the result lists the clone's `databases` and `warnings` |
+| `status()` | [How the app is doing inside](https://cipi.sh/docs/health-checks#app-status): `scheduler.state` is `ok`, `late`, `failing`, `waiting`, `off` or `n/a`; each of `checks` is `crit`, `warn` or `info` |
 
 After create (and edits that change repository or branch) the job result carries `repository_access`:
 

@@ -7,7 +7,8 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | Command | Shows |
 | --- | --- |
 | `sudo cipi app list` | Every app: domain, PHP, status (`suspended` when offline) |
-| `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies |
+| `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies, shared directories |
+| `sudo cipi app status myapp` | How it is doing inside: the scheduler's last run, its processes, the size of its databases and Valkey, what is wrong in its `.env` ([App status](/docs/health-checks#app-status)) |
 
 ## Change {#edit}
 
@@ -23,6 +24,8 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | `sudo cipi app edit myapp --node-build='npm ci && npm run build'` | Front-end build in every deploy, with [30 minutes](/docs/deploying#time-limits) to finish; `--no-node-build` removes it |
 | `sudo cipi app edit myapp --node-version=24` | Pin Node for this app's builds; `default` follows the server |
 | `sudo cipi app edit myapp --predeploy-snapshot` | Dump the database before every deploy ([Safe deploy](/docs/safe-deploy)) |
+| `sudo cipi app edit myapp --shared-dirs=public/uploads` | Folders kept between releases beyond what the type shares; `none` for only those ([Shared directories](/docs/shared-directories)) |
+| `sudo cipi app edit myapp --switch=recreate` | Node SSR, Laravel Rust, Laravel Go: the serving release stops before the new one starts ([Stop, then start](/docs/node-apps#recreate)) |
 | `sudo cipi app convert myapp --to=octane\|fpm` | Switch runtime ([Laravel Octane](/docs/octane)) |
 | `sudo cipi app jit myapp on\|off` | PHP JIT for this app ([PHP JIT](/docs/php-jit)) |
 
@@ -64,21 +67,35 @@ It is stored on the server; `CIPI_APP=shop` sets it for one shell only. For safe
 
 ## Clone an app {#clone}
 
-Make a staging or review copy of a Laravel app with its own domain, user and (optionally) a fresh database.
+A staging or demo copy of an app, with its own domain, user and data.
 
 ```bash
 $ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
-    --branch=develop --env=staging --with-db
+    --branch=develop --env=staging
 ```
 
 | Flag | Meaning |
 | --- | --- |
 | `--domain` | Required. The clone's domain |
-| `--name` | Linux user for the clone |
-| `--branch` / `--env` | Deploy branch and environment (default: the source's) |
-| `--with-db` / `--no-db` | Create a fresh database, or none |
+| `--name` | Linux user for the clone (from the domain when omitted) |
+| `--branch` / `--env` | Deploy branch (Laravel apps) and environment (default: the source's) |
+| `--with-db` / `--no-db` | A copy of the data (default), or empty databases |
 
-> [!security] A clone never talks to production by accident: it gets its own Reverb credentials, its own search key and prefix (production search keys are not copied), and no webhook or Git IDs from the source.
+**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`.
+
+**A custom app** gets a copy of its `htdocs` and, for each of its databases, one of its own:
+
+```bash
+$ sudo cipi app clone blog --domain=demo.blog.com --name=blogdemo
+```
+
+- The clone's database user signs in with **the source's password**, so the copied configuration keeps working.
+- The lines of the copied files that name the database and its user — `wp-config.php`'s `DB_NAME` and `DB_USER`, an `.env`'s `DB_DATABASE`, a DSN — are **pointed at the clone's**: the copy never writes into the source's data. What still names the source's database is listed at the end, to check by hand.
+- A WordPress copy answers on its new domain once [WP-CLI](/docs/packages#dev-tools) is on the server (`wp search-replace` runs for you); without it, the command to run is shown.
+
+Node, Laravel Rust, Laravel Go, WordPress and Symfony apps are releases of a repository: their copy is the [preview of a branch](/docs/preview-environments) (`sudo cipi preview create myapp feature-x --db=copy`).
+
+> [!security] A clone never talks to production by accident: it gets its own Reverb credentials, its own search key and prefix (production search keys are not copied), its own database user, and no webhook or Git IDs from the source.
 
 @section cli-app-fix-permissions
 

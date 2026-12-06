@@ -2,7 +2,7 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-03 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-06 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -89,6 +89,7 @@ deploy:
   node_build: "npm ci && npm run build"
   build_timeout: 2700              # seconds the front-end build may run (60-3600; 1800 unless set)
   step_timeout: 600                # seconds every other command may run (60-1800; 300 unless set)
+  shared_dirs: [public/uploads]    # kept between releases, beyond what the type shares
   post:
     - artisan cache:clear
 
@@ -114,7 +115,7 @@ backup:
 | `workers`, `schedule` | [Queues](https://cipi.sh/docs/workers), [Reverb](https://cipi.sh/docs/reverb), [Scheduler](https://cipi.sh/docs/scheduler) | Laravel (PHP) apps only |
 | `search` | [cipi search](https://cipi.sh/docs/search) | Needs `sudo cipi search install` by root first |
 | `health` | [Health checks](https://cipi.sh/docs/health-checks) | Probed every 5 minutes and after every deploy |
-| `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan |
+| `deploy` | [deploy-config](https://cipi.sh/docs/deploy-script) | `branch` takes effect from the next deploy. `build_timeout` and `step_timeout` are [how long a step may take](https://cipi.sh/docs/deploying#time-limits), in seconds: a number outside the range blocks the plan. `shared_dirs` is the whole list of [shared directories](https://cipi.sh/docs/shared-directories) (`[]` for only what the type shares); a folder the type cannot share blocks the plan |
 | `ssl.force_https` | `sudo cipi ssl force` | Can only be turned on from the file |
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
@@ -165,11 +166,12 @@ node:
   mode: ssr                        # spa | static | ssr
   version: 22
   start: npx next start -H 127.0.0.1
+  shared_dirs: [media]             # kept between releases (not the build output)
 ```
 
 Applied by the deploy itself, from the release being deployed, so the commit that changes the build is built with it. Requires `sudo cipi yml auto myapp on`.
 
-Under `deploy:`, a Node app takes `branch`, `keep_releases`, `build_timeout`, `step_timeout`, `predeploy_snapshot` and `post`. The artisan hooks (`migrate`, `optimize`, `storage_link`, `queue_restart`, `horizon_terminate`, `extra_artisan`) and `node_build` are for Laravel apps: in a Node app's file they block the plan, with a line that says which (its build is `node.build`).
+Under `deploy:`, a Node app takes `branch`, `keep_releases`, `build_timeout`, `step_timeout`, `predeploy_snapshot` and `post`; its shared directories are `node.shared_dirs`. The artisan hooks (`migrate`, `optimize`, `storage_link`, `queue_restart`, `horizon_terminate`, `extra_artisan`) and `node_build` are for Laravel apps: in a Node app's file they block the plan, with a line that says which (its build is `node.build`).
 
 ## Post-deploy steps: `deploy.post`
 

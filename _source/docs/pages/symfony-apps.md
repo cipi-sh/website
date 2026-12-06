@@ -48,6 +48,14 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 
 `var/cache` is each release's own: the new cache is built before the release goes live, and the old one keeps serving until the switch.
 
+Anything else the app writes is the release's own too, and the next deploy starts without it: uploads in `public/uploads` (a VichUploader mapping's `upload_destination`), an SQLite database in `var/`. Keep them in `shared/` with [`--shared-dirs`](/docs/shared-directories):
+
+```bash
+$ sudo cipi app edit api --shared-dirs=public/uploads,var/data
+```
+
+With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](/docs/shared-directories#sqlite) stops before it builds.
+
 ## Environment {#env}
 
 `~/shared/.env` is linked into every release as **`.env.local`**. The `.env` committed in your repository keeps its defaults, and what the server says wins, as Symfony's own loading order has it.

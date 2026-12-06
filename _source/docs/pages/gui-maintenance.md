@@ -24,6 +24,35 @@ The panel is the `cipi/gui` Composer package, so updating is Composer plus migra
 
 Locked out by [SSO-only](/docs/gui-sso)? `sudo cipi gui sso only off` brings password sign-in back first.
 
+@section gui-move
+
+## Move the panel to another server {#move}
+
+The panel keeps everything it knows in its own database: its users with their 2FA and passkeys, the servers it manages and their API tokens, teams, connectors, notification settings. Moving it takes two commands, not an afternoon of adding every server again.
+
+On the server the panel runs on now:
+
+```bash
+$ sudo cipi gui export
+✓ Panel exported: /root/cipi-gui-old-20261206_101500.tar.gz.enc (184K)
+```
+
+On the new server, with the panel installed (`sudo cipi gui panel.example.com`), copy the archive over and:
+
+```bash
+$ sudo cipi gui import cipi-gui-old-20261206_101500.tar.gz.enc
+```
+
+| | |
+| --- | --- |
+| What the archive holds | The panel's database, the `APP_KEY` that decrypts the tokens in it, and the single sign-on settings |
+| How it is protected | Encrypted with a passphrase you choose (asked, or `--passphrase-stdin` for scripts); keep the file as you keep the API tokens it holds |
+| What the import does | Keeps the new panel's own database and key aside, puts the old ones in, and migrates them to the panel installed there |
+| What it does not move | The panel's domain and certificate: the new server has its own, from `sudo cipi gui <domain>` |
+| `--output=FILE` / `--yes` | Where to write the archive / no question before replacing the new panel's data |
+
+The servers the panel manages keep their addresses. An API that admits clients by address ([IP allowlist](/docs/api#cipi-api-ip-whitelist)) has to admit the new panel's before it can reach it. The old panel keeps working until you remove it.
+
 @section gui-remove
 
 ## Remove {#remove}

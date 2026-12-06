@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-04 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-06 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -84,6 +84,10 @@ $cipi->apps()->create(['user' => 'gopher', 'domain' => 'gopher.example.com',
     'ssr' => true, 'go_main' => './cmd/server']);
 
 $cipi->apps()->update('shop', ['php' => '8.6']);
+$cipi->apps()->update('shop', ['shared_dirs' => ['public/uploads']]);   // kept between releases
+$cipi->apps()->update('fast', ['switch' => 'recreate']);                // stop, then start
+$cipi->wait($cipi->apps()->clone('blog', ['domain' => 'demo.blog.example.com', 'env' => 'staging']));
+$cipi->apps()->status('shop');   // scheduler, processes, databases, Valkey, checks
 $cipi->apps()->suspend('shop');  $cipi->apps()->unsuspend('shop');
 $cipi->apps()->recreateWebhook('shop', rotateSecret: true);
 $cipi->wait($cipi->limits()->update('shop', ['fpm_max_children' => 10, 'disk_limit_gb' => 5]));
@@ -101,6 +105,10 @@ Create accepts the fields of `POST /api/apps`: `user` and `domain` required, plu
 | `env` | `^[a-z0-9][a-z0-9_-]{0,31}$`, default `production`; picks `cipi-<env>.yml` |
 | `node_build` | Starts with `npm`, `npx`, `yarn`, `pnpm`, `bun` or `node`; `&&` and `;` allowed; no pipes, redirects or substitutions; max 200 characters |
 | `limits()` | FPM children, `memory_limit`, Octane workers, queue workers, `disk_limit_gb` (soft, `null` removes it) |
+| `shared_dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories): a list or a string with commas, inside the repository, at most 10; not for a custom app. `[]` on `update()` for only what the type shares |
+| `switch` | `bluegreen` or `recreate`, for Node SSR, Laravel Rust and Laravel Go ([stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
+| `clone()` | `domain` required; `name`, `branch` (Laravel apps), `env`, `with_db`. A Laravel or a custom app; the result lists the clone's `databases` and `warnings` |
+| `status()` | [How the app is doing inside](https://cipi.sh/docs/health-checks#app-status): `scheduler.state` is `ok`, `late`, `failing`, `waiting`, `off` or `n/a`; each of `checks` is `crit`, `warn` or `info` |
 
 After create (and edits that change repository or branch) the job result carries `repository_access`:
 

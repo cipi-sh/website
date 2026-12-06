@@ -2,7 +2,7 @@
 
 > Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-06 · Section: Apps
 
 A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with `go build`, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -152,6 +152,8 @@ The build and the [driver check](https://cipi.sh/docs/laravel-go#database) both 
 
 The binary is written into each release as `bin/app`. Every release has its own, so a rollback starts the binary that release was built with.
 
+The `public` disk lives in `storage/app/public` and the app serves it at `/storage` itself: there is no `public/storage` link to make. A folder the app writes to outside `storage/` is kept between releases with [`--shared-dirs`](https://cipi.sh/docs/shared-directories), and a deploy whose [SQLite database](https://cipi.sh/docs/shared-directories#sqlite) is inside the release stops before it builds: `DATABASE_URL=sqlite:storage/app.db` keeps it in `shared/storage`.
+
 ## Environment
 
 `~/shared/.env` is linked into every release, and the binary reads it when it starts.
@@ -209,7 +211,7 @@ task deploy:symlink   current → releases/7
 7. **Worker** — queue:work
    Restarted on the new release: a worker runs the code it was compiled with.
 
-If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published. An app that cannot run twice at once — an SQLite file in exclusive mode, a lock — switches [stop, then start](https://cipi.sh/docs/node-apps#recreate) instead: `sudo cipi app edit blog --switch=recreate`.
 
 ```bash
 $ sudo cipi deploy blog

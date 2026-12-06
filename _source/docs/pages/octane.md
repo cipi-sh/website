@@ -25,16 +25,20 @@ Octane on 127.0.0.1 | port 8100–8999
 > Octane listens on `127.0.0.1` on a port Cipi picks between 8100 and 8999. It's never reachable from the internet directly.
 FrankenPHP build | pinned per app
 > Each Octane app uses its own FrankenPHP binary, pinned so a deploy never changes the PHP version by surprise.
-Supervisor | keeps it running, reloads on deploy
-> Supervisor keeps Octane running, restarts it if it crashes, and reloads it on every deploy.
+Supervisor | keeps it running, restarts on deploy
+> Supervisor keeps Octane running, restarts it if it crashes, and restarts it on the new release at every deploy.
+PHP-FPM | while Octane restarts
+> In the seconds Octane takes to start again, Nginx sends requests to the app's PHP-FPM pool, on the same release: no 500 or 502 during a deploy.
 ```
 
 | Piece | Setting |
 | --- | --- |
-| Nginx | `proxy_pass` to the app's local port; static files from `current/public`; no PHP-FPM pool |
+| Nginx | `proxy_pass` to an upstream with the app's local port first and its PHP-FPM pool as the backup; static files from `current/public` |
 | Process | Supervisor program `myapp-octane`, next to the queue workers |
-| Deploys | The pinned FrankenPHP binary is linked into each release, then Octane reloads |
+| Deploys | The pinned FrankenPHP binary is linked into each release, then Octane restarts on it |
 | `.env` | `OCTANE_SERVER=frankenphp`, `OCTANE_HTTPS=true` |
+
+A FrankenPHP server serves the release it was started from, so a deploy restarts it. A request that arrives before the new server listens never reached Octane: Nginx hands it to PHP-FPM, which runs the same release. A request Octane did receive is never sent a second time, whatever happens to it.
 
 Converting rewrites the vhost, process, deploy recipe and `.env`, and keeps the certificate. It turns [JIT](/docs/php-jit) off; enable it again if you use it.
 

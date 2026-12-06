@@ -2,7 +2,7 @@
 
 > Every Laravel app runs schedule:run every minute as its own user, with its own PHP version. Turn the scheduler on or off and add cron jobs to the app's crontab.
 
-URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/scheduler · Last updated: 2026-12-06 · Section: Apps
 
 Every Laravel app runs `schedule:run` every minute, as its own user, with its own PHP version. You only turn it on or off.
 
@@ -26,14 +26,14 @@ $ crontab -e
 
 ```bash
 # Laravel scheduler (managed by Cipi, keep it)
-* * * * * /usr/bin/php8.6 /home/myapp/current/artisan schedule:run >> /dev/null 2>&1
+* * * * * /usr/bin/php8.6 /home/myapp/current/artisan schedule:run >> /dev/null 2>&1; s=$?; echo "$(date +\%s) $s" 2>/dev/null > /home/myapp/logs/.schedule-last
 # your job, every 15 minutes
 */15 * * * * /home/myapp/current/scripts/sync.sh >> /home/myapp/logs/sync.log 2>&1
 ```
 
 | Rule | Why |
 | --- | --- |
-| Keep the `schedule:run` line | If removed, `sudo cipi schedule on myapp` puts it back |
+| Keep the `schedule:run` line | If removed, `sudo cipi schedule on myapp` puts it back; its end tells [app status](https://cipi.sh/docs/health-checks#app-status) when it last ran |
 | Write only inside `/home/myapp` | Jobs have the app's permissions, nothing more |
 | Prefer Laravel's scheduler | Jobs stay in code, deployed and versioned with the app |
 | Root jobs go in root's crontab | Never give an app more rights than it needs |
@@ -41,9 +41,12 @@ $ crontab -e
 ## Check it runs
 
 ```bash
+$ sudo cipi app status myapp      # when schedule:run last ended, and how
 $ sudo cipi app artisan myapp schedule:list
 $ grep CRON /var/log/syslog | grep myapp | tail -20
 ```
+
+The end of Cipi's line records when each run ended and its exit code: [`sudo cipi app status`](https://cipi.sh/docs/health-checks#app-status) says *late* when no run ended for longer than it should, and *last run failed* when the last one ended with an error.
 
 ## Common problems
 
