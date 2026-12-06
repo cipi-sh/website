@@ -2,7 +2,7 @@
 
 > Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-06 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -95,6 +95,8 @@ Before a release goes live, the deploy checks that it has a WordPress to serve (
 ```
 
 Each release gets links to the three shared entries. Bedrock shares `.env` and `web/app/uploads` and reads the `.env` itself.
+
+A plugin that writes outside the uploads folder — generated files, `wp-content/languages` when you let WordPress fetch translations — writes into the release, and the next deploy starts without it. Keep that folder in `shared/` with [`--shared-dirs`](https://cipi.sh/docs/shared-directories): `sudo cipi app edit blog --shared-dirs=wp-content/languages`.
 
 ## Configuration
 

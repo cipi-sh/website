@@ -23,7 +23,9 @@ Restart & verify | workers, health check
 > Horizon and the queue workers finish the job in hand and start again on the new code; Octane and Reverb reload. With a health check set, Cipi probes the site and can roll back automatically.
 ```
 
-Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps reload Octane; apps with a [front-end build](/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](#time-limits).
+Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps restart Octane on the new release, with PHP-FPM answering in the seconds it takes ([Octane](/docs/octane#octane-setup)); apps with a [front-end build](/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](#time-limits).
+
+What the app writes while it runs stays in the release it was written to: the `.env` and the folders each type shares are linked from `shared/`, and any other one is kept with [shared directories](/docs/shared-directories). A deploy whose SQLite database is inside the release stops before it builds.
 
 Workers are not stopped before the swap: the deploy never waits for a long job, and jobs keep running on the previous release until it is live. Write migrations the previous release can live with for a minute — add columns before using them, drop them a release later — as you would for any zero-downtime deploy. See [workers during deploys](/docs/workers#deploys).
 
@@ -34,7 +36,7 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | `sudo cipi deploy myapp` | Deploy the latest commit of the branch |
 | `sudo cipi deploy myapp --rollback` | Back to the previous release, instantly |
 | `sudo cipi deploy myapp --status` | Is a deploy running, queued or interrupted? (safe to poll) |
-| `sudo cipi deploy myapp --history` | Past deploys and rollbacks: result, release, duration, trigger |
+| `sudo cipi deploy myapp --history` | Past deploys and rollbacks: result, release, duration, trigger, and the commit with its title |
 | `sudo cipi deploy --last` | The last deploy of every app |
 | `sudo cipi deploy myapp --releases` | Releases on disk with date, duration, commit |
 | `sudo cipi deploy myapp --log=200` | Timestamped deploy log |
@@ -52,7 +54,7 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | Exit code | Non-zero on failure, so CI and scripts can react |
 | Email / alerts | Success and failure, with branch, release, commit, author, duration and health verdict ([notifications](/docs/notifications)) |
 | Log | `~/logs/deploy.log`: every line timestamped, each run framed by trigger, branch, release and duration |
-| History | `--history` reads rotated logs too, so last month's webhook deploy still shows how long it took |
+| History | `--history` reads rotated logs too, so last month's webhook deploy still shows how long it took; each release that went live shows its commit and title (`commit` and `subject` with `--json`) |
 
 The success notice is sent only **after** the post-deploy health check, so it never announces a release that returns errors.
 

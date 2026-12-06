@@ -2,7 +2,7 @@
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-03 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-06 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -66,6 +66,14 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 ```
 
 `var/cache` is each release's own: the new cache is built before the release goes live, and the old one keeps serving until the switch.
+
+Anything else the app writes is the release's own too, and the next deploy starts without it: uploads in `public/uploads` (a VichUploader mapping's `upload_destination`), an SQLite database in `var/`. Keep them in `shared/` with [`--shared-dirs`](https://cipi.sh/docs/shared-directories):
+
+```bash
+$ sudo cipi app edit api --shared-dirs=public/uploads,var/data
+```
+
+With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
 
 ## Environment
 

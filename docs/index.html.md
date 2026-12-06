@@ -44,6 +44,7 @@ Zero-downtime releases from Git for Laravel, WordPress, Symfony, Node and Larave
 
 - [How deploys work](https://cipi.sh/docs/how-deploys-work): A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 - [Deploy & roll back](https://cipi.sh/docs/deploying): How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
+- [Shared directories](https://cipi.sh/docs/shared-directories): Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
 - [Git providers & deploy keys](https://cipi.sh/docs/git): Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 - [Auto-deploy on push](https://cipi.sh/docs/auto-deploy): Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
 - [CI/CD pipelines](https://cipi.sh/docs/ci-pipelines): Deploy Laravel from CI after the tests pass: ready-to-copy pipelines for GitHub Actions, GitLab CI, Bitbucket, Azure, Forgejo, CircleCI and Envoy.

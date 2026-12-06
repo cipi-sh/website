@@ -129,6 +129,8 @@ Three things about the repository are worth settling before the first deploy. Th
 
 The binary is copied into each release as `bin/app`, next to the folders it reads while it runs (`public/`, `resources/views/`, `storage/`). Every release has its own, so a rollback starts the binary that release was built with.
 
+The `public` disk lives in `storage/app/public` and the app serves it at `/storage` itself: there is no `public/storage` link to make. A folder the app writes to outside `storage/` is kept between releases with [`--shared-dirs`](/docs/shared-directories), and a deploy whose [SQLite database](/docs/shared-directories#sqlite) is inside the release stops before it builds: `DATABASE_URL=sqlite://storage/app.db?mode=rwc` keeps it in `shared/storage`.
+
 ## Environment {#env}
 
 `~/shared/.env` is linked into every release, and the binary reads it when it starts.
@@ -171,7 +173,7 @@ Worker | queue:work
 > Restarted on the new release: a worker runs the code it was compiled with.
 ```
 
-If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published.
+If the new release never answers, it is stopped and the old one keeps serving: the deploy fails with nothing published. An app that cannot run twice at once — an SQLite file in exclusive mode, a lock — switches [stop, then start](/docs/node-apps#recreate) instead: `sudo cipi app edit blog --switch=recreate`.
 
 ```bash
 $ sudo cipi deploy blog

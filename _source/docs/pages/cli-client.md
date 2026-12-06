@@ -59,7 +59,9 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
-| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one |
+| `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one; `--shared-dirs` (the whole list, `none` for none) and `--switch` (`bluegreen\|recreate`) |
+| `apps clone <app> --domain=D [--name --branch --env --no-db]` | [A copy of the app](/docs/manage-apps#clone): a Laravel app, or a custom app with its files and databases |
+| `apps status <app>` | [How the app is doing inside](/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks on the `.env` |
 | `apps delete <app> [-y]` | Delete |
 | `apps suspend`, `unsuspend <app>` | 503 maintenance page, without deleting |
 | `apps logs <app> [--type --page --per-page]` | nginx, php, laravel, worker, deploy; page 1 is newest |
@@ -93,6 +95,8 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](/docs/symfony-apps#workers) made with the app |
 | `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
 | `--go-main` | Laravel Go: [the main package](/docs/laravel-go#main) when it is not the repository's root, e.g. `./cmd/server` |
+| `--shared-dirs` | [Folders kept between releases](/docs/shared-directories), e.g. `public/uploads,var/data`; not for a custom app |
+| `--switch` | Node SSR, Laravel Rust, Laravel Go: `recreate` to [stop, then start](/docs/node-apps#recreate) |
 | `--node`, `--framework`, `--node-version`, `--build`, `--start`, `--output`, `--health-path` | [Node apps](/docs/node-apps) |
 
 ```bash
@@ -114,6 +118,8 @@ $ cipi-cli apps artisan shop migrate --force
 $ cipi-cli apps env set shop --set APP_DEBUG=false --unset OLD_KEY
 $ cipi-cli apps env order shop DB_HOST DB_PORT --after APP_URL
 $ cipi-cli apps logs shop --type=deploy
+$ cipi-cli apps clone blog --domain=demo.blog.com --env=staging
+$ cipi-cli apps status shop
 ```
 
 Subcommands need the matching token abilities (`apps-artisan`, `apps-run`, `apps-env`, `apps-auth`).

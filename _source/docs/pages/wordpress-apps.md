@@ -79,6 +79,8 @@ Before a release goes live, the deploy checks that it has a WordPress to serve (
 
 Each release gets links to the three shared entries. Bedrock shares `.env` and `web/app/uploads` and reads the `.env` itself.
 
+A plugin that writes outside the uploads folder — generated files, `wp-content/languages` when you let WordPress fetch translations — writes into the release, and the next deploy starts without it. Keep that folder in `shared/` with [`--shared-dirs`](/docs/shared-directories): `sudo cipi app edit blog --shared-dirs=wp-content/languages`.
+
 ## Configuration {#env}
 
 Everything WordPress is told lives in `~/shared/.env`. Cipi writes it when the app is created, so the first deploy shows WordPress's own installer with nothing left to configure. Change it with `sudo cipi app env blog` or from the panel's editor; it applies to the next request.
