@@ -38,7 +38,7 @@ Paste your SSH public key:
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3f…q9 you@laptop
 ✓ Key accepted  SHA256:3f9cQd…4Ws
 Add another SSH public key? [y/N]
-Plan: nginx, PHP 8.5, MariaDB, Valkey, Supervisor, Fail2ban, UFW, Certbot, Deployer
+Plan: nginx, PHP 8.6, MariaDB, Valkey, Supervisor, Fail2ban, UFW, Certbot, Deployer
 SSH:  cipi with your key only; root login disabled; passwords off
 Proceed with the installation? [Y/n] y
 Packages and services … done

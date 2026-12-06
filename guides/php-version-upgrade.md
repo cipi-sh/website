@@ -49,14 +49,14 @@ PHP versions:
 
 ```console
 $ sudo cipi php list
-  8.4  installed   apps: blog
-  8.5  installed, default   apps: shop, api, bakery
+  8.5  installed   apps: blog
+  8.6  installed, default   apps: shop, api, bakery
 $ sudo cipi php install 8.3
 php8.3-fpm and extensions … done
 ✓ PHP 8.3 installed
-$ sudo cipi app edit blog --php=8.5
-→ PHP 8.4 → 8.5...
-✓ PHP → 8.5
+$ sudo cipi app edit blog --php=8.6
+→ PHP 8.5 → 8.6...
+✓ PHP → 8.6
 ```
 
 The install adds the version next to the others. Nothing changes for running apps.

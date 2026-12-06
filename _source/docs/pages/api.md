@@ -522,7 +522,7 @@ An [Octane app runs two PHP](/docs/octane#octane-php): the one inside its Franke
 | Method | Path | |
 | --- | --- | --- |
 | `GET` | `/api/apps/{name}/octane` | `php`, `octane_php`, `build`, `frankenphp`, `state` (`ok`, `mismatch`, `vulnerable`, `unpinned`, `missing`), `restart_pending`, `available_php`, and for a mismatch `fix: {command, why}` |
-| `PUT` | `/api/apps/{name}/octane/php` — `{"php": "8.5"}` | Job `octane-php`: both on that version, by its number |
+| `PUT` | `/api/apps/{name}/octane/php` — `{"php": "8.6"}` | Job `octane-php`: both on that version, by its number |
 | `POST` | `/api/apps/{name}/octane/restart` | Job `octane-restart`: restarted on its build, and checked |
 
 An app that isn't on Octane answers `422`. The job fails, with nothing changed, when no FrankenPHP release carries the PHP asked for or when Octane doesn't answer on the new build.

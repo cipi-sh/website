@@ -80,7 +80,7 @@ $ sudo cipi package install openclaw
 
 <cipi-term name="package-tools"></cipi-term>
 
-**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.6. In a [WordPress app](/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
 
 **`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
 

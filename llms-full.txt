@@ -71,7 +71,7 @@ $ ssh cipi@203.0.113.10
 $ sudo cipi status
 Cipi 5.18.0  up 12 min
   CPU 3%    RAM 21% of 3.8 GB    Disk 9% of 76 GB
-  ● nginx  ● php8.5-fpm  ● mariadb  ● valkey  ● supervisor
+  ● nginx  ● php8.6-fpm  ● mariadb  ● valkey  ● supervisor
 $ su root
 Password: (the root password from the install summary)
 ```
@@ -93,7 +93,7 @@ Username:   myapp
 Domain:     myapp.com
 Repository: git@github.com:you/myapp.git
 ✓ Deploy key can read you/myapp (main)
-✓ User   ✓ Database (MariaDB)   ✓ PHP-FPM 8.5   ✓ Nginx → myapp.com
+✓ User   ✓ Database (MariaDB)   ✓ PHP-FPM 8.6   ✓ Nginx → myapp.com
 ✓ Worker (default queue)   ✓ Scheduler + deploy trigger   ✓ Deployer
 Credentials are shown once: save them.
 ```
@@ -245,7 +245,7 @@ Paste your SSH public key:
 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3f…q9 you@laptop
 ✓ Key accepted  SHA256:3f9cQd…4Ws
 Add another SSH public key? [y/N]
-Plan: nginx, PHP 8.5, MariaDB, Valkey, Supervisor, Fail2ban, UFW, Certbot, Deployer
+Plan: nginx, PHP 8.6, MariaDB, Valkey, Supervisor, Fail2ban, UFW, Certbot, Deployer
 SSH:  cipi with your key only; root login disabled; passwords off
 Proceed with the installation? [Y/n] y
 Packages and services … done
@@ -477,7 +477,7 @@ App type   1) Laravel  2) Laravel Rust  3) WordPress  4) Symfony  5) Custom  6) 
 Runtime    1) PHP-FPM  2) Octane (FrankenPHP)              [1] 2
 Database   1) MariaDB  2) PostgreSQL                       [1] 2
 Username: api   Domain: api.example.com
-Repository: git@github.com:acme/api.git   Branch: main   PHP: 8.5
+Repository: git@github.com:acme/api.git   Branch: main   PHP: 8.6
 Asset build (Enter to skip): npm ci && npm run build
 ✓ Deploy key can read acme/api (main)
 → Creating user...
@@ -1520,7 +1520,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 ✓ Deploy key can read acme/blog (main)
 ✓ Database blog (MariaDB)
 ✓ shared/: .env, wp-config.php, wp-content/uploads
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → blog.example.com
 ✓ Deploy trigger + WordPress cron   ✓ Deployer   ✓ Permissions
 
   Runtime:    WordPress — PHP-FPM, zero-downtime releases
@@ -1686,7 +1686,7 @@ $ sudo su - blog
 $ wp option get siteurl
 https://blog.example.com
 $ wp --info | grep 'PHP binary'
-PHP binary:    /usr/bin/php8.5
+PHP binary:    /usr/bin/php8.6
 $ wp cache flush
 Success: The cache was flushed.
 ```
@@ -1753,7 +1753,7 @@ $ sudo cipi app create --symfony --user=api --domain=api.example.com --repositor
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database api (PostgreSQL)
 ✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → api.example.com
 ✓ Deploy trigger   ✓ Deployer   ✓ Permissions
 
   Runtime:    Symfony — PHP-FPM, zero-downtime releases
@@ -1996,7 +1996,7 @@ $ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database blog (PostgreSQL)
 ✓ .env with DATABASE_URL (database-postgres)
-✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (webhook only)   ✓ Nginx → blog.example.com
 ✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
 ✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
 
@@ -2387,7 +2387,7 @@ $ sudo cipi app create --go --user=blog --domain=blog.example.com --repository=g
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database blog (PostgreSQL)
 ✓ .env with DATABASE_URL (postgres driver)
-✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (webhook only)   ✓ Nginx → blog.example.com
 ✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
 ✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
 
@@ -7048,7 +7048,7 @@ $ sudo cipi nginx security
 ✓ nginx 1.31.9 (nginx.org mainline): CVE fixes of 18 Nov 2026 applied
 ✓ HTTP/2 and HTTP/3 are off: their advisories don't reach this server
 $ sudo cipi php upgrade
-✓ PHP 8.5.13, 8.4.28 installed; FPM pools restarted
+✓ PHP 8.6.0, 8.5.13 installed; FPM pools restarted
 Runs nightly at 03:30 and exits 1 while a vulnerable build is installed
 ```
 
@@ -7288,14 +7288,14 @@ PHP versions:
 
 ```console
 $ sudo cipi php list
-  8.4  installed   apps: blog
-  8.5  installed, default   apps: shop, api, bakery
+  8.5  installed   apps: blog
+  8.6  installed, default   apps: shop, api, bakery
 $ sudo cipi php install 8.3
 php8.3-fpm and extensions … done
 ✓ PHP 8.3 installed
-$ sudo cipi app edit blog --php=8.5
-→ PHP 8.4 → 8.5...
-✓ PHP → 8.5
+$ sudo cipi app edit blog --php=8.6
+→ PHP 8.5 → 8.6...
+✓ PHP → 8.6
 ```
 
 ## Versions
@@ -7832,7 +7832,7 @@ Prefer the narrowest restart: one app's workers before Supervisor, one PHP versi
 
 > Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
 
-URL: https://cipi.sh/docs/packages · Last updated: 2026-12-01 · Section: Server & runtime
+URL: https://cipi.sh/docs/packages · Last updated: 2026-12-06 · Section: Server & runtime
 
 Tools and libraries some Laravel packages need on the host, through a **closed allowlist**: never a root apt shell. Nothing is installed until you ask. Most come from Ubuntu's own repositories; a few, which Ubuntu doesn't ship, are [upstream releases](https://cipi.sh/docs/packages#upstream) pinned by version and SHA-256. The catalog covers what apps need (Browsershot's libraries, ffmpeg, OCR), the [security scanners](https://cipi.sh/docs/packages#sec) of Hackly and three [developer tools](https://cipi.sh/docs/packages#dev-tools): WP-CLI, Claude Code and OpenClaw. The [web panel](https://cipi.sh/docs/packages#panel) installs and removes them too.
 
@@ -7923,12 +7923,12 @@ $ sudo su - blog
 $ wp option get siteurl
 https://blog.example.com
 $ wp --info | grep 'PHP binary'
-PHP binary:    /usr/bin/php8.5
+PHP binary:    /usr/bin/php8.6
 $ wp cache flush
 Success: The cache was flushed.
 ```
 
-**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.5. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
+**`wp` runs on the app's PHP.** As an app's user it uses the PHP version that app's pool runs on, not the server's default, so a site on PHP 8.3 is not managed with 8.6. In a [WordPress app](https://cipi.sh/docs/wordpress-apps#wp-cli) it works on the live release from any folder.
 
 **`claude` needs an account.** It signs in per user (`claude`, then follow the prompt): run it as the app's user, in the app's folder, so it can read and change that app only. Anthropic asks for 4 GB of RAM; Cipi warns on a smaller server and installs anyway.
 
@@ -8076,7 +8076,7 @@ Server status and updates:
 $ sudo cipi status
 Cipi 5.18.0  production  203.0.113.10  up 6 weeks
   CPU 18%    RAM 66% of 7.8 GB    Disk 40% of 154 GB    Apps 6
-  ● nginx  ● php8.5-fpm  ● mariadb  ● postgresql  ● valkey  ● supervisor
+  ● nginx  ● php8.6-fpm  ● mariadb  ● postgresql  ● valkey  ● supervisor
 $ sudo cipi self-update --check
 Installed 5.15.0, latest 5.18.0
 $ sudo cipi self-update
@@ -12161,7 +12161,7 @@ $ sudo cipi api api.example.com
 $ sudo cipi api token create --name=ci --abilities=apps-view,deploy-manage
 Token: 4|kH2s…redacted  (shown once)
 $ curl -s -H "Authorization: Bearer $TOKEN" https://api.example.com/api/apps
-[{"name":"shop","domain":"shop.example.com","php":"8.5","type":"laravel"}, …]
+[{"name":"shop","domain":"shop.example.com","php":"8.6","type":"laravel"}, …]
 ```
 
 | It exposes | Where |
@@ -12681,7 +12681,7 @@ An [Octane app runs two PHP](https://cipi.sh/docs/octane#octane-php): the one in
 | Method | Path | |
 | --- | --- | --- |
 | `GET` | `/api/apps/{name}/octane` | `php`, `octane_php`, `build`, `frankenphp`, `state` (`ok`, `mismatch`, `vulnerable`, `unpinned`, `missing`), `restart_pending`, `available_php`, and for a mismatch `fix: {command, why}` |
-| `PUT` | `/api/apps/{name}/octane/php` — `{"php": "8.5"}` | Job `octane-php`: both on that version, by its number |
+| `PUT` | `/api/apps/{name}/octane/php` — `{"php": "8.6"}` | Job `octane-php`: both on that version, by its number |
 | `POST` | `/api/apps/{name}/octane/restart` | Job `octane-restart`: restarted on its build, and checked |
 
 An app that isn't on Octane answers `422`. The job fails, with nothing changed, when no FrankenPHP release carries the PHP asked for or when Octane doesn't answer on the new build.
@@ -17920,7 +17920,7 @@ $ sudo cipi preview create shop feature/new-cart --db=copy
 [INFO] Preview of 'shop', branch 'feature/new-cart' → shopfeaturenew7asfy
 → Creating 'shopfeaturenew7asfy' (laravel)...
 ✓ User   ✓ Database   ✓ Deploy key on GitHub   ✓ Webhook
-✓ PHP-FPM 8.5   ✓ Nginx → shop-feature-new-cart-7asfy.example.com
+✓ PHP-FPM 8.6   ✓ Nginx → shop-feature-new-cart-7asfy.example.com
 ✓ The .env of 'shop', with the preview's own keys, database and URL
 → Copying database shop → shopfeaturenew7asfy...
 ✓ Database copied
@@ -18427,7 +18427,7 @@ $ sudo cipi app create --rust --user=blog --domain=blog.example.com --repository
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database blog (PostgreSQL)
 ✓ .env with DATABASE_URL (database-postgres)
-✓ PHP-FPM 8.5 (webhook only)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (webhook only)   ✓ Nginx → blog.example.com
 ✓ Blue/green slots on 127.0.0.1:3100, 3101 + queue worker — started by the first deploy
 ✓ Scheduler + deploy trigger   ✓ Deployer   ✓ Permissions
 
@@ -20387,7 +20387,7 @@ Nothing in the app workflow changes. The default engine is still `mariadb`, whic
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:acme/shop.git --branch=main --php=8.5
+    --repository=git@github.com:acme/shop.git --branch=main --php=8.6
 ```
 
 | Thing | Value on a MySQL server |
@@ -22180,10 +22180,10 @@ Your Playwright config reads `process.env.BASE_URL` as `use.baseURL`. The tests 
 Testing Laravel's next major version or a new PHP release? Open a branch and give its preview a different PHP version:
 
 ```bash
-$ PREVIEW_PHP=8.5 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.5
+$ PREVIEW_PHP=8.6 PREVIEW_DOMAIN=preview.example.com .cipi/preview.sh up upgrade/php-8.6
 ```
 
-The preview server needs that PHP installed (`sudo cipi php install 8.5`). Production stays on its version until you merge and change it there.
+The preview server needs that PHP installed (`sudo cipi php install 8.6`). Production stays on its version until you merge and change it there.
 
 ### 8. Demos that don't break
 
@@ -22272,7 +22272,7 @@ Put them behind Cloudflare Zero Trust or basic auth, use seeded or anonymized da
 
 ### Can a preview use a different PHP version?
 
-A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.5` moves it. With the pipeline script, `PREVIEW_PHP=8.5 .cipi/preview.sh up`. Either way the server must have that PHP installed.
+A built-in preview starts on the app's version; `sudo cipi app edit <preview> --php=8.6` moves it. With the pipeline script, `PREVIEW_PHP=8.6 .cipi/preview.sh up`. Either way the server must have that PHP installed.
 
 ### What happens to previews nobody closes?
 
@@ -23894,7 +23894,7 @@ $ sudo cipi nginx security
 ✓ nginx 1.31.9 (nginx.org mainline): CVE fixes of 18 Nov 2026 applied
 ✓ HTTP/2 and HTTP/3 are off: their advisories don't reach this server
 $ sudo cipi php upgrade
-✓ PHP 8.5.13, 8.4.28 installed; FPM pools restarted
+✓ PHP 8.6.0, 8.5.13 installed; FPM pools restarted
 Runs nightly at 03:30 and exits 1 while a vulnerable build is installed
 ```
 
@@ -25200,7 +25200,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
-        with: { php-version: '8.5', coverage: none }
+        with: { php-version: '8.6', coverage: none }
       - run: composer install --prefer-dist --no-progress --no-interaction
       - run: php artisan checkpoint:scan
   deploy:
@@ -27366,14 +27366,14 @@ PHP versions:
 
 ```console
 $ sudo cipi php list
-  8.4  installed   apps: blog
-  8.5  installed, default   apps: shop, api, bakery
+  8.5  installed   apps: blog
+  8.6  installed, default   apps: shop, api, bakery
 $ sudo cipi php install 8.3
 php8.3-fpm and extensions … done
 ✓ PHP 8.3 installed
-$ sudo cipi app edit blog --php=8.5
-→ PHP 8.4 → 8.5...
-✓ PHP → 8.5
+$ sudo cipi app edit blog --php=8.6
+→ PHP 8.5 → 8.6...
+✓ PHP → 8.6
 ```
 
 The install adds the version next to the others. Nothing changes for running apps.
@@ -28162,7 +28162,7 @@ Fork [github.com/andreapollastri/indiestats](https://github.com/andreapollastri/
 ```bash
 $ ssh cipi@YOUR_SERVER
 $ sudo cipi app create --user=stats --domain=stats.example.com \
-    --repository=git@github.com:YOU/indiestats.git --branch=main --php=8.5
+    --repository=git@github.com:YOU/indiestats.git --branch=main --php=8.6
 ```
 
 Add the deploy key to your fork, then:
@@ -28557,7 +28557,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 ✓ Deploy key can read acme/blog (main)
 ✓ Database blog (MariaDB)
 ✓ shared/: .env, wp-config.php, wp-content/uploads
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → blog.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → blog.example.com
 ✓ Deploy trigger + WordPress cron   ✓ Deployer   ✓ Permissions
 
   Runtime:    WordPress — PHP-FPM, zero-downtime releases
@@ -29223,7 +29223,7 @@ $ sudo cipi app create --symfony --user=api --domain=api.example.com --repositor
 ✓ User   ✓ Directories   ✓ Deploy key
 ✓ Database api (PostgreSQL)
 ✓ shared/: .env (the release's .env.local) with DATABASE_URL, Valkey, var/log,var/sessions
-✓ PHP-FPM 8.5 (+ Git webhook)   ✓ Nginx → api.example.com
+✓ PHP-FPM 8.6 (+ Git webhook)   ✓ Nginx → api.example.com
 ✓ Deploy trigger   ✓ Deployer   ✓ Permissions
 
   Runtime:    Symfony — PHP-FPM, zero-downtime releases
@@ -32175,7 +32175,7 @@ Create a new VPS with Ubuntu 24.04 or 26.04 and run `wget -O - https://cipi.sh/s
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:you/shop.git --branch=main --php=8.5
+    --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
 What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](https://cipi.sh/cipi-yml). Node front ends become [Node apps](https://cipi.sh/docs/node-apps).
@@ -32907,7 +32907,7 @@ Create a new VPS with Ubuntu 24.04 or 26.04 and run `wget -O - https://cipi.sh/s
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:you/shop.git --branch=main --php=8.5
+    --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
 What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](https://cipi.sh/cipi-yml). Node front ends become [Node apps](https://cipi.sh/docs/node-apps).
@@ -33125,7 +33125,7 @@ Create a new VPS with Ubuntu 24.04 or 26.04 and run `wget -O - https://cipi.sh/s
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:you/shop.git --branch=main --php=8.5
+    --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
 What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](https://cipi.sh/cipi-yml). Node front ends become [Node apps](https://cipi.sh/docs/node-apps).
@@ -33547,7 +33547,7 @@ Create a new VPS with Ubuntu 24.04 or 26.04 and run `wget -O - https://cipi.sh/s
 
 ```bash
 $ sudo cipi app create --user=shop --domain=shop.example.com \
-    --repository=git@github.com:you/shop.git --branch=main --php=8.5
+    --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
 What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](https://cipi.sh/cipi-yml). Node front ends become [Node apps](https://cipi.sh/docs/node-apps).

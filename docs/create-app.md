@@ -14,7 +14,7 @@ App type   1) Laravel  2) Laravel Rust  3) WordPress  4) Symfony  5) Custom  6) 
 Runtime    1) PHP-FPM  2) Octane (FrankenPHP)              [1] 2
 Database   1) MariaDB  2) PostgreSQL                       [1] 2
 Username: api   Domain: api.example.com
-Repository: git@github.com:acme/api.git   Branch: main   PHP: 8.5
+Repository: git@github.com:acme/api.git   Branch: main   PHP: 8.6
 Asset build (Enter to skip): npm ci && npm run build
 ✓ Deploy key can read acme/api (main)
 → Creating user...
