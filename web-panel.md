@@ -14,7 +14,7 @@ Apps, deploys, databases, backups, metrics and notifications for every Cipi serv
 
 [Install in three commands](https://cipi.sh/web-panel#install) [See every screen](https://cipi.sh/docs/gui-overview#gui-tour)
 
-[Cipi Academy GUI tour 29:53](https://cipi.sh/guides/cipi-academy-gui-tour)
+[Cipi Academy GUI tour 29:53](https://cipi.sh/academy#gui)
 
 - Free, MIT licensed
 - Many servers, one login
@@ -245,7 +245,7 @@ Real screens of the panel against its demo servers.
 
 The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
 
-[Play the gui tour 29:53](https://cipi.sh/guides/cipi-academy-gui-tour) [Chapters and notes](https://cipi.sh/guides/cipi-academy-gui-tour)
+[Play the gui tour 29:53](https://cipi.sh/academy#gui) [Chapters and notes](https://cipi.sh/guides/cipi-academy-gui-tour)
 
 #### Watch a deploy you didn't start
 

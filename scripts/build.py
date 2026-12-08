@@ -591,7 +591,11 @@ def build_landings() -> None:
         key = path.strip("/")
         og = og_url(key)
         modified = seo.modified(os.path.join(d, f))
-        ld = [
+        if meta.get("kind") == "academy":  # a collection of video courses, not a product
+            ld = academy.page_ld(url) + [seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)])]
+        else:
+            ld = None
+        ld = ld or [
             {"@type": "WebPage", "@id": f"{url}#webpage", "url": url, "name": meta["seo_title"], "description": meta["description"],
              "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": f"{url}#software"},
              "breadcrumb": {"@id": f"{url}#breadcrumb"}, "datePublished": seo.published(os.path.join(d, f)), "dateModified": modified,
@@ -610,7 +614,7 @@ def build_landings() -> None:
             body = body.replace("{{FAQ}}", '<div class="faq faq--wide">' + "".join(
                 f"<details><summary>{esc(q)}</summary><p>{docmd.inline(a)}</p></details>" for q, a in meta["faq"]) + "</div>")
         ld_html = seo.jsonld(ld)
-        css = ["/assets/css/base.css", "/assets/css/home.css", "/assets/css/landing.css"]
+        css = ["/assets/css/base.css", "/assets/css/home.css", "/assets/css/landing.css"] + meta.get("css", [])
         js = ["/assets/js/site.js", "/assets/js/search.js", "/assets/js/landing.js"]
         if "clips" in uses:
             css.append("/assets/css/clips.css"); js.append("/assets/js/clips.js")
@@ -647,7 +651,7 @@ def build_landings() -> None:
 {chr(10).join(f'    <link rel="stylesheet" href="{c}">' for c in css)}
 {ld_html}
 </head>
-<body class="home landing">
+<body class="home landing{(" " + meta["body_class"]) if meta.get("body_class") else ""}">
 <!-- site:nav -->
 {chrome("nav")}<!-- /site:nav -->
 <main id="main">

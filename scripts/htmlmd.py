@@ -15,7 +15,9 @@ SKIP_TAGS = {"script", "style", "svg", "button", "noscript", "template", "form",
              "dialog", "iframe", "kbd"}
 # Animated demos and UI chrome: they read as noise once flattened to text.
 SKIP_CLASSES = {"hero-stage", "bz", "term-bar", "copy-btn", "lp-crumbs", "crumbs", "share", "lp-visual-bar",
-                "gui-shot-bar", "shot-dark", "sr-only", "visually-hidden"}
+                "gui-shot-bar", "shot-dark", "sr-only", "visually-hidden",
+                # Academy page: per-browser progress, thumbnails and step numbers mean nothing in a text copy
+                "acp-prog", "acp-card-thumb", "acp-step-n", "acp-n", "acp-syl-f", "ac-cover"}
 BR = "\x00"
 BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "aside", "nav", "ul", "ol", "li", "h1", "h2",
          "h3", "h4", "h5", "h6", "pre", "table", "thead", "tbody", "tr", "details", "summary", "blockquote", "figure",

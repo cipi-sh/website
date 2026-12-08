@@ -14,10 +14,6 @@ Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the 
 
 [Quickstart](https://cipi.sh/quickstart) [Read the docs](https://cipi.sh/docs/)
 
-[New · **Cipi Academy**: watch it run](https://cipi.sh/#academy)
-
-[Cipi Academy Shell tour 10:51](https://cipi.sh/guides/cipi-academy-shell-tour) [Cipi Academy GUI tour 29:53](https://cipi.sh/guides/cipi-academy-gui-tour)
-
 - Laravel, Octane, WordPress, Symfony, any PHP, Node
 - Free, MIT licensed
 - Ubuntu 24.04 and 26.04
@@ -102,7 +98,7 @@ From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other co
 29. [10:03 Updates](https://cipi.sh/guides/cipi-academy-shell-tour#t=603)
 30. [10:27 Wrap-up](https://cipi.sh/guides/cipi-academy-shell-tour#t=627)
 
-[Watch in the theater 10:51](https://cipi.sh/guides/cipi-academy-shell-tour) [Read the guide](https://cipi.sh/guides/cipi-academy-shell-tour)
+[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Read the guide](https://cipi.sh/guides/cipi-academy-shell-tour)
 
 Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video/cipi-academy-gui.mp4)
 
@@ -161,9 +157,11 @@ The optional web panel, screen by screen: the fleet, apps across servers, deploy
 45. [29:06 On a phone](https://cipi.sh/guides/cipi-academy-gui-tour#t=1746)
 46. [29:23 Wrap-up](https://cipi.sh/guides/cipi-academy-gui-tour#t=1763)
 
-[Watch in the theater 29:53](https://cipi.sh/guides/cipi-academy-gui-tour) [Read the guide](https://cipi.sh/guides/cipi-academy-gui-tour)
+[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Read the guide](https://cipi.sh/guides/cipi-academy-gui-tour)
 
 English narration and captions. Playing one tour pauses the other, and each picks up where you left it. Every command they show is in the [docs](https://cipi.sh/docs/); the notes for each chapter are in the guides: [shell tour](https://cipi.sh/guides/cipi-academy-shell-tour) · [GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour).
+
+[Open the Academy](https://cipi.sh/academy) Lessons by module, ticks for what you watched, and where you left off.
 
 ### One server. Every PHP app you run.
 

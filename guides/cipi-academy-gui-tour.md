@@ -59,6 +59,8 @@ Chapters:
 - [29:06](https://cipi.sh/guides/cipi-academy-gui-tour#t=1746) On a phone
 - [29:23](https://cipi.sh/guides/cipi-academy-gui-tour#t=1763) Wrap-up
 
+This is course 02 of the [Cipi Academy](https://cipi.sh/academy): the lessons by module, with a tick for each one you have watched, are on the Academy page.
+
 Below, the tour in eight parts, with the minute each topic starts and the page of the docs that goes deeper.
 
 ## 1. What the panel is, and signing in

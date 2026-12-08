@@ -3,14 +3,16 @@
    - the modal player: anything with data-academy-open="<id>" opens it (links fall back to the video's guide);
    - the inline players ([data-academy-player]): cover button, chapters that seek, the current chapter highlighted;
    - one video at a time: when one plays, every other Academy video on the page pauses;
-   - resume: where you stopped is kept in localStorage, per video.
+   - resume: where you stopped is kept in localStorage, per video;
+   - progress: a lesson (chapter) played to its end is ticked, per video; the /academy page shows bars,
+     ticks, a "Completed" stamp and "Continue where you left off".
    Deep links: #watch-shell / #watch-gui open the modal on any page; #t=90 seeks the player of the page.
    The data between the academy:data markers is written by scripts/academy.py from _source/academy/videos.json. */
 (function () {
     'use strict';
     if (window.cipiAcademy) return;
 
-    var DATA = /*academy:data*/{"shell":{"label":"Shell tour","title":"Cipi Academy: the shell tour","summary":"From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.","seconds":651,"file":"/video/cipi-academy-shell.mp4","poster":"/video/cipi-academy-shell.jpg","captions":"/video/cipi-academy-shell.vtt","guide":"/guides/cipi-academy-shell-tour","chapters":[[0,"Install on a fresh server"],[67,"Create an app"],[95,"First deploy"],[106,"HTTPS with Let's Encrypt"],[114,"cipi help"],[126,"Manage apps"],[140,"WordPress, Symfony, Node, Rust, Go"],[162,"Env, Artisan, commands, logs"],[177,"Queues, Horizon, Reverb, scheduler"],[190,"Octane on FrankenPHP"],[212,"Releases, rollback, audit"],[229,"Deploy key and webhook"],[247,"cipi.yml"],[267,"Server domain and previews"],[288,"Domains and certificates"],[308,"Redirects, proxies, Nginx"],[331,"Databases"],[349,"PHP and Node versions"],[370,"Page cache"],[395,"Backups"],[418,"Firewall and CrowdSec"],[441,"Zero Trust and mesh"],[462,"Monitor and metrics"],[489,"Notifications"],[510,"Move a server: cipi sync"],[535,"Packages"],[557,"Services, patches, compliance"],[580,"REST API and web panel"],[603,"Updates"],[627,"Wrap-up"]]},"gui":{"label":"GUI tour","title":"Cipi Academy: the GUI tour","summary":"The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.","seconds":1793,"file":"/video/cipi-academy-gui.mp4","poster":"/video/cipi-academy-gui.jpg","captions":"/video/cipi-academy-gui.vtt","guide":"/guides/cipi-academy-gui-tour","chapters":[[0,"What the panel is"],[23,"Install and sign in"],[45,"Passkeys"],[71,"The fleet dashboard"],[91,"Apps on every server"],[186,"Create an app"],[266,"One app: overview"],[293,"Octane"],[322,"Deploys and the audit"],[351,"cipi.yml"],[369,"Webhook and pipeline"],[413,"Routing"],[439,"Domains and SSL"],[466,"Environment editor"],[494,"Artisan and commands"],[527,"Logs"],[560,"Node apps"],[573,"App metrics and uptime"],[610,"Page cache"],[674,"Object cache and Valkey"],[720,"Databases"],[761,"One server"],[818,"Server domain and previews"],[860,"Server metrics"],[901,"Monitor"],[924,"Notifications"],[994,"Backups"],[1024,"S3 destinations"],[1074,"SFTP destinations"],[1115,"Firewall"],[1161,"Real IP, HTTP/2 and HTTP/3"],[1211,"Zero Trust tunnel"],[1254,"Mesh: Tailscale and NetBird"],[1326,"Transfer apps"],[1380,"Updates"],[1401,"API allow-list and connections"],[1458,"Integrations"],[1525,"Cloudflare from the panel"],[1579,"Team and roles"],[1598,"Two-factor policy"],[1634,"Invites"],[1648,"Settings"],[1687,"Single sign-on"],[1728,"Passkeys on the account"],[1746,"On a phone"],[1763,"Wrap-up"]]}}/*/academy:data*/;
+    var DATA = /*academy:data*/{"shell":{"label":"Shell tour","course":"The command line","title":"Cipi Academy: the shell tour","summary":"From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.","seconds":651,"file":"/video/cipi-academy-shell.mp4","poster":"/video/cipi-academy-shell.jpg","captions":"/video/cipi-academy-shell.vtt","guide":"/guides/cipi-academy-shell-tour","chapters":[[0,"Install on a fresh server"],[67,"Create an app"],[95,"First deploy"],[106,"HTTPS with Let's Encrypt"],[114,"cipi help"],[126,"Manage apps"],[140,"WordPress, Symfony, Node, Rust, Go"],[162,"Env, Artisan, commands, logs"],[177,"Queues, Horizon, Reverb, scheduler"],[190,"Octane on FrankenPHP"],[212,"Releases, rollback, audit"],[229,"Deploy key and webhook"],[247,"cipi.yml"],[267,"Server domain and previews"],[288,"Domains and certificates"],[308,"Redirects, proxies, Nginx"],[331,"Databases"],[349,"PHP and Node versions"],[370,"Page cache"],[395,"Backups"],[418,"Firewall and CrowdSec"],[441,"Zero Trust and mesh"],[462,"Monitor and metrics"],[489,"Notifications"],[510,"Move a server: cipi sync"],[535,"Packages"],[557,"Services, patches, compliance"],[580,"REST API and web panel"],[603,"Updates"],[627,"Wrap-up"]]},"gui":{"label":"GUI tour","course":"The web panel","title":"Cipi Academy: the GUI tour","summary":"The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.","seconds":1793,"file":"/video/cipi-academy-gui.mp4","poster":"/video/cipi-academy-gui.jpg","captions":"/video/cipi-academy-gui.vtt","guide":"/guides/cipi-academy-gui-tour","chapters":[[0,"What the panel is"],[23,"Install and sign in"],[45,"Passkeys"],[71,"The fleet dashboard"],[91,"Apps on every server"],[186,"Create an app"],[266,"One app: overview"],[293,"Octane"],[322,"Deploys and the audit"],[351,"cipi.yml"],[369,"Webhook and pipeline"],[413,"Routing"],[439,"Domains and SSL"],[466,"Environment editor"],[494,"Artisan and commands"],[527,"Logs"],[560,"Node apps"],[573,"App metrics and uptime"],[610,"Page cache"],[674,"Object cache and Valkey"],[720,"Databases"],[761,"One server"],[818,"Server domain and previews"],[860,"Server metrics"],[901,"Monitor"],[924,"Notifications"],[994,"Backups"],[1024,"S3 destinations"],[1074,"SFTP destinations"],[1115,"Firewall"],[1161,"Real IP, HTTP/2 and HTTP/3"],[1211,"Zero Trust tunnel"],[1254,"Mesh: Tailscale and NetBird"],[1326,"Transfer apps"],[1380,"Updates"],[1401,"API allow-list and connections"],[1458,"Integrations"],[1525,"Cloudflare from the panel"],[1579,"Team and roles"],[1598,"Two-factor policy"],[1634,"Invites"],[1648,"Settings"],[1687,"Single sign-on"],[1728,"Passkeys on the account"],[1746,"On a phone"],[1763,"Wrap-up"]]}}/*/academy:data*/;
     var LOGO = /*academy:logo*/"<span class=\"ac-logo\"><svg class=\"ac-mark\" viewBox=\"0 0 64 64\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"28\" height=\"28\" fill=\"currentColor\"/><rect class=\"ac-mark-signal\" x=\"34\" y=\"2\" width=\"28\" height=\"28\"/><rect x=\"2\" y=\"34\" width=\"28\" height=\"28\" fill=\"currentColor\"/><rect x=\"34\" y=\"34\" width=\"28\" height=\"28\" fill=\"currentColor\"/><path d=\"M42 8.5v15L55 16z\" fill=\"#14201A\"/></svg><b aria-hidden=\"true\">cipi</b><svg class=\"ac-tag\" viewBox=\"0 0 166 32\" aria-hidden=\"true\"><rect width=\"166\" height=\"32\"/><g fill=\"none\" stroke-width=\"3.3\" stroke-linecap=\"square\"><path transform=\"translate(8 4)\" d=\"M2 22V6L6 2H10L14 6V22M2 13H14\"/><path transform=\"translate(29 4)\" d=\"M14 2H6L2 6V18L6 22H14\"/><path transform=\"translate(50 4)\" d=\"M2 22V6L6 2H10L14 6V22M2 13H14\"/><path transform=\"translate(71 4)\" d=\"M2 2H10L14 6V18L10 22H2Z\"/><path transform=\"translate(92 4)\" d=\"M14 2H2V22H14M2 12H11\"/><path transform=\"translate(113 4)\" d=\"M2 22V2L8 9L14 2V22\"/><path transform=\"translate(134 4)\" d=\"M2 2V9L6 13H10L14 9V2M8 13V22\"/></g></svg><span class=\"visually-hidden\">Cipi Academy</span></span>"/*/academy:logo*/;
     var KEY = 'cipi-academy:';
     var ICON_CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -24,6 +26,85 @@
     function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function saved(id) { try { return parseFloat(localStorage.getItem(KEY + id)) || 0; } catch (e) { return 0; } }
     function save(id, t) { try { t > 0 ? localStorage.setItem(KEY + id, String(Math.floor(t))) : localStorage.removeItem(KEY + id); } catch (e) {} }
+
+    // ---------------------------------------------------------------- progress: lessons (chapters) played to their end
+
+    var DONE = 'cipi-academy-done:', LAST = 'cipi-academy-last';
+    function doneOf(id) {
+        try { var d = JSON.parse(localStorage.getItem(DONE + id)); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+    }
+    function markDone(id, k) {
+        var d = doneOf(id);
+        if (d.indexOf(k) >= 0) return;
+        d.push(k);
+        try { localStorage.setItem(DONE + id, JSON.stringify(d)); } catch (e) {}
+        paint(id);
+    }
+    // A lesson counts once playback runs across its end without a jump (a seek past it does not count).
+    function follow(video, id) {
+        var t = video.currentTime, p = video._acPrev;
+        video._acPrev = t;
+        var d = DATA[id];
+        if (p == null || video.seeking || !d) return;
+        var dt = t - p;
+        if (dt <= 0 || dt > 2) return;
+        for (var k = 0; k < d.chapters.length - 1; k++) {
+            var end = d.chapters[k + 1][0];
+            if (p < end && t >= end) markDone(id, k);
+        }
+    }
+    function track(video, getId) {
+        video.addEventListener('seeking', function () { video._acPrev = null; });
+        video.addEventListener('timeupdate', function () { var id = getId(); if (id) follow(video, id); });
+        video.addEventListener('ended', function () {
+            var id = getId();
+            if (id && DATA[id]) markDone(id, DATA[id].chapters.length - 1);
+        });
+        video.addEventListener('play', function () {
+            var id = getId();
+            if (id) { try { localStorage.setItem(LAST, id); } catch (e) {} }
+        });
+    }
+    // Show the progress of a course wherever it appears: bars, counts, ticks, the "Completed" stamp.
+    function paint(id) {
+        var d = DATA[id];
+        if (!d) return;
+        var n = d.chapters.length;
+        var set = {};
+        doneOf(id).forEach(function (k) { if (k >= 0 && k < n) set[k] = true; });
+        var count = Object.keys(set).length, pct = Math.round(count / n * 100);
+        document.querySelectorAll('[data-academy-progress="' + id + '"]').forEach(function (el) {
+            el.style.setProperty('--p', pct + '%');
+            el.classList.toggle('is-started', count > 0);
+            var a = el.querySelector('.acp-done'), b = el.querySelector('.acp-pct');
+            if (a) a.textContent = count;
+            if (b) b.textContent = pct + '%';
+        });
+        var lists = Array.prototype.slice.call(document.querySelectorAll('[data-academy-player="' + id + '"] .ac-chapters'));
+        if (mList && mCurrent === id) lists.push(mList);
+        lists.forEach(function (list) {
+            list.querySelectorAll('[data-academy-seek]').forEach(function (a, k) {
+                a.classList.toggle('is-done', !!set[k]);
+                var st = a.querySelector('.acp-st');
+                if (st) st.setAttribute('title', set[k] ? 'Watched' : '');
+            });
+        });
+        document.querySelectorAll('[data-academy-player="' + id + '"]').forEach(function (f) {
+            f.classList.toggle('is-complete', count === n);
+        });
+    }
+    // "Continue where you left off" on the Academy page.
+    function fillContinue() {
+        var el = document.querySelector('[data-academy-continue]');
+        if (!el) return;
+        var id = null;
+        try { id = localStorage.getItem(LAST); } catch (e) {}
+        var d = id && DATA[id], r = d ? saved(id) : 0;
+        if (!d || r <= 15 || r >= d.seconds - 20) { el.hidden = true; return; }
+        el.innerHTML = '<a href="#' + id + '" data-academy-open="' + id + '">' + ICON_PLAY +
+            '<span>Continue course 0' + (Object.keys(DATA).indexOf(id) + 1) + ': <b>' + esc(d.course) + '</b> at ' + clock(r) + '</span></a>';
+        el.hidden = false;
+    }
 
     // ---------------------------------------------------------------- shared behaviour of every Academy <video>
 
@@ -62,6 +143,7 @@
         });
         video.addEventListener('pause', function () { if (!video.ended) save(id, video.currentTime); });
         video.addEventListener('ended', function () { save(id, 0); });
+        track(video, function () { return id; });
 
         state.seek = function (t, play) {
             if (video.readyState >= 1) { try { video.currentTime = t; } catch (e) {} }
@@ -190,6 +272,7 @@
         });
         mVideo.addEventListener('pause', function () { if (mCurrent && !mVideo.ended) save(mCurrent, mVideo.currentTime); });
         mVideo.addEventListener('ended', function () { if (mCurrent) save(mCurrent, 0); });
+        track(mVideo, function () { return mCurrent; });
         mVideo.addEventListener('loadedmetadata', function () {
             var t = mVideo._acPending;
             mVideo._acPending = null;
@@ -218,6 +301,7 @@
                 '<track kind="captions" src="' + d.captions + '" srclang="en" label="English">';
             mVideo._acPending = t;
             mVideo._acLast = 0;
+            mVideo._acPrev = null;
             mVideo.load();
             mTitle.textContent = d.title;
             mSummary.textContent = d.summary;
@@ -228,6 +312,7 @@
                     '</time><span>' + esc(c[1]) + '</span></a></li>';
             }).join('');
             mList.scrollTop = 0;
+            paint(id);
             highlight(mList, d.chapters, t || saved(id));
             mTabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-academy-tab') === id)); });
         } else if (t != null) {
@@ -259,6 +344,7 @@
     function onClosed() {
         if (!mVideo.paused) mVideo.pause();
         document.documentElement.classList.remove('ac-lock');
+        fillContinue();
         if (location.hash === '#watch-' + mCurrent) history.replaceState(null, '', location.pathname + location.search);
         if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
     }
@@ -307,6 +393,8 @@
 
     function init() {
         document.querySelectorAll('[data-academy-player]').forEach(initPlayer);
+        Object.keys(DATA).forEach(paint);
+        fillContinue();
         fromHash(false);
         // a click on an Academy link made before this file arrived (site.js kept it)
         if (window.__acPending) { var p = window.__acPending; window.__acPending = null; open(p, null); }

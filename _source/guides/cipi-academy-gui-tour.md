@@ -32,6 +32,8 @@ Cipi GUI is the web control panel for Cipi: a Laravel and Livewire app that driv
 
 <cipi-academy video="gui"></cipi-academy>
 
+This is course 02 of the [Cipi Academy](/academy): the lessons by module, with a tick for each one you have watched, are on the Academy page.
+
 Below, the tour in eight parts, with the minute each topic starts and the page of the docs that goes deeper.
 
 ## 1. What the panel is, and signing in

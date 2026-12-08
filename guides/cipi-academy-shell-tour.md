@@ -43,6 +43,8 @@ Chapters:
 - [10:03](https://cipi.sh/guides/cipi-academy-shell-tour#t=603) Updates
 - [10:27](https://cipi.sh/guides/cipi-academy-shell-tour#t=627) Wrap-up
 
+This is course 01 of the [Cipi Academy](https://cipi.sh/academy): the lessons by module, with a tick for each one you have watched, are on the Academy page.
+
 Below, the tour in six parts, with the minute each topic starts and the page of the docs that goes deeper.
 
 ## 1. From a fresh server to HTTPS

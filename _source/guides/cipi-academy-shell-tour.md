@@ -32,6 +32,8 @@ Cipi is a command line first: the web panel and the API sit on top of it, and ev
 
 <cipi-academy video="shell"></cipi-academy>
 
+This is course 01 of the [Cipi Academy](/academy): the lessons by module, with a tick for each one you have watched, are on the Academy page.
+
 Below, the tour in six parts, with the minute each topic starts and the page of the docs that goes deeper.
 
 ## 1. From a fresh server to HTTPS

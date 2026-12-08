@@ -88,7 +88,9 @@ def images_of(path: Path) -> list[tuple[str, str]]:
     return out[:50]
 
 
-VIDEO_PAGES = {f"/guides/{v['guide']}": v for v in academy.VIDEOS.values()}
+# pages with a player: each guide has its tour, /academy has both
+VIDEO_PAGES = {f"/guides/{v['guide']}": [v] for v in academy.VIDEOS.values()}
+VIDEO_PAGES["/academy"] = [academy.VIDEOS[i] for i in academy.ORDER]
 
 
 def video_entry(v: dict) -> list[str]:
@@ -116,7 +118,8 @@ def url_entry(canon: str, priority: str, freq: str, lastmod: str, images: list[t
     for u, _alt in images:  # image:title/caption are deprecated by Google: the loc is enough
         lines += ["    <image:image>", f"      <image:loc>{html.escape(u)}</image:loc>", "    </image:image>"]
     if canon in VIDEO_PAGES:
-        lines += video_entry(VIDEO_PAGES[canon])
+        for v in VIDEO_PAGES[canon]:
+            lines += video_entry(v)
     lines.append("  </url>")
     return "\n".join(lines)
 
