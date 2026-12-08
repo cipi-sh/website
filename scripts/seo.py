@@ -97,7 +97,7 @@ ORG = {
     "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, "
                    "Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.",
     "founder": {"@id": PERSON_ID},
-    "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud"],
+    "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"],
 }
 WEBSITE = {
     "@type": "WebSite", "@id": WEBSITE_ID, "url": f"{SITE}/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"],

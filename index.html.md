@@ -8,7 +8,7 @@ The self-hosted deploy platform for PHP
 
 ## Laravel & PHP? Consider it deployed.
 
-Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the full treatment: zero-downtime deploys, queues, Horizon, Octane. WordPress, Symfony and any PHP app run right beside it, each in its own isolated cell. One CLI, an optional web panel, no subscription.
+Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the full treatment: zero-downtime deploys, queues, Horizon, Octane, and the same for Laravel Rust and Laravel Go, compiled on every deploy. WordPress, Symfony and any PHP app run right beside it, each in its own isolated cell. One CLI, an optional web panel, no subscription.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
