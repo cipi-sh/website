@@ -6,7 +6,7 @@ seo_description: "A tour of Cipi area by area: app types, zero-downtime deploys,
 category: start
 order: 0
 published: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-08
 keywords: cipi features, self-hosted laravel deploy platform, laravel forge alternative features, php server control panel features, what can cipi do, open source deploy tool php
 related:
   - deploy-laravel-ubuntu-vps
@@ -42,7 +42,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | --- | --- | --- |
 | **Laravel** on PHP-FPM | `sudo cipi app create` | Releases, zero downtime, rollback |
 | **Laravel** on Octane (FrankenPHP) | `sudo cipi app create --octane` | The same, workers reloaded |
-| **WordPress** from Git, classic or Bedrock | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
+| **WordPress** from Git, classic, Bedrock or Radicle | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
 | **Symfony** | `sudo cipi app create --symfony` | Releases; Composer, AssetMapper, cache, Doctrine migrations |
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |

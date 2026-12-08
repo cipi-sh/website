@@ -77,7 +77,7 @@ $ sudo cipi app logs myapp --type=deploy  # every deploy, timestamped
 | --- | --- | --- |
 | Laravel | `shared/storage/logs/*.log` | `--type=laravel` |
 | Symfony | `shared/var/log/*.log` | `--type=symfony` |
-| WordPress | `wp-content/debug.log`, or the file you name | `--type=wordpress` |
+| WordPress | `wp-content/debug.log` (`web/app/debug.log` on Bedrock, `public/content/debug.log` on Radicle), or the file you name; on Radicle Acorn's `shared/storage/logs` too | `--type=wordpress` |
 | Node | what the process prints (`logs/node-*.log`) | `--type=node` |
 | Laravel Rust | what the process prints, and `storage/logs` | `--type=rust` |
 | Laravel Go | what the process prints, and `storage/logs` | `--type=go` |

@@ -90,7 +90,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
 | `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
-| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Laravel Rust](/docs/laravel-rust) or [Laravel Go](/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Laravel Rust](/docs/laravel-rust) or [Laravel Go](/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock, `--docroot=public` for Radicle |
 | `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony, Laravel Rust and Laravel Go get one named after the app) |
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](/docs/symfony-apps#workers) made with the app |
 | `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](/docs/laravel-rust#ssr) on; no queue worker; no scheduler |

@@ -431,6 +431,7 @@ Nothing is changed when it refuses, and it says why.
 | It says | What to do |
 | --- | --- |
 | `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
+| `is a Bedrock app` / `is a Radicle app` | Their configuration is in Git (`config/application.php`, `bedrock/application.php`), where Cipi's lines would be gone at the next deploy: put the `WP_REDIS_*` constants there, read from the `.env` |
 | `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on |
 | `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
 | `php -l refused wp-config.php` | The file had a syntax error already: fix it first |

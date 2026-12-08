@@ -2,7 +2,7 @@
 
 > Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
 
-URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-08 · Section: Deploy
 
 Every deploy is a new checkout of the repository in `releases/<n>`. What the app writes while it runs — uploads, generated files, an SQLite database — would stay behind in the old release. What must outlive a release lives in `~/shared` and is linked into every new one: the `.env`, and the folders each type shares already. Anything else the app writes, you name once.
 
@@ -17,7 +17,7 @@ $ sudo cipi deploy shop
 | --- | --- | --- |
 | [Laravel](https://cipi.sh/docs/create-app) and [Octane](https://cipi.sh/docs/octane) | `storage/` (the `public` disk, logs, sessions, cache), `.env` | A package that writes to `public/` (`public/uploads`, `public/media`) |
 | [Symfony](https://cipi.sh/docs/symfony-apps) | `var/log`, `var/sessions`, `.env.local` | Uploads (`public/uploads`, a VichUploader mapping), `var/data` for an SQLite database |
-| [WordPress](https://cipi.sh/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`, `web/app/uploads` with Bedrock), `.env`, `wp-config.php` | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
+| [WordPress](https://cipi.sh/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`; `web/app/uploads` with Bedrock; `public/content/uploads` with Radicle, and Acorn's `storage/logs` and `storage/framework/sessions`), `.env`, `wp-config.php` (classic layout) | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
 | [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) | `storage/` — the `public` disk is served from it at `/storage`, no link to make — and `.env` | A disk outside `storage/` |
 | [Node](https://cipi.sh/docs/node-apps#deploy-options) | `.env` | What the server writes: `media`, `data` |
 | [Custom](https://cipi.sh/docs/custom-apps) | — its folder is the app, not a release | — |
@@ -34,7 +34,7 @@ $ sudo cipi app show api                                         # Shared dirs
 - **The list is the whole list.** It takes effect on the next deploy.
 - **The first deploy after a folder is added** copies it from the release that is serving into `shared/`, so what the app wrote there until then is kept. The copy is whole or not at all.
 - **A folder taken off the list keeps its files** in `~/shared/<dir>`; new releases no longer link it.
-- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine); a folder that overlaps what the type shares, or another one of the list; more than 10.
+- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine; on a WordPress app, WordPress itself and the `plugins`, `themes` and `mu-plugins` folders, and on Radicle also `bedrock`, `resources`, `routes` and Acorn's `storage/framework/cache`); a folder that overlaps what the type shares, or another one of the list; more than 10.
 
 The same list in [`cipi.yml`](https://cipi.sh/docs/yml#file):
 

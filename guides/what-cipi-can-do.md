@@ -2,7 +2,7 @@
 
 > A guided tour of Cipi, area by area — the app types, zero-downtime deploys and previews, domains and HTTPS, caching, databases and workers, backups and monitoring, security and Zero Trust, the web panel, the API and MCP — with the command for each and the guide that goes deeper.
 
-URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-03 · By Andrea Pollastri · 8 min read · Category: Get started
+URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-08 · By Andrea Pollastri · 8 min read · Category: Get started
 
 Cipi turns a fresh Ubuntu server into a platform for PHP apps: one command installs a hardened stack, and from then on every app — Laravel, WordPress, Symfony, a Node front end, a plain PHP site — is one more command away, deployed with zero downtime and isolated from the others. It is free, open source, and it runs entirely on your server.
 
@@ -20,7 +20,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | --- | --- | --- |
 | **Laravel** on PHP-FPM | `sudo cipi app create` | Releases, zero downtime, rollback |
 | **Laravel** on Octane (FrankenPHP) | `sudo cipi app create --octane` | The same, workers reloaded |
-| **WordPress** from Git, classic or Bedrock | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
+| **WordPress** from Git, classic, Bedrock or Radicle | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
 | **Symfony** | `sudo cipi app create --symfony` | Releases; Composer, AssetMapper, cache, Doctrine migrations |
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |

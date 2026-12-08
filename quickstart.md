@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-03
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-08
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -25,7 +25,7 @@ Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your
 - [Set up a VPS from zero](https://cipi.sh/quickstart#vps): From a provider account to a hardened server you can log in to, in about twenty minutes. (20 min, beginner)
 - [Deploy a Laravel app with Git and SSH](https://cipi.sh/quickstart#laravel): Your repository on HTTPS with a queue worker, the scheduler, zero-downtime deploys on every push and instant rollback. (15 min, beginner)
 - [Host WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
-- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock. (20 min, intermediate)
+- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout, Bedrock or Radicle. (20 min, intermediate)
 - [Deploy a Symfony app with zero downtime](https://cipi.sh/quickstart#symfony): A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check. (15 min, intermediate)
 - [Deploy a Next.js, Nuxt or static frontend](https://cipi.sh/quickstart#node): A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts. (10 min, beginner)
 - [Deploy a Laravel Rust app (beta)](https://cipi.sh/quickstart#laravel-rust): Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental. (30 min, advanced)
@@ -256,19 +256,19 @@ Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (cro
 
 ## Deploy WordPress from Git, with zero downtime
 
-WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock.
+WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout, Bedrock or Radicle.
 
 Time: 20 min · Level: Intermediate
 
 **You need:**
 
 - A server with Cipi (path 1)
-- A WordPress site in a Git repository (classic or Bedrock)
+- A WordPress site in a Git repository (classic, Bedrock or Radicle)
 - A domain pointing at the server
 
 ### 1. Create the WordPress app (on the server)
 
-The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.
+The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web, for Radicle --docroot=public. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.
 
 ```bash
 sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
@@ -285,7 +285,7 @@ sudo cipi deploy blog
 
 ### 3. HTTPS, then the installer (in the browser)
 
-Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.
+Issue the certificate, then open /wp-admin/install.php (/wp/wp-admin/install.php on Bedrock and Radicle): site title and admin user. The database is already configured.
 
 ```bash
 sudo cipi ssl install blog

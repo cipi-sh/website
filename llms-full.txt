@@ -471,7 +471,7 @@ Cipi writes `.env` with every credential and `APP_KEY`; change it with [cipi app
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-08 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -499,7 +499,7 @@ Asset build (Enter to skip): npm ci && npm run build
 | Type | For | Flag | Deploys |
 | --- | --- | --- | --- |
 | **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback |
-| **WordPress** | A WordPress kept in Git, classic or Bedrock | `--wordpress` | Zero-downtime releases with rollback; uploads and `wp-config.php` shared |
+| **WordPress** | A WordPress kept in Git: classic, Bedrock or Radicle | `--wordpress` | Zero-downtime releases with rollback; uploads and `wp-config.php` shared |
 | **Symfony** | Symfony apps: API Platform, EasyAdmin, Sylius | `--symfony` | Zero-downtime releases with rollback; Composer, cache, Doctrine migrations |
 | **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
@@ -517,7 +517,7 @@ Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags
 
@@ -838,7 +838,7 @@ A value forced with [cipi ini](https://cipi.sh/docs/php#cli-ini) wins. `sudo cip
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-08 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -1278,6 +1278,7 @@ Nothing is changed when it refuses, and it says why.
 | It says | What to do |
 | --- | --- |
 | `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
+| `is a Bedrock app` / `is a Radicle app` | Their configuration is in Git (`config/application.php`, `bedrock/application.php`), where Cipi's lines would be gone at the next deploy: put the `WP_REDIS_*` constants there, read from the `.env` |
 | `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on |
 | `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
 | `php -l refused wp-config.php` | The file had a syntax error already: fix it first |
@@ -1538,9 +1539,9 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 # WordPress apps
 
-> Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
+> Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-08 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -1586,6 +1587,10 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
 $ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
     --repository=git@github.com:you/shop.git --docroot=web
 
+# Radicle (roots.io): served from public/, WordPress in public/wp
+$ sudo cipi app create --wordpress --user=studio --domain=studio.example.com \
+    --repository=git@github.com:you/studio.git --docroot=public
+
 # A theme built with Vite, on PHP 8.4
 $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
     --repository=git@github.com:you/mag.git --php=8.4 \
@@ -1597,15 +1602,18 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 | `--wordpress` | The app type. Also `--framework=wordpress`, or *WordPress* in the wizard | |
 | `--repository` | Git URL over SSH. Required | asked |
 | `--docroot=web` | A [Bedrock](https://cipi.sh/docs/wordpress-apps#repository) project | the repository's root |
+| `--docroot=public` | A [Radicle](https://cipi.sh/docs/wordpress-apps#repository) project | |
 | `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
 | `--node-build` | Asset build run in every deploy | none |
 | `--php`, `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
 
 The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
 
-In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPress**, with Bedrock as a checkbox.
+Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle.
 
-![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Bedrock, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
+In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPress**, with the layout in **Project layout**: classic, Bedrock or Radicle.
+
+![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
 
 *Creating a WordPress app from the panel.*
 
@@ -1615,10 +1623,13 @@ In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPr
 | --- | --- | --- |
 | **Classic** | WordPress itself (`index.php`, `wp-settings.php`, `wp-admin/`, `wp-includes/`), `wp-content/themes`, `wp-content/plugins` | `wp-config.php`, `wp-content/uploads` |
 | **Bedrock** | `composer.json` and `composer.lock`, `config/`, `web/app/themes`, your own plugins | `.env`, `web/wp` and the plugins Composer installs, `web/app/uploads` |
+| **Radicle** | `composer.json` and `composer.lock`, `bedrock/` (the configuration), Acorn's `app/`, `resources/`, `routes/`, `public/content/themes`, your own plugins | `.env`, `public/wp` and the plugins Composer installs, `public/content/uploads`, `storage/` |
 
 A `wp-config.php` committed to a classic repository is harmless: Cipi's own takes its place in every release. A `composer.json` at the root is installed on every deploy, so plugins from [wpackagist](https://wpackagist.org) work in a classic layout too.
 
-Before a release goes live, the deploy checks that it has a WordPress to serve (`index.php` and `wp-settings.php`). A repository that holds only a theme stops there, with the site as it was.
+[Radicle](https://roots.io/radicle/) is the roots.io starter that puts Bedrock's configuration, Sage's theme tooling and [Acorn](https://roots.io/acorn/) — Laravel's components inside WordPress — in one repository.
+
+Before a release goes live, the deploy checks that it has a WordPress to serve: `index.php` where the site is served from, and `wp-settings.php` where WordPress is (`web/wp` for Bedrock, `public/wp` for Radicle). A repository that holds only a theme stops there, with the site as it was.
 
 ## Where things live
 
@@ -1632,7 +1643,15 @@ Before a release goes live, the deploy checks that it has a WordPress to serve (
     └── wp-content/uploads/       # the media library
 ```
 
-Each release gets links to the three shared entries. Bedrock shares `.env` and `web/app/uploads` and reads the `.env` itself.
+Each release gets links to the three shared entries. Bedrock and Radicle read the `.env` themselves, with no `wp-config.php` of Cipi's:
+
+| Layout | In `shared/`, linked into every release |
+| --- | --- |
+| **Classic** | `.env`, `wp-config.php`, `wp-content/uploads` |
+| **Bedrock** | `.env`, `web/app/uploads` |
+| **Radicle** | `.env`, `public/content/uploads`, and Acorn's `storage/logs` and `storage/framework/sessions` |
+
+Acorn's caches (`storage/framework/cache`) are not shared: they name the paths of the release they were built in, so each release builds its own at [deploy](https://cipi.sh/docs/wordpress-apps#deploy).
 
 A plugin that writes outside the uploads folder — generated files, `wp-content/languages` when you let WordPress fetch translations — writes into the release, and the next deploy starts without it. Keep that folder in `shared/` with [`--shared-dirs`](https://cipi.sh/docs/shared-directories): `sudo cipi app edit blog --shared-dirs=wp-content/languages`.
 
@@ -1644,7 +1663,7 @@ Everything WordPress is told lives in `~/shared/.env`. Cipi writes it when the a
 | --- | --- |
 | `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PREFIX` | The database made with the app |
 | `AUTH_KEY` … `NONCE_SALT` | The eight keys and salts, generated |
-| `WP_HOME`, `WP_SITEURL` | `https://` and the app's domain (`/wp` added for Bedrock). They follow `sudo cipi app edit blog --domain=…` |
+| `WP_HOME`, `WP_SITEURL` | `https://` and the app's domain (`/wp` added to `WP_SITEURL` for Bedrock and Radicle). They follow `sudo cipi app edit blog --domain=…` |
 | `WP_ENVIRONMENT_TYPE` | From `--env`: `production`, `staging`, `development` or `local` |
 | `DISALLOW_FILE_MODS`, `AUTOMATIC_UPDATER_DISABLED` | `true`: the code comes from Git |
 | `DISABLE_WP_CRON` | `true`: [cron](https://cipi.sh/docs/wordpress-apps#cron) runs from the crontab |
@@ -1652,7 +1671,7 @@ Everything WordPress is told lives in `~/shared/.env`. Cipi writes it when the a
 | `CIPI_APP_USER`, `CIPI_ENV`, `CIPI_PHP_VERSION`, `CIPI_DEPLOY_BRANCH` | What Cipi knows about the app, for your own code |
 | `WP_MEMORY_LIMIT`, `FORCE_SSL_ADMIN`, `WP_CACHE` | Yours to set |
 
-Constants that are not in the list go between the two comments at the end of `~/shared/wp-config.php` (*Add any custom values…*).
+Constants that are not in the list go between the two comments at the end of `~/shared/wp-config.php` (*Add any custom values…*). On Bedrock and Radicle the configuration is in Git: `config/application.php` for Bedrock, `bedrock/application.php` for Radicle, reading the `.env` with `env()`.
 
 > [!WARNING]
 > With `DISALLOW_FILE_MODS=true`, wp-admin hides the plugin and theme installers and the update buttons. That is the point: add a plugin to the repository (or to `composer.json`) and deploy.
@@ -1667,15 +1686,19 @@ $ sudo cipi deploy blog --rollback
 1. **Clone** — releases/13
    The commit of the branch, in a folder of its own. The live release is not touched.
 2. **Shared** — .env, uploads
-   `wp-config.php` (or Bedrock's `.env`) and the uploads folder are linked in.
+   `wp-config.php` (or the `.env` of Bedrock and Radicle) and the uploads folder are linked in.
 3. **Composer** — when there is a composer.json
    `composer install --no-dev`. Nothing for a WordPress committed whole.
 4. **Assets** — --node-build
    The build command of the app, if it has one.
-5. **Check** — index.php, wp-settings.php
+5. **Acorn** — Radicle
+   `acorn optimize` in the new release: configuration, routes and views cached before it goes live.
+6. **Check** — index.php, wp-settings.php
    A release without a WordPress to serve stops here.
-6. **Switch** — current → releases/13
+7. **Switch** — current → releases/13
    One step. A request is answered by the old release or by the new one, never by half of each.
+
+The Acorn step runs on a Radicle app that has `vendor/bin/acorn`. When it caches nothing — WordPress not installed yet, the database out of reach — the deploy says so and goes on: the site works, uncached, and the next deploy builds the caches again.
 
 Pushes deploy by themselves: the webhook is Cipi's own, with nothing to install in WordPress ([auto-deploy](https://cipi.sh/docs/auto-deploy)). Keep releases, the build's time limit and the database snapshot before a deploy are in `sudo cipi app deploy-config blog`.
 
@@ -1724,7 +1747,9 @@ $ wp cache flush
 Success: The cache was flushed.
 ```
 
-As the app's user, `wp` works on the live release from any folder, on the PHP version the app runs on. After a deploy it is on the new release.
+As the app's user, `wp` works on the live release from any folder, on the PHP version the app runs on — in `web/wp` on Bedrock and `public/wp` on Radicle. After a deploy it is on the new release.
+
+On Radicle, `--type=app` also reads Acorn's log (`~/shared/storage/logs`), and a `WP_DEBUG_LOG=true` writes `public/content/debug.log` (`web/app/debug.log` on Bedrock).
 
 ## Cron
 
@@ -1735,7 +1760,7 @@ WordPress's scheduled events run every minute from the app's crontab (`wp-cron.p
 | Layer | Command |
 | --- | --- |
 | Pages, for anonymous visitors | [`sudo cipi cache blog on`](https://cipi.sh/docs/page-cache) |
-| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). On Bedrock, add them to `config/application.php` |
+| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi refuses, and the `WP_REDIS_*` constants go in `config/application.php` (Bedrock) or `bedrock/application.php` (Radicle) |
 
 Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
 
@@ -1744,7 +1769,7 @@ Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cac
 | | |
 | --- | --- |
 | Permalinks | Every path that is not a file goes to `index.php` |
-| Uploads | No PHP runs from the uploads folder, classic or Bedrock |
+| Uploads | No PHP runs from the uploads folder, classic, Bedrock or Radicle |
 | `robots.txt` | WordPress's own answer when the repository has no file |
 | During a deploy | The path of the release is resolved per request (`$realpath_root`), so OPcache never mixes two releases |
 
@@ -1752,7 +1777,8 @@ Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cac
 
 | Problem | Fix |
 | --- | --- |
-| The deploy stops at *wp-settings.php not found* | The repository has no WordPress core. Commit it, or require it with Composer (Bedrock does) |
+| The deploy stops at *wp-settings.php not found* | The repository has no WordPress core. Commit it, or require it with Composer (Bedrock and Radicle do). On Radicle, `extra.wordpress-install-dir` in `composer.json` is `public/wp` |
+| The deploy warns *Acorn cached nothing* | Radicle, before WordPress is installed or with the database out of reach. The site works, uncached; once the installer has run, deploy again |
 | *Error establishing a database connection* | Check `DB_*` in `sudo cipi app env blog`. A new password: `sudo cipi db password blog`, then put it in the `.env` |
 | A plugin installed from wp-admin is missing | It was added to a release that is gone. Add it to the repository and deploy |
 | Images are missing after moving the site | Copy the old `wp-content/uploads` into `~/shared/wp-content/uploads` (as the app's user) |
@@ -3493,7 +3519,7 @@ Not to be confused with `sudo cipi auth`, which manages Composer credentials for
 
 > Run Artisan, Tinker and shell commands as the app user with the app's PHP version, and read the app's logs from the CLI, the API or the web panel.
 
-URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/artisan-logs · Last updated: 2026-12-08 · Section: Apps
 
 Run commands as the app user, with the app's PHP version and restrictions, exactly as a deploy would. No need to switch users.
 
@@ -3568,7 +3594,7 @@ $ sudo cipi app logs myapp --type=deploy  # every deploy, timestamped
 | --- | --- | --- |
 | Laravel | `shared/storage/logs/*.log` | `--type=laravel` |
 | Symfony | `shared/var/log/*.log` | `--type=symfony` |
-| WordPress | `wp-content/debug.log`, or the file you name | `--type=wordpress` |
+| WordPress | `wp-content/debug.log` (`web/app/debug.log` on Bedrock, `public/content/debug.log` on Radicle), or the file you name; on Radicle Acorn's `shared/storage/logs` too | `--type=wordpress` |
 | Node | what the process prints (`logs/node-*.log`) | `--type=node` |
 | Laravel Rust | what the process prints, and `storage/logs` | `--type=rust` |
 | Laravel Go | what the process prints, and `storage/logs` | `--type=go` |
@@ -3982,7 +4008,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 > Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
 
-URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-08 · Section: Deploy
 
 Every deploy is a new checkout of the repository in `releases/<n>`. What the app writes while it runs — uploads, generated files, an SQLite database — would stay behind in the old release. What must outlive a release lives in `~/shared` and is linked into every new one: the `.env`, and the folders each type shares already. Anything else the app writes, you name once.
 
@@ -3997,7 +4023,7 @@ $ sudo cipi deploy shop
 | --- | --- | --- |
 | [Laravel](https://cipi.sh/docs/create-app) and [Octane](https://cipi.sh/docs/octane) | `storage/` (the `public` disk, logs, sessions, cache), `.env` | A package that writes to `public/` (`public/uploads`, `public/media`) |
 | [Symfony](https://cipi.sh/docs/symfony-apps) | `var/log`, `var/sessions`, `.env.local` | Uploads (`public/uploads`, a VichUploader mapping), `var/data` for an SQLite database |
-| [WordPress](https://cipi.sh/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`, `web/app/uploads` with Bedrock), `.env`, `wp-config.php` | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
+| [WordPress](https://cipi.sh/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`; `web/app/uploads` with Bedrock; `public/content/uploads` with Radicle, and Acorn's `storage/logs` and `storage/framework/sessions`), `.env`, `wp-config.php` (classic layout) | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
 | [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) | `storage/` — the `public` disk is served from it at `/storage`, no link to make — and `.env` | A disk outside `storage/` |
 | [Node](https://cipi.sh/docs/node-apps#deploy-options) | `.env` | What the server writes: `media`, `data` |
 | [Custom](https://cipi.sh/docs/custom-apps) | — its folder is the app, not a release | — |
@@ -4014,7 +4040,7 @@ $ sudo cipi app show api                                         # Shared dirs
 - **The list is the whole list.** It takes effect on the next deploy.
 - **The first deploy after a folder is added** copies it from the release that is serving into `shared/`, so what the app wrote there until then is kept. The copy is whole or not at all.
 - **A folder taken off the list keeps its files** in `~/shared/<dir>`; new releases no longer link it.
-- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine); a folder that overlaps what the type shares, or another one of the list; more than 10.
+- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine; on a WordPress app, WordPress itself and the `plugins`, `themes` and `mu-plugins` folders, and on Radicle also `bedrock`, `resources`, `routes` and Acorn's `storage/framework/cache`); a folder that overlaps what the type shares, or another one of the list; more than 10.
 
 The same list in [`cipi.yml`](https://cipi.sh/docs/yml#file):
 
@@ -8625,7 +8651,7 @@ Files and databases are stored separately, so a database restores without unpack
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-04 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-08 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -8658,11 +8684,11 @@ $ sudo cipi sync push --host=203.0.113.20 --with-db --with-storage --import
 | `sudo cipi sync pubkey [--raw]` | This server's sync key (`--raw`: the key and nothing else) |
 | `sudo cipi sync trust [--key="ssh-ed25519 …"]` | On the target: let that key push here |
 | `sudo cipi sync untrust --key="ssh-ed25519 …"` | On the target: take it back out |
-| `sudo cipi sync export [apps] [--with-db] [--with-storage] [--output=PATH]` | Write an encrypted archive |
+| `sudo cipi sync export [apps] [--with-db] [--with-storage] [--output=FILE\|FOLDER]` | Write an encrypted archive |
 | `sudo cipi sync import <archive> [apps] [--update] [--deploy] [--yes]` | Create (or update) apps from it |
 | `sudo cipi sync list <archive>` | Inspect an archive without importing |
 
-No app named means every app of the server.
+No app named means every app of the server. `export`, `import` and `list` take the [passphrase](https://cipi.sh/docs/sync#passphrase) with `--passphrase=…` or `--passphrase-stdin`, or ask for it at a terminal.
 
 ## Trust between two servers
 
@@ -8693,20 +8719,32 @@ $ sudo cipi sync check --host=203.0.113.20
 
 ## The passphrase
 
-The archive is encrypted with a passphrase before it leaves the source. Three ways to give one:
+The archive is encrypted with a passphrase before it leaves the source. At least 8 characters, and four ways to give one:
 
 | How | When |
 | --- | --- |
-| Asked at the prompt, twice | By hand, at a terminal |
-| `--passphrase="$(cat /etc/cipi/.sync_passphrase)"` | A cron job: keep the file `chmod 400`, owned by root |
+| Asked at the prompt (twice for `export`) | By hand, at a terminal |
+| `--passphrase-stdin` | A cron job or a script of yours: the first line of standard input — piped from a password manager, or `< /etc/cipi/.sync_passphrase` in root's crontab, with the file `chmod 400` and owned by root |
+| `--passphrase="…"` | The same, on the command line — where it is in the process list and in the line sudo writes to `auth.log`. Prefer `--passphrase-stdin` |
 | `--auto-passphrase` (with `--import`) | A push that also imports: the source makes a passphrase for that one transfer and hands it to the target's import over the same SSH connection. It is never shown, never stored, and in no command line or log. Both servers on a current Cipi |
 
 `--auto-passphrase` is what the [web panel](https://cipi.sh/docs/sync#panel), the API, cipi-cli and the SDK use: there is nothing to type and nothing to keep. It goes with `--import` only — an archive left on the target for later would be one nobody can open — and if the import fails, the archive is removed from the target and the push fails with it.
 
-`sudo cipi sync import … --passphrase-stdin` reads the passphrase from the first line of standard input, for scripts of your own that pipe it in.
+`--passphrase-stdin` works with `export`, `import` and `list`, and is the only way they read standard input: a passphrase piped in without it (`printf 'pw\npw\n' | sudo cipi sync export`) is not read.
+
+```bash
+$ pass show cipi/sync | sudo cipi sync export shop --with-db --output=/root/backups/shop.tar.gz.enc --passphrase-stdin
+$ pass show cipi/sync | sudo cipi sync list /root/backups/shop.tar.gz.enc --passphrase-stdin
+```
+
+With `sudo`, a `<` redirect is opened by your own shell, not by root. A file only root can read is read by root: `sudo cat /etc/cipi/.sync_passphrase | sudo cipi sync …`, or a line in root's crontab, as in the [nightly archive](https://cipi.sh/docs/sync#recipes).
+
+`--output` is the archive's name — `shop.tar.gz.enc`, or `shop.tar.gz` and Cipi adds `.enc` — or a folder, where the archive goes as `cipi-sync-<host>-<time>.tar.gz.enc`. Without it the archive is in `/tmp`. A folder that is not there, or that cannot be written, is said before anything is exported.
+
+`export` settles the passphrase before it starts: a passphrase that is too short, two typed ones that differ, or no way to get one stop the command before any database is dumped or any `.env` is copied.
 
 > [!NOTE]
-> Without a terminal — cron, a pipeline, the panel — `push` asks nothing. A missing passphrase, a key that is not trusted, a target that does not answer: each stops the push with a message instead of a prompt nobody would see.
+> Without a terminal — cron, a pipeline, `ssh` without `-t`, the panel — Cipi asks nothing. `export`, `import` and `list` with no passphrase say what to pass (`No terminal to ask for the passphrase: --passphrase=… or --passphrase-stdin`); a push with a missing passphrase, a key that is not trusted or a target that does not answer stops with a message too, instead of a prompt nobody would see.
 
 ## What travels
 
@@ -8717,7 +8755,7 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
 | Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
-| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, or `web/app/uploads` on Bedrock) |
+| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, `web/app/uploads` on Bedrock, `public/content/uploads` on Radicle), and on Radicle Acorn's `storage` (logs and sessions) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
 
@@ -8804,7 +8842,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 **Portable nightly archive:**
 
 ```bash
-0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz.enc --passphrase="$(cat /etc/cipi/.sync_passphrase)"
+0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz.enc --passphrase-stdin < /etc/cipi/.sync_passphrase
 ```
 
 ## What sync does not do
@@ -11002,7 +11040,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic or Bedrock), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
 | Git webhook | For every type of app: who answers a push, the payload URL, the secret (shown on request), [automatic deploys on or off](https://cipi.sh/docs/auto-deploy#auto), a new secret with one click, and whether your Git provider has it. A [public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) is a checkbox in the create and edit forms |
@@ -12186,7 +12224,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-06 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-08 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -12322,7 +12360,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 | `GET` | `/api/apps/{name}/status` ([how the app is doing inside](https://cipi.sh/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks) | `apps-view` or `health-view` |
 
-`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps), [a Laravel Rust](https://cipi.sh/docs/laravel-rust) or [a Laravel Go](https://cipi.sh/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](https://cipi.sh/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `POST` and `PUT` also take `shared_dirs` — the [folders kept between releases](https://cipi.sh/docs/shared-directories) beyond what the type shares, a list or a string with commas, `[]` on `PUT` for only those — and `switch` (`bluegreen` or `recreate`) for an app with [a server of its own](https://cipi.sh/docs/node-apps#recreate). `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, `laravel-go`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies`, `databases`, `shared_dirs` and `switch`.
+`POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps), [a Laravel Rust](https://cipi.sh/docs/laravel-rust) or [a Laravel Go](https://cipi.sh/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](https://cipi.sh/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock or `docroot: "public"` for Radicle, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `POST` and `PUT` also take `shared_dirs` — the [folders kept between releases](https://cipi.sh/docs/shared-directories) beyond what the type shares, a list or a string with commas, `[]` on `PUT` for only those — and `switch` (`bluegreen` or `recreate`) for an app with [a server of its own](https://cipi.sh/docs/node-apps#recreate). `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, `laravel-go`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies`, `databases`, `shared_dirs` and `switch`.
 
 `POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](https://cipi.sh/docs/api#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 
@@ -12841,7 +12879,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-06 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-08 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -12941,7 +12979,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
 | `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
-| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) or [Laravel Go](https://cipi.sh/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) or [Laravel Go](https://cipi.sh/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock, `--docroot=public` for Radicle |
 | `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony, Laravel Rust and Laravel Go get one named after the app) |
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app |
 | `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; no queue worker; no scheduler |
@@ -13496,7 +13534,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-06 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-08 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -13561,7 +13599,7 @@ $cipi->wait($cipi->apps()->create([
     'node_build' => 'npm ci && npm run build',
 ]));
 
-// WordPress from Git ('docroot' => 'web' for Bedrock); its database is made with it
+// WordPress from Git ('docroot' => 'web' for Bedrock, 'public' for Radicle); its database is made with it
 $cipi->apps()->create(['user' => 'blog', 'domain' => 'blog.example.com',
     'repository' => 'git@github.com:acme/blog.git', 'framework' => 'wordpress']);
 // Symfony with a PostgreSQL database
@@ -14624,7 +14662,7 @@ Releases, security notes and new guides land there first. GitHub stays the place
 
 > A guided tour of Cipi, area by area — the app types, zero-downtime deploys and previews, domains and HTTPS, caching, databases and workers, backups and monitoring, security and Zero Trust, the web panel, the API and MCP — with the command for each and the guide that goes deeper.
 
-URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-03 · By Andrea Pollastri · 8 min read · Category: Get started
+URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-08 · By Andrea Pollastri · 8 min read · Category: Get started
 
 Cipi turns a fresh Ubuntu server into a platform for PHP apps: one command installs a hardened stack, and from then on every app — Laravel, WordPress, Symfony, a Node front end, a plain PHP site — is one more command away, deployed with zero downtime and isolated from the others. It is free, open source, and it runs entirely on your server.
 
@@ -14642,7 +14680,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | --- | --- | --- |
 | **Laravel** on PHP-FPM | `sudo cipi app create` | Releases, zero downtime, rollback |
 | **Laravel** on Octane (FrankenPHP) | `sudo cipi app create --octane` | The same, workers reloaded |
-| **WordPress** from Git, classic or Bedrock | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
+| **WordPress** from Git, classic, Bedrock or Radicle | `sudo cipi app create --wordpress` | Releases; uploads and `wp-config.php` shared |
 | **Symfony** | `sudo cipi app create --symfony` | Releases; Composer, AssetMapper, cache, Doctrine migrations |
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |
@@ -28888,9 +28926,9 @@ No. The JIT compiles hot code further, per app if you want it: `sudo cipi app ji
 
 # WordPress from Git with zero-downtime deploys on your own VPS
 
-> Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic or Bedrock, with Cipi.
+> Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.
 
-URL: https://cipi.sh/guides/wordpress-git-zero-downtime · Last updated: 2026-12-03 · By Andrea Pollastri · 10 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-git-zero-downtime · Last updated: 2026-12-08 · By Andrea Pollastri · 10 min read · Category: PHP, WordPress & e-commerce
 
 WordPress is usually run from its dashboard: plugins installed with a click, updates applied on the live site, files changed in place. That is fine for many sites. A team that reviews code, tries updates on a copy and wants to undo a bad deploy in seconds needs something else: **WordPress kept in Git and deployed as releases**.
 
@@ -28959,6 +28997,20 @@ shop/
 
 Bedrock's own `.gitignore` is already right: `.env`, `web/wp` and `web/app/uploads` stay out of Git.
 
+**Radicle.** The [roots.io](https://roots.io/radicle/) starter that puts Bedrock's configuration, Sage's theme tooling and Acorn — Laravel's components inside WordPress — in one repository:
+
+```text
+studio/
+├── composer.json  composer.lock
+├── bedrock/application.php  # the configuration, reading .env
+├── app/  resources/  routes/  # Acorn
+└── public/                  # the document root
+    ├── content/themes/
+    └── wp/                  # installed by Composer, not in Git
+```
+
+Keep `.env`, `public/wp`, `public/content/uploads` and `storage/` out of Git. At every deploy Cipi runs `acorn optimize` in the new release, and keeps Acorn's logs and sessions in `~/shared/storage`.
+
 ## 2. Create the app
 
 ```bash
@@ -28969,6 +29021,10 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
 # Bedrock
 $ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
     --repository=git@github.com:acme/shop.git --docroot=web
+
+# Radicle
+$ sudo cipi app create --wordpress --user=studio --domain=studio.example.com \
+    --repository=git@github.com:acme/studio.git --docroot=public
 ```
 
 A WordPress app from Git:
@@ -28993,6 +29049,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 | Flag | What it does |
 | --- | --- |
 | `--docroot=web` | A Bedrock project: served from `web/`, WordPress in `web/wp` |
+| `--docroot=public` | A Radicle project: served from `public/`, WordPress in `public/wp` |
 | `--branch=` | The branch to deploy. Left out, Cipi asks the repository: `main` when it has one, else its default branch |
 | `--php=8.4` | The PHP version, if not the server's default |
 | `--node-build='npm ci && npm run build'` | A theme with a build step (Vite, webpack): runs in every deploy, before the switch |
@@ -29002,9 +29059,9 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 
 Prefer clicking? In the [web panel](https://cipi.sh/docs/gui-overview), **Apps → New app → WordPress**: the same options, with Bedrock as a checkbox and the branch left to the repository.
 
-![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Bedrock unticked, an optional build command and a database named like the app](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Project layout set to Radicle, an optional build command, a database named like the app and the shared directories](https://cipi.sh/img/gui/create-app-wordpress.webp)
 
-*The create form, WordPress chosen: the repository is required, the branch is optional, Bedrock is a checkbox.*
+*The create form, WordPress chosen: the repository is required, the branch is optional, the layout — classic, Bedrock or Radicle — is in **Project layout**.*
 
 In one step you get the Linux user, a PHP-FPM pool of its own, the Nginx site, a MySQL/MariaDB database named like the app, the Git webhook, and `~/shared` with everything that must survive a deploy:
 
@@ -29229,7 +29286,7 @@ $ sudo cipi app deploy-config blog --predeploy-snapshot
 | *Error establishing a database connection* | Check `DB_*` with `sudo cipi app env blog`. `DB_HOST` is `127.0.0.1:3306` |
 | A push does not deploy | `sudo cipi app webhook show blog`: the URL the provider must call, whether automatic deploys are on, what is missing (a certificate, a token) |
 | A plugin is missing after a deploy | It was installed outside Git. Add it to the repository or to Composer |
-| Images are broken after a move | Uploads go in `~/shared/wp-content/uploads` (Bedrock: `~/shared/web/app/uploads`), owned by the app user |
+| Images are broken after a move | Uploads go in `~/shared/wp-content/uploads` (Bedrock: `~/shared/web/app/uploads`, Radicle: `~/shared/public/content/uploads`), owned by the app user |
 | The old domain keeps coming back | `WP_HOME` and `WP_SITEURL` follow `sudo cipi app edit blog --domain=…`; links stored in posts need `wp search-replace` |
 | The white screen | `WP_DEBUG=true` and `WP_DEBUG_LOG=/home/blog/logs/wordpress.log`, then `sudo cipi app logs blog --type=wordpress`; turn them off after |
 
@@ -29256,7 +29313,7 @@ Nothing. `wp-content/uploads` lives in `~/shared` and is linked into every relea
 
 ### Do I have to use Bedrock?
 
-No. A classic repository with WordPress at its root works the same way. Bedrock is supported with `--docroot=web`.
+No. A classic repository with WordPress at its root works the same way. Bedrock is supported with `--docroot=web`, and Radicle with `--docroot=public`.
 
 ### Do I need a plugin in WordPress to deploy on push?
 
@@ -29264,7 +29321,7 @@ No. Cipi answers the Git webhook itself. With the [server's own domain](https://
 
 ### Where do the database password and the salts live?
 
-In `~/shared/.env`, generated at creation. Cipi's `wp-config.php` reads them; Bedrock reads the same file itself. Edit with `sudo cipi app env blog` or in the panel.
+In `~/shared/.env`, generated at creation. Cipi's `wp-config.php` reads them; Bedrock and Radicle read the same file themselves. Edit with `sudo cipi app env blog` or in the panel.
 
 ### How do I roll back?
 
@@ -29283,7 +29340,7 @@ Not with this type: each deploy is a release of the repository. An SFTP-only sit
 
 > Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
 
-URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-03 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-08 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page is expensive to build. PHP starts, WordPress loads its plugins and theme, and MariaDB answers dozens of queries — the same options, the same menus, the same posts as for the visitor a second ago. Caching is not doing that work again. On a Cipi server it comes in layers, each for a different visitor, each turned on with one command.
 
@@ -29588,7 +29645,7 @@ The pages in memory and the object cache are empty after a reboot, and are rebui
 
 ### Does it work with Bedrock?
 
-The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web`, the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` yourself.
+The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web` (Bedrock) or `--docroot=public` (Radicle), the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` (`bedrock/application.php` on Radicle) yourself.
 
 ### Does it work with a WordPress app deployed from Git?
 
@@ -37080,7 +37137,7 @@ No. `env.required` lists names only; credentials Cipi creates go to `shared/`, a
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-03
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-08
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -37103,7 +37160,7 @@ Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your
 - [Set up a VPS from zero](https://cipi.sh/quickstart#vps): From a provider account to a hardened server you can log in to, in about twenty minutes. (20 min, beginner)
 - [Deploy a Laravel app with Git and SSH](https://cipi.sh/quickstart#laravel): Your repository on HTTPS with a queue worker, the scheduler, zero-downtime deploys on every push and instant rollback. (15 min, beginner)
 - [Host WordPress, with page cache](https://cipi.sh/quickstart#wordpress): A WordPress site run from its dashboard, in its own isolated box: HTTPS, a page cache that answers without PHP, an object cache and real cron. (15 min, beginner)
-- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock. (20 min, intermediate)
+- [Deploy WordPress from Git, with zero downtime](https://cipi.sh/quickstart#wordpress-git): WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout, Bedrock or Radicle. (20 min, intermediate)
 - [Deploy a Symfony app with zero downtime](https://cipi.sh/quickstart#symfony): A Symfony app from Git with zero-downtime releases: Composer, a warm cache and Doctrine migrations on every deploy, its database, HTTPS and a health check. (15 min, intermediate)
 - [Deploy a Next.js, Nuxt or static frontend](https://cipi.sh/quickstart#node): A frontend built on the server at every deploy and served by Nginx: SPA, static or SSR with blue/green restarts. (10 min, beginner)
 - [Deploy a Laravel Rust app (beta)](https://cipi.sh/quickstart#laravel-rust): Laravel for Rust on your own server: compiled with cargo at every deploy, switched blue/green behind Nginx, with its database, queue worker and scheduler. Experimental. (30 min, advanced)
@@ -37334,19 +37391,19 @@ Add define('DISABLE_WP_CRON', true); to wp-config.php, then as the app user (cro
 
 ## Deploy WordPress from Git, with zero downtime
 
-WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout or Bedrock.
+WordPress kept in a repository and deployed as releases: one switch, rollback, uploads and configuration untouched by a deploy. Classic layout, Bedrock or Radicle.
 
 Time: 20 min · Level: Intermediate
 
 **You need:**
 
 - A server with Cipi (path 1)
-- A WordPress site in a Git repository (classic or Bedrock)
+- A WordPress site in a Git repository (classic, Bedrock or Radicle)
 - A domain pointing at the server
 
 ### 1. Create the WordPress app (on the server)
 
-The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.
+The WordPress app type: releases from Git, a database named like the app, salts and a wp-config.php written for you, uploads kept in ~/shared. For Bedrock add --docroot=web, for Radicle --docroot=public. The branch is the repository's own unless you pass --branch. Save the summary: it's shown once.
 
 ```bash
 sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
@@ -37363,7 +37420,7 @@ sudo cipi deploy blog
 
 ### 3. HTTPS, then the installer (in the browser)
 
-Issue the certificate, then open /wp-admin/install.php: site title and admin user. The database is already configured.
+Issue the certificate, then open /wp-admin/install.php (/wp/wp-admin/install.php on Bedrock and Radicle): site title and admin user. The database is already configured.
 
 ```bash
 sudo cipi ssl install blog
