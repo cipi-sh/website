@@ -14,11 +14,6 @@ Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the 
 
 [Quickstart](https://cipi.sh/quickstart) [Read the docs](https://cipi.sh/docs/)
 
-- Laravel, Octane, WordPress, Symfony, any PHP, Node
-- Free, MIT licensed
-- Ubuntu 24.04 and 26.04
-- Any provider: Hetzner, DigitalOcean, AWS, OVH…
-
 **The same job as a server panel, without the panel bill.**
 
 Monthly plan prices, before the server itself.
