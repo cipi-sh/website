@@ -2,9 +2,11 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-04 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-08 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
+
+**Cipi Academy:** [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour), 10:51. From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
 ## Requirements
 

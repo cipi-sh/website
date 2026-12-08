@@ -1,0 +1,176 @@
+WEBVTT
+
+00:00.000 --> 00:08.616
+This is Cipi, on a fresh Ubuntu server, over SSH. One line
+installs it. The script comes from cipi.sh.
+
+00:09.000 --> 00:26.496
+The installer checks that this is Ubuntu, on a real machine, and
+that you are root. Then it installs the stack: Nginx, MariaDB,
+Valkey, PHP, Composer, Deployer, Node, Supervisor, Certbot, the
+
+00:26.875 --> 00:36.235
+SSH, by default, is locked to a key. The cipi user is the only
+way in. Root cannot log in over SSH, and passwords are off.
+
+00:36.625 --> 00:41.713
+Before it changes the server, it shows exactly what will be set
+up, and it waits.
+
+00:42.083 --> 00:48.419
+Then the install runs. Each step clears the screen, the way the
+installer does, and ticks when it is done.
+
+00:55.583 --> 01:07.127
+At the end, the generated passwords are printed once. Nothing
+else continues until you confirm they are saved. Later, logged
+in as cipi, sudo cipi credentials shows the card again.
+
+01:07.500 --> 01:19.428
+Log in as cipi, and create an app. With no flags, a menu asks
+the type. Laravel, then PHP-FPM. Then the username, the domain,
+and the Git repository.
+
+01:19.792 --> 01:34.960
+Cipi then builds the cell. Its own user, its own database, its
+own Valkey, the environment file, the PHP pool, the site, a
+queue worker, and the scheduler. The deploy key is tested
+
+01:35.333 --> 01:46.493
+Deploy builds a release and swaps it in. The line that finishes
+names the release, and how long it took. If the deploy fails,
+nothing is published. The previous release keeps serving.
+
+01:46.875 --> 01:54.435
+HTTPS is Let's Encrypt. The command asks for a certificate over
+HTTP, then tells you it is installed.
+
+01:54.792 --> 02:06.120
+That was the path from a fresh server to a live app. The same
+command line does everything else. cipi help lists it. cipi
+help, and a topic, shows every option of that command.
+
+02:06.500 --> 02:20.060
+An app, after it exists. List them, open one, change its branch
+or its environment, see whether the scheduler and the workers
+are healthy, suspend it, or make it the default so the next
+
+02:20.417 --> 02:41.993
+The same create command makes the other kinds. WordPress and
+Symfony from Git, with zero-downtime releases. Node, as a
+single-page app, a static site, or a server. Laravel Rust and
+
+02:42.375 --> 02:57.087
+Day to day, you edit the environment file, run Artisan, open
+Tinker, and run the whitelisted commands: Composer, npm, WP-CLI,
+or the Symfony console. Logs open on the log that belongs to the
+
+02:57.792 --> 03:10.200
+Queues, Horizon, Reverb, and the scheduler. A worker is one
+queue. Horizon and Reverb turn on and off. The scheduler is
+schedule colon run, on cron, for that app.
+
+03:10.583 --> 03:32.183
+Octane is FrankenPHP, instead of PHP-FPM. Create with the octane
+flag, or convert an app that already exists. The PHP inside the
+FrankenPHP build, and the PHP that runs Composer, can be put on
+
+03:32.542 --> 03:48.934
+Deploy, past the first release. Snapshot the database first.
+Roll back. List the releases, the history, and whether one is
+running now, whoever started it. The audit is the hash-chained
+
+03:49.292 --> 04:07.484
+The deploy key reads a private repository. The webhook is where
+a push arrives. Automatic deploys are on by default. Rotate the
+secret, or register the hook again. A token lets Cipi create
+
+04:07.875 --> 04:27.555
+Settings can live in the repository, in cipi.yml. Workers, cron,
+domains, redirects, backups. Plan shows what would change. Apply
+writes it. Auto applies it after every successful deploy. The
+
+04:27.917 --> 04:48.245
+One wildcard DNS name on the server answers every app's Git
+webhook, so a Laravel app can deploy on push without the agent
+package. The same name makes previews: a branch, its own
+
+04:48.625 --> 05:08.233
+Names and certificates. An alias is another name for the same
+app. www can redirect to the bare domain, or the other way
+around. Let's Encrypt, or a certificate of your own, passed as
+
+05:08.583 --> 05:30.831
+Routing. Redirect the whole app, or one path. A reverse proxy
+sends one prefix to another service and leaves the rest of the
+app alone. Nginx directives are this app's own headers, limits,
+
+05:31.208 --> 05:48.944
+Databases. MariaDB is installed with Cipi. PostgreSQL is a
+command away. Create one, optionally for an app. Link a database
+that already exists. Back up, restore, rotate the password.
+
+05:49.333 --> 06:10.597
+PHP and Node, for the whole server. Install a PHP version, and
+switch the default. An app's own PHP is set when you edit the
+app. Node is installed by major, checksum checked. Upgrade a
+
+06:10.958 --> 06:35.438
+Page cache is Nginx, not PHP. It keeps the page PHP already
+made. OPcache is already on, and that one is different: PHP
+still runs. Signed-in visitors, carts, and the admin are never
+
+06:35.792 --> 06:57.920
+Backups. Configure makes a nightly profile on the server. A
+destination is an S3 bucket, or an SFTP server. For SFTP, Cipi
+makes a key here and shows you the public half. The secret of an
+
+06:58.292 --> 07:20.660
+The firewall is on from the install. Open a port. Block an
+address on every port. Set how many failed SSH logins come
+before a ban, and lift a ban. CrowdSec is optional, beside
+
+07:21.042 --> 07:42.570
+Zero Trust is Cloudflare's tunnel, plus a mesh: Tailscale, or
+NetBird. A database can be a TCP service on the tunnel, with its
+port closed. After you have signed in over the mesh, you can
+
+07:42.958 --> 08:09.118
+The monitor runs every five minutes: disk, load, certificates,
+HTTP errors. Metrics keep the history. CPU, memory, requests,
+and uptime, per app, out to thirty days. A heartbeat URL is
+
+08:09.500 --> 08:30.380
+Notifications are every channel on the server. Email through
+SMTP, Resend, or Amazon SES. Slack, Discord, Mattermost, Google
+Chat, Telegram, ntfy, Pushover, and a signed webhook. Test a
+
+08:30.750 --> 08:55.158
+Move a server with cipi sync. It copies Laravel, custom,
+WordPress, Symfony, Laravel Rust, and Laravel Go. Check first.
+Then push. The archive is encrypted on the source, and the
+
+08:55.542 --> 09:16.998
+Packages come from a closed list. Each entry is pinned and
+verified. Browsershot's Chrome, ffmpeg, OCR, the scanners, and
+WP-CLI. Meilisearch is the search engine for Laravel Scout.
+
+09:17.375 --> 09:40.487
+Services are Nginx, the databases, Supervisor, fail2ban,
+PHP-FPM. Restart one, or patch it. The same patches can run
+every night. Compliance collects evidence mapped to ISO 27001
+
+09:40.875 --> 10:02.955
+Two things sit on top of the command line, if you want them.
+cipi api, and a domain, installs the REST API, checks DNS, and
+can create a token. cipi gui, and a domain, installs the web
+
+10:03.333 --> 10:27.261
+Updates. Check, or install. A policy can wait before a new
+release, and can require a signature. Both are off by default.
+The first time you trust the key, you compare its fingerprint
+
+10:27.625 --> 10:50.737
+That is the command line. Install. Apps and deploys. Domains and
+HTTPS. Databases, PHP, and Node. Cache, backups, the firewall,
+Zero Trust, notifications, and a way to move the server. The

@@ -19,6 +19,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import academy  # noqa: E402
 import build as B  # noqa: E402
 import content as C  # noqa: E402
 import htmlmd  # noqa: E402
@@ -89,6 +90,7 @@ def palette_md(group: str | None = None) -> str:
 
 
 def html_block(block: str, base: str) -> str:
+    block = academy.md_components(block, base)
     block = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: "\x02" + palette_md(m.group(1)) + "\x02", block)
     if "<cipi-contrast></cipi-contrast>" in block:
         pairs = []

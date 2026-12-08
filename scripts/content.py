@@ -10,7 +10,7 @@ Front matter (between --- lines): `key: value`, or `key:` followed by `  - item`
   title, description, category, published, updated, related (list), faq (list "Question? | Answer"),
   seo_title (the <title>, when it should differ from the heading), seo_description (the meta description,
   when `description` is longer than a search snippet; otherwise it is cut at the last clause that fits),
-  howto (yes/no), keywords, eyebrow, path (compare only), family (compare only), name, site, price, kind
+  howto (yes/no), video (an Academy video id: adds its VideoObject), keywords, eyebrow, path (compare only), family (compare only), name, site, price, kind
 
 Usage: python3 scripts/content.py            (everything)
        python3 scripts/content.py guides|compare|pages
@@ -25,6 +25,7 @@ import sys
 from datetime import date, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import academy  # noqa: E402
 import build as B  # noqa: E402
 import docmd  # noqa: E402
 import seo  # noqa: E402
@@ -36,6 +37,7 @@ PUBLISHER = {"@id": seo.ORG_ID}
 
 GUIDE_CATS = [
     ("start", "Get started", "From a fresh server to a live app."),
+    ("academy", "Cipi Academy", "Video tours of the command line and the web panel, chapter by chapter."),
     ("strategy", "Choosing Cipi", "Self-hosted or managed, open source licences, enterprise use and hosting providers."),
     ("providers", "Cloud providers", "Cipi on AWS, DigitalOcean, Hetzner and more."),
     ("laravel", "Laravel", "Octane, Reverb, queues, search and deploys, step by step."),
@@ -346,6 +348,9 @@ def build_guides() -> list[str]:
                                 for i, (_, h, t) in enumerate(steps)]})
         if faq_ld:
             ld.append(faq_ld)
+        if g.get("video") in academy.VIDEOS:  # an Academy guide: the video, with a Clip per chapter
+            ld.append(academy.video_ld(g["video"], url))
+            ld[0]["video"] = {"@id": ld[-1]["@id"]}
         rel = [by[s] for s in (g.get("related") or []) if s in by]
         if len(rel) < 3:
             rel += [x for x in guides if x.get("category") == cat and x["slug"] != g["slug"] and x not in rel][:3 - len(rel)]

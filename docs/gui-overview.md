@@ -2,11 +2,13 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-06 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-08 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
 Real screens of the panel, in motion. Pick a clip, or let them play. Every screen is in the [tour below](https://cipi.sh/docs/gui-overview#gui-tour).
+
+**Cipi Academy:** [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour), 29:53. The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
 
 > [!TIP]
 > **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.

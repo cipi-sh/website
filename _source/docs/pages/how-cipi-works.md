@@ -2,6 +2,8 @@
 
 Cipi is a command-line tool that lives on your server. It installs a proven open-source stack, then creates and runs apps on it, each one sealed off from the others. There is no external service in the loop: no account, no agent phoning home, nothing to pay.
 
+<cipi-academy-cta video="shell"></cipi-academy-cta>
+
 ## The server
 
 ```stack

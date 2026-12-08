@@ -2,6 +2,8 @@
 
 <cipi-term name="gui-install"></cipi-term>
 
+<cipi-academy-cta video="gui"></cipi-academy-cta>
+
 ## Requirements {#requirements}
 
 The panel talks to servers **only through the Cipi API**. Before installing it:

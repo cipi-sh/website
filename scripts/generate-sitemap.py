@@ -4,7 +4,7 @@
 <lastmod> is the page's own modification date (article:modified_time, or the dateModified of its
 JSON-LD), which the build takes from the Git history of the page's sources: it changes only when
 the content does, so search engines can trust it. Screenshots shown on a page are listed as
-<image:image> entries.
+<image:image> entries, and the Cipi Academy videos as <video:video> entries on their guide pages.
 """
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import academy  # noqa: E402
 import seo  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,6 +88,22 @@ def images_of(path: Path) -> list[tuple[str, str]]:
     return out[:50]
 
 
+VIDEO_PAGES = {f"/guides/{v['guide']}": v for v in academy.VIDEOS.values()}
+
+
+def video_entry(v: dict) -> list[str]:
+    e = html.escape
+    return ["    <video:video>",
+            f"      <video:thumbnail_loc>{BASE}{v['poster']}</video:thumbnail_loc>",
+            f"      <video:title>{e(v['title'])}</video:title>",
+            f"      <video:description>{e(v['description'])}</video:description>",
+            f"      <video:content_loc>{BASE}{v['file']}</video:content_loc>",
+            f"      <video:duration>{v['seconds']}</video:duration>",
+            f"      <video:publication_date>{v['uploaded']}T09:00:00+00:00</video:publication_date>",
+            "      <video:family_friendly>yes</video:family_friendly>",
+            "    </video:video>"]
+
+
 def url_entry(canon: str, priority: str, freq: str, lastmod: str, images: list[tuple[str, str]]) -> str:
     loc = href(canon)
     lines = [
@@ -98,6 +115,8 @@ def url_entry(canon: str, priority: str, freq: str, lastmod: str, images: list[t
     ]
     for u, _alt in images:  # image:title/caption are deprecated by Google: the loc is enough
         lines += ["    <image:image>", f"      <image:loc>{html.escape(u)}</image:loc>", "    </image:image>"]
+    if canon in VIDEO_PAGES:
+        lines += video_entry(VIDEO_PAGES[canon])
     lines.append("  </url>")
     return "\n".join(lines)
 
@@ -118,7 +137,8 @@ def main() -> None:
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"',
-        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+        '        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">',
     ]
     n_img = 0
     for canon in ordered:

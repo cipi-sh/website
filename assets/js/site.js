@@ -93,6 +93,23 @@
         });
     })();
 
+    // Cipi Academy: the video tours. academy.js holds the modal and the players; every page loads it,
+    // since the footer links to the tours. A click on a tour before it arrives is kept and replayed.
+    (function () {
+        if (window.cipiAcademy) return;
+        var s = document.createElement('script');
+        s.src = '/assets/js/academy.js';
+        s.async = true;
+        document.head.appendChild(s);
+        document.addEventListener('click', function (e) {
+            if (window.cipiAcademy || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var a = e.target.closest('[data-academy-open]');
+            if (!a) return;
+            e.preventDefault();
+            window.__acPending = a.getAttribute('data-academy-open');
+        });
+    })();
+
     // "Edit on GitHub": deploy previews point at the branch under review,
     // where the page sources exist before they are merged into main.
     (function () {

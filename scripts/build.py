@@ -24,6 +24,7 @@ import sys
 from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import academy  # noqa: E402
 import docmd  # noqa: E402
 import seo  # noqa: E402
 
@@ -77,7 +78,8 @@ PARTIALS = {k: read(SRC, "partials", f"{k}.html") for k in ("head", "nav", "foot
 
 
 def chrome(name: str, wide: bool = False) -> str:
-    return PARTIALS[name].replace("{{NAV_CLASS}}", "sn-wide" if wide else "page-w")
+    return (PARTIALS[name].replace("{{NAV_CLASS}}", "sn-wide" if wide else "page-w")
+            .replace("{{ACADEMY}}", academy.footer_html()))
 
 
 # --------------------------------------------------------------------------- terminals
@@ -172,6 +174,9 @@ def expand_components(body: str) -> tuple[str, set[str]]:
     body = re.sub(r'<cipi-clips(?: name="([^"]+)")?></cipi-clips>', c, body)
     body = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: palette_html(m.group(1)), body)
     body = body.replace("<cipi-contrast></cipi-contrast>", contrast_html())
+    body, has_video = academy.expand(body)
+    if has_video:
+        used.add("academy")
     return body, used
 
 
@@ -235,7 +240,8 @@ def search_entries(url: str, title: str, group: str, desc: str, body: str, secti
 def sidebar(current: str) -> str:
     out = ['<aside class="docs-side" id="docsSide" aria-label="Documentation">',
            '<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>',
-           f'<a class="side-start" href="/docs/"{" aria-current=\"page\"" if current == "index" else ""}>Documentation home</a>']
+           f'<a class="side-start" href="/docs/"{" aria-current=\"page\"" if current == "index" else ""}>Documentation home</a>',
+           academy.sidebar_html()]
     for g in GROUPS:
         slugs = [p["slug"] for p in g["pages"]] + [g["landing"]]
         is_open = current in slugs
@@ -533,6 +539,7 @@ def home_jsonld() -> str:
     raw = read(src).replace("{{MODIFIED}}", modified).replace("{{OG}}", og_url("home"))
     nodes = json.loads(raw)
     nodes = [{**seo.SOFTWARE, **n} if n.get("@id") == seo.SOFTWARE_ID else n for n in nodes]
+    nodes += [academy.video_ld(i) for i in academy.ORDER]
     return seo.jsonld(nodes)
 
 
@@ -857,6 +864,7 @@ def build_quickstart() -> None:
             <a class="btn btn-lime" href="#dummies">{qs_icon("spark")}New here? Start with Cipi for dummies</a>
             <button class="btn btn-ghost" type="button" data-search-open="all">{qs_icon("search")}Search docs &amp; guides</button>
         </div>
+        <div class="qs-academy"><span>Rather watch first?</span>{academy.buttons_html()}</div>
     </div>
 </section>
 <section class="qs-pick" id="paths" aria-labelledby="pick-title">
@@ -930,6 +938,8 @@ def sync_chrome() -> None:
 
 if __name__ == "__main__":
     what = sys.argv[1:] or ["home", "docs", "chrome"]
+    if academy.sync_js():
+        print("academy: assets/js/academy.js data updated")
     if "home" in what:
         build_home()
         build_404()

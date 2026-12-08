@@ -2,7 +2,7 @@
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-11-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-08 · Section: Web panel
 
 Install the panel:
 
@@ -17,6 +17,8 @@ Laravel + cipi/gui … done
 ✓ Certificate   ✓ Admin account
 Open https://panel.example.com and turn on two-factor login in Settings.
 ```
+
+**Cipi Academy:** [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour), 29:53. The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
 
 ## Requirements
 

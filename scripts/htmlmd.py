@@ -19,7 +19,7 @@ SKIP_CLASSES = {"hero-stage", "bz", "term-bar", "copy-btn", "lp-crumbs", "crumbs
 BR = "\x00"
 BLOCK = {"p", "div", "section", "article", "header", "footer", "main", "aside", "nav", "ul", "ol", "li", "h1", "h2",
          "h3", "h4", "h5", "h6", "pre", "table", "thead", "tbody", "tr", "details", "summary", "blockquote", "figure",
-         "figcaption", "dl", "dt", "dd", "hr"}
+         "figcaption", "dl", "dt", "dd", "hr", "video"}
 
 
 class Node:
@@ -212,6 +212,10 @@ class Converter:
             return ["\n".join("> " + ln for ln in "\n\n".join(self.blocks(n)).split("\n"))]
         if t == "hr":
             return []
+        if t == "video":  # a link to the file stands in for the player
+            src = next((c.attrs.get("src", "") for c in self._find(n, "source")), "") or n.attrs.get("src", "")
+            label = n.attrs.get("aria-label") or "Video"
+            return [f"Video: [{label}]({self.href(src)})"] if src else []
         if t == "figure":
             return self.blocks(n)
         if t == "figcaption":

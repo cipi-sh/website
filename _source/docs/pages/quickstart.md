@@ -12,6 +12,8 @@ HTTPS | Let's Encrypt, auto-renewed | #qs-ssl
 
 **You need:** an Ubuntu 24.04 or 26.04 VPS with a public IP, a domain whose DNS you control, and a Git repository. Cipi is free; the only cost is the server.
 
+<cipi-academy-cta video="shell"></cipi-academy-cta>
+
 ## 1. Install Cipi {#qs-install}
 
 SSH into the fresh server as root (or a sudo user) and run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.

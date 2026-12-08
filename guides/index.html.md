@@ -15,6 +15,13 @@ From a fresh server to a live app.
 - [Push-to-deploy from GitHub, GitLab, Bitbucket or Gitea, for every app](https://cipi.sh/guides/cipi-agent-webhook-deploy): Deploy Laravel, WordPress, Symfony and Node apps on every git push — signed webhooks answered by Cipi on the server's own domain (no package in the app) or by the Cipi Agent, branch filtering, automatic deploys on and off, secret rotation and an audit trail of who pushed.
 - [Deploy Next.js, Nuxt, SvelteKit or Astro on your own VPS with zero downtime](https://cipi.sh/guides/deploy-nextjs-nuxt-astro): Host a Node front end next to your PHP apps — a Vite SPA, a static Astro or Nuxt site, or a Next.js, Nuxt, SvelteKit, Astro or Remix server — built on every push, switched blue/green with a health check, with HTTPS, its .env, logs and previews of any branch.
 
+## Cipi Academy
+
+Video tours of the command line and the web panel, chapter by chapter.
+
+- [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour): An eleven-minute narrated video of the Cipi command line, from the one-line install on a fresh Ubuntu server to a Laravel app on HTTPS, then every command you use afterwards. With chapters, and notes for each part.
+- [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour): A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
+
 ## Choosing Cipi
 
 Self-hosted or managed, open source licences, enterprise use and hosting providers.

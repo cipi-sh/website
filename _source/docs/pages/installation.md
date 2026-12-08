@@ -2,6 +2,8 @@
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
 
+<cipi-academy-cta video="shell"></cipi-academy-cta>
+
 ## Requirements
 
 | Need | Why |

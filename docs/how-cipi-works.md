@@ -2,9 +2,11 @@
 
 > The open-source stack Cipi installs on your VPS (Nginx, PHP-FPM, MariaDB, Valkey, Supervisor) and how each app is isolated in its own Linux user and database.
 
-URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-12-04 · Section: Start here
+URL: https://cipi.sh/docs/how-cipi-works · Last updated: 2026-12-08 · Section: Start here
 
 Cipi is a command-line tool that lives on your server. It installs a proven open-source stack, then creates and runs apps on it, each one sealed off from the others. There is no external service in the loop: no account, no agent phoning home, nothing to pay.
+
+**Cipi Academy:** [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour), 10:51. From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
 ## The server
 

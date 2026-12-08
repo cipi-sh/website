@@ -15,6 +15,8 @@ the generated pages are committed.
 | `_source/docs/terms.json` | Scripts for the animated terminals used in the docs |
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
+| `_source/academy/videos.json` | Cipi Academy: the two video tours (title, files, chapters). Rendered by `scripts/academy.py` |
+| `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and English captions (`.vtt`) |
 | `assets/` | CSS and JS for the whole site |
 | `scripts/build.py` | Builds `index.html`, `quickstart.html`, `docs/*.html`, the docs search index, and syncs header/footer on every other page |
 | `scripts/content.py` | Builds guides (`_source/guides/*.md` → `guides/`, index, RSS), comparisons (`_source/compare/*.md` → `alternative-to-*.html`, `alternatives.html`) and `_source/pages/*.md` (e.g. `/cipi-yml`) |
@@ -47,6 +49,30 @@ In a docs fragment:
 - `h2` / `h3` get ids and anchors automatically and feed search. Docs pages have no "On this page" column: the layout uses the same box as the rest of the site, and "Edit this page" / "Report a problem" sit at the bottom of each page.
 
 To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, and run the build.
+
+## Cipi Academy (video tours)
+
+Two narrated tours, the shell (`shell`) and the web panel (`gui`), described once in `_source/academy/videos.json`
+with their chapters (`[seconds, "title"]`). `scripts/academy.py` turns that file into everything else:
+
+- `<cipi-academy video="shell"></cipi-academy>` in a guide or docs fragment: the player, with its chapters.
+- `<cipi-academy-cta video="gui"></cipi-academy-cta>`: a callout with the poster and a button that opens the modal.
+- `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (both), `<cipi-academy-home>`
+  (the home page's two alternating rows) and `<cipi-academy-logo>`.
+- The footer (`{{ACADEMY}}` in the partial) and the docs sidebar carry both tours on every page.
+- Any element with `data-academy-open="<id>"` opens the modal player; make it a link to the video's guide, which is
+  where it goes without JavaScript.
+
+`assets/js/academy.js` (loaded on every page by `site.js`) holds the modal and the players: one video plays at a time,
+chapters seek and follow playback, and each video resumes where it was left (localStorage). Deep links:
+`/any/page#watch-gui` opens the modal, `/guides/cipi-academy-shell-tour#t=247` starts the guide's player at 4:07.
+`build.py` writes the chapter data into `academy.js`; JSON-LD gets a `VideoObject` with a `Clip` per chapter (home and
+the two guides), `sitemap.xml` a `<video:video>` entry per guide, and the Markdown copies the MP4 link and chapters.
+
+To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
+poster (`ffmpeg -ss 100 -i video/cipi-academy-shell.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 video/cipi-academy-shell.jpg`)
+and captions (`ffmpeg -i tour.srt video/cipi-academy-shell.vtt`), then run the build. The logo is
+`brand/cipi-academy.svg` (light), `brand/cipi-academy-dark.svg` and `brand/cipi-academy-mark.svg`.
 
 ## Old URLs
 
