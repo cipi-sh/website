@@ -17,10 +17,11 @@ From a fresh server to a live app.
 
 ## Cipi Academy
 
-Video tours of the command line and the web panel, chapter by chapter.
+Video tours of the command line, the web panel and cipi.yml, chapter by chapter.
 
 - [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour): An eleven-minute narrated video of the Cipi command line, from the one-line install on a fresh Ubuntu server to a Laravel app on HTTPS, then every command you use afterwards. With chapters, and notes for each part.
 - [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour): A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
+- [Cipi Academy: the cipi.yml tour](https://cipi.sh/guides/cipi-academy-cipi-yml-tour): A 75-second narrated video of cipi.yml, the server settings of an app kept in its repository. Generate the file, read the plan, apply it in one transaction, turn on auto-apply, and see what an invalid file cannot do. With chapters, and notes for each part.
 
 ## Choosing Cipi
 

@@ -538,7 +538,6 @@ def home_jsonld() -> str:
     raw = read(src).replace("{{MODIFIED}}", modified).replace("{{OG}}", og_url("home"))
     nodes = json.loads(raw)
     nodes = [{**seo.SOFTWARE, **n} if n.get("@id") == seo.SOFTWARE_ID else n for n in nodes]
-    nodes += [academy.video_ld(i) for i in academy.ORDER]
     return seo.jsonld(nodes)
 
 

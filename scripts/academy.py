@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cipi Academy: the video tours of the shell and of the web panel (stdlib only).
+"""Cipi Academy: the video courses (core, web panel, cipi.yml), stdlib only.
 
 Source: _source/academy/videos.json (title, files, chapters). Media: /video/cipi-academy-<id>.{mp4,jpg,vtt}.
 
@@ -140,25 +140,33 @@ def sidebar_html() -> str:
 
 
 def buttons_html() -> str:
-    """Both tours as buttons (the home page hero)."""
+    """Every tour as a button (the quickstart hero)."""
     return '<div class="ac-btns">' + "".join(open_button(i) for i in ORDER) + "</div>"
 
 
-def home_html() -> str:
-    """The home page's Academy chapter: one row per tour, video and words alternating sides."""
-    rows = []
-    for n, vid in enumerate(ORDER):
-        v = VIDEOS[vid]
-        theater = open_button(vid, cls="ac-btn ac-btn--solid", label='<span class="ac-btn-t">Watch in the theater</span>')
-        rows.append(
-            f'<article class="ac-row{" ac-row--rev" if n % 2 else ""}" data-academy-player="{vid}" aria-labelledby="ac-{vid}-t">'
-            f'<div class="ac-row-media">{screen_html(vid)}</div>'
-            f'<div class="ac-row-copy"><p class="ac-row-k"><span>{esc(v["label"])}</span><span>{esc(v["kicker"])}</span>'
-            f'<span>{clock(v["seconds"])}</span></p>'
-            f'<h3 id="ac-{vid}-t">{esc(v["headline"])}</h3><p>{esc(v["summary"])}</p>'
-            f'<div class="ac-row-ch"><div class="ac-row-ch-h">{len(v["chapters"])} chapters · pick one to jump there</div>{chapters_html(vid)}</div>'
-            f'<div class="ac-row-actions">{theater}<a class="link-arrow" href="/guides/{v["guide"]}">Read the guide</a></div></div></article>')
-    return '<div class="ac-rows">' + "".join(rows) + "</div>"
+WORDS = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+
+
+def promo_html() -> str:
+    """The home page's Academy band: a promo that sends people to /academy (no players on the home page)."""
+    t = totals()
+    tiles = "".join(
+        f'<a class="ac-promo-tile" href="/academy#{vid}">'
+        f'<img src="{VIDEOS[vid]["poster"]}" width="1280" height="720" alt="" loading="lazy" decoding="async">'
+        f'<span class="ac-promo-play">{PLAY}</span>'
+        f'<span class="ac-promo-cap"><small>Course {n:02d} · {clock(VIDEOS[vid]["seconds"])}</small><b>{esc(VIDEOS[vid]["course"])}</b></span></a>'
+        for n, vid in enumerate(ORDER, 1))
+    return (
+        f'<div class="ac-promo">'
+        f'<div class="ac-promo-copy"><a class="ac-promo-logo" href="/academy">{logo_html("ac-logo--lg")}</a>'
+        f'<h2 id="academy-title">Learn Cipi by <span>watching it run.</span></h2>'
+        f'<p>{WORDS.get(t["courses"], str(t["courses"]))} free, narrated video courses on the real thing: the core on a fresh server, the web panel, '
+        f'and server settings in Git. Short lessons, English captions, and your progress kept in your browser.</p>'
+        f'<ul class="ac-promo-stats"><li><b>{t["courses"]}</b> courses</li><li><b>{t["minutes"]}</b> minutes</li>'
+        f'<li><b>{t["lessons"]}</b> lessons</li></ul>'
+        f'<a class="btn btn-lime ac-promo-go" href="/academy">Open the Academy'
+        f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>'
+        f'<div class="ac-promo-reel">{tiles}</div></div>')
 
 
 # --------------------------------------------------------------------------- the Academy page (/academy)
@@ -226,8 +234,8 @@ def course_html(vid: str) -> str:
     n = ORDER.index(vid) + 1
     v = VIDEOS[vid]
     learn = "".join(f"<li>{esc(x)}</li>" for x in v["learn"])
-    other = [i for i in ORDER if i != vid]
-    nxt = (f'<a class="link-arrow" href="#{other[0]}">Next: course {ORDER.index(other[0]) + 1:02d}, {esc(VIDEOS[other[0]]["course"].lower())}</a>'
+    nxt_id = ORDER[n] if n < len(ORDER) else None  # n is 1-based: ORDER[n] is the next course
+    nxt = (f'<a class="link-arrow" href="#{nxt_id}">Next: course {n + 1:02d} · {esc(VIDEOS[nxt_id]["course"])}</a>'
            if n < len(ORDER) else '<a class="link-arrow" href="#next">What to do next</a>')
     return (
         f'<section class="acp-course{" acp-course--alt" if n % 2 == 0 else ""}" id="{vid}" data-academy-player="{vid}" aria-labelledby="acp-{vid}-t">'
@@ -248,10 +256,10 @@ def course_html(vid: str) -> str:
 
 
 def page_ld(url: str) -> list[dict]:
-    """The Academy page: a collection of the two courses, each a VideoObject."""
+    """The Academy page: a collection of the courses, each a VideoObject."""
     vids = [video_ld(i) for i in ORDER]
     return [{"@type": "CollectionPage", "@id": f"{url}#webpage", "url": url, "name": "Cipi Academy",
-             "description": "Free video courses on Cipi: the command line and the web panel, lesson by lesson.",
+             "description": "Free video courses on Cipi: the core (its command line), the web panel and cipi.yml, lesson by lesson.",
              "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": seo.SOFTWARE_ID},
              "breadcrumb": {"@id": f"{url}#breadcrumb"},
              "mainEntity": {"@type": "ItemList", "numberOfItems": len(vids), "itemListElement": [
@@ -263,7 +271,7 @@ def expand(body: str) -> tuple[str, bool]:
     n1 = n2 = 0
     body, n1 = re.subn(r'<cipi-academy video="(\w+)"></cipi-academy>', lambda m: player_html(m.group(1)), body)
     body, n2 = re.subn(r'<cipi-academy-cta video="(\w+)"></cipi-academy-cta>', lambda m: cta_html(m.group(1)), body)
-    body = body.replace("<cipi-academy-home></cipi-academy-home>", home_html())
+    body = body.replace("<cipi-academy-promo></cipi-academy-promo>", promo_html())
     body = body.replace("<cipi-academy-buttons></cipi-academy-buttons>", buttons_html())
     body = re.sub(r'<cipi-academy-button video="(\w+)"></cipi-academy-button>', lambda m: open_button(m.group(1)), body)
     body = body.replace("<cipi-academy-logo></cipi-academy-logo>", logo_html("ac-logo--lg"))

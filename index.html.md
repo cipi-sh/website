@@ -48,115 +48,17 @@ Click the terminal to skip to the end of a step.
 
 [Open the Quickstart](https://cipi.sh/quickstart)
 
-### Watch Cipi run, start to finish
+### Learn Cipi by watching it run.
 
-Two narrated tours of the real thing: the command line on a fresh server, then the web panel on its demo fleet. Play one end to end, or jump straight to the chapter you need.
+Three free, narrated video courses on the real thing: the core on a fresh server, the web panel, and server settings in Git. Short lessons, English captions, and your progress kept in your browser.
 
-Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/video/cipi-academy-shell.mp4)
+- **3** courses
+- **42** minutes
+- **83** lessons
 
-Shell tour Command line 10:51
+[Open the Academy](https://cipi.sh/academy)
 
-#### A fresh VPS to a live app, then every command
-
-From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
-
-30 chapters · pick one to jump there
-
-1. [0:00 Install on a fresh server](https://cipi.sh/guides/cipi-academy-shell-tour#t=0)
-2. [1:07 Create an app](https://cipi.sh/guides/cipi-academy-shell-tour#t=67)
-3. [1:35 First deploy](https://cipi.sh/guides/cipi-academy-shell-tour#t=95)
-4. [1:46 HTTPS with Let's Encrypt](https://cipi.sh/guides/cipi-academy-shell-tour#t=106)
-5. [1:54 cipi help](https://cipi.sh/guides/cipi-academy-shell-tour#t=114)
-6. [2:06 Manage apps](https://cipi.sh/guides/cipi-academy-shell-tour#t=126)
-7. [2:20 WordPress, Symfony, Node, Rust, Go](https://cipi.sh/guides/cipi-academy-shell-tour#t=140)
-8. [2:42 Env, Artisan, commands, logs](https://cipi.sh/guides/cipi-academy-shell-tour#t=162)
-9. [2:57 Queues, Horizon, Reverb, scheduler](https://cipi.sh/guides/cipi-academy-shell-tour#t=177)
-10. [3:10 Octane on FrankenPHP](https://cipi.sh/guides/cipi-academy-shell-tour#t=190)
-11. [3:32 Releases, rollback, audit](https://cipi.sh/guides/cipi-academy-shell-tour#t=212)
-12. [3:49 Deploy key and webhook](https://cipi.sh/guides/cipi-academy-shell-tour#t=229)
-13. [4:07 cipi.yml](https://cipi.sh/guides/cipi-academy-shell-tour#t=247)
-14. [4:27 Server domain and previews](https://cipi.sh/guides/cipi-academy-shell-tour#t=267)
-15. [4:48 Domains and certificates](https://cipi.sh/guides/cipi-academy-shell-tour#t=288)
-16. [5:08 Redirects, proxies, Nginx](https://cipi.sh/guides/cipi-academy-shell-tour#t=308)
-17. [5:31 Databases](https://cipi.sh/guides/cipi-academy-shell-tour#t=331)
-18. [5:49 PHP and Node versions](https://cipi.sh/guides/cipi-academy-shell-tour#t=349)
-19. [6:10 Page cache](https://cipi.sh/guides/cipi-academy-shell-tour#t=370)
-20. [6:35 Backups](https://cipi.sh/guides/cipi-academy-shell-tour#t=395)
-21. [6:58 Firewall and CrowdSec](https://cipi.sh/guides/cipi-academy-shell-tour#t=418)
-22. [7:21 Zero Trust and mesh](https://cipi.sh/guides/cipi-academy-shell-tour#t=441)
-23. [7:42 Monitor and metrics](https://cipi.sh/guides/cipi-academy-shell-tour#t=462)
-24. [8:09 Notifications](https://cipi.sh/guides/cipi-academy-shell-tour#t=489)
-25. [8:30 Move a server: cipi sync](https://cipi.sh/guides/cipi-academy-shell-tour#t=510)
-26. [8:55 Packages](https://cipi.sh/guides/cipi-academy-shell-tour#t=535)
-27. [9:17 Services, patches, compliance](https://cipi.sh/guides/cipi-academy-shell-tour#t=557)
-28. [9:40 REST API and web panel](https://cipi.sh/guides/cipi-academy-shell-tour#t=580)
-29. [10:03 Updates](https://cipi.sh/guides/cipi-academy-shell-tour#t=603)
-30. [10:27 Wrap-up](https://cipi.sh/guides/cipi-academy-shell-tour#t=627)
-
-[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Read the guide](https://cipi.sh/guides/cipi-academy-shell-tour)
-
-Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video/cipi-academy-gui.mp4)
-
-GUI tour Web panel 29:53
-
-#### The web panel, screen by screen
-
-The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
-
-46 chapters · pick one to jump there
-
-1. [0:00 What the panel is](https://cipi.sh/guides/cipi-academy-gui-tour#t=0)
-2. [0:23 Install and sign in](https://cipi.sh/guides/cipi-academy-gui-tour#t=23)
-3. [0:45 Passkeys](https://cipi.sh/guides/cipi-academy-gui-tour#t=45)
-4. [1:11 The fleet dashboard](https://cipi.sh/guides/cipi-academy-gui-tour#t=71)
-5. [1:31 Apps on every server](https://cipi.sh/guides/cipi-academy-gui-tour#t=91)
-6. [3:06 Create an app](https://cipi.sh/guides/cipi-academy-gui-tour#t=186)
-7. [4:26 One app: overview](https://cipi.sh/guides/cipi-academy-gui-tour#t=266)
-8. [4:53 Octane](https://cipi.sh/guides/cipi-academy-gui-tour#t=293)
-9. [5:22 Deploys and the audit](https://cipi.sh/guides/cipi-academy-gui-tour#t=322)
-10. [5:51 cipi.yml](https://cipi.sh/guides/cipi-academy-gui-tour#t=351)
-11. [6:09 Webhook and pipeline](https://cipi.sh/guides/cipi-academy-gui-tour#t=369)
-12. [6:53 Routing](https://cipi.sh/guides/cipi-academy-gui-tour#t=413)
-13. [7:19 Domains and SSL](https://cipi.sh/guides/cipi-academy-gui-tour#t=439)
-14. [7:46 Environment editor](https://cipi.sh/guides/cipi-academy-gui-tour#t=466)
-15. [8:14 Artisan and commands](https://cipi.sh/guides/cipi-academy-gui-tour#t=494)
-16. [8:47 Logs](https://cipi.sh/guides/cipi-academy-gui-tour#t=527)
-17. [9:20 Node apps](https://cipi.sh/guides/cipi-academy-gui-tour#t=560)
-18. [9:33 App metrics and uptime](https://cipi.sh/guides/cipi-academy-gui-tour#t=573)
-19. [10:10 Page cache](https://cipi.sh/guides/cipi-academy-gui-tour#t=610)
-20. [11:14 Object cache and Valkey](https://cipi.sh/guides/cipi-academy-gui-tour#t=674)
-21. [12:00 Databases](https://cipi.sh/guides/cipi-academy-gui-tour#t=720)
-22. [12:41 One server](https://cipi.sh/guides/cipi-academy-gui-tour#t=761)
-23. [13:38 Server domain and previews](https://cipi.sh/guides/cipi-academy-gui-tour#t=818)
-24. [14:20 Server metrics](https://cipi.sh/guides/cipi-academy-gui-tour#t=860)
-25. [15:01 Monitor](https://cipi.sh/guides/cipi-academy-gui-tour#t=901)
-26. [15:24 Notifications](https://cipi.sh/guides/cipi-academy-gui-tour#t=924)
-27. [16:34 Backups](https://cipi.sh/guides/cipi-academy-gui-tour#t=994)
-28. [17:04 S3 destinations](https://cipi.sh/guides/cipi-academy-gui-tour#t=1024)
-29. [17:54 SFTP destinations](https://cipi.sh/guides/cipi-academy-gui-tour#t=1074)
-30. [18:35 Firewall](https://cipi.sh/guides/cipi-academy-gui-tour#t=1115)
-31. [19:21 Real IP, HTTP/2 and HTTP/3](https://cipi.sh/guides/cipi-academy-gui-tour#t=1161)
-32. [20:11 Zero Trust tunnel](https://cipi.sh/guides/cipi-academy-gui-tour#t=1211)
-33. [20:54 Mesh: Tailscale and NetBird](https://cipi.sh/guides/cipi-academy-gui-tour#t=1254)
-34. [22:06 Transfer apps](https://cipi.sh/guides/cipi-academy-gui-tour#t=1326)
-35. [23:00 Updates](https://cipi.sh/guides/cipi-academy-gui-tour#t=1380)
-36. [23:21 API allow-list and connections](https://cipi.sh/guides/cipi-academy-gui-tour#t=1401)
-37. [24:18 Integrations](https://cipi.sh/guides/cipi-academy-gui-tour#t=1458)
-38. [25:25 Cloudflare from the panel](https://cipi.sh/guides/cipi-academy-gui-tour#t=1525)
-39. [26:19 Team and roles](https://cipi.sh/guides/cipi-academy-gui-tour#t=1579)
-40. [26:38 Two-factor policy](https://cipi.sh/guides/cipi-academy-gui-tour#t=1598)
-41. [27:14 Invites](https://cipi.sh/guides/cipi-academy-gui-tour#t=1634)
-42. [27:28 Settings](https://cipi.sh/guides/cipi-academy-gui-tour#t=1648)
-43. [28:07 Single sign-on](https://cipi.sh/guides/cipi-academy-gui-tour#t=1687)
-44. [28:48 Passkeys on the account](https://cipi.sh/guides/cipi-academy-gui-tour#t=1728)
-45. [29:06 On a phone](https://cipi.sh/guides/cipi-academy-gui-tour#t=1746)
-46. [29:23 Wrap-up](https://cipi.sh/guides/cipi-academy-gui-tour#t=1763)
-
-[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Read the guide](https://cipi.sh/guides/cipi-academy-gui-tour)
-
-English narration and captions. Playing one tour pauses the other, and each picks up where you left it. Every command they show is in the [docs](https://cipi.sh/docs/); the notes for each chapter are in the guides: [shell tour](https://cipi.sh/guides/cipi-academy-shell-tour) · [GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour).
-
-[Open the Academy](https://cipi.sh/academy) Lessons by module, ticks for what you watched, and where you left off.
+[Course 01 · 10:51 **The core**](https://cipi.sh/academy#shell) [Course 02 · 29:53 **The web panel**](https://cipi.sh/academy#gui) [Course 03 · 1:15 **Server settings in Git**](https://cipi.sh/academy#yml)
 
 ### One server. Every PHP app you run.
 

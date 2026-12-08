@@ -52,20 +52,21 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, an
 
 ## Cipi Academy (video tours)
 
-Two narrated tours, the shell (`shell`) and the web panel (`gui`), described once in `_source/academy/videos.json`
+Three narrated courses, the core on the shell (`shell`), the web panel (`gui`) and cipi.yml (`yml`), described once in `_source/academy/videos.json`
 with their chapters (`[seconds, "title"]`, the lessons) and modules (`[seconds, "title"]`, where each module starts),
 plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns that file into everything else:
 
 - `/academy` (`_source/landings/academy.html`, styled by `assets/css/academy.css`): the Academy page, built like the
-  other landings. Its META sets `"kind": "academy"` (CollectionPage JSON-LD with both videos), `"css"` (extra
+  other landings. Its META sets `"kind": "academy"` (CollectionPage JSON-LD with every video), `"css"` (extra
   stylesheets) and `"body_class"`. It uses `<cipi-academy-logo>`, `<cipi-academy-stats>`, `<cipi-academy-cards>` and
   `<cipi-academy-course video="shell">` (player, syllabus by module, what you'll learn, progress).
 
 - `<cipi-academy video="shell"></cipi-academy>` in a guide or docs fragment: the player, with its chapters.
 - `<cipi-academy-cta video="gui"></cipi-academy-cta>`: a callout with the poster and a button that opens the modal.
-- `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (both), `<cipi-academy-home>`
-  (the home page's two alternating rows) and `<cipi-academy-logo>`.
-- The footer links to `/academy` (Project column); the docs sidebar carries both tours.
+- `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (every course),
+  `<cipi-academy-promo>` (the home page's band, which links to `/academy`; the home page has no player) and
+  `<cipi-academy-logo>`.
+- The footer links to `/academy` (Project column); the docs sidebar lists every course.
 - Any element with `data-academy-open="<id>"` opens the modal player; make it a link to the video's guide, which is
   where it goes without JavaScript.
 
@@ -74,8 +75,8 @@ chapters seek and follow playback, and each video resumes where it was left (loc
 across its end (not a seek past it) is ticked (`cipi-academy-done:<id>`); `/academy` shows the ticks, a progress bar
 per course, a "Completed" stamp and "Continue" for the last video played (`cipi-academy-last`). Deep links:
 `/any/page#watch-gui` opens the modal, `/guides/cipi-academy-shell-tour#t=247` starts the guide's player at 4:07.
-`build.py` writes the chapter data into `academy.js`; JSON-LD gets a `VideoObject` with a `Clip` per chapter (home,
-`/academy` and the two guides), `sitemap.xml` `<video:video>` entries for the guides and `/academy`, and the Markdown copies the MP4 link and chapters.
+`build.py` writes the chapter data into `academy.js`; JSON-LD gets a `VideoObject` with a `Clip` per chapter
+(`/academy` and each course's guide), `sitemap.xml` `<video:video>` entries for the guides and `/academy`, and the Markdown copies the MP4 link and chapters.
 
 To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
 poster (`ffmpeg -ss 100 -i video/cipi-academy-shell.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 video/cipi-academy-shell.jpg`)

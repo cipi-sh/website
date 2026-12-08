@@ -1,23 +1,23 @@
 # Cipi Academy: learn Cipi by watching it run
 
-> Two free, narrated video courses on Cipi: the command line on a fresh Ubuntu server, then the self-hosted web panel. 76 lessons in 14 modules, English captions, and your progress kept in your browser.
+> Three free, narrated video courses on Cipi: the core, its command line on a fresh Ubuntu server, the self-hosted web panel, and server settings in Git with cipi.yml. 83 lessons, English captions, and your progress kept in your browser.
 
 URL: https://cipi.sh/academy · Last updated: 2026-12-08
 
 ## Learn Cipi by watching it run.
 
-Two free, narrated video courses on the real thing: the command line on a fresh Ubuntu server, then the web panel on a fleet of servers. Jump to any lesson, turn on captions, and pick up where you stopped.
+Three free, narrated video courses on the real thing: the core, its command line on a fresh Ubuntu server, the web panel on a fleet of servers, and server settings kept in Git. Jump to any lesson, turn on captions, and pick up where you stopped.
 
-- **2** free courses
-- **41** minutes
-- **76** lessons
-- **14** modules
+- **3** free courses
+- **42** minutes
+- **83** lessons
+- **17** modules
 
 [Start course 01](https://cipi.sh/academy#shell) [See the learning path](https://cipi.sh/academy#path)
 
 Course 01 · Start here
 
-### [The command line](https://cipi.sh/academy#shell)
+### [The core](https://cipi.sh/academy#shell)
 
 30 lessons in 6 modules
 
@@ -27,20 +27,27 @@ Course 02 · After course 01
 
 46 lessons in 8 modules
 
+Course 03 · After course 01
+
+### [Server settings in Git](https://cipi.sh/academy#yml)
+
+7 lessons in 3 modules
+
 The learning path
 
-### From zero to a fleet, in about an hour
+### From zero to a fleet, in under an hour
 
 Watch, try it on a server of your own, watch again. Each step links to the next one.
 
-1. **Watch course 01** The command line: install, create an app, deploy it, HTTPS, then every other command. [11 minutes](https://cipi.sh/academy#shell)
+1. **Watch course 01** The core, on the command line: install, create an app, deploy it, HTTPS, then every other command. [11 minutes](https://cipi.sh/academy#shell)
 2. **Install it yourself** A fresh Ubuntu VPS and a domain. The Quickstart follows the first two minutes of the course, step by step. [About 15 minutes](https://cipi.sh/docs/quickstart)
 3. **Watch course 02** The web panel, screen by screen: the fleet, apps, deploys, backups, Zero Trust and your team. [30 minutes](https://cipi.sh/academy#gui)
-4. **Add the panel, go further** One command installs the panel. The guides take each topic further than a lesson can. [Install the panel](https://cipi.sh/docs/gui-install)
+4. **Watch course 03** cipi.yml: the server settings of an app, in its repository, planned and applied on deploy. [75 seconds](https://cipi.sh/academy#yml)
+5. **Add the panel, go further** One command installs the panel. The guides take each topic further than a lesson can. [Install the panel](https://cipi.sh/docs/gui-install)
 
 Course 01 · Shell tour · Start here
 
-### The command line
+### The core
 
 From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
@@ -60,7 +67,7 @@ Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/vid
 - Keep server settings in cipi.yml, with a preview for every branch
 - Back up, firewall, monitor and move a whole server
 
-[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-shell-tour) [Next: course 02, the web panel](https://cipi.sh/academy#gui)
+[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-shell-tour) [Next: course 02 · The web panel](https://cipi.sh/academy#gui)
 
 **Syllabus**
 
@@ -123,7 +130,7 @@ Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video
 - Set up backups to S3 or SFTP, alerts, the firewall and Zero Trust
 - Invite your team, with roles per server and per app, and SSO
 
-[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-gui-tour) [What to do next](https://cipi.sh/academy#next)
+[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-gui-tour) [Next: course 03 · Server settings in Git](https://cipi.sh/academy#yml)
 
 **Syllabus**
 
@@ -182,6 +189,43 @@ Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video
 53. [29:06 On a phone](https://cipi.sh/guides/cipi-academy-gui-tour#t=1746)
 54. [29:23 Wrap-up](https://cipi.sh/guides/cipi-academy-gui-tour#t=1763)
 
+Course 03 · cipi.yml tour · After course 01
+
+### Server settings in Git
+
+cipi.yml in 75 seconds: generate it from the app you run, edit it, plan and apply in one transaction, auto-apply on deploy, and what an invalid or hostile file can never do.
+
+- 1:15
+- 7 lessons
+- 3 modules
+- English captions
+- Free
+
+Video: [Cipi Academy: the cipi.yml tour, 1 minutes 15 seconds](https://cipi.sh/video/cipi-academy-yml.mp4)
+
+#### What you'll learn
+
+- Generate cipi.yml from an app that already runs
+- Read the plan before anything changes, in the shell or the panel
+- Apply PHP settings, queues and scheduled commands in one transaction
+- Turn on auto-apply, and protect the branch that can change the server
+- Know what an invalid or hostile file cannot do
+
+[Watch in the theater 1:15](https://cipi.sh/academy#yml) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-cipi-yml-tour) [What to do next](https://cipi.sh/academy#next)
+
+**Syllabus**
+
+1. Module 1 **From the app to the file** 0:00–0:25 · 2 lessons
+2. [0:00 Generate cipi.yml from the app](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=0)
+3. [0:15 The same plan in the panel](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=15)
+4. Module 2 **Edit, plan, apply** 0:25–0:54 · 3 lessons
+5. [0:25 Edit the file](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=25)
+6. [0:31 Plan, then apply](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=31)
+7. [0:42 Auto-apply on every deploy](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=42)
+8. Module 3 **Guardrails** 0:54–1:15 · 2 lessons
+9. [0:54 An invalid file applies nothing](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=54)
+10. [1:05 What the file cannot do](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=65)
+
 After the courses
 
 ### Keep learning
@@ -198,7 +242,7 @@ Yes, like the rest of Cipi. No account, no sign-up: open a course and press play
 
 #### In which order should I watch the courses?
 
-Course 01, the command line, first: it installs Cipi and deploys an app, and everything the panel does goes through those same commands. Course 02, the web panel, makes most sense once you have a server, or are about to add the panel to one.
+Course 01, the core, first: it installs Cipi and deploys an app, and everything the panel does goes through those same commands. Course 02, the web panel, makes most sense once you have a server, or are about to add the panel to one. Course 03, cipi.yml, takes a minute and fits any time after course 01.
 
 #### Where is my progress kept?
 
@@ -210,15 +254,15 @@ Yes, in English. Turn them on with the captions button of the player.
 
 #### Can I link to one lesson?
 
-Yes. Each course has a guide with notes for every lesson, and `#t=` with the seconds starts it there: for example [the shell tour at cipi.yml](https://cipi.sh/guides/cipi-academy-shell-tour#t=247). From any page of the site, `#watch-shell` or `#watch-gui` opens the course in the theater.
+Yes. Each course has a guide with notes for every lesson, and `#t=` with the seconds starts it there: for example [the shell tour at cipi.yml](https://cipi.sh/guides/cipi-academy-shell-tour#t=247). From any page of the site, `#watch-shell`, `#watch-gui` or `#watch-yml` opens the course in the theater.
 
 #### Can I download the videos?
 
-Yes: [the command line](https://cipi.sh/video/cipi-academy-shell.mp4) and [the web panel](https://cipi.sh/video/cipi-academy-gui.mp4), as MP4, with their captions as WebVTT files next to them.
+Yes: [the core](https://cipi.sh/video/cipi-academy-shell.mp4), [the web panel](https://cipi.sh/video/cipi-academy-gui.mp4) and [cipi.yml](https://cipi.sh/video/cipi-academy-yml.mp4), as MP4, with their captions as WebVTT files next to them.
 
 #### Is that a real server in the videos?
 
-Yes. Course 01 runs the real installer and commands on a fresh Ubuntu server; course 02 is the real panel on the demo it ships with. App names and domains are examples, like `shop.example.com`.
+Yes. Course 01 runs the real installer and commands on a fresh Ubuntu server, course 03 the real cipi.yml commands on its app; course 02 is the real panel on the demo it ships with. App names and domains are examples, like `shop.example.com`.
 
 #### Will there be more courses?
 
