@@ -65,7 +65,7 @@ plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns th
 - `<cipi-academy-cta video="gui"></cipi-academy-cta>`: a callout with the poster and a button that opens the modal.
 - `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (both), `<cipi-academy-home>`
   (the home page's two alternating rows) and `<cipi-academy-logo>`.
-- The footer (`{{ACADEMY}}` in the partial) links to `/academy`; the docs sidebar carries both tours.
+- The footer links to `/academy` (Project column); the docs sidebar carries both tours.
 - Any element with `data-academy-open="<id>"` opens the modal player; make it a link to the video's guide, which is
   where it goes without JavaScript.
 

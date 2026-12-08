@@ -132,12 +132,6 @@ def cta_html(vid: str) -> str:
             f'<a class="link-arrow" href="/guides/{v["guide"]}">Chapters and notes</a></p></div></aside>')
 
 
-def footer_html() -> str:
-    """For the site footer: the logo and one line, linking to /academy."""
-    return ('<a class="sf-academy" href="/academy">' + logo_html("ac-logo--sm") +
-            '<span class="sf-academy-t">Watch Cipi run: two narrated tours.</span></a>')
-
-
 def sidebar_html() -> str:
     """For the docs sidebar."""
     return ('<div class="side-academy"><a class="side-academy-logo" href="/academy">' + logo_html("ac-logo--sm") + "</a>" + "".join(

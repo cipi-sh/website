@@ -78,8 +78,7 @@ PARTIALS = {k: read(SRC, "partials", f"{k}.html") for k in ("head", "nav", "foot
 
 
 def chrome(name: str, wide: bool = False) -> str:
-    return (PARTIALS[name].replace("{{NAV_CLASS}}", "sn-wide" if wide else "page-w")
-            .replace("{{ACADEMY}}", academy.footer_html()))
+    return PARTIALS[name].replace("{{NAV_CLASS}}", "sn-wide" if wide else "page-w")
 
 
 # --------------------------------------------------------------------------- terminals
