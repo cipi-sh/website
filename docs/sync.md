@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-04 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-08 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -39,7 +39,7 @@ $ sudo cipi sync push --host=203.0.113.20 --with-db --with-storage --import
 | `sudo cipi sync import <archive> [apps] [--update] [--deploy] [--yes]` | Create (or update) apps from it |
 | `sudo cipi sync list <archive>` | Inspect an archive without importing |
 
-No app named means every app of the server.
+No app named means every app of the server. `export`, `import` and `list` take the [passphrase](https://cipi.sh/docs/sync#passphrase) with `--passphrase=…` or `--passphrase-stdin`, or ask for it at a terminal.
 
 ## Trust between two servers
 
@@ -70,20 +70,32 @@ $ sudo cipi sync check --host=203.0.113.20
 
 ## The passphrase
 
-The archive is encrypted with a passphrase before it leaves the source. Three ways to give one:
+The archive is encrypted with a passphrase before it leaves the source. At least 8 characters, and four ways to give one:
 
 | How | When |
 | --- | --- |
-| Asked at the prompt, twice | By hand, at a terminal |
-| `--passphrase="$(cat /etc/cipi/.sync_passphrase)"` | A cron job: keep the file `chmod 400`, owned by root |
+| Asked at the prompt (twice for `export`) | By hand, at a terminal |
+| `--passphrase-stdin` | A cron job or a script of yours: the first line of standard input — piped from a password manager, or `< /etc/cipi/.sync_passphrase` in root's crontab, with the file `chmod 400` and owned by root |
+| `--passphrase="…"` | The same, on the command line — where it is in the process list and in the line sudo writes to `auth.log`. Prefer `--passphrase-stdin` |
 | `--auto-passphrase` (with `--import`) | A push that also imports: the source makes a passphrase for that one transfer and hands it to the target's import over the same SSH connection. It is never shown, never stored, and in no command line or log. Both servers on a current Cipi |
 
 `--auto-passphrase` is what the [web panel](https://cipi.sh/docs/sync#panel), the API, cipi-cli and the SDK use: there is nothing to type and nothing to keep. It goes with `--import` only — an archive left on the target for later would be one nobody can open — and if the import fails, the archive is removed from the target and the push fails with it.
 
-`sudo cipi sync import … --passphrase-stdin` reads the passphrase from the first line of standard input, for scripts of your own that pipe it in.
+`--passphrase-stdin` works with `export`, `import` and `list`, and is the only way they read standard input: a passphrase piped in without it (`printf 'pw\npw\n' | sudo cipi sync export`) is not read.
+
+```bash
+$ pass show cipi/sync | sudo cipi sync export shop --with-db --output=/root/backups/shop.tar.gz --passphrase-stdin
+$ pass show cipi/sync | sudo cipi sync list /root/backups/shop.tar.gz.enc --passphrase-stdin
+```
+
+With `sudo`, a `<` redirect is opened by your own shell, not by root. A file only root can read is read by root: `sudo cat /etc/cipi/.sync_passphrase | sudo cipi sync …`, or a line in root's crontab, as in the [nightly archive](https://cipi.sh/docs/sync#recipes).
+
+`--output` names the archive without its last extension: Cipi adds `.enc` to the file it encrypts.
+
+`export` settles the passphrase before it starts: a passphrase that is too short, two typed ones that differ, or no way to get one stop the command before any database is dumped or any `.env` is copied.
 
 > [!NOTE]
-> Without a terminal — cron, a pipeline, the panel — `push` asks nothing. A missing passphrase, a key that is not trusted, a target that does not answer: each stops the push with a message instead of a prompt nobody would see.
+> Without a terminal — cron, a pipeline, `ssh` without `-t`, the panel — Cipi asks nothing. `export`, `import` and `list` with no passphrase say what to pass (`No terminal to ask for the passphrase: --passphrase=… or --passphrase-stdin`); a push with a missing passphrase, a key that is not trusted or a target that does not answer stops with a message too, instead of a prompt nobody would see.
 
 ## What travels
 
@@ -94,7 +106,7 @@ The archive is encrypted with a passphrase before it leaves the source. Three wa
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
 | Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
-| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, or `web/app/uploads` on Bedrock) |
+| `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, `web/app/uploads` on Bedrock, `public/content/uploads` on Radicle), and on Radicle Acorn's `storage` (logs and sessions) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
 
@@ -181,7 +193,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 **Portable nightly archive:**
 
 ```bash
-0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz.enc --passphrase="$(cat /etc/cipi/.sync_passphrase)"
+0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz --passphrase-stdin < /etc/cipi/.sync_passphrase
 ```
 
 ## What sync does not do

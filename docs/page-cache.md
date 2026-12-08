@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-08 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -442,6 +442,7 @@ Nothing is changed when it refuses, and it says why.
 | It says | What to do |
 | --- | --- |
 | `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
+| `is a Bedrock app` / `is a Radicle app` | Their configuration is in Git (`config/application.php`, `bedrock/application.php`), where Cipi's lines would be gone at the next deploy: put the `WP_REDIS_*` constants there, read from the `.env` |
 | `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on |
 | `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
 | `php -l refused wp-config.php` | The file had a syntax error already: fix it first |

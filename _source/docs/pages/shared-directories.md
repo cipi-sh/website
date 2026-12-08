@@ -13,7 +13,7 @@ $ sudo cipi deploy shop
 | --- | --- | --- |
 | [Laravel](/docs/create-app) and [Octane](/docs/octane) | `storage/` (the `public` disk, logs, sessions, cache), `.env` | A package that writes to `public/` (`public/uploads`, `public/media`) |
 | [Symfony](/docs/symfony-apps) | `var/log`, `var/sessions`, `.env.local` | Uploads (`public/uploads`, a VichUploader mapping), `var/data` for an SQLite database |
-| [WordPress](/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`, `web/app/uploads` with Bedrock), `.env`, `wp-config.php` | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
+| [WordPress](/docs/wordpress-apps) | The uploads folder (`wp-content/uploads`; `web/app/uploads` with Bedrock; `public/content/uploads` with Radicle, and Acorn's `storage/logs` and `storage/framework/sessions`), `.env`, `wp-config.php` (classic layout) | What a plugin writes outside it: generated files, `wp-content/languages` when you let WordPress fetch translations |
 | [Laravel Rust](/docs/laravel-rust) and [Laravel Go](/docs/laravel-go) | `storage/` — the `public` disk is served from it at `/storage`, no link to make — and `.env` | A disk outside `storage/` |
 | [Node](/docs/node-apps#deploy-options) | `.env` | What the server writes: `media`, `data` |
 | [Custom](/docs/custom-apps) | — its folder is the app, not a release | — |
@@ -30,7 +30,7 @@ $ sudo cipi app show api                                         # Shared dirs
 - **The list is the whole list.** It takes effect on the next deploy.
 - **The first deploy after a folder is added** copies it from the release that is serving into `shared/`, so what the app wrote there until then is kept. The copy is whole or not at all.
 - **A folder taken off the list keeps its files** in `~/shared/<dir>`; new releases no longer link it.
-- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine); a folder that overlaps what the type shares, or another one of the list; more than 10.
+- **Refused, with the reason:** a path outside the repository or with `..`; `.git`, `.env`, `.ssh`, `vendor`, `node_modules`; the code itself or what each release builds (`public`, `app`, `src`, `config`, `public/build` — a folder inside them is fine; on a WordPress app, WordPress itself and the `plugins`, `themes` and `mu-plugins` folders, and on Radicle also `bedrock`, `resources`, `routes` and Acorn's `storage/framework/cache`); a folder that overlaps what the type shares, or another one of the list; more than 10.
 
 The same list in [`cipi.yml`](/docs/yml#file):
 

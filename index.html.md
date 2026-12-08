@@ -80,7 +80,7 @@ The full treatment. Cipi knows the framework, so the release, the `.env`, the qu
 Fast, and walled off. A plugin that gets hacked can't read the app next door: its own Linux user, PHP pool and database.
 
 - Nginx page cache: public pages answered without PHP
-- From Git with zero-downtime releases (Bedrock too), or by SFTP with updates from the dashboard as usual
+- From Git with zero-downtime releases (Bedrock and Radicle too), or by SFTP with updates from the dashboard as usual
 - A database with the app, backups as often as every 30 minutes
 - Nightly malware scans, PHP patched overnight
 

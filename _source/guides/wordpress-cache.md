@@ -4,7 +4,7 @@ description: Make a WordPress or WooCommerce site fast on your own server — Ng
 category: php
 order: 2
 published: 2026-11-29
-updated: 2026-12-03
+updated: 2026-12-08
 howto: yes
 keywords: wordpress cache nginx, wordpress object cache valkey redis, redis object cache plugin vps, wordpress fastcgi cache tmpfs, woocommerce object cache, wordpress cache utm fbclid, wordpress caching self-hosted
 related:
@@ -17,7 +17,7 @@ faq:
   - Redis or Valkey? | Valkey is the open-source continuation of Redis, with the same protocol. The plugin Redis Object Cache connects to it exactly as to Redis, through the phpredis extension Cipi installs with every PHP.
   - How much RAM does all this take? | The page cache on disk takes none of its own. In memory, it takes its size and a quarter more; the object cache takes its memory limit, 64 MB by default. Together, the caches Cipi keeps in memory may take a quarter of the server's RAM — Cipi refuses more, with the numbers.
   - Does a reboot lose anything? | The pages in memory and the object cache are empty after a reboot, and are rebuilt as visitors come. Nothing in either is data: posts, orders and settings stay in MariaDB.
-  - Does it work with Bedrock? | The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](/guides/wordpress-git-zero-downtime) made with `--docroot=web`, the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` yourself.
+  - Does it work with Bedrock? | The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](/guides/wordpress-git-zero-downtime) made with `--docroot=web` (Bedrock) or `--docroot=public` (Radicle), the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` (`bedrock/application.php` on Radicle) yourself.
   - Does it work with a WordPress app deployed from Git? | Yes, both layers. The page cache is emptied after every deploy, and the object cache's lines go into `~/shared/wp-config.php`, which every release links — a deploy never loses them.
   - What about Object Cache Pro? | Cipi writes the lines of Redis Object Cache. Object Cache Pro is configured through `WP_REDIS_CONFIG`: with it in `wp-config.php`, Cipi refuses to write rather than mix the two, and says so.
   - Can I do all this without the terminal? | Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses disk or memory, and turns on the object cache with its memory. The step inside WordPress is from the dashboard.

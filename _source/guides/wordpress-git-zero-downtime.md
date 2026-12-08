@@ -1,12 +1,12 @@
 ---
 title: WordPress from Git with zero-downtime deploys on your own VPS
-description: Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic or Bedrock, with Cipi.
+description: Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.
 seo_title: WordPress from Git with zero-downtime deploys
-seo_description: Deploy WordPress from Git with atomic releases, rollback, push-to-deploy and branch previews on your own VPS. Classic or Bedrock, WP-CLI, real cron and caching.
+seo_description: Deploy WordPress from Git with atomic releases, rollback, push-to-deploy and branch previews on your own VPS. Classic, Bedrock or Radicle, WP-CLI, real cron and caching.
 category: php
 order: 1
 published: 2026-12-01
-updated: 2026-12-03
+updated: 2026-12-08
 howto: yes
 keywords: wordpress git deploy, wordpress zero downtime deploy, bedrock wordpress vps, wordpress atomic deploys, wordpress push to deploy, wordpress staging branch preview, wp-cli vps, wordpress deployer
 related:
@@ -24,9 +24,9 @@ docs:
 faq:
   - Can I still install plugins from wp-admin? | Not on this app type. A deploy replaces the release whole, so a plugin added from the dashboard would be gone at the next one — the installers are switched off (`DISALLOW_FILE_MODS`). Add the plugin to the repository or to `composer.json` and push. For a WordPress run from its dashboard, use a [custom app](/guides/deploy-wordpress-custom-app).
   - What happens to my uploads when I deploy? | Nothing. `wp-content/uploads` lives in `~/shared` and is linked into every release.
-  - Do I have to use Bedrock? | No. A classic repository with WordPress at its root works the same way. Bedrock is supported with `--docroot=web`.
+  - Do I have to use Bedrock? | No. A classic repository with WordPress at its root works the same way. Bedrock is supported with `--docroot=web`, and Radicle with `--docroot=public`.
   - Do I need a plugin in WordPress to deploy on push? | No. Cipi answers the Git webhook itself. With the [server's own domain](/docs/server-domain) set, it is `https://webhooks.example.com/blog`; without it, `https://blog.example.com/cipi/webhook`.
-  - Where do the database password and the salts live? | In `~/shared/.env`, generated at creation. Cipi's `wp-config.php` reads them; Bedrock reads the same file itself. Edit with `sudo cipi app env blog` or in the panel.
+  - Where do the database password and the salts live? | In `~/shared/.env`, generated at creation. Cipi's `wp-config.php` reads them; Bedrock and Radicle read the same file themselves. Edit with `sudo cipi app env blog` or in the panel.
   - How do I roll back? | `sudo cipi deploy blog --rollback` points the site at the previous release in one step. The database is not rolled back — turn on the snapshot before deploys that change it.
   - Can I try a plugin update before production gets it? | Yes. Push it to a branch and run `sudo cipi preview create blog that-branch --db=copy`: a full copy of the site on its own address, removed when the branch is deleted.
   - Can I deploy without Git, over SFTP? | Not with this type: each deploy is a release of the repository. An SFTP-only site is a [custom app](/guides/deploy-wordpress-custom-app).
@@ -100,6 +100,20 @@ shop/
 
 Bedrock's own `.gitignore` is already right: `.env`, `web/wp` and `web/app/uploads` stay out of Git.
 
+**Radicle.** The [roots.io](https://roots.io/radicle/) starter that puts Bedrock's configuration, Sage's theme tooling and Acorn — Laravel's components inside WordPress — in one repository:
+
+```tree
+studio/
+├── composer.json  composer.lock
+├── bedrock/application.php  # the configuration, reading .env
+├── app/  resources/  routes/  # Acorn
+└── public/                  # the document root
+    ├── content/themes/
+    └── wp/                  # installed by Composer, not in Git
+```
+
+Keep `.env`, `public/wp`, `public/content/uploads` and `storage/` out of Git. At every deploy Cipi runs `acorn optimize` in the new release, and keeps Acorn's logs and sessions in `~/shared/storage`.
+
 ## 2. Create the app {#create}
 
 ```bash
@@ -110,6 +124,10 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
 # Bedrock
 $ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
     --repository=git@github.com:acme/shop.git --docroot=web
+
+# Radicle
+$ sudo cipi app create --wordpress --user=studio --domain=studio.example.com \
+    --repository=git@github.com:acme/studio.git --docroot=public
 ```
 
 <cipi-term name="create-wordpress"></cipi-term>
@@ -117,6 +135,7 @@ $ sudo cipi app create --wordpress --user=shop --domain=shop.example.com \
 | Flag | What it does |
 | --- | --- |
 | `--docroot=web` | A Bedrock project: served from `web/`, WordPress in `web/wp` |
+| `--docroot=public` | A Radicle project: served from `public/`, WordPress in `public/wp` |
 | `--branch=` | The branch to deploy. Left out, Cipi asks the repository: `main` when it has one, else its default branch |
 | `--php=8.4` | The PHP version, if not the server's default |
 | `--node-build='npm ci && npm run build'` | A theme with a build step (Vite, webpack): runs in every deploy, before the switch |
@@ -339,7 +358,7 @@ $ sudo cipi app deploy-config blog --predeploy-snapshot
 | *Error establishing a database connection* | Check `DB_*` with `sudo cipi app env blog`. `DB_HOST` is `127.0.0.1:3306` |
 | A push does not deploy | `sudo cipi app webhook show blog`: the URL the provider must call, whether automatic deploys are on, what is missing (a certificate, a token) |
 | A plugin is missing after a deploy | It was installed outside Git. Add it to the repository or to Composer |
-| Images are broken after a move | Uploads go in `~/shared/wp-content/uploads` (Bedrock: `~/shared/web/app/uploads`), owned by the app user |
+| Images are broken after a move | Uploads go in `~/shared/wp-content/uploads` (Bedrock: `~/shared/web/app/uploads`, Radicle: `~/shared/public/content/uploads`), owned by the app user |
 | The old domain keeps coming back | `WP_HOME` and `WP_SITEURL` follow `sudo cipi app edit blog --domain=…`; links stored in posts need `wp search-replace` |
 | The white screen | `WP_DEBUG=true` and `WP_DEBUG_LOG=/home/blog/logs/wordpress.log`, then `sudo cipi app logs blog --type=wordpress`; turn them off after |
 

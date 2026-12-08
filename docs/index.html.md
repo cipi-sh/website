@@ -23,7 +23,7 @@ Laravel, WordPress, Symfony, Laravel Rust, any PHP app, Node frontends: each get
 - [PHP JIT per app](https://cipi.sh/docs/php-jit): Turn PHP's OPcache JIT on or off for a single app, on PHP-FPM or Octane, with checks before and after, and learn when JIT actually helps a Laravel or PHP app.
 - [Page cache](https://cipi.sh/docs/page-cache): Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 - [Node apps](https://cipi.sh/docs/node-apps): Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
-- [WordPress apps](https://cipi.sh/docs/wordpress-apps): Deploy WordPress from Git with atomic releases and rollback: classic or Bedrock, a generated wp-config.php and salts, shared uploads, real cron and WP-CLI.
+- [WordPress apps](https://cipi.sh/docs/wordpress-apps): Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 - [Symfony apps](https://cipi.sh/docs/symfony-apps): Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 - [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 - [Laravel Go apps](https://cipi.sh/docs/laravel-go): Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.

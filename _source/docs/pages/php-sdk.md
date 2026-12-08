@@ -68,7 +68,7 @@ $cipi->wait($cipi->apps()->create([
     'node_build' => 'npm ci && npm run build',
 ]));
 
-// WordPress from Git ('docroot' => 'web' for Bedrock); its database is made with it
+// WordPress from Git ('docroot' => 'web' for Bedrock, 'public' for Radicle); its database is made with it
 $cipi->apps()->create(['user' => 'blog', 'domain' => 'blog.example.com',
     'repository' => 'git@github.com:acme/blog.git', 'framework' => 'wordpress']);
 // Symfony with a PostgreSQL database

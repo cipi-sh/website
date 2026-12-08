@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-06 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-08 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -102,7 +102,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `--octane` | `true` / `frankenphp` |
 | `--node-build` | Asset build on every deploy, e.g. `npm ci && npm run build` |
 | `--custom`, `--docroot` | Non-Laravel app; the one that needs no repository (a site uploaded over SFTP) |
-| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) or [Laravel Go](https://cipi.sh/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock |
+| `--wordpress`, `--symfony`, `--rust`, `--go` | [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) or [Laravel Go](https://cipi.sh/docs/laravel-go) from Git, with zero-downtime releases. `--repository` is required; `--docroot=web` for Bedrock, `--docroot=public` for Radicle |
 | `--db`, `--no-db` | A database with another name, or none (WordPress, Symfony, Laravel Rust and Laravel Go get one named after the app) |
 | `--worker[=TRANSPORTS]`, `--scheduler` | Symfony: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app |
 | `--ssr`, `--no-queue`, `--no-scheduler` | Laravel Rust and Laravel Go: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; no queue worker; no scheduler |

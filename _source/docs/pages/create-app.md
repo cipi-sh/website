@@ -9,7 +9,7 @@ One command creates a complete, isolated app: Linux user, PHP pool (or Octane), 
 | Type | For | Flag | Deploys |
 | --- | --- | --- | --- |
 | **Laravel** (default) | Laravel apps, on PHP-FPM or Octane | none, or `--octane` | Zero-downtime releases with rollback |
-| **WordPress** | A WordPress kept in Git, classic or Bedrock | `--wordpress` | Zero-downtime releases with rollback; uploads and `wp-config.php` shared |
+| **WordPress** | A WordPress kept in Git: classic, Bedrock or Radicle | `--wordpress` | Zero-downtime releases with rollback; uploads and `wp-config.php` shared |
 | **Symfony** | Symfony apps: API Platform, EasyAdmin, Sylius | `--symfony` | Zero-downtime releases with rollback; Composer, cache, Doctrine migrations |
 | **Node** | React, Vue, Svelte, Next.js, Nuxt, SvelteKit, Astro, Remix | `--node=spa\|static\|ssr` | A release built at every deploy; blue/green for SSR |
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
@@ -26,7 +26,7 @@ Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpre
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic or Bedrock for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags {#flags}
 
