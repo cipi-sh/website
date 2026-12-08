@@ -56,7 +56,7 @@ In the [panel](/docs/gui-overview): **Apps → New app → WordPress**, with the
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1415" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Bedrock, build command and database" loading="lazy" decoding="async">
+<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1558" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database" loading="lazy" decoding="async">
 </div>
 <figcaption>Creating a WordPress app from the panel.</figcaption>
 </figure>

@@ -133,9 +133,9 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 
 Prefer clicking? In the [web panel](https://cipi.sh/docs/gui-overview), **Apps → New app → WordPress**: the same options, with Bedrock as a checkbox and the branch left to the repository.
 
-![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Bedrock unticked, an optional build command and a database named like the app](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Project layout set to Radicle, an optional build command, a database named like the app and the shared directories](https://cipi.sh/img/gui/create-app-wordpress.webp)
 
-*The create form, WordPress chosen: the repository is required, the branch is optional, Bedrock is a checkbox.*
+*The create form, WordPress chosen: the repository is required, the branch is optional, the layout — classic, Bedrock or Radicle — is in **Project layout**.*
 
 In one step you get the Linux user, a PHP-FPM pool of its own, the Nginx site, a MySQL/MariaDB database named like the app, the Git webhook, and `~/shared` with everything that must survive a deploy:
 

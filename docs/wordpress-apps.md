@@ -74,7 +74,7 @@ Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle
 
 In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPress**, with the layout in **Project layout**: classic, Bedrock or Radicle.
 
-![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Bedrock, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
 
 *Creating a WordPress app from the panel.*
 

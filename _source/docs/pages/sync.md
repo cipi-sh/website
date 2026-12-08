@@ -24,7 +24,7 @@ DNS + SSL | switch when ready
 | `sudo cipi sync pubkey [--raw]` | This server's sync key (`--raw`: the key and nothing else) |
 | `sudo cipi sync trust [--key="ssh-ed25519 …"]` | On the target: let that key push here |
 | `sudo cipi sync untrust --key="ssh-ed25519 …"` | On the target: take it back out |
-| `sudo cipi sync export [apps] [--with-db] [--with-storage] [--output=PATH]` | Write an encrypted archive |
+| `sudo cipi sync export [apps] [--with-db] [--with-storage] [--output=FILE\|FOLDER]` | Write an encrypted archive |
 | `sudo cipi sync import <archive> [apps] [--update] [--deploy] [--yes]` | Create (or update) apps from it |
 | `sudo cipi sync list <archive>` | Inspect an archive without importing |
 
@@ -73,13 +73,13 @@ The archive is encrypted with a passphrase before it leaves the source. At least
 `--passphrase-stdin` works with `export`, `import` and `list`, and is the only way they read standard input: a passphrase piped in without it (`printf 'pw\npw\n' | sudo cipi sync export`) is not read.
 
 ```bash
-$ pass show cipi/sync | sudo cipi sync export shop --with-db --output=/root/backups/shop.tar.gz --passphrase-stdin
+$ pass show cipi/sync | sudo cipi sync export shop --with-db --output=/root/backups/shop.tar.gz.enc --passphrase-stdin
 $ pass show cipi/sync | sudo cipi sync list /root/backups/shop.tar.gz.enc --passphrase-stdin
 ```
 
 With `sudo`, a `<` redirect is opened by your own shell, not by root. A file only root can read is read by root: `sudo cat /etc/cipi/.sync_passphrase | sudo cipi sync …`, or a line in root's crontab, as in the [nightly archive](#recipes).
 
-`--output` names the archive without its last extension: Cipi adds `.enc` to the file it encrypts.
+`--output` is the archive's name — `shop.tar.gz.enc`, or `shop.tar.gz` and Cipi adds `.enc` — or a folder, where the archive goes as `cipi-sync-<host>-<time>.tar.gz.enc`. Without it the archive is in `/tmp`. A folder that is not there, or that cannot be written, is said before anything is exported.
 
 `export` settles the passphrase before it starts: a passphrase that is too short, two typed ones that differ, or no way to get one stop the command before any database is dumped or any `.env` is copied.
 
@@ -185,7 +185,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 **Portable nightly archive:**
 
 ```bash
-0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz --passphrase-stdin < /etc/cipi/.sync_passphrase
+0 3 * * * /usr/local/bin/cipi sync export --with-db --with-storage --output=/root/backups/cipi-$(date +\%F).tar.gz.enc --passphrase-stdin < /etc/cipi/.sync_passphrase
 ```
 
 ## What sync does not do {#limits}

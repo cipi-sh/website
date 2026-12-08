@@ -148,9 +148,9 @@ Prefer clicking? In the [web panel](/docs/gui-overview), **Apps → New app → 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1415" alt="The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Bedrock unticked, an optional build command and a database named like the app" loading="lazy" decoding="async">
+<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1558" alt="The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Project layout set to Radicle, an optional build command, a database named like the app and the shared directories" loading="lazy" decoding="async">
 </div>
-<figcaption>The create form, WordPress chosen: the repository is required, the branch is optional, Bedrock is a checkbox.</figcaption>
+<figcaption>The create form, WordPress chosen: the repository is required, the branch is optional, the layout — classic, Bedrock or Radicle — is in <strong>Project layout</strong>.</figcaption>
 </figure>
 
 In one step you get the Linux user, a PHP-FPM pool of its own, the Nginx site, a MySQL/MariaDB database named like the app, the Git webhook, and `~/shared` with everything that must survive a deploy:
