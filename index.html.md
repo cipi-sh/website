@@ -2,7 +2,7 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-URL: https://cipi.sh/ · Last updated: 2026-12-08
+URL: https://cipi.sh/ · Last updated: 2026-12-09
 
 The self-hosted deploy platform for PHP
 
@@ -262,7 +262,7 @@ Installed, wired together and kept up to date by one CLI on your server.
 - **CVE** *patched nightly* PHP and nginx, with alerts
 - **MIT** *open source* Read, audit and fork every line
 
-Cipi is software you run, not a certified service: it gives you the controls and the evidence your own GDPR, ISO 27001 or SOC 2 process needs. [How compliance reports work](https://cipi.sh/docs/compliance)
+Cipi is software you run, not a certified service: it gives you the controls and the evidence your own GDPR, NIS2, ISO 27001 or SOC 2 process needs. [How compliance reports work](https://cipi.sh/docs/compliance)
 
 ### Built for the people who ship PHP for a living
 
@@ -285,7 +285,7 @@ You run products for years, with several people touching production. What matter
 
 - Server settings in Git: `cipi.yml` is reviewed in pull requests and applied all or nothing
 - Preview environments per branch, deploys from CI
-- Hash-chained deploy audit and ISO 27001 / SOC 2 evidence with `sudo cipi compliance`
+- Hash-chained deploy audit, an SBOM of every app, and ISO 27001 / SOC 2 / NIS2 evidence with `sudo cipi compliance`
 - PHP and Nginx security fixes applied overnight
 
 [Configuration as code](https://cipi.sh/cipi-yml)

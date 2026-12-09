@@ -14,7 +14,8 @@ Isolation, firewall, bans, encryption and audits.
 - [Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust): Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 - [Tailscale & NetBird](https://cipi.sh/docs/mesh-network): Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 - [Malware scan](https://cipi.sh/docs/malware-scan): A nightly check of each app: files changed outside a deploy, PHP isolation drift and ClamAV scans of upload folders, with alerts when something looks wrong.
-- [Compliance evidence](https://cipi.sh/docs/compliance): Collect read-only evidence from your server for ISO 27001 and SOC 2 audits with one command: checks, reports and a checksum, with no secrets included.
+- [Compliance evidence](https://cipi.sh/docs/compliance): Read-only evidence for ISO 27001, SOC 2 and NIS2 with one command: 23 controls, an SBOM per app, sealed logs and an incident timeline with its deadlines.
+- [SBOM](https://cipi.sh/docs/sbom): A software bill of materials of every app, read from what is deployed: Composer, Cargo, Go, npm and WordPress, as CycloneDX 1.6 or SPDX 2.3 documents.
 
 ---
 

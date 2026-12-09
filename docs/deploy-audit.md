@@ -2,7 +2,7 @@
 
 > Every deploy, rollback and failure is written to a hash-chained, tamper-evident ledger, whoever started it: CLI, panel, webhook, AI agent, cron or SSH.
 
-URL: https://cipi.sh/docs/deploy-audit · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/deploy-audit · Last updated: 2026-12-09 · Section: Deploy
 
 Every deploy, rollback and failure is written to a tamper-evident ledger, whoever started it: the CLI, the panel, a webhook, an AI agent, cron or someone typing `dep deploy` over SSH. Useful for incident reviews and for auditors.
 
@@ -27,7 +27,7 @@ The app's deploy recipe calls a root-owned helper at each outcome. Root **verifi
 
 ## The ledger
 
-`/var/log/cipi/deploys.jsonl` is root-only. Each line carries a sequence number and the SHA-256 of the previous line, and is also sent to syslog (`cipi-deploy`), so log forwarding keeps an independent copy off the server.
+`/var/log/cipi/deploys.jsonl` is root-only. Each line carries a sequence number and the SHA-256 of the previous line, and is also sent to syslog (`cipi-deploy`), so log forwarding keeps an independent copy off the server. On the server, rsyslog also writes it to `/var/log/cipi/audit.log`, next to the [API's audit trail](https://cipi.sh/docs/api#audit-trail), where [`sudo cipi compliance timeline`](https://cipi.sh/docs/compliance#timeline) finds both.
 
 | `sudo cipi compliance deploys` | When |
 | --- | --- |

@@ -23,7 +23,7 @@ The app's deploy recipe calls a root-owned helper at each outcome. Root **verifi
 
 ## The ledger {#ledger}
 
-`/var/log/cipi/deploys.jsonl` is root-only. Each line carries a sequence number and the SHA-256 of the previous line, and is also sent to syslog (`cipi-deploy`), so log forwarding keeps an independent copy off the server.
+`/var/log/cipi/deploys.jsonl` is root-only. Each line carries a sequence number and the SHA-256 of the previous line, and is also sent to syslog (`cipi-deploy`), so log forwarding keeps an independent copy off the server. On the server, rsyslog also writes it to `/var/log/cipi/audit.log`, next to the [API's audit trail](/docs/api#audit-trail), where [`sudo cipi compliance timeline`](/docs/compliance#timeline) finds both.
 
 | `sudo cipi compliance deploys` | When |
 | --- | --- |

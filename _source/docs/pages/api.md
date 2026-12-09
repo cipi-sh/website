@@ -90,6 +90,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Updates of Cipi | `updates-view`, `updates-manage` ([the signature check and the delay](#endpoints-self-update) of self-update; never an update itself) |
 | Metrics | `metrics-view` (series, uptime, events, settings), `metrics-manage` (retention, probe, collector, heartbeat) |
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
+| Audit trail | `audit-view` (the [audit trail](#audit-trail) of the API and its verification) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -149,6 +150,19 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 `deploy/status` is safe to poll: running, queued, interrupted or idle, with trigger, branch, phase, elapsed time and optional log tail. It also returns `paused_commit`: the commit whose automatic deploy failed, which the webhook does not deploy again ([paused commit](/docs/deploying#paused)); `deploy/unlock` resumes it, and its job result says `resumed` and `resumed_commit`. `deploy/audit` returns the [hash-chained ledger](/docs/deploy-audit).
 
 <p id="cipi-api-yml"><code>GET /api/apps/{name}/yml</code> is <code>sudo cipi yml plan &lt;app&gt; --json</code>: the <code>file</code> of the live release, <code>env</code>, <code>auto</code>, <code>valid</code> and errors, <code>in_sync</code>, <code>warnings</code>, <code>changes</code> (kind, token, summary), <code>blockers</code> and <code>notes</code>. See <a href="/docs/yml">cipi.yml</a>.</p>
+
+### SBOM {#endpoints-sbom}
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/apps/{name}/sbom?format=summary\|cyclonedx\|spdx&dev=1&release=<name>&download=1` | `apps-view` |
+
+[What an app's release is made of](/docs/sbom). `format=summary` (the default) answers `{data}`: release, commit, counts per ecosystem and one line per component (ecosystem, name, version, purl, licences, dev). `cyclonedx` and `spdx` answer the document itself, CycloneDX 1.6 (`application/vnd.cyclonedx+json`) or SPDX 2.3 (`application/spdx+json`), as an attachment with `download=1`. `dev=1` adds development packages; `release` reads a release kept on the server instead of the live one. An app that was never deployed, or a release that isn't there, answers `409`.
+
+```bash
+$ curl -sH "Authorization: Bearer $TOKEN" \
+    "https://api.example.com/api/apps/shop/sbom?format=cyclonedx" -o shop.cdx.json
+```
 
 ### Domains, SSL and routing {#endpoints-domains}
 
@@ -600,6 +614,27 @@ The API runs as `www-data` and calls `cipi` through `/etc/sudoers.d/cipi-api`, a
 | `sudo: I'm sorry www-data. I'm afraid I can't do that` on new endpoints (e.g. metrics) | The allowlist is older than the command. `sudo cipi self-update` rewrites it, split into rules of 40 commands for sudo-rs on Ubuntu 26.04 and validated with `visudo` first; check with `sudo -l -U www-data` |
 | Panel says backups aren't configured | Compare `ls -l /etc/cipi/backup.json` with `sudo -u www-data sudo -n /usr/local/bin/cipi backup status --json` |
 
+## Audit trail {#audit-trail}
+
+The API keeps its own record of who did what through it — the panel, scripts, `cipi-cli`, the SDK and AI assistants over MCP. A request is recorded when it **changes** something (`POST`, `PUT`, `PATCH`, `DELETE`), **reads a secret** (an app's `.env`, its Composer `auth.json`, the backup key, the audit trail itself) or is **refused** (`401`, `403`). Over MCP, every tool call is recorded, with the tool's name. Other reads are not recorded.
+
+| Field | What it says |
+| --- | --- |
+| `seq`, `created_at` | Sequence number and time (UTC) |
+| `event` | `api.request`, `api.read` (a secret), `mcp.call` (a tool, with its name), `auth.denied` |
+| `method`, `path`, `status` | The request and its answer |
+| `token_id`, `token_name`, `ip` | The token used and the address it came from |
+| `actor` | Who the client says it acts for (`X-Cipi-Actor`): the panel sends the e-mail of who is signed in, `cipi-cli` your user name, the SDK what you set. **Claimed**, not verified: the token and the IP are what the server knows |
+| `app`, `job_id` | The app the request was about, and the job it queued |
+| `prev_hash`, `hash` | SHA-256 of the previous record and of this one: a hash chain |
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/audit-log?days=7&app=&token=&event=&method=&status=4xx&actor=&ip=&page=&per_page=` | `audit-view` |
+| `GET` | `/api/audit-log/verify` (walks the chain: `records`, `first_seq`, `last_seq`, `chain` `ok`, `empty` or `broken`, `broken_at`) | `audit-view` |
+
+Records are kept in the API's database for `CIPI_AUDIT_RETENTION_DAYS` (365 by default, 30 at least) and sent to syslog as `cipi-api` (`CIPI_AUDIT_SYSLOG=false` turns that off). On the server, rsyslog copies them into `/var/log/cipi/audit.log`, owned by root: the web server user can delete rows from its own database, but not that file. The [compliance report](/docs/compliance) (`admin_audit`) matches the two by sequence number, so a deleted record shows up as a gap. The panel shows the trail under **Server → Audit trail**; `cipi-cli audit-log` and `$cipi->auditLog()` read it too.
+
 ## IP allowlist {#cipi-api-ip-whitelist}
 
 Restrict REST and MCP clients by source IP. `/etc/cipi/api-ip-whitelist` holds one IPv4/IPv6 address or CIDR per line; `*` or no file allows all. Rejected clients get `403 {"error":"IP not allowed","ip":"…"}`.
@@ -615,7 +650,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server {#mcp}
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

@@ -41,6 +41,7 @@ $ php artisan vendor:publish --tag=cipi-config
 CIPI_BASE_URL=https://api.example.com
 CIPI_TOKEN=
 CIPI_TIMEOUT=30
+CIPI_ACTOR=
 ```
 
 ```php
@@ -154,6 +155,22 @@ $cipi->yml()->enableAuto('shop');
 ```
 
 > [!warning] With auto-apply on, anyone who can commit can change the app's aliases, PHP settings, limits, workers, deploy recipe, schedule, databases and backups. Ask for confirmation before enabling it for someone. Reads need `yml-view`, writes `yml-manage`.
+
+@section sdk-sbom
+
+## SBOM and audit trail {#sbom}
+
+```php
+$doc = $cipi->sbom()->cyclonedx('shop');                 // CycloneDX 1.6, as an array
+file_put_contents('shop.cdx.json', json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+$cipi->sbom()->spdx('shop', dev: true);                  // SPDX 2.3
+$cipi->sbom()->summary('shop', release: '20261201080000')['data']; // counts, one line per component
+
+$cipi->auditLog()->list(['days' => 30, 'app' => 'shop', 'status' => '4xx']);
+$cipi->auditLog()->verify()['data']['chain'];           // ok, empty or broken
+```
+
+[The SBOM](/docs/sbom) needs `apps-view`; [the audit trail](/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim.
 
 @section sdk-domains
 

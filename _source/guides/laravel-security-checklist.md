@@ -19,7 +19,7 @@ docs:
   - crowdsec
   - malware-scan
 faq:
-  - Is this list enough for a security audit? | It covers the common ground. For ISO 27001 or SOC 2 evidence, `sudo cipi compliance` collects the server side; your app's controls stay yours.
+  - Is this list enough for a security audit? | It covers the common ground. For ISO 27001, SOC 2 or NIS2 evidence, `sudo cipi compliance` collects the server side; your app's controls stay yours.
   - How often should I review it? | At every major release and after adding a feature that handles money, uploads or personal data.
   - What's the single most common mistake? | `APP_DEBUG=true` in production, which shows secrets in error pages.
   - What if a step fails? | Check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.

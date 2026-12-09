@@ -80,6 +80,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps search enable\|disable <app>` | Meilisearch for one app |
 | `apps webhook recreate <app> [--rotate-secret]` | New Git webhook, optionally a new secret |
 | `apps fix-permissions <app>` | Restore home permissions |
+| `apps sbom <app> [--format --dev --release -o FILE]` | [The SBOM of the app](/docs/sbom): a table on screen; `--format=cyclonedx` or `spdx` for the document, written to `-o` (CycloneDX by default when you give a file) |
 
 | Create flag | Meaning |
 | --- | --- |
@@ -124,6 +125,17 @@ $ cipi-cli apps status shop
 ```
 
 Subcommands need the matching token abilities (`apps-artisan`, `apps-run`, `apps-env`, `apps-auth`).
+
+@section cli-sbom
+
+### SBOM {#sbom}
+
+```bash
+$ cipi-cli apps sbom shop                       # components by ecosystem
+$ cipi-cli apps sbom shop -o shop.cdx.json      # CycloneDX 1.6
+$ cipi-cli apps sbom shop --format=spdx -o shop.spdx.json --dev
+$ osv-scanner scan --sbom=shop.cdx.json
+```
 
 @section cli-domains
 
@@ -644,6 +656,31 @@ $ cipi-cli completion install                # detects zsh, bash or fish
 $ cipi-cli completion install --shell bash
 ```
 
+@section cli-audit-log
+
+## `audit-log` {#audit-log}
+
+The [audit trail of the API](/docs/api#audit-trail): who changed what on the server through the panel, the API or MCP, from which address, with which token. Needs `audit-view`.
+
+```bash
+$ cipi-cli audit-log                            # last 7 days
+$ cipi-cli audit-log --days=30 --app=shop
+$ cipi-cli audit-log --status=4xx --event=auth.denied
+$ cipi-cli audit-log --token=ci --limit=200 --json
+$ cipi-cli audit-log --verify                   # walk the hash chain
+```
+
+| Flag | Meaning |
+| --- | --- |
+| `--days` | How far back (1–3650, default 7) |
+| `--app`, `--token`, `--actor` | Only the records of an app, of a token (by name), of an actor |
+| `--event` | `api.request`, `api.read`, `mcp.call` or `auth.denied` |
+| `--status` | A status (`403`) or a class (`4xx`) |
+| `--limit`, `--page` | Up to 200 records a page |
+| `--verify` | Check the chain instead of listing |
+
+Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `CIPI_ACTOR` if set, otherwise your user name on this computer followed by `(cipi-cli)`. The server records it next to the token, as a claim.
+
 @section cli-global-flags
 
 ## Global flags {#flags}
@@ -668,6 +705,8 @@ $ cipi-cli apps list --json | jq '.[].name'
 | `apps create/edit/delete/suspend` | `apps-create`, `apps-edit`, `apps-delete`, `apps-suspend` |
 | `apps env/auth/artisan/run`, `deploy config` | `apps-env`, `apps-auth`, `apps-artisan`, `apps-run`, `apps-deploy-config` |
 | `deploy`, `deploy audit` | `deploy-manage` |
+| `apps sbom` | `apps-view` |
+| `audit-log` | `audit-view` |
 | `yml` | `yml-view`, `yml-manage` |
 | `ssl`, `www`, `aliases`, `redirect`, `proxies` | `ssl-manage`, `www-manage`, `aliases-*`, `redirects-*`, `proxies-*` |
 | `nginx`, `cache` | `nginx-view`, `nginx-manage` |
