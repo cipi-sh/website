@@ -181,6 +181,7 @@
 <li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
 <li><a href="/docs/malware-scan">Malware scan</a></li>
 <li><a href="/docs/compliance">Compliance evidence</a></li>
+<li><a href="/docs/sbom">SBOM</a></li>
 </ul></details>
 <details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
 <li><a href="/docs/agent-install">Install the agent</a></li>
@@ -246,7 +247,8 @@ $done = $cipi-&gt;wait($job);                // polls until completed or failed<
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>php artisan vendor:publish --tag=cipi-config</pre></div>
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre>CIPI_BASE_URL=https://api.example.com
 CIPI_TOKEN=
-CIPI_TIMEOUT=30</pre></div>
+CIPI_TIMEOUT=30
+CIPI_ACTOR=</pre></div>
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre>use Cipi\Sdk\Laravel\Facades\Cipi;
 
 Cipi::apps()-&gt;list();</pre></div>
@@ -326,6 +328,17 @@ if ($plan['blockers'] === []) {
 }
 $cipi-&gt;yml()-&gt;enableAuto('shop');</pre></div>
 <div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>With auto-apply on, anyone who can commit can change the app's aliases, PHP settings, limits, workers, deploy recipe, schedule, databases and backups. Ask for confirmation before enabling it for someone. Reads need <code>yml-view</code>, writes <code>yml-manage</code>.</p></div></div>
+</section>
+<section class="doc-section" id="sdk-sbom">
+<h2 id="sbom">SBOM and audit trail<a class="anchor" href="#sbom" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre>$doc = $cipi-&gt;sbom()-&gt;cyclonedx('shop');                 // CycloneDX 1.6, as an array
+file_put_contents('shop.cdx.json', json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+$cipi-&gt;sbom()-&gt;spdx('shop', dev: true);                  // SPDX 2.3
+$cipi-&gt;sbom()-&gt;summary('shop', release: '20261201080000')['data']; // counts, one line per component
+
+$cipi-&gt;auditLog()-&gt;list(['days' =&gt; 30, 'app' =&gt; 'shop', 'status' =&gt; '4xx']);
+$cipi-&gt;auditLog()-&gt;verify()['data']['chain'];           // ok, empty or broken</pre></div>
+<p><a href="/docs/sbom">The SBOM</a> needs <code>apps-view</code>; <a href="/docs/api#audit-trail">the audit trail</a> <code>audit-view</code>. Every request can say who it acts for: pass <code>'actor' =&gt; 'jane@acme.example'</code> in the options (or <code>CIPI_ACTOR</code> in Laravel's <code>.env</code>) and the server records it in the audit trail, next to the token, as a claim.</p>
 </section>
 <section class="doc-section" id="sdk-domains">
 <h2 id="domains">Domains and SSL<a class="anchor" href="#domains" aria-label="Link to this section">#</a></h2>

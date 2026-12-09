@@ -85,7 +85,7 @@ Related: [.env and secrets](https://cipi.sh/guides/laravel-env-secrets), [anonym
 
 ### Is this list enough for a security audit?
 
-It covers the common ground. For ISO 27001 or SOC 2 evidence, `sudo cipi compliance` collects the server side; your app's controls stay yours.
+It covers the common ground. For ISO 27001, SOC 2 or NIS2 evidence, `sudo cipi compliance` collects the server side; your app's controls stay yours.
 
 ### How often should I review it?
 

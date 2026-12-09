@@ -1,8 +1,8 @@
 # Cipi in the enterprise: where it fits, what it gives, what to add
 
-> Isolation, SSO, scoped API tokens, a tamper-evident deploy ledger, ISO 27001 and SOC 2 evidence, data that stays where you put it: when a larger organisation should run Laravel on Cipi, what to build around it, and how to roll it out.
+> Isolation, SSO, scoped API tokens, a tamper-evident deploy ledger and audit trail, ISO 27001, SOC 2 and NIS2 evidence, data that stays where you put it: when a larger organisation should run Laravel on Cipi, what to build around it, and how to roll it out.
 
-URL: https://cipi.sh/guides/cipi-enterprise · Last updated: 2026-11-24 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
+URL: https://cipi.sh/guides/cipi-enterprise · Last updated: 2026-12-09 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
 
 Enterprises usually meet Laravel through the side door: a Filament back-office here, a customer portal there, an agency delivering a project that now has to be hosted somewhere approved. Each lands on whatever the team found first. Cipi offers a **standard way** to host all of them, on infrastructure the organisation chooses, with the controls an auditor asks about built in.
 
@@ -28,7 +28,7 @@ Enterprises usually meet Laravel through the side door: a Filament back-office h
 | Driver | What it means for hosting |
 | --- | --- |
 | **Data sovereignty** | Privacy law, sector rules (finance, health, public sector) and customer contracts increasingly specify *where* data lives and *who* can reach it. A server you choose, in a region you choose, with no third-party control plane, is the simplest answer |
-| **Regulation of ICT risk** | Frameworks such as NIS2 and, for financial entities, DORA ask organisations to manage risks from their ICT suppliers. Every SaaS in the deploy path is one more supplier to assess |
+| **Regulation of ICT risk** | Frameworks such as NIS2 and, for financial entities, DORA ask organisations to manage risks from their ICT suppliers. Every SaaS in the deploy path is one more supplier to assess ([NIS2, CADA and GDPR with Cipi](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance)) |
 | **Cost control** | Per-seat and usage-based tools grow with headcount and traffic. A fixed VPS price and a free tool don't ([the numbers](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas#tests)) |
 | **Vendor risk** | Price changes, licence changes, acquisitions and outages at a vendor become your problem. An open source tool with no service behind it removes that dependency ([licences](https://cipi.sh/guides/open-source-licences)) |
 | **Shadow IT** | Teams that can't get hosting quickly will find it themselves. A standard, approved path is the cure |
@@ -54,19 +54,21 @@ What Cipi does out of the box, grouped the way security questionnaires and ISO 2
 | **Least privilege for automation** | [API tokens](https://cipi.sh/docs/api#tokens) with listed abilities (`deploy-manage` alone deploys) and expiry dates, behind an [IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist). The API calls an allowlist of `cipi` commands through sudo; destructive host operations stay on the CLI |
 | **Segregation** | Each app is its own Linux user (home `750`), PHP-FPM pool with `open_basedir`, database user and Valkey instance. A compromised app can't read the others |
 | **Change management** | Server settings in [`cipi.yml`](https://cipi.sh/cipi-yml), reviewed in pull requests, planned and applied all or nothing. A repository can't raise its own disk limit or touch another app's backups |
-| **Audit trail** | A [hash-chained deploy ledger](https://cipi.sh/docs/deploy-audit): every deploy, rollback and failure, with origin (CLI, panel, webhook, CI, AI agent, SSH), operator, IP and commit, verified by root and copied to syslog |
+| **Audit trail** | A [hash-chained deploy ledger](https://cipi.sh/docs/deploy-audit): every deploy, rollback and failure, with origin (CLI, panel, webhook, CI, AI agent, SSH), operator, IP and commit, verified by root and copied to syslog. The API's own [audit trail](https://cipi.sh/docs/api#audit-trail): every change, secret read and refusal through the panel, the API and MCP, with token, address and the signed-in person, hash-chained, with a copy only root can write |
 | **Vulnerability management** | Ubuntu security updates daily; PHP, Nginx, databases and Valkey patched nightly, one service at a time; optional ClamAV scans and CrowdSec; [Hackly](https://cipi.sh/guides/hackly-security-scanning) and [Checkpoint](https://cipi.sh/guides/checkpoint-laravel-sast-ci) for the code |
 | **Network** | UFW allowing 22, 80 and 443 only, Fail2ban, optional [Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust) that closes the origin's ports entirely |
 | **Secrets** | Configuration, tokens and passwords encrypted at rest (AES-256), readable by root only; backups and sync archives encrypted before they leave |
 | **Backup and recovery** | [Backup profiles](https://cipi.sh/docs/backups) to any S3-compatible storage, encrypted, verified, with staleness alerts; warm standby servers with [`sudo cipi sync`](https://cipi.sh/docs/sync) |
 | **Monitoring** | Server monitor and health checks with alerts to e-mail, Slack, Discord, Google Chat, Telegram, signed webhooks and more; [metrics](https://cipi.sh/guides/cipi-metrics-server-app-uptime) kept by the minute; OpenMetrics for your Prometheus |
-| **Privacy** | Fixed [log retention](https://cipi.sh/docs/log-retention): logs with IP addresses 90 days, application and security logs 12 months; [anonymized database dumps](https://cipi.sh/docs/anonymizer) for developers |
-| **Evidence** | [`sudo cipi compliance report`](https://cipi.sh/docs/compliance): 17 controls checked read-only and mapped to ISO 27001:2022 Annex A and SOC 2, with raw evidence and checksums |
+| **Privacy** | [Log retention](https://cipi.sh/docs/log-retention) per class: logs with IP addresses 90 days, application, security and admin logs 12 months by default, set to your policy; rotated logs sealed every night; [anonymized database dumps](https://cipi.sh/docs/anonymizer) for developers |
+| **Evidence** | [`sudo cipi compliance report`](https://cipi.sh/docs/compliance): 23 controls checked read-only and mapped to ISO 27001:2022 Annex A, SOC 2 and NIS2 Article 21 with Implementing Regulation (EU) 2024/2690, with raw evidence, an [SBOM](https://cipi.sh/docs/sbom) of every app and checksums; an incident timeline with the NIS2 and GDPR deadlines |
 
 ```bash
 $ sudo cipi compliance                    # pass / warn / fail per control
 $ sudo cipi compliance report --days=365  # bundle for the auditor
 $ sudo cipi compliance controls           # mapping to ISO 27001 and SOC 2
+$ sudo cipi compliance controls --framework=nis2
+$ sudo cipi app sbom shop --format=cyclonedx > shop.cdx.json
 $ sudo cipi deploy shop --audit --days=365 --json
 ```
 
@@ -143,7 +145,7 @@ Cipi is MIT-licensed open source without a paid support desk. Enterprises typica
 
 ### Does Cipi have a SOC 2 report or an ISO 27001 certificate?
 
-Certifications apply to organisations and services, and Cipi is software you run. What it gives you is evidence for **your** controls: `sudo cipi compliance report` maps checks to ISO 27001:2022 Annex A and SOC 2.
+Certifications apply to organisations and services, and Cipi is software you run. What it gives you is evidence for **your** controls: `sudo cipi compliance report` maps checks to ISO 27001:2022 Annex A, SOC 2 and NIS2 Article 21 with its Implementing Regulation.
 
 ### Can it run on-premises?
 
@@ -159,7 +161,7 @@ Yes: per-server and per-app roles in the panel, API tokens limited to listed abi
 
 ### Where do our logs go?
 
-They stay on the server with fixed retention (90 days for logs with IP addresses, 12 months for application and security logs). Forward syslog to your SIEM; the deploy ledger is already written there.
+They stay on the server, kept per class: 90 days for logs with IP addresses and 12 months for application, security and admin logs by default, changed with `sudo cipi compliance retention set`. Rotated logs are sealed every night. Forward syslog to your SIEM; the deploy ledger and the API's audit trail are already written there.
 
 ### What happens if the Cipi project stops?
 

@@ -13,7 +13,7 @@ Backups to S3 and SFTP, server-to-server sync, health checks, metrics and alerts
 - [Metrics & uptime history](https://cipi.sh/docs/metrics): CPU, memory, requests, 5xx and uptime per app, recorded every minute for 7 days and in rollups for 30 days, with heartbeats and OpenMetrics.
 - [Disk usage](https://cipi.sh/docs/disk): Find out who is filling the disk: usage for the server, each app's files and each database, with soft per-app disk limits that alert before space runs out.
 - [Notifications](https://cipi.sh/docs/notifications): Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
-- [Log retention](https://cipi.sh/docs/log-retention): App, security and HTTP logs rotate and expire automatically, with retention periods chosen for GDPR data minimisation and no manual cleanup.
+- [Log retention](https://cipi.sh/docs/log-retention): Security, admin, HTTP and app logs rotate and expire on their own, kept for the days you set per class, with rotated logs sealed in a hash chain every night.
 
 ---
 

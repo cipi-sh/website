@@ -216,7 +216,7 @@ Deliver one-time secrets (passwords, deploy key, webhook URL) through your onboa
 | Backups | A server-wide nightly profile to off-site storage, plus frequent database profiles; `sudo cipi backup status` lists any app nothing covers |
 | Security | Per-app isolation, CrowdSec, optional malware scans, Cloudflare Zero Trust for the admin side |
 | Rebalancing | Move an app or a whole node with [`sudo cipi sync`](https://cipi.sh/guides/migrate-server-cipi-sync) |
-| B2B customers' audits | [`sudo cipi compliance report`](https://cipi.sh/docs/compliance): evidence mapped to ISO 27001 and SOC 2 |
+| B2B customers' audits | [`sudo cipi compliance report`](https://cipi.sh/docs/compliance): evidence mapped to ISO 27001, SOC 2 and NIS2, and an [SBOM](https://cipi.sh/docs/sbom) of each app for customers who ask |
 
 ## 6. Price it
 

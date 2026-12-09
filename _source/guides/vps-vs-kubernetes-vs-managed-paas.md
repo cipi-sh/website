@@ -220,7 +220,7 @@ Mixes that work well:
 | **Configuration as code** | [`cipi.yml`](/cipi-yml) keeps workers, cron, domains and backups in the repository, planned and applied all or nothing |
 | **Security on autopilot** | Nightly PHP and stack patches, firewall, Fail2ban, optional CrowdSec and malware scans, encrypted secrets |
 | **Operations included** | Encrypted, verified backups; monitor, health checks and [metrics](/guides/cipi-metrics-server-app-uptime); alerts on Slack, Telegram, e-mail and more |
-| **Evidence for audits** | A hash-chained deploy ledger and [`sudo cipi compliance`](/docs/compliance) mapped to ISO 27001 and SOC 2 |
+| **Evidence for audits** | A hash-chained deploy ledger and [`sudo cipi compliance`](/docs/compliance) mapped to ISO 27001, SOC 2 and NIS2 |
 | **Portable** | Any provider, any region; move with `sudo cipi sync` |
 | **Automation and AI** | CLI, REST API, PHP SDK, cipi-cli and MCP servers with guardrails |
 

@@ -153,7 +153,7 @@ Build a ladder from a single managed app to a dedicated server, all on the same 
 - Off-site backups to your object storage or an SFTP box, with verified restores.
 - In-memory page cache for busy WordPress and WooCommerce shops.
 - Zero Trust access (Cloudflare Tunnel, Tailscale, NetBird) and CrowdSec for security-minded customers.
-- A compliance pack: `sudo cipi compliance report` collects evidence mapped to ISO 27001 and SOC 2, with a tamper-evident deploy log and [anonymised database dumps](https://cipi.sh/docs/anonymizer).
+- A compliance pack: `sudo cipi compliance report` collects evidence mapped to ISO 27001, SOC 2 and NIS2, with a tamper-evident deploy log and [anonymised database dumps](https://cipi.sh/docs/anonymizer).
 - Migrations from Forge, Ploi, cPanel or another host, and moves between your own nodes with `sudo cipi sync`.
 
 Positioning: **Laravel & PHP? Consider it deployed.** Laravel gets the full treatment, and WordPress, Symfony and any PHP app run beside it with the same isolation: one offer for agencies and product teams.

@@ -115,7 +115,7 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | **Zero Trust** | Behind a [Cloudflare tunnel](https://cipi.sh/guides/cloudflare-zero-trust-laravel) with Access, or on a [Tailscale or NetBird](https://cipi.sh/guides/tailscale-netbird-private-server-access) network — port 22, and even 80/443, closed to the world |
 | **Secrets** | Server configuration encrypted at rest (AES-256), no password on a command line or in a log |
 | **Malware** | A nightly scan of uploads and file integrity with ClamAV (`sudo cipi scan enable`) |
-| **Audits** | `sudo cipi compliance report`: evidence mapped to ISO 27001 and SOC 2 controls |
+| **Audits** | `sudo cipi compliance report`: evidence mapped to ISO 27001, SOC 2 and NIS2, with an [SBOM](https://cipi.sh/docs/sbom) of every app and the rotated logs sealed every night ([NIS2, CADA and GDPR](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance)) |
 | **Private apps** | Basic auth per app, or Access in front of a path |
 
 The full list, step by step: [Laravel production security checklist](https://cipi.sh/guides/laravel-security-checklist).
