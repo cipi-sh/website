@@ -2,7 +2,7 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-08 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-09 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -26,7 +26,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
 | Git webhook | For every type of app: who answers a push, the payload URL, the secret (shown on request), [automatic deploys on or off](https://cipi.sh/docs/auto-deploy#auto), a new secret with one click, and whether your Git provider has it. A [public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) is a checkbox in the create and edit forms |

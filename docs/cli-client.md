@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-08 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-09 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -83,6 +83,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps env order <app> KEY… [--after K / --before K]` | Move keys, the others keep their place |
 | `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
 | `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
+| `apps disable-functions list\|add <app> [<function>,…]` | [PHP functions disabled for the app](https://cipi.sh/docs/php#disable-functions), in its PHP-FPM pool; taking one off is `sudo cipi ini disable remove` on the server |
 | `apps node status\|restart <app>` | Node status, blue/green restart |
 | `rust status` | [The Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
 | `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |

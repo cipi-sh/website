@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-08 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-09 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -105,6 +105,7 @@ Create accepts the fields of `POST /api/apps`: `user` and `domain` required, plu
 | `env` | `^[a-z0-9][a-z0-9_-]{0,31}$`, default `production`; picks `cipi-<env>.yml` |
 | `node_build` | Starts with `npm`, `npx`, `yarn`, `pnpm`, `bun` or `node`; `&&` and `;` allowed; no pipes, redirects or substitutions; max 200 characters |
 | `limits()` | FPM children, `memory_limit`, Octane workers, queue workers, `disk_limit_gb` (soft, `null` removes it) |
+| `disableFunctions()` | [PHP functions disabled for one app](https://cipi.sh/docs/php#disable-functions): `list`, `add` (a job); taking one off is the server's shell |
 | `shared_dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories): a list or a string with commas, inside the repository, at most 10; not for a custom app. `[]` on `update()` for only what the type shares |
 | `switch` | `bluegreen` or `recreate`, for Node SSR, Laravel Rust and Laravel Go ([stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
 | `clone()` | `domain` required; `name`, `branch` (Laravel apps), `env`, `with_db`. A Laravel or a custom app; the result lists the clone's `databases` and `warnings` |

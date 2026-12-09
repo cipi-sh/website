@@ -71,6 +71,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps env order <app> KEY… [--after K / --before K]` | Move keys, the others keep their place |
 | `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
 | `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
+| `apps disable-functions list\|add <app> [<function>,…]` | [PHP functions disabled for the app](/docs/php#disable-functions), in its PHP-FPM pool; taking one off is `sudo cipi ini disable remove` on the server |
 | `apps node status\|restart <app>` | Node status, blue/green restart |
 | `rust status` | [The Rust toolchain](/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
 | `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |

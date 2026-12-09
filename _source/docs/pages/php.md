@@ -146,9 +146,31 @@ $ sudo cipi ini keys                          # what can and can't be set
 | Raising `upload_max_filesize` raises `post_max_size`/`memory_limit` if they'd cap it | One command, a working upload limit |
 | Nginx `client_max_body_size` flagged when it would cap it | No mystery 413 errors |
 | `open_basedir`, `auto_prepend_file`, `extension`… refused | They are part of app isolation |
+| `disable_functions` refused | It is per app: [`sudo cipi ini disable`](#disable-functions) |
 | Every change fires the `ini_set` notification | Nothing changes on a shared server without a trace |
 
 Per-app settings can also live in [cipi.yml](/docs/yml) as `app.ini`.
+
+### PHP functions disabled for one app {#disable-functions}
+
+An app's pool disables no function until you ask. `disable_functions` is per app: PHP-FPM adds what a pool lists to what php.ini disables, for that pool alone, and cannot enable again a function php.ini disables — so `sudo cipi ini set disable_functions=…` is refused and points here.
+
+```bash
+$ sudo cipi ini disable list --app=shop                      # what is disabled, and what Cipi's webhook pools disable
+$ sudo cipi ini disable add exec,shell_exec,system --app=shop
+$ sudo cipi ini disable remove system --app=shop             # the server's shell only
+```
+
+| Behaviour | Why |
+| --- | --- |
+| Written in the app's pool, `php_admin_value[disable_functions]` | Neither `.user.ini` nor `ini_set()` can take it back |
+| Web requests only | Queue workers, Artisan and cron run on PHP's CLI, which keeps them |
+| Kept through `sudo cipi ini reset --app`, an edit, a PHP switch | It is a list of its own, not one of the overrides |
+| `add` and `remove` restart the app's PHP-FPM | Every app on that PHP version is interrupted for a moment |
+| Node, Laravel Rust, Laravel Go and Octane apps are refused | They are not served by PHP-FPM; the pool they have is the webhook receiver's |
+| The panel, the [API](/docs/api), the [PHP SDK](/docs/php-sdk) and [`cipi-cli`](/docs/cli-client) list and add, never remove | A token can tighten an app, never loosen it |
+
+`exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec` is what Cipi's webhook pools disable, offered by `list` and by the panel in one click. Before you take it whole: `proc_open` is what Symfony Process and Laravel's `Process` facade run on — Browsershot, image optimizers, the sendmail transport of the mailer, the anonymizer of cipi/agent when the queue is `sync`. An app that calls one of them in a request gets an error 500. It is one more lock, not the isolation itself: that is the app's own user and `open_basedir`.
 
 ## Common problems {#problems}
 
@@ -157,6 +179,7 @@ Per-app settings can also live in [cipi.yml](/docs/yml) as `app.ini`.
 | Assigning a version is refused | An extension isn't published yet for it: the message lists which; `--force` if unused |
 | `VULNERABLE` in `sudo cipi php list` | Run `sudo cipi php upgrade` now |
 | Wrong `php -v` in the shell | That's the server default; apps use their own |
+| An app answers 500 after `sudo cipi ini disable add` | Its PHP-FPM log names the function: `sudo cipi ini disable remove <function> --app=<app>` |
 | Slower after many deploys, nothing in the logs | `sudo cipi php opcache`: a [full OPcache](#opcache) compiles at every request. Give it more room with the command it prints |
 
 ## Questions {#questions}

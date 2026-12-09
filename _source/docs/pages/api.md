@@ -123,6 +123,7 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `GET`, `PUT` | `/api/apps/{name}/deploy-config` | `apps-deploy-config` |
 | `GET`, `PUT` | `/api/apps/{name}/limits` | `apps-view` / `apps-edit` |
 | `GET`, `PUT` | `/api/apps/{name}/jit` ([the OPcache JIT of one app](/docs/php-jit): `enabled`, optional `buffer`) | `apps-view` / `apps-edit` |
+| `GET`, `POST` | `/api/apps/{name}/disable-functions` ([PHP functions disabled for one app](/docs/php#disable-functions): `functions`, a list to add; nothing takes one off) | `apps-view` / `apps-edit` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 | `GET` | `/api/apps/{name}/status` ([how the app is doing inside](/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks) | `apps-view` or `health-view` |

@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-08 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-09 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -134,6 +134,7 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET`, `PUT` | `/api/apps/{name}/deploy-config` | `apps-deploy-config` |
 | `GET`, `PUT` | `/api/apps/{name}/limits` | `apps-view` / `apps-edit` |
 | `GET`, `PUT` | `/api/apps/{name}/jit` ([the OPcache JIT of one app](https://cipi.sh/docs/php-jit): `enabled`, optional `buffer`) | `apps-view` / `apps-edit` |
+| `GET`, `POST` | `/api/apps/{name}/disable-functions` ([PHP functions disabled for one app](https://cipi.sh/docs/php#disable-functions): `functions`, a list to add; nothing takes one off) | `apps-view` / `apps-edit` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/health`, `POST …/health/check` | `health-view` / `health-manage` |
 | `GET` | `/api/apps/{name}/logs?type=&page=&per_page=` | `apps-view` |
 | `GET` | `/api/apps/{name}/status` ([how the app is doing inside](https://cipi.sh/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks) | `apps-view` or `health-view` |
