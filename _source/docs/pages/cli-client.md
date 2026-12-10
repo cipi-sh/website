@@ -467,6 +467,29 @@ $ cipi-cli ip-whitelist allow-all
 
 Your current IP is kept when tightening the list (`--no-ensure-client-ip` to skip).
 
+@section cli-ban
+
+## `ban` {#ban}
+
+The addresses [Fail2ban and CrowdSec keep out](/docs/firewall#ban), as `sudo cipi ban` shows them on the server.
+
+```bash
+$ cipi-cli ban list                                  # who is banned, by jail, with what is left of each ban
+$ cipi-cli ban list --from=recidive                  # the repeat offenders only
+$ cipi-cli ban check 203.0.113.7                     # where that address is banned, and until when
+$ cipi-cli ban lift 203.0.113.7 --from=recidive      # that ban only: the others stay
+$ cipi-cli ban lift 203.0.113.7                      # every ban of the address
+$ cipi-cli ban lift 203.0.113.0/24 --from=crowdsec   # a CrowdSec range decision
+```
+
+| Command | Does |
+| --- | --- |
+| `ban list [--from=<jail>\|crowdsec]` | Fail2ban's jails and CrowdSec's decisions, each ban with what is left of it |
+| `ban check <ip>` | Each source that bans the address: its jail, until when, what is left |
+| `ban lift <ip> [--from=<jail>\|crowdsec]` | Lifts that ban only, or every ban of the address. `unban` is the same command |
+
+A source is a Fail2ban jail — `sshd` (failed SSH logins), `recidive` (the repeat offenders: banned three times within a day, kept out for a week), any other jail the server runs — or `crowdsec`. `ban lift <ip> --from=recidive` is `fail2ban-client set recidive unbanip <ip>` on the server, without a shell there, and the command then says where the address is still banned. Lifting a ban in a jail also clears the address's record there, so its next ban starts short. The address and the source are checked before anything is sent; a range goes with `--from=crowdsec` only. Reads need `firewall-view`, lifting `firewall-manage`.
+
 @section cli-insights
 
 ## `server domain` and `previews` {#server-domain}
