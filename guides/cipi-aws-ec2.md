@@ -1,8 +1,8 @@
 # Install Cipi on AWS EC2
 
-> Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
+> Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and give your apps SES mail and S3 buckets through the instance role.
 
-URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-12-10 · By Andrea Pollastri · 4 min read · Category: Cloud providers
 
 EC2 gives you a full virtual machine, which is exactly what Cipi needs. This walkthrough uses the AWS console; the same settings work from Terraform or the CLI.
 
@@ -72,20 +72,34 @@ $ sudo cipi status
 ## 5. Point DNS and create the first app
 Create an `A` record (Route 53 or your DNS provider) for your domain to the Elastic IP, then follow [Deploy Laravel on an Ubuntu VPS](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) from step 4.
 
+## 6. Give your apps SES and S3 (optional)
+
+Attach an IAM role to the instance and every Laravel, Symfony or WordPress app on it can send mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. There are no access keys to paste: each app gets an IAM user that can use only its own identity and bucket.
+
+```bash
+$ sudo cipi aws policy                              # the two IAM policies to create, once
+$ sudo cipi aws install                             # after attaching the role
+$ sudo cipi aws mail shop on --domain=example.com
+$ sudo cipi aws storage shop on --public=avatars/
+```
+
+Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+
 ## AWS services that fit well
 
 | Need | Use |
 | --- | --- |
 | Off-site backups | An S3 bucket as destination: `sudo cipi backup configure` ([guide](https://cipi.sh/guides/backup-vps-s3)) |
-| Outgoing mail | Amazon SES SMTP credentials in the app's `.env` |
+| Outgoing mail | Amazon SES through the instance role: `sudo cipi aws mail <app> on` ([Laravel](https://cipi.sh/guides/laravel-mail-amazon-ses), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3)) |
+| Uploads and media | A bucket per app: `sudo cipi aws storage <app> on` ([Laravel](https://cipi.sh/guides/laravel-files-s3-bucket)) |
 | Code on AWS | CodeCommit works with Cipi's automatic deploy keys |
 | Snapshots of the whole disk | EBS snapshots, on top of Cipi's database and file backups |
 
 > [!TIP]
-> Outbound port 25 is restricted on EC2 by default. Use SES or another provider on port 587 for app mail and for Cipi's [notifications](https://cipi.sh/docs/notifications).
+> Outbound port 25 is restricted on EC2 by default. Send app mail through SES ([above](https://cipi.sh/guides/cipi-aws-ec2#aws)). Cipi's own [notifications](https://cipi.sh/docs/notifications) need an SMTP provider on port 587.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws), and [how it differs from `sudo cipi aws`](https://cipi.sh/guides/aws-ses-s3-ec2-setup#connector).
 
 ## Troubleshooting
 
@@ -101,6 +115,7 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 ## Reference docs
 
 - [Install Cipi](https://cipi.sh/docs/installation)
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
 - [Firewall & bans](https://cipi.sh/docs/firewall)
 - [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
 - [Notifications](https://cipi.sh/docs/notifications)
@@ -111,17 +126,17 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 
 Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM before CPU when you add Octane, Meilisearch or more apps.
 
-### Can I use RDS or S3?
+### Can I use S3, SES or RDS?
 
-Yes. Point an app's `DB_*` variables at RDS if you prefer a managed database, and use S3 as the destination for `sudo cipi backup`.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
 
 ### Why can't I send e-mail from the instance?
 
-AWS restricts outbound port 25 by default. Use SES (or another SMTP provider) on port 587 for the app and for Cipi's notifications.
+AWS restricts outbound port 25 by default. Send app mail through SES with `sudo cipi aws mail <app> on` ([guide](https://cipi.sh/guides/laravel-mail-amazon-ses)). Cipi's own notifications need an SMTP provider on port 587.
 
 ### Can I use Graviton (ARM) instances?
 
-Choose x86 to be safe: parts of the stack, such as the AWS CLI used for S3 backups, are installed as x86_64 builds.
+Yes. The tools Cipi downloads come in arm64 builds too, the AWS CLI included. Check that your own Composer or npm packages don't ship x86-only binaries before moving a production app.
 
 ### Does Cipi need root?
 

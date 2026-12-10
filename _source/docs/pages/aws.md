@@ -21,6 +21,25 @@ Turn it on | per app
 > `sudo cipi aws mail` and `sudo cipi aws storage`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel).
 ```
 
+## When to use it {#use-cases}
+
+| Use case | What you get |
+| --- | --- |
+| **Password resets, receipts, notifications** from a Laravel, Symfony or WordPress app on EC2 | Mail sent through SES from the app's own domain, signed with DKIM. EC2's blocked port 25 no longer matters, and there's no SMTP password to keep |
+| **Several apps or client sites on one server** | One SES identity, one bucket and one IAM user per app. One app cannot send as another's domain or read another's files |
+| **User uploads and media** (avatars, documents, product photos, the WordPress media library) | Files that survive rebuilding or replacing the server, served by S3 rather than by PHP, out of the server's backups |
+| **Files nobody should lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
+| **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity and one bucket, under a boundary you own |
+
+It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](#connector). RDS, SQS and Lambda are not available from Cipi yet.
+
+**Step by step:**
+- [SES and S3 for your apps on EC2](/guides/aws-ses-s3-ec2-setup): the one-time set-up, explained;
+- [Send Laravel mail through Amazon SES](/guides/laravel-mail-amazon-ses): DKIM, the sandbox, queues, DMARC;
+- [Laravel uploads on an S3 bucket of the app's own](/guides/laravel-files-s3-bucket): code changes, moving existing files, Filament, Livewire, Media Library;
+- [WordPress mail and media on Amazon SES and S3](/guides/wordpress-ses-s3-offload): WP Offload SES and WP Offload Media, classic and Bedrock;
+- [Symfony Mailer and Flysystem on Amazon SES and S3](/guides/symfony-ses-s3).
+
 ## Set up the server {#setup}
 
 `sudo cipi aws policy` prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:
@@ -64,7 +83,7 @@ $ sudo cipi aws mail shop                  # the DKIM records to add, verificati
 | App | What Cipi writes |
 | --- | --- |
 | Laravel | `MAIL_MAILER=ses`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` in `.env` (needs `aws/aws-sdk-php`) |
-| Symfony | `MAILER_DSN=ses+api://KEY:SECRET@default?region=…` in `.env` (needs `symfony/amazon-mailer`) |
+| Symfony | `MAILER_DSN=ses+api://KEY:SECRET@default?region=…` in `~/shared/.env`, which each release reads as `.env.local` (needs `symfony/amazon-mailer`) |
 | WordPress | For the **WP Offload SES** plugin (choose the server's region in its settings). Classic: `WPOSES_AWS_ACCESS_KEY_ID` and `WPOSES_AWS_SECRET_ACCESS_KEY` in Cipi's block in `wp-config.php`. Bedrock: the keys in `.env`, and the two lines for `config/application.php` that [`doctor`](#doctor) prints |
 
 > [!warning]
@@ -90,7 +109,7 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 | App | What Cipi writes |
 | --- | --- |
 | Laravel | `FILESYSTEM_DISK=s3`, `AWS_BUCKET` and the keys in `.env` (needs `league/flysystem-aws-s3-v3`) |
-| Symfony | `AWS_BUCKET` and the keys in `.env`, for a Flysystem S3 storage you configure with `%env(AWS_BUCKET)%` (needs `league/flysystem-aws-s3-v3`) |
+| Symfony | `AWS_BUCKET` and the keys in `~/shared/.env` (read as `.env.local`), for a Flysystem S3 storage you configure with `%env(AWS_BUCKET)%` (needs `league/flysystem-aws-s3-v3`) |
 | WordPress | For the **WP Offload Media** plugin. Classic: `AS3CF_SETTINGS` (provider, keys, bucket, region) in Cipi's block in `wp-config.php`. Bedrock: `AWS_BUCKET` and the keys in `.env`, and the `AS3CF_SETTINGS` line for `config/application.php` that [`doctor`](#doctor) prints |
 
 > [!tip]
@@ -108,7 +127,7 @@ aws:
     public: [avatars/, media/]
 ```
 
-`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](/docs/yml#cli-yml-aws).
+`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. The Cipi Agent's `php artisan cipi:yml validate` doesn't know the `aws` key yet, so check it with the plan on the server. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](/docs/yml#cli-yml-aws).
 
 ## What the app's code needs {#doctor}
 
@@ -144,6 +163,10 @@ A new access key for the app's IAM user is written where the app reads it, then 
 | `sudo cipi aws uninstall` | Removes the metadata guard and the server's AWS settings. Refused while an app still has an identity or a bucket, even a detached one | No |
 
 The app's IAM user is deleted with the last resource it had.
+
+## `cipi aws` or the panel's AWS connector? {#connector}
+
+The web panel also has an **AWS connector** (Integrations → AWS). It works with an access key you give it, for a server anywhere. It lets you manage the account (EC2, S3, SES, Route 53, CloudWatch…) and create a key for one bucket, which you then put in an app yourself. `sudo cipi aws` is for servers **on EC2**. It needs no key, and it wires the identity and the bucket into the app: the `.env` or `wp-config.php`, the mailer, the disk. The two can be used side by side. [The comparison, in detail](/guides/aws-ses-s3-ec2-setup#connector).
 
 ## From the panel, the API and the CLI {#panel}
 

@@ -2,7 +2,7 @@
 
 > 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
 
-URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-11-23 · By Andrea Pollastri · 8 min read · Category: cipi.yml
+URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 9 min read · Category: cipi.yml
 
 Start from the recipe closest to your app, run `php artisan cipi:yml validate`, commit, then `sudo cipi yml plan <app>` after the deploy. Every key is documented in the [reference](https://cipi.sh/docs/yml).
 
@@ -28,6 +28,7 @@ Start from the recipe closest to your app, run `php artisan cipi:yml validate`, 
 | [Extra scheduled commands without touching code](https://cipi.sh/guides/cipi-yml-recipes#crons) | Commands on a timer, declared in the file instead of `routes/console. |
 | [Backups for a database that grows](https://cipi.sh/guides/cipi-yml-recipes#backups-pro) | Frequent database backups that skip noisy tables, plus weekly full backups kept for months. |
 | [A busy PHP-FPM app, tuned](https://cipi.sh/guides/cipi-yml-recipes#tuned) | More PHP processes and memory for an app with a lot of traffic. |
+| [Mail and files on AWS (EC2)](https://cipi.sh/guides/cipi-yml-recipes#aws) | Mail through Amazon SES and uploads on an S3 bucket of the app's own, on a server on EC2. |
 
 ## How to use a recipe
 
@@ -371,6 +372,26 @@ app:
 
 - Bounds are enforced: `fpm_max_children` 1–50, `worker_procs` 1–20, `octane_workers` 1–16. Out-of-range values block the plan.
 - Each PHP process can use up to `memory_limit`: 30 × 512M must fit in RAM.
+
+## Mail and files on AWS (EC2)
+
+**When to use it.** The server runs on EC2, and the app should send its mail through Amazon SES and keep its uploads on an S3 bucket of its own, with no keys in the repository.
+
+```yaml
+version: 1
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/, products/]
+```
+
+- The server must be set up for AWS once (`sudo cipi aws install`): [the guide](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+- `domain` is one of the app's domains or a parent of one. After the first apply, add the DKIM records that `sudo cipi aws mail shop` lists.
+- `public` lists the folders anyone may read. `storage: true` is a private bucket.
+- Leaving out `mail` or `storage` turns it off, and leaving out `aws` changes nothing. Off never deletes the identity, the bucket or its files.
+- `php artisan cipi:yml validate` doesn't know the `aws` key yet: check this one with `sudo cipi yml plan shop` on the server.
+- What to change in the code: [Laravel mail](https://cipi.sh/guides/laravel-mail-amazon-ses), [Laravel files](https://cipi.sh/guides/laravel-files-s3-bucket), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3).
 
 ## Troubleshooting
 
