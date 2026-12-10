@@ -157,6 +157,7 @@
 <li><a href="/docs/services">Services</a></li>
 <li><a href="/docs/packages">Packages</a></li>
 <li><a href="/docs/aws">AWS: SES and S3</a></li>
+<li><a href="/docs/serverless">Lambda (serverless)</a></li>
 <li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
 <li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
 <li><a href="/docs/self-update">Safer self-updates</a></li>
@@ -348,7 +349,7 @@ $cipi-&gt;auditLog()-&gt;server(['days' =&gt; 7]);              // changes made 
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre>$aws = $cipi-&gt;aws();
 
 $aws-&gt;server()['data'];                                  // EC2, account, role, guard, apps
-$aws-&gt;policy()['data'];                                  // the two IAM policies to create
+$aws-&gt;policy()['data'];                                  // the IAM policies to create (a third for Lambda)
 $cipi-&gt;jobs()-&gt;wait($aws-&gt;install());
 
 $cipi-&gt;jobs()-&gt;wait($aws-&gt;enableMail('shop', 'example.com'));
@@ -360,6 +361,28 @@ $aws-&gt;rotateKey('shop');
 $aws-&gt;disableMail('shop');                               // the earlier settings back; the identity stays
 $aws-&gt;disableStorage('shop');                            // back to the disk; the bucket stays</pre></div>
 <p>Reads need <code>aws-view</code>, changes <code>aws-manage</code>. A <code>ConflictException</code> means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.</p>
+</section>
+<section class="doc-section" id="sdk-serverless">
+<h2 id="serverless">Lambda<a class="anchor" href="#serverless" aria-label="Link to this section">#</a></h2>
+<p><a href="/docs/serverless">A Laravel app on AWS Lambda</a>, on a server where AWS is set up. Every change returns a job.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre>$sls = $cipi-&gt;serverless();
+
+$sls-&gt;server()['data'];                                   // subnet, way out, proxy, ports, apps on Lambda
+$sls-&gt;doctor('shop')['data']['checks'];                   // what the app still needs; doctor('shop', primary: true)
+$cipi-&gt;jobs()-&gt;wait($sls-&gt;enableOffload('shop', ['/pdf/', '/exports/'], memory: 2048, timeout: 120));
+$sls-&gt;get('shop')['data']['alias_version'];               // the version live, and the release it came from
+
+$cipi-&gt;jobs()-&gt;wait($sls-&gt;enablePrimary('shop', assets: ['build', 'favicon.ico'], routesVps: ['/exports/']));
+$sls-&gt;get('shop')['data']['primary']['cert_records'];     // add them at the DNS, then enablePrimary() again
+$job = $cipi-&gt;jobs()-&gt;wait($sls-&gt;cutover('shop'));        // the output holds the DNS records to change
+$sls-&gt;failback('shop');
+
+$sls-&gt;deploy('shop', force: true);
+$sls-&gt;syncEnv('shop');
+$sls-&gt;logs('shop', since: '30m', function: 'web')['data']['lines'];
+$sls-&gt;eject('shop')['data']['yaml'];
+$sls-&gt;disable('shop');</pre></div>
+<p><code>enable('shop', [...])</code> takes the settings as the <a href="/docs/api#endpoints-serverless">API</a> does. In primary mode, <code>routesVps: []</code> removes the prefixes kept on the server and <code>null</code> keeps them. Reads need <code>serverless-view</code>, changes <code>serverless-manage</code>. A <code>ConflictException</code> means AWS or Lambda is not set up, or Lambda is off for the app. Artisan on Lambda and removing Lambda from the server stay at the server's shell.</p>
 </section>
 <section class="doc-section" id="sdk-domains">
 <h2 id="domains">Domains and SSL<a class="anchor" href="#domains" aria-label="Link to this section">#</a></h2>

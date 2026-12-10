@@ -662,7 +662,7 @@ Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `
 
 ```bash
 $ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
-$ cipi-cli aws policy                           # the two IAM policies to create, then:
+$ cipi-cli aws policy                           # the IAM policies to create, then:
 $ cipi-cli aws install
 $ cipi-cli aws mail shop on --domain=example.com
 $ cipi-cli aws status shop                      # the DKIM records to add, the SES sandbox
@@ -676,7 +676,7 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | Command | Does |
 | --- | --- |
 | `aws [status [app]]` | The server, or an app's SES identity and bucket |
-| `aws policy` | The two IAM policies, with the server's account filled in |
+| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless) |
 | `aws install` | Checks the role and lets only root use it |
 | `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
 | `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
@@ -685,6 +685,37 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | `aws keys <app> rotate` | A new access key, the old one deleted |
 
 The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+
+## `serverless`
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up. The commands follow `sudo cipi serverless` on the server, without `run` and `uninstall`. `lambda` is the same command.
+
+```bash
+$ cipi-cli serverless                                # the server: subnet, way out, proxy, ports, apps
+$ cipi-cli serverless doctor shop                    # exits 1 when the app still needs something
+$ cipi-cli serverless enable shop --mode=offload --routes=/pdf/,/exports/ --memory=2048 --timeout=120
+$ cipi-cli serverless status shop                    # live version, release, routes
+$ cipi-cli serverless logs shop --since=30m
+$ cipi-cli serverless enable shop --mode=primary     # then the certificate's records, then enable again
+$ cipi-cli serverless cutover shop                   # prints the DNS records to change
+$ cipi-cli serverless failback shop
+```
+
+| Command | Does |
+| --- | --- |
+| `serverless [status [app]]` | The server, or the app on Lambda; in primary mode the certificate's records and CloudFront |
+| `serverless setup [--nat=instance\|gateway]` | The functions' network, bucket and proxy (the first `enable` does it too) |
+| `serverless enable <app> --mode=offload --routes=/a/,/b/` | Those prefixes on Lambda; `[--memory] [--timeout] [--concurrency] [--nat]` |
+| `serverless enable <app> --mode=primary` | The whole app behind CloudFront; `[--assets] [--routes-vps=…\|none] [--origin]` |
+| `serverless deploy <app> [--force]` | The release live on the server, on Lambda |
+| `serverless env sync <app>` | The `.env` to SSM and the function |
+| `serverless doctor <app> [--mode=primary]` | What the app still needs; exits 1 when something fails |
+| `serverless logs <app> [--since=1h] [--function=web\|artisan]` | The function's logs |
+| `serverless eject <app>` | A `serverless.yml` for plain Bref, on standard output |
+| `serverless cutover <app>` / `failback <app>` | Primary mode: the checks, then the DNS records to change |
+| `serverless disable <app>` | Lambda off for the app |
+
+Prefixes, sizes and the mode are checked before anything is sent. `setup`, `enable`, `disable`, `deploy` and `env sync` are followed for up to two hours. Reads need `serverless-view`, changes `serverless-manage`.
 
 ## Global flags
 

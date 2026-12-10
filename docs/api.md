@@ -103,6 +103,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](https://cipi.sh/docs/api#audit-trail) of the API and its verification) |
 | AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
+| Lambda | `serverless-view` (Lambda on the server, an app on Lambda, its checks, its logs, its `serverless.yml`), `serverless-manage` (set up, on and settings, off, deploy, environment, cutover, failback — never artisan on Lambda, never uninstall) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -606,7 +607,7 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 [SES and S3 for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
 
 - `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
-- `GET /api/aws/policy` returns the two IAM policies to create, with the account filled in.
+- `GET /api/aws/policy` returns the IAM policies to create, with the account filled in: `boundary_policy`, `server_policy`, and `server_lambda_policy` (named in `server_lambda_policy_name`), the third one, only for [Lambda](https://cipi.sh/docs/serverless).
 - `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
 - `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
 
@@ -614,6 +615,43 @@ Every change is a job. The public prefixes sent replace the bucket's, and none s
 
 > [!IMPORTANT]
 > **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+
+### Lambda
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/serverless` | `serverless-view` |
+| `POST` | `/api/serverless/setup` (`{"nat": "instance"}` or `"gateway"`; job `serverless-setup`) | `serverless-manage` |
+| `GET` | `/api/apps/{name}/serverless` | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/doctor` (`?mode=primary`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/logs` (`?since=1h&function=web`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/eject` | `serverless-view` |
+| `POST` | `/api/apps/{name}/serverless` (settings below; job `serverless-enable`) | `serverless-manage` |
+| `DELETE` | `/api/apps/{name}/serverless` (job `serverless-disable`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/deploy` (`{"force": false}`; job `serverless-deploy`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/env/sync` (job `serverless-env-sync`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/cutover` (job `serverless-cutover`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/failback` (job `serverless-failback`) | `serverless-manage` |
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up.
+
+- `GET /api/serverless` returns `setup`, `nat`, the `subnet` and its `cidr`, the server's `private_ip`, the `bucket`, whether the `proxy` runs, the `ports` open to the functions, and `apps`: each with its `mode`, `version`, `routes` and, in primary mode, `live`.
+- `GET /api/apps/{name}/serverless` returns `enabled`, `mode`, `memory`, `timeout`, `concurrency` (and `concurrency_reserved: false` when the account's quota was too low), `routes`, the `alias_version` live and the `release` it came from, `release_on_ec2` and `in_sync`, `deployed_at`, `php`, `arch`, the `functions`, and `env` (`ssm` and `inline` counts, `synced_at`). In primary mode, `primary` holds the `domains`, `cert_status`, the `cert_records` to add, `api_endpoint`, `distribution_domain`, `live`, `cutover_at` and `failback_at`. No secret, and not even the names of the parameters.
+- `doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`); `logs` the last 2,000 `lines` CloudWatch has; `eject` the `serverless.yml` as text (`yaml`).
+
+The settings of `POST /api/apps/{name}/serverless` turn Lambda on, or change it. `mode` is required:
+
+```json
+{"mode": "offload", "routes": ["/pdf/", "/exports/"], "memory": 1024, "timeout": 60, "concurrency": 20}
+{"mode": "primary", "assets": ["build", "favicon.ico"], "routes_vps": ["/exports/"], "origin": "origin.example.com"}
+```
+
+A setting left out keeps its value. In primary mode, `routes_vps: []` removes the prefixes kept on the server. `routes` is for offload mode, and `assets`, `routes_vps` and `origin` for primary mode: the other way round is a `422`, like a prefix that is not one or a timeout over 28 seconds in primary mode. `nat` may come with it the first time. A `409` means AWS or Lambda is not set up, or Lambda is off for the app.
+
+Set-up, on, off, deploy and the environment may run for two hours, like a deploy: CloudFront alone takes a quarter of an hour to disable a distribution. Cutover and failback get ten minutes, and their output holds the DNS records to change.
+
+> [!IMPORTANT]
+> **Never from the API:** artisan on Lambda (`sudo cipi serverless run`) and removing Lambda from the server (`sudo cipi serverless uninstall`). The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses `uninstall` from the API's user.
 
 ## Examples
 
@@ -693,7 +731,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

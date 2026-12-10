@@ -3798,7 +3798,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-10 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
@@ -3843,6 +3843,8 @@ $ sudo cipi deploy shop --rollback
 Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps restart Octane on the new release, with PHP-FPM answering in the seconds it takes ([Octane](https://cipi.sh/docs/octane#octane-setup)); apps with a [front-end build](https://cipi.sh/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](https://cipi.sh/docs/deploying#time-limits).
 
 What the app writes while it runs stays in the release it was written to: the `.env` and the folders each type shares are linked from `shared/`, and any other one is kept with [shared directories](https://cipi.sh/docs/shared-directories). A deploy whose SQLite database is inside the release stops before it builds.
+
+An app also on [AWS Lambda](https://cipi.sh/docs/serverless) gets the same release there once it is live on the server and has passed its health check: checked on Lambda first, then made live, and moved back on a rollback. When the Lambda part fails, the release stays live on the server and the deploy exits non-zero ([deploys on Lambda](https://cipi.sh/docs/serverless#deploys)).
 
 Workers are not stopped before the swap: the deploy never waits for a long job, and jobs keep running on the previous release until it is live. Write migrations the previous release can live with for a minute — add columns before using them, drop them a release later — as you would for any zero-downtime deploy. See [workers during deploys](https://cipi.sh/docs/workers#deploys).
 
@@ -5415,6 +5417,7 @@ backup:
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](https://cipi.sh/docs/backups) | The file owns the profiles it created; [`exclude_paths`](https://cipi.sh/docs/backups#exclude-paths) is validated like `--exclude-paths` |
 | `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES and S3 on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
+| `serverless` | [cipi serverless](https://cipi.sh/docs/serverless) | A Laravel app on AWS Lambda, offload or primary; [below](https://cipi.sh/docs/yml#cli-yml-serverless) |
 
 ## Routes: www, basic auth, redirects, proxies
 
@@ -5507,6 +5510,40 @@ aws:
 - `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
 What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
+
+## Lambda: `serverless:`
+
+On a server where [AWS is set up](https://cipi.sh/docs/aws#setup), with the `cipi-server-lambda` policy on its role, the file puts a Laravel app on [AWS Lambda](https://cipi.sh/docs/serverless) with Bref: some routes (offload) or the whole app behind CloudFront (primary).
+
+```yaml
+serverless:
+  mode: offload                  # offload | primary
+  runtime: bref                  # optional: the only runtime
+  web:
+    memory: 1024                 # MB, 128 to 10240
+    timeout: 60                  # seconds: up to 900, 28 in primary mode
+    concurrency: 20              # at once, at most: it also caps the connections to the database
+  offload:
+    routes: [/pdf/, /exports/]   # 1 to 10 prefixes, each with both slashes
+```
+
+```yaml
+serverless:
+  mode: primary
+  primary:
+    assets: [build, favicon.ico]   # of public/, served from S3; left out: found by the server
+    routes_vps: [/exports/]        # up to 4 prefixes kept on the server
+    origin: origin.example.com     # optional: a name of the server with the app's certificate
+```
+
+- **Without a `serverless:` key nothing changes.** With one, the file decides: the mode and every setting, a setting left out taking its default (memory 1024, timeout 30 or 28, concurrency 10). `serverless: false` turns Lambda off: the routes come back to the server, and what Cipi made on AWS is removed.
+- `offload.routes` is required in offload mode; `primary:` only in primary mode. A prefix that is `/`, that has `..`, `//` or `%`, or that is under `/.well-known/` blocks the plan.
+- The plan blocks when AWS is not set up on the server, when the app is not Laravel, and while the app is cut over to CloudFront (for `false` or a move to offload): `sudo cipi serverless failback` first.
+- The first apply in primary mode stops at the certificate's DNS records, as `enable` does. The next apply, once AWS has issued it, creates CloudFront. The [cutover](https://cipi.sh/docs/serverless#cutover) stays a command: the DNS is yours.
+- `queues` and `previews` under `serverless:` are refused for now.
+- `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `serverless` key yet: check it with `sudo cipi yml plan` on the server.
+
+Each deploy puts the release on Lambda too, whether or not the file changed: see [deploys and rollbacks](https://cipi.sh/docs/serverless#deploys).
 
 ## Auto-apply
 
@@ -8097,7 +8134,7 @@ URL: https://cipi.sh/docs/aws · Last updated: 2026-12-10 · Section: Server & r
 On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. `sudo cipi aws` sets both up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity and its own bucket.
 
 ```bash
-$ sudo cipi aws policy                                   # once: the two IAM policies to create
+$ sudo cipi aws policy                                   # once: the IAM policies to create
 $ sudo cipi aws install                                  # once: after attaching the role to the instance
 $ sudo cipi aws mail shop on --domain=example.com        # mail through SES
 $ sudo cipi aws storage shop on --public=avatars/        # files on a bucket of its own
@@ -8105,7 +8142,7 @@ $ sudo cipi aws doctor shop                              # what the app's code s
 ```
 
 1. **Create two policies** — once per AWS account
-   `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2.
+   `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2. A third one is for [Lambda](/docs/serverless) only.
 2. **Attach the role** — to the instance
    EC2 → the instance → Actions → Security → Modify IAM role. No access key goes on the server.
 3. **Install** — once per server
@@ -8123,7 +8160,9 @@ $ sudo cipi aws doctor shop                              # what the app's code s
 | **Files nobody should lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
 | **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity and one bucket, under a boundary you own |
 
-It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](https://cipi.sh/docs/aws#connector). RDS, SQS and Lambda are not available from Cipi yet.
+It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](https://cipi.sh/docs/aws#connector). RDS and SQS are not available from Cipi yet.
+
+On the same set-up, a Laravel app can also run on **AWS Lambda**: a few routes, or the whole app behind CloudFront. See [Lambda](https://cipi.sh/docs/serverless).
 
 **Step by step:**
 - [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup): the one-time set-up, explained;
@@ -8134,12 +8173,14 @@ It is **not** for servers outside EC2: there, put a key of your own in the app's
 
 ## Set up the server
 
-`sudo cipi aws policy` prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:
+`sudo cipi aws policy` prints the policies, with the server's account and region filled in, and the steps to follow in the AWS console:
 
 1. **IAM → Policies → Create policy → JSON**: paste the first document and name it `cipi-app-boundary`. It is the most any app of this server can ever do: send mail through SES, read its sending settings, and read and write objects in buckets named `cipi-*`.
 2. **IAM → Policies → Create policy → JSON**: paste the second and name it `cipi-server`. It is what Cipi itself may do (see [How it is kept safe](https://cipi.sh/docs/aws#security)).
 3. **IAM → Roles → Create role → AWS service: EC2**: attach `cipi-server` and name the role `cipi-server`.
 4. **EC2 → your instance → Actions → Security → Modify IAM role**: choose `cipi-server`.
+
+The third document it prints, `cipi-server-lambda`, is only for [Lambda](https://cipi.sh/docs/serverless#setup): create it and attach it to the same role when an app goes on Lambda. A role set up before Lambda needs `cipi-app-boundary` updated with the document `policy` prints now, too.
 
 Then, on the server:
 
@@ -8262,7 +8303,7 @@ The web panel also has an **AWS connector** (Integrations → AWS). It works wit
 
 ## From the panel, the API and the CLI
 
-- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the two policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
+- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
 - **[REST API](https://cipi.sh/docs/api#endpoints-aws)**: `GET /api/aws`, `GET /api/apps/{name}/aws` and the routes that turn things on and off, with the abilities `aws-view` and `aws-manage`. MCP: `AwsStatus`, `AwsMail`, `AwsStorage`.
 - **[cipi-cli](https://cipi.sh/docs/cli-client#aws)**: `cipi-cli aws status|policy|install|doctor|mail|storage|keys`.
 - **[PHP SDK](https://cipi.sh/docs/php-sdk#aws)**: `$cipi->aws()`.
@@ -8273,7 +8314,7 @@ Everything is logged in the server's [ledger of who changed what](https://cipi.s
 
 | Command | Does |
 | --- | --- |
-| `sudo cipi aws policy [--json]` | The two IAM policies and the role to create |
+| `sudo cipi aws policy [--json]` | The IAM policies and the role to create (the third only for Lambda) |
 | `sudo cipi aws install` | Once per EC2 server: checks the role, installs the AWS CLI, lets only root use the role |
 | `sudo cipi aws status [<app>] [--json]` | The account, the metadata guard, and what each app has |
 | `sudo cipi aws doctor <app> [--json]` | What the code still needs |
@@ -8284,6 +8325,339 @@ Everything is logged in the server's [ledger of who changed what](https://cipi.s
 | `sudo cipi aws storage <app> [status\|off\|destroy --confirm=<app>]` | The bucket; back to the disk; delete the empty bucket |
 | `sudo cipi aws keys <app> rotate` | A new access key, the old one deleted |
 | `sudo cipi aws uninstall` | Remove AWS from the server |
+
+
+# Lambda (serverless)
+
+> Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.
+
+URL: https://cipi.sh/docs/serverless · Last updated: 2026-12-10 · Section: Server & runtime
+
+On a Cipi server that runs on **Amazon EC2**, a Laravel app can run on **AWS Lambda** too, with [Bref](https://bref.sh). It works in two modes. In **offload** mode, a few URL prefixes (a PDF, an export, an import) go to a function, and the rest of the app stays on the server, under nginx. In **primary** mode, the whole app runs behind CloudFront and API Gateway, and the server stays as the fallback the DNS can go back to. Either way the app is deployed once, on the server, and every deploy and rollback moves Lambda with it. Its database, Valkey and mail stay on the server.
+
+```bash
+$ sudo cipi serverless setup                                  # once per server
+$ sudo cipi serverless doctor shop                            # what the app still needs
+$ sudo cipi serverless enable shop --mode=offload --routes=/pdf/,/exports/
+$ sudo cipi deploy shop                                       # deploys on the server and on Lambda
+$ sudo cipi serverless status shop
+```
+
+1. **Set up AWS** — once per server
+   `sudo cipi aws install` on an EC2 server, with the third IAM policy, `cipi-server-lambda`, attached to its role. See [AWS](/docs/aws#setup).
+2. **Set up Lambda** — once per server
+   `sudo cipi serverless setup`: a private subnet for the functions, their way out to the internet, a bucket, and the proxy nginx sends offloaded routes to.
+3. **Prepare the app** — in its composer.json
+   `bref/bref`, `bref/laravel-bridge` and `bref/secrets-loader`, deployed. `sudo cipi serverless doctor` says what is missing.
+4. **Turn it on** — offload or primary
+   `sudo cipi serverless enable`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel). Then every deploy is a deploy on Lambda too.
+
+## When to use it
+
+| Use case | Mode | What you get |
+| --- | --- | --- |
+| **PDF invoices, reports, image or video thumbnails** that take seconds of CPU each | offload | Each request gets its own function instance. A burst of exports doesn't slow the pages of everyone else, and the server needs no extra CPU for a few busy minutes a day |
+| **Imports and webhooks that arrive in bursts** (a Stripe or Shopify webhook storm, a CSV upload) | offload | Lambda scales out to the concurrency you allow, then answers `503` with `Retry-After`. The server's PHP-FPM pool is never filled by them |
+| **A public API or a marketing site with spiky traffic**: a launch, a TV spot, a newsletter | primary | CloudFront and Lambda take the peak. The server only serves what you keep on it, and stays ready as the fallback |
+| **An app you want to try on Lambda without leaving your server** | offload, then primary | Start with one route, check it with real traffic, then move the whole app. Each step goes back with one command |
+| **Leaving Cipi for plain Bref one day** | either | `sudo cipi serverless eject` writes the `serverless.yml` of what Cipi made |
+
+It is **not** the right tool for:
+
+- **Long work**: a request on Lambda ends after its timeout (at most 15 minutes in offload mode, 28 seconds in primary mode). Queue the work and let the server's [workers](https://cipi.sh/docs/workers) run it.
+- **WebSockets** ([Reverb](https://cipi.sh/docs/reverb)), **server-sent events** and **streamed responses**: keep them on the server (`routes_vps` in primary mode).
+- **Large uploads and downloads**: a request body up to about 4 MB and an answer up to about 6 MB. Upload straight to S3 with a signed URL instead.
+- **Apps that write to their own disk**: a function's disk is read-only apart from `/tmp`. Sessions, cache and uploads must live somewhere both sides reach: the database, Valkey or [S3](https://cipi.sh/docs/aws#s3).
+- **Apps other than Laravel**: Symfony, WordPress and the other types stay on the server.
+
+**Step by step:**
+- [Offload PDF and export routes of a Laravel app to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes): the first route, checked with real traffic;
+- [Run a Laravel app on Lambda behind CloudFront, with the server as fallback](https://cipi.sh/guides/laravel-lambda-primary-cloudfront): primary mode, cutover and failback;
+- [Make a Laravel app ready for AWS Lambda](https://cipi.sh/guides/laravel-app-ready-for-lambda): sessions, cache, files, logs, queues, in the app's code.
+
+## How it works
+
+| | Offload | Primary |
+| --- | --- | --- |
+| Who receives the request | nginx, on the server | CloudFront, then API Gateway |
+| What runs on Lambda | The prefixes in `--routes` | Everything except the prefixes in `--routes-vps` |
+| Static files | nginx, as today | S3, through CloudFront |
+| The request's time limit | The timeout you set, up to 15 minutes | 28 seconds (API Gateway answers within 30) |
+| Basic auth of the app | Kept: nginx checks it before Lambda | Not available: protect the app in its code |
+| DNS | Unchanged | Moved to CloudFront by you, at [cutover](https://cipi.sh/docs/serverless#cutover) |
+| Going back | `sudo cipi serverless disable` | `sudo cipi serverless failback`, then the DNS |
+
+**In offload mode**, nginx sends each Lambda prefix to a small proxy on the server. The proxy turns the request into the event Bref reads and invokes the app's function, signed with a key that may only invoke the functions of this server. Every header reaches the app, `Authorization` included, and the app sees the request's real host and address. When the function is at its concurrency, the visitor gets a `503` with `Retry-After: 1`; when it fails, a `502`. Both are in the proxy's log: `journalctl -u cipi-lambda-proxy`.
+
+**In primary mode**, Cipi creates an HTTP API in API Gateway and a CloudFront distribution in front of it, with a certificate from ACM for the app's domains. CloudFront sends the app's static files (`build/`, `favicon.ico`…) to S3. It sends the prefixes you keep on the server, and Let's Encrypt's `/.well-known/acme-challenge/`, to the server. Everything else goes to the function. The server keeps its own certificate up to date, so it can take the traffic back at any time.
+
+**In both modes** the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at [setup](https://cipi.sh/docs/serverless#setup).
+
+## What the app needs
+
+```bash
+$ composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader
+$ sudo cipi serverless doctor shop                 # --mode=primary for the checks of primary mode
+```
+
+- **A Laravel app** (Laravel 10 or later), deployed at least once: Lambda runs the release that is live on the server.
+- **Bref 3, `bref/laravel-bridge` and `bref/secrets-loader`** in `composer.lock`. Cipi reads the Bref layer for the app's PHP version and the server's architecture (x86 or Graviton) from the release's `vendor/bref/bref/layers.json`. A PHP version Bref has no layer for is refused.
+- **Sessions and cache that both sides reach**: `SESSION_DRIVER` and `CACHE_STORE` on `database`, `redis` or `cookie`, not `file`. The doctor says when they are not.
+- **A database on the server**, MariaDB, MySQL or PostgreSQL, through `DB_HOST=127.0.0.1` as Cipi writes it. SQLite and `DB_SOCKET` are refused: a function has no access to the server's disk.
+- **Files on S3** when Lambda routes write them: `sudo cipi aws storage <app> on` ([AWS](https://cipi.sh/docs/aws#s3)). The function's role gets the app's S3 and SES permissions too.
+- **`vendor/` under about 220 MB** unzipped, the most a function's code can be. The doctor gives the size.
+- **An environment under 4 KB** once secrets are moved out of it ([below](https://cipi.sh/docs/serverless#env)).
+
+Each check of `doctor` comes with what to do when it fails. `--json` prints them for scripts, and `cipi-cli serverless doctor` exits with 1 when something fails.
+
+## Set up the server
+
+First set up [AWS on the server](https://cipi.sh/docs/aws#setup). Then:
+
+1. **Update the boundary.** `sudo cipi aws policy` prints the documents again. Replace the JSON of `cipi-app-boundary` in the IAM console with the one it prints now: it adds what a function may do (write its logs, join the private subnet, read its own parameters).
+2. **Create the third policy.** IAM → Policies → Create policy → JSON: paste the third document and name it `cipi-server-lambda`. Attach it to the role of the instance, next to `cipi-server`.
+3. **Set up Lambda** on the server:
+
+```bash
+$ sudo cipi serverless setup                    # --nat=gateway for a NAT gateway
+$ sudo cipi serverless status                   # the subnet, the way out, the proxy, the ports, the apps
+```
+
+`setup` creates, in the server's VPC and availability zone:
+
+- a **private subnet** for the functions, a `/26` at the end of the VPC's free space;
+- two **security groups**: one for the functions, and one on the server that lets only the functions in;
+- the functions' **way out to the internet**. `--nat=instance` (the default) sends it through the server itself. It costs nothing extra and the server's firewall still applies, but a function has no internet while the server is down. `--nat=gateway` creates a NAT gateway, which AWS bills by the hour and by the GB;
+- a **bucket**, `cipi-lambda-<random>`, for the packages of the functions (removed after 14 days) and the static files of apps in primary mode;
+- an **IAM user that may only invoke** this server's functions, for the proxy. Its key is in `/etc/cipi-lambda/credentials`, readable by root only;
+- the **proxy**, a systemd service that runs as a user of its own and listens on a Unix socket only nginx can reach.
+
+Run `setup` again at any time: it puts back what is missing. With another `--nat`, the subnet's route changes. The first `enable` runs `setup` by itself if it has not run.
+
+## Offload: some routes on Lambda
+
+```bash
+$ sudo cipi serverless enable shop --mode=offload --routes=/pdf/,/exports/
+$ sudo cipi serverless enable shop --routes=/pdf/,/exports/,/api/reports/ --memory=2048 --timeout=120
+```
+
+A route is a **prefix**: it starts and ends with `/` (`/pdf/` covers `/pdf/invoice/42`), and it may not be `/` alone. Up to 10. A prefix already used by a [proxy, a redirect](https://cipi.sh/docs/redirects-proxies) or a static route of the app is refused. Cipi adds one nginx `location` per prefix, with the app's [basic auth](https://cipi.sh/docs/basic-auth) if it has one, and checks nginx before reloading.
+
+`enable` creates the app's role and function, deploys the release live on the server, checks it ([below](https://cipi.sh/docs/serverless#deploys)) and only then sends the routes to it. Run it again with other values to change them: what you give replaces the setting, and what you leave out keeps it.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `--memory` | `1024` | MB, 128 to 10240. Lambda gives CPU in proportion: 1769 MB is one full vCPU |
+| `--timeout` | `30` | Seconds, up to 900. nginx waits 15 seconds more before giving up |
+| `--concurrency` | `10` | How many requests the function serves at once. It also caps the connections the function opens to the server's database |
+
+> [!NOTE]
+>  When the AWS account's concurrency quota is too low to reserve it (new accounts often have 10 in all), Cipi says so and runs the function without a reserved cap. `sudo cipi serverless status <app>` shows it. Ask AWS for a higher quota in Service Quotas → Lambda.
+
+## Primary: the whole app on Lambda
+
+```bash
+$ sudo cipi serverless enable shop --mode=primary
+$ sudo cipi serverless status shop             # the certificate's DNS records, then the CloudFront address
+```
+
+Primary mode takes three steps, because AWS issues a certificate only once you prove you own the domains:
+
+1. **`enable`** deploys the function and creates the API. It also asks ACM for a certificate for the app's domain and aliases, and prints one `CNAME` record per name. Add those records at your DNS. They only prove you own the names, and **move no traffic**.
+2. When `status` says the certificate is issued (minutes, sometimes an hour), run **`enable` again**: it creates the CloudFront distribution. A deploy does the same once the certificate is issued. CloudFront takes a few minutes to deploy it. Then try the app on its address, `https://dXXXXXXXX.cloudfront.net`.
+3. **[Cut over](https://cipi.sh/docs/serverless#cutover)** when that address works.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `--assets` | Found by Cipi | The files and folders at the top of `public/` that CloudFront serves from S3: `build`, `favicon.ico`, `robots.txt`… Up to 20. Found by Cipi: everything at the top of `public/` but PHP files, dotfiles, `hot`, `storage` and links. `build/` is cached for a year (its file names change at each build) |
+| `--routes-vps` | None | Up to 4 prefixes CloudFront sends to the server rather than to the function: WebSockets, exports that take longer than 28 seconds, large uploads. `none` removes them |
+| `--origin` | The instance's public name | A name of the server that answers with the app's certificate, for those prefixes |
+| `--timeout` | `28` | At most 28 seconds |
+| `--memory`, `--concurrency` | `1024`, `10` | As in offload mode |
+
+CloudFront doesn't cache the app's pages: each request reaches the function, with every header, cookie and query string. At each deploy, the static files of the release are copied to S3 before the new version goes live, and the old ones stay, so pages still open in browsers keep finding theirs. CloudFront's cache is then emptied. The request's `Host` reaches the app as `X-Forwarded-Host`, which Bref's Laravel bridge reads, so URLs, signed routes and redirects use the app's domain.
+
+> [!WARNING]
+>  **Uploads in primary mode go to S3**, never to the function's disk: `sudo cipi aws storage <app> on`, and Livewire's `temporary_file_upload.disk` on `s3` if the app sets it. The API Gateway address answers too: restricting hosts with `trustHosts(at: ['your-domain'])` keeps it from serving the app, as long as you also allow the CloudFront address while you test on it. `doctor --mode=primary` reminds you of both.
+
+## Cutover and failback
+
+```bash
+$ sudo cipi serverless cutover shop
+$ sudo cipi serverless failback shop
+```
+
+**`cutover`** checks that the certificate is issued and the distribution deployed. It then requests the app's health URL through CloudFront. That is the [health check](https://cipi.sh/docs/health-checks) path, or `/up`: set it with `sudo cipi health set shop --url=…` if the app has no `/up`. Only when the answer is the one expected does it print the records to change:
+
+```text
+Point the app's names at CloudFront (lower the TTL first if it is long):
+  CNAME  shop.example.com      →  d111abcdef8.cloudfront.net
+  CNAME  www.shop.example.com  →  d111abcdef8.cloudfront.net
+```
+
+**Cipi doesn't change your DNS**: you do, at your DNS provider. An apex name (`example.com`) cannot be a `CNAME`. Use an `ALIAS` or `ANAME` record, Route 53's alias, or Cloudflare's flattened `CNAME`. On Cloudflare, leave the records **DNS only** (grey cloud): CloudFront is the CDN here.
+
+**`failback`** prints the `A` and `AAAA` records that send the names back to the server. The server serves the current release already: each deploy updated it too. Visitors who still hold the old records keep reaching CloudFront until their TTL ends, so leave the distribution in place.
+
+While the app is cut over, `disable` and a change to offload mode are refused: fail back first, and wait for the DNS.
+
+## Deploys and rollbacks
+
+Nothing changes in how you deploy. `sudo cipi deploy`, a push through the [webhook](https://cipi.sh/docs/auto-deploy), the panel, the API or your [pipeline](https://cipi.sh/docs/ci-pipelines) deploy the app on the server. Once the release is live there and has passed its health check, Cipi puts it on Lambda:
+
+1. it packages the release: no `.git`, `node_modules`, `tests/`, `.env`, `storage/` or links, and a `php.ini` that turns on `intl`, `apcu` and `redis` when the app uses them;
+2. it gives the function the new code and the [environment](https://cipi.sh/docs/serverless#env), and checks it by invoking it: on the app's health URL when it has one, or on `/` accepting any answer below 500;
+3. only if the check passes, it publishes a version and moves the alias `live` to it. The routes, or CloudFront, call `live`: a release that fails its check never takes traffic. One warm request follows.
+
+A **rollback** on the server moves the alias back to the version of that release, at once, without building it again. Cipi keeps the last five versions.
+
+When the Lambda part fails, the release stays live on the server, the routes keep the version they had, and **the deploy exits with an error**. It says why, and so does the `serverless_deploy_fail` [notification](https://cipi.sh/docs/notifications#triggers), an urgent one. Fix the cause and run `sudo cipi serverless deploy shop`. `--force` publishes again a release that already has a version.
+
+## The environment and secrets
+
+```bash
+$ sudo cipi serverless env sync shop
+```
+
+At each deploy, Cipi reads the app's `.env` with the app's own `vlucas/phpdotenv`, as the app's user, so quotes and `${VAR}` mean what they mean to Laravel. Then:
+
+- **every value goes to SSM Parameter Store**, as an encrypted parameter under `/cipi/<app>/`, written from files only root can read and never on a command line. The function's settings hold only its name (`bref-ssm:/cipi/<app>/APP_KEY`), and `bref/secrets-loader` reads the values when an instance starts;
+- **except settings that are never secrets** and empty values, which stay in the function's settings as they are: `APP_ENV`, `APP_DEBUG`, `DB_CONNECTION`, `DB_PORT`, `SESSION_DRIVER`, `CACHE_STORE`, `QUEUE_CONNECTION`, `MAIL_MAILER` and the like. Only parameters that changed are written again;
+- the function's settings are **limited by Lambda to 4 KB** in all, names of the parameters included. A larger environment is refused, with its largest keys: remove from the `.env` what the app doesn't use;
+- **`127.0.0.1` and `localhost`** in `DB_HOST`, `REDIS_HOST`, `MEMCACHED_HOST` and, for the `smtp` mailer, `MAIL_HOST` become the server's private address. The same goes for `DB_URL`, `DATABASE_URL` and `REDIS_URL`, which stay secret;
+- Cipi sets `LOG_CHANNEL=stderr`, so the app's log goes to [CloudWatch](https://cipi.sh/docs/serverless#logs).
+
+`env sync` does the same without a deploy, after you change the `.env` with `sudo cipi app env`. `doctor` says when the `.env` changed since the last sync. A function that is running keeps the values it read when it started: a new version, which `env sync` publishes, reads the new ones.
+
+## The database, Valkey and mail
+
+A function reaches the server on its private address, on the ports the app's `.env` uses: MariaDB or MySQL `3306`, PostgreSQL `5432`, Valkey `6379`, Memcached `11211`, and the mail port when the mailer is SMTP on the server. For each port, a systemd socket on the private address forwards to `127.0.0.1`, so the database and Valkey keep listening where they always have. The firewall opens each port only to the functions' subnet. `sudo cipi serverless status` lists them.
+
+The app's database users don't change: a forwarded connection arrives from `127.0.0.1`, where they already exist. An instance of the function serves one request at a time, so `--concurrency` also caps the connections Lambda opens to the database.
+
+## Logs, status and artisan
+
+```bash
+$ sudo cipi serverless status shop             # live version, release, settings, environment, CloudFront
+$ sudo cipi serverless logs shop --since=30m --follow
+$ sudo cipi serverless logs shop --function=artisan
+$ sudo cipi serverless run shop -- about
+```
+
+- **`status`** shows the version that is live and the release it came from, and warns when the server runs a release Lambda doesn't have. It also shows the settings, how many secrets are in SSM, the routes or, in primary mode, the certificate and CloudFront. Without an app it shows the server: subnet, way out, proxy, ports, apps. `--json` for scripts.
+- **`logs`** reads CloudWatch: the app's log, PHP's errors and the duration and memory of each request. Logs are kept 14 days.
+- **`run`** runs artisan on Lambda, in a second function made for commands (`cipi-<app>-artisan`, created the first time, 15 minutes at most). Migrations don't need it: they run on the server at each deploy, against the same database.
+- The proxy of offloaded routes logs each request it forwards, with its status and duration: `journalctl -u cipi-lambda-proxy`.
+
+## In cipi.yml
+
+```yaml
+serverless:
+  mode: offload
+  web:
+    memory: 1024
+    timeout: 60
+    concurrency: 20
+  offload:
+    routes: [/pdf/, /exports/]
+```
+
+```yaml
+serverless:
+  mode: primary
+  web:
+    timeout: 28
+  primary:
+    assets: [build, favicon.ico, robots.txt]
+    routes_vps: [/exports/]
+```
+
+- **Without a `serverless:` key nothing changes.** With one, the file decides the mode and settings, and `serverless: false` turns Lambda off. A setting left out takes its default, so a change made with `enable` is undone at the next apply: change the file instead.
+- `runtime: bref` may be written; it is the only runtime.
+- The plan blocks when AWS is not set up, when the app is not Laravel, when a prefix is not one, and while the app is cut over (for `false` or offload mode).
+- `queues` and `previews` under `serverless:` are refused for now.
+- The first apply in primary mode stops at the certificate, like `enable`. The next apply, once the records are in place, creates CloudFront.
+
+`sudo cipi yml plan shop` shows what would change. See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-serverless).
+
+## How it is kept safe
+
+- **Root only.** Everything runs as root with the role of the instance, which the [metadata guard](https://cipi.sh/docs/aws#security) keeps from every other user of the server. Neither the app's code nor a package in `vendor/` ever runs with the role.
+- **Every role Cipi creates carries your boundary.** The app's execution role, `cipi-<app>-lambda`, is created under `/cipi/` with `cipi-app-boundary`, which the role of the instance may not change or remove. It may write its own logs, use the private subnet, read `/cipi/<app>/*` in SSM, and use the app's own SES identity and bucket. Nothing else.
+- **Cipi touches only what it created.** Functions, roles and parameters are named `cipi-…`. Network resources carry a `cipi:server` tag with the instance's id, and Cipi changes or deletes only those that carry this server's.
+- **The proxy may only invoke.** Its IAM user can call `lambda:InvokeFunction` on this server's functions and nothing else, and its key never leaves `/etc/cipi-lambda/`.
+- **No secret in the function's settings, the panel or the API**: they hold the names of the parameters, and `status` leaves out even those.
+- **The functions reach only the server**, on the ports the app uses, and the server lets in only them.
+
+## Costs
+
+All of it is billed by AWS to your account; Cipi charges nothing. What it creates:
+
+- **Lambda**, per request and per GB-second of memory and time. A function that is not called costs nothing.
+- **CloudWatch Logs**, per GB written and stored. They are kept 14 days.
+- **SSM parameters**: standard parameters are free.
+- With `--nat=gateway`, a **NAT gateway**, billed by the hour even when idle, and per GB. `--nat=instance` costs nothing.
+- In primary mode, **API Gateway** per request and **CloudFront** per request and per GB. ACM certificates are free.
+- The **bucket**, per GB: packages expire after 14 days.
+
+## Turn off, eject, uninstall
+
+```bash
+$ sudo cipi serverless disable shop
+$ sudo cipi serverless eject shop > serverless.yml
+$ sudo cipi serverless uninstall
+```
+
+- **`disable`** sends the routes back to the server first. It then deletes the app's functions, log groups, role and parameters, and in primary mode the distribution, the function of CloudFront, the API and the certificate. The app keeps running on the server, as it did before. CloudFront takes several minutes to disable a distribution before Cipi can delete it.
+- **`eject`** writes a `serverless.yml` for [plain Bref](https://bref.sh/docs/laravel/getting-started) with the same function, memory, timeout, subnet, security group and environment. Secrets stay in SSM, referenced as `bref-ssm:/cipi/<app>/KEY` for `bref/secrets-loader`: none is written out. Nothing changes on AWS, and a stack deployed from that file creates functions of its own.
+- **`uninstall`** removes what `setup` made: the proxy, the forwarding sockets, the firewall rules, the bucket, the invoke-only user, the NAT, the security groups and the subnet. It is refused while an app is on Lambda. Lambda can hold on to the network interfaces of deleted functions for about 20 minutes. When that stops a step, `uninstall` says so and finishes when run again later.
+
+After `uninstall`, `sudo cipi aws uninstall` removes AWS from the server, and the three policies and the role can be deleted in the IAM console.
+
+## From the panel, the API and the CLI
+
+- **Web panel**: **Server → Lambda** (Stack) shows the subnet, the way out, the proxy, the ports open to the functions and the apps on Lambda. **Set up Lambda** runs `setup`. **App → Lambda** turns Lambda on in either mode and changes its settings. It shows the live version and the certificate's records, and offers the CloudFront address to try, **Cutover** and **Failback** (the job's output gives the records). It also deploys on Lambda, syncs the environment, runs the doctor, reads the function's logs, shows the `serverless.yml` of `eject`, and turns Lambda off. **Server → AWS** shows the third policy.
+- **[REST API](https://cipi.sh/docs/api#endpoints-serverless)**: `GET /api/serverless`, `GET /api/apps/{name}/serverless` and the routes that change it, as jobs, with the abilities `serverless-view` and `serverless-manage`. MCP: `Serverless`.
+- **[cipi-cli](https://cipi.sh/docs/cli-client#serverless)**: `cipi-cli serverless status|setup|enable|disable|deploy|env sync|doctor|logs|eject|cutover|failback`.
+- **[PHP SDK](https://cipi.sh/docs/php-sdk#serverless)**: `$cipi->serverless()`.
+
+`run` and `uninstall` are for the server's shell only. Everything is logged in the server's [ledger of who changed what](https://cipi.sh/docs/compliance#audit), and the [notifications](https://cipi.sh/docs/notifications#triggers) `serverless_change` and `serverless_deploy_fail` say when Lambda is turned on or off, cut over, failed back or not deployed.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `enable` says Bref is missing, or has no layer for the app's PHP | `composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader`, commit, deploy, then `enable` again |
+| A Lambda route answers `502` | `sudo cipi serverless logs <app> --since=15m`: the function failed. `journalctl -u cipi-lambda-proxy` says what the proxy saw |
+| A Lambda route answers `503` | The function is at its concurrency. Raise `--concurrency`, or check the account's quota |
+| A Lambda route answers `413` | The request body is over about 4 MB: upload to S3 with a signed URL instead |
+| The function cannot reach the database | `sudo cipi serverless status` lists the open ports; `sudo cipi serverless env sync <app>` after changing `DB_HOST` or `DB_PORT` |
+| The function cannot reach the internet (Stripe, SES, S3) | With `--nat=instance`, the server must be up; `sudo cipi serverless setup` puts the route back. Or set up with `--nat=gateway` |
+| `status` says the server runs a release Lambda doesn't have | The last deploy on Lambda failed: `sudo cipi serverless deploy <app>` says why |
+| The certificate stays pending | The `CNAME` records are missing or wrong at the DNS: `sudo cipi serverless status <app>` lists them again |
+| `cutover` refuses: the test URL didn't answer as expected | Open the CloudFront address: often `TrustHosts`, or no `/up` route (`sudo cipi health set <app> --url=…`) |
+| `uninstall` stops at the subnet or a security group | Lambda still holds network interfaces of deleted functions: run it again in about 20 minutes |
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `sudo cipi serverless setup [--nat=instance\|gateway]` | Once per server: subnet, way out, bucket, invoke-only user, proxy |
+| `sudo cipi serverless enable <app> --mode=offload --routes=/a/,/b/` | Some prefixes on Lambda; `[--memory] [--timeout] [--concurrency]` |
+| `sudo cipi serverless enable <app> --mode=primary` | The whole app behind CloudFront; `[--assets] [--routes-vps=…\|none] [--origin]` |
+| `sudo cipi serverless status [<app>] [--json]` | The server, or the app on Lambda |
+| `sudo cipi serverless doctor <app> [--mode=primary] [--json]` | What the app still needs |
+| `sudo cipi serverless deploy <app> [--force]` | The release live on the server, on Lambda (a deploy does it) |
+| `sudo cipi serverless env sync <app>` | The `.env` to SSM and the function |
+| `sudo cipi serverless logs <app> [--since=1h] [--follow] [--function=web\|artisan]` | The function's logs |
+| `sudo cipi serverless run <app> -- <artisan arguments>` | Artisan on Lambda |
+| `sudo cipi serverless cutover <app>` | Primary: checks, then the DNS records to move to CloudFront |
+| `sudo cipi serverless failback <app>` | Primary: the DNS records back to the server |
+| `sudo cipi serverless eject <app>` | A `serverless.yml` for plain Bref |
+| `sudo cipi serverless disable <app>` | Lambda off for the app: what Cipi made on AWS removed |
+| `sudo cipi serverless uninstall` | Lambda off the server, once no app is on it |
+
+`sudo cipi lambda` is the same command. `sudo cipi help serverless` lists it on the server.
 
 
 # Stack upgrades
@@ -9517,7 +9891,7 @@ $ sudo cipi disk --json  # for scripts (also: sudo cipi disk db --json)
 
 > Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 
-URL: https://cipi.sh/docs/notifications · Last updated: 2026-11-29 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-10 · Section: Backups & monitoring
 
 Cipi tells you when something happens that you should know about: failed deploys and backups, health and monitor alerts, security events (SSH logins, sudo, key changes), patches applied. One command manages where messages go: an enabled trigger reaches every enabled channel — or only the channels that take it ([what each channel receives](https://cipi.sh/docs/notifications#events)): every notification to one, the alarms alone to another, the deploys to a third.
 
@@ -9589,6 +9963,7 @@ All on by default; every event is also written to `/var/log/cipi/events.log` (ke
 | Apps & domains | `app_create`, `app_edit`, `app_delete`, `app_suspend`, `alias_*`, `www_*`, `redirect_change`, `proxy_change`, `basicauth_*` |
 | Updates | `self_update`, `php_upgrade`, `nginx_upgrade`, `mariadb_upgrade`, `pgsql_upgrade`, `valkey_upgrade`, `node_upgrade`, `composer_upgrade`, `frankenphp_upgrade`, `pending_report` |
 | Config | `ini_set`, `app_jit`, `yml_apply`, `yml_fail`, `yml_post_fail`, `node_default` |
+| Serverless | `serverless_change` ([Lambda](https://cipi.sh/docs/serverless) on or off, cut over, failed back), `serverless_deploy_fail` (a release that could not go on Lambda: the routes keep the version they had) |
 | Other | SSL, PHP, database (`db_switch` when [MariaDB and MySQL](https://cipi.sh/docs/databases#mysql) are swapped), workers, services, search, packages, sync, API and password-reset events |
 
 `sudo cipi notification triggers` prints the live list with on/off state; `enable-all`, `disable-all` and `reset` work as expected. `triggers --json` prints it as JSON and `triggers set --on=a,b --off=c,d` changes many in one write.
@@ -9612,7 +9987,7 @@ $ sudo cipi notification add slack team --url=… --events=deploy
 | Selector | Lets through |
 | --- | --- |
 | `all` | Everything (the same as no list) |
-| `urgent` | Failures and security events: a failed deploy, backup, cron job or `cipi.yml`, a health check down, a service or a worker stopped, the disk or an app's limit filling up, 5xx spikes, a read-only filesystem, the Cloudflare Tunnel down, an SSH login, `sudo`, `su`, malware or drift found, the CrowdSec rescue — the triggers ntfy and Pushover also raise in priority |
+| `urgent` | Failures and security events: a failed deploy (on Lambda too), backup, cron job or `cipi.yml`, a health check down, a service or a worker stopped, the disk or an app's limit filling up, 5xx spikes, a read-only filesystem, the Cloudflare Tunnel down, an SSH login, `sudo`, `su`, malware or drift found, the CrowdSec rescue — the triggers ntfy and Pushover also raise in priority |
 | A category | Every trigger of it, as an id: `apps`, `domains`, `deploy`, `health`, `monitor`, `ssl`, `php`, `updates`, `services`, `database`, `security`, `backup`, `cron`, `cipi-yml`, `basic-auth`, `ssh-keys`… (`sudo cipi notification events --json` lists them with how many triggers each holds) |
 | A trigger | That one: `backup_fail`, `deploy_success`, `ssh_login`… — mixed with categories as you like (`security,ssh_login`) |
 
@@ -11577,7 +11952,8 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
 | Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
-| AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the two IAM policies to copy, and **Set up AWS** runs the set-up. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It never deletes |
+| AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda), and **Set up AWS** runs the set-up. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It never deletes |
+| Lambda | **Server → Lambda** (Stack) shows what the server set up for [Lambda](https://cipi.sh/docs/serverless#panel): the functions' subnet, their way out to the internet, the proxy, the ports open to the functions alone and the apps on Lambda; **Set up Lambda** runs the set-up. **App → Lambda** (Laravel) turns Lambda on, in offload mode (the prefixes nginx sends to the function) or primary mode (the whole app behind CloudFront), and changes its settings, each field checked as the server checks it. It shows the version live, a release that did not reach Lambda, the certificate's DNS records and the CloudFront address to try. **Cutover** and **Failback** give the DNS records to change. It also deploys on Lambda, syncs the environment, runs the doctor's checks, reads the function's logs, shows the `serverless.yml` for plain Bref, and turns Lambda off |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
@@ -12842,6 +13218,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](https://cipi.sh/docs/api#audit-trail) of the API and its verification) |
 | AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
+| Lambda | `serverless-view` (Lambda on the server, an app on Lambda, its checks, its logs, its `serverless.yml`), `serverless-manage` (set up, on and settings, off, deploy, environment, cutover, failback — never artisan on Lambda, never uninstall) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -13345,7 +13722,7 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 [SES and S3 for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
 
 - `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
-- `GET /api/aws/policy` returns the two IAM policies to create, with the account filled in.
+- `GET /api/aws/policy` returns the IAM policies to create, with the account filled in: `boundary_policy`, `server_policy`, and `server_lambda_policy` (named in `server_lambda_policy_name`), the third one, only for [Lambda](https://cipi.sh/docs/serverless).
 - `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
 - `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
 
@@ -13353,6 +13730,43 @@ Every change is a job. The public prefixes sent replace the bucket's, and none s
 
 > [!IMPORTANT]
 > **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+
+### Lambda
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/serverless` | `serverless-view` |
+| `POST` | `/api/serverless/setup` (`{"nat": "instance"}` or `"gateway"`; job `serverless-setup`) | `serverless-manage` |
+| `GET` | `/api/apps/{name}/serverless` | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/doctor` (`?mode=primary`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/logs` (`?since=1h&function=web`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/eject` | `serverless-view` |
+| `POST` | `/api/apps/{name}/serverless` (settings below; job `serverless-enable`) | `serverless-manage` |
+| `DELETE` | `/api/apps/{name}/serverless` (job `serverless-disable`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/deploy` (`{"force": false}`; job `serverless-deploy`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/env/sync` (job `serverless-env-sync`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/cutover` (job `serverless-cutover`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/failback` (job `serverless-failback`) | `serverless-manage` |
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up.
+
+- `GET /api/serverless` returns `setup`, `nat`, the `subnet` and its `cidr`, the server's `private_ip`, the `bucket`, whether the `proxy` runs, the `ports` open to the functions, and `apps`: each with its `mode`, `version`, `routes` and, in primary mode, `live`.
+- `GET /api/apps/{name}/serverless` returns `enabled`, `mode`, `memory`, `timeout`, `concurrency` (and `concurrency_reserved: false` when the account's quota was too low), `routes`, the `alias_version` live and the `release` it came from, `release_on_ec2` and `in_sync`, `deployed_at`, `php`, `arch`, the `functions`, and `env` (`ssm` and `inline` counts, `synced_at`). In primary mode, `primary` holds the `domains`, `cert_status`, the `cert_records` to add, `api_endpoint`, `distribution_domain`, `live`, `cutover_at` and `failback_at`. No secret, and not even the names of the parameters.
+- `doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`); `logs` the last 2,000 `lines` CloudWatch has; `eject` the `serverless.yml` as text (`yaml`).
+
+The settings of `POST /api/apps/{name}/serverless` turn Lambda on, or change it. `mode` is required:
+
+```json
+{"mode": "offload", "routes": ["/pdf/", "/exports/"], "memory": 1024, "timeout": 60, "concurrency": 20}
+{"mode": "primary", "assets": ["build", "favicon.ico"], "routes_vps": ["/exports/"], "origin": "origin.example.com"}
+```
+
+A setting left out keeps its value. In primary mode, `routes_vps: []` removes the prefixes kept on the server. `routes` is for offload mode, and `assets`, `routes_vps` and `origin` for primary mode: the other way round is a `422`, like a prefix that is not one or a timeout over 28 seconds in primary mode. `nat` may come with it the first time. A `409` means AWS or Lambda is not set up, or Lambda is off for the app.
+
+Set-up, on, off, deploy and the environment may run for two hours, like a deploy: CloudFront alone takes a quarter of an hour to disable a distribution. Cutover and failback get ten minutes, and their output holds the DNS records to change.
+
+> [!IMPORTANT]
+> **Never from the API:** artisan on Lambda (`sudo cipi serverless run`) and removing Lambda from the server (`sudo cipi serverless uninstall`). The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses `uninstall` from the API's user.
 
 ## Examples
 
@@ -13432,7 +13846,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -14121,7 +14535,7 @@ Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `
 
 ```bash
 $ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
-$ cipi-cli aws policy                           # the two IAM policies to create, then:
+$ cipi-cli aws policy                           # the IAM policies to create, then:
 $ cipi-cli aws install
 $ cipi-cli aws mail shop on --domain=example.com
 $ cipi-cli aws status shop                      # the DKIM records to add, the SES sandbox
@@ -14135,7 +14549,7 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | Command | Does |
 | --- | --- |
 | `aws [status [app]]` | The server, or an app's SES identity and bucket |
-| `aws policy` | The two IAM policies, with the server's account filled in |
+| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless) |
 | `aws install` | Checks the role and lets only root use it |
 | `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
 | `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
@@ -14144,6 +14558,37 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | `aws keys <app> rotate` | A new access key, the old one deleted |
 
 The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+
+## `serverless`
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up. The commands follow `sudo cipi serverless` on the server, without `run` and `uninstall`. `lambda` is the same command.
+
+```bash
+$ cipi-cli serverless                                # the server: subnet, way out, proxy, ports, apps
+$ cipi-cli serverless doctor shop                    # exits 1 when the app still needs something
+$ cipi-cli serverless enable shop --mode=offload --routes=/pdf/,/exports/ --memory=2048 --timeout=120
+$ cipi-cli serverless status shop                    # live version, release, routes
+$ cipi-cli serverless logs shop --since=30m
+$ cipi-cli serverless enable shop --mode=primary     # then the certificate's records, then enable again
+$ cipi-cli serverless cutover shop                   # prints the DNS records to change
+$ cipi-cli serverless failback shop
+```
+
+| Command | Does |
+| --- | --- |
+| `serverless [status [app]]` | The server, or the app on Lambda; in primary mode the certificate's records and CloudFront |
+| `serverless setup [--nat=instance\|gateway]` | The functions' network, bucket and proxy (the first `enable` does it too) |
+| `serverless enable <app> --mode=offload --routes=/a/,/b/` | Those prefixes on Lambda; `[--memory] [--timeout] [--concurrency] [--nat]` |
+| `serverless enable <app> --mode=primary` | The whole app behind CloudFront; `[--assets] [--routes-vps=…\|none] [--origin]` |
+| `serverless deploy <app> [--force]` | The release live on the server, on Lambda |
+| `serverless env sync <app>` | The `.env` to SSM and the function |
+| `serverless doctor <app> [--mode=primary]` | What the app still needs; exits 1 when something fails |
+| `serverless logs <app> [--since=1h] [--function=web\|artisan]` | The function's logs |
+| `serverless eject <app>` | A `serverless.yml` for plain Bref, on standard output |
+| `serverless cutover <app>` / `failback <app>` | Primary mode: the checks, then the DNS records to change |
+| `serverless disable <app>` | Lambda off for the app |
+
+Prefixes, sizes and the mode are checked before anything is sent. `setup`, `enable`, `disable`, `deploy` and `env sync` are followed for up to two hours. Reads need `serverless-view`, changes `serverless-manage`.
 
 ## Global flags
 
@@ -14361,7 +14806,7 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 $aws = $cipi->aws();
 
 $aws->server()['data'];                                  // EC2, account, role, guard, apps
-$aws->policy()['data'];                                  // the two IAM policies to create
+$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda)
 $cipi->jobs()->wait($aws->install());
 
 $cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
@@ -14375,6 +14820,32 @@ $aws->disableStorage('shop');                            // back to the disk; th
 ```
 
 Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
+
+## Lambda
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up. Every change returns a job.
+
+```php
+$sls = $cipi->serverless();
+
+$sls->server()['data'];                                   // subnet, way out, proxy, ports, apps on Lambda
+$sls->doctor('shop')['data']['checks'];                   // what the app still needs; doctor('shop', primary: true)
+$cipi->jobs()->wait($sls->enableOffload('shop', ['/pdf/', '/exports/'], memory: 2048, timeout: 120));
+$sls->get('shop')['data']['alias_version'];               // the version live, and the release it came from
+
+$cipi->jobs()->wait($sls->enablePrimary('shop', assets: ['build', 'favicon.ico'], routesVps: ['/exports/']));
+$sls->get('shop')['data']['primary']['cert_records'];     // add them at the DNS, then enablePrimary() again
+$job = $cipi->jobs()->wait($sls->cutover('shop'));        // the output holds the DNS records to change
+$sls->failback('shop');
+
+$sls->deploy('shop', force: true);
+$sls->syncEnv('shop');
+$sls->logs('shop', since: '30m', function: 'web')['data']['lines'];
+$sls->eject('shop')['data']['yaml'];
+$sls->disable('shop');
+```
+
+`enable('shop', [...])` takes the settings as the [API](https://cipi.sh/docs/api#endpoints-serverless) does. In primary mode, `routesVps: []` removes the prefixes kept on the server and `null` keeps them. Reads need `serverless-view`, changes `serverless-manage`. A `ConflictException` means AWS or Lambda is not set up, or Lambda is off for the app. Artisan on Lambda and removing Lambda from the server stay at the server's shell.
 
 ## Domains and SSL
 
@@ -18443,13 +18914,13 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 Attach an IAM role to the instance and every Laravel, Symfony or WordPress app on it can send mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. There are no access keys to paste: each app gets an IAM user that can use only its own identity and bucket.
 
 ```bash
-$ sudo cipi aws policy                              # the two IAM policies to create, once
+$ sudo cipi aws policy                              # the IAM policies to create, once
 $ sudo cipi aws install                             # after attaching the role
 $ sudo cipi aws mail shop on --domain=example.com
 $ sudo cipi aws storage shop on --public=avatars/
 ```
 
-Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup). On the same role, with a third policy, a Laravel app can run its heaviest routes, or all of itself, on [AWS Lambda](https://cipi.sh/docs/serverless).
 
 ## AWS services that fit well
 
@@ -18458,6 +18929,7 @@ Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s
 | Off-site backups | An S3 bucket as destination: `sudo cipi backup configure` ([guide](https://cipi.sh/guides/backup-vps-s3)) |
 | Outgoing mail | Amazon SES through the instance role: `sudo cipi aws mail <app> on` ([Laravel](https://cipi.sh/guides/laravel-mail-amazon-ses), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3)) |
 | Uploads and media | A bucket per app: `sudo cipi aws storage <app> on` ([Laravel](https://cipi.sh/guides/laravel-files-s3-bucket)) |
+| Bursts of heavy work, or of traffic | A Laravel app's routes, or the whole app, on AWS Lambda with Bref: `sudo cipi serverless enable <app>` ([some routes](https://cipi.sh/guides/laravel-lambda-offload-routes), [the whole app](https://cipi.sh/guides/laravel-lambda-primary-cloudfront)) |
 | Code on AWS | CodeCommit works with Cipi's automatic deploy keys |
 | Snapshots of the whole disk | EBS snapshots, on top of Cipi's database and file backups |
 
@@ -18492,9 +18964,9 @@ Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s
 
 Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM before CPU when you add Octane, Meilisearch or more apps.
 
-### Can I use S3, SES or RDS?
+### Can I use S3, SES, Lambda or RDS?
 
-Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
 
 ### Why can't I send e-mail from the instance?
 
@@ -19014,7 +19486,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](https://cipi.sh/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS, SQS or Lambda from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand.
+- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words
 
@@ -19055,7 +19527,7 @@ $ ssh cipi@your-server
 $ sudo cipi aws policy
 ```
 
-Cipi reads the account and region from the instance and prints two policy documents with your account number already in them, then the steps below. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
+Cipi reads the account and region from the instance and prints the policy documents with your account number already in them, then the steps below. The first two are the ones for SES and S3. The third, `cipi-server-lambda`, is only for apps on [Lambda](https://cipi.sh/docs/serverless): skip it for now, or create it too and attach it to the same role in step 3. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
 
 ## 2. Create the two policies in IAM
 
@@ -19063,7 +19535,7 @@ In the AWS console, **IAM → Policies → Create policy → JSON**, twice:
 
 | Name | Paste | What it means |
 | --- | --- | --- |
-| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*` |
+| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*`. For apps on Lambda, also what a function needs: its logs, the private subnet, its own parameters |
 | `cipi-server` | The second document | What Cipi may do: manage SES identities, create and configure `cipi-*` buckets, and create IAM users **only** under `/cipi/` and **only** with `cipi-app-boundary` attached. It is denied changing, removing or replacing that boundary |
 
 Keep the names exactly as printed: the second policy refers to the first by name.
@@ -19216,7 +19688,7 @@ Yes. Turning mail or storage off puts the app's earlier settings back. Deleting 
 
 ### Does it cover RDS, SQS or Lambda?
 
-Not yet. Today it is mail through SES and files on S3. `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
 
 
 # Preview branches: a live URL for every branch, built into Cipi
@@ -24131,6 +24603,599 @@ They stay as they are. `FILESYSTEM_DISK=s3` changes only the default disk, so co
 S3 takes very large objects. Uploads go through PHP, though, so the limits are `upload_max_filesize`, `post_max_size` and the request timeout, as before. For very large files, upload straight from the browser to S3 with a presigned URL.
 
 
+# Offload PDF and export routes of a Laravel app to AWS Lambda
+
+> Keep a Laravel app on its Cipi server on EC2 and send only its heaviest routes, such as PDF invoices, exports and imports, to AWS Lambda with Bref. Prepare the app, turn on offload mode for a few URL prefixes, deploy, check it with real traffic and go back with one command.
+
+URL: https://cipi.sh/guides/laravel-lambda-offload-routes · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+Most Laravel apps have a few routes that use far more CPU than the rest: a PDF invoice, a CSV export of the whole catalog, an import that resizes a thousand images. When they run on the same PHP-FPM pool as everything else, a burst of them makes every page slow. On a Cipi server on EC2, **offload mode** sends those prefixes to **AWS Lambda**, with Bref. The rest of the app stays where it is, under nginx. The app is still deployed once, on the server, and Lambda follows every deploy and rollback.
+
+## When it's worth it
+
+| You have | What changes |
+| --- | --- |
+| **PDF invoices or reports** made with Browsershot, Dompdf or Snappy, each taking seconds of CPU | Each request gets an instance of its own. A month-end batch no longer fills PHP-FPM |
+| **Exports** of large tables to CSV or Excel | They run in parallel on Lambda, up to the concurrency you allow, with up to 10 GB of memory |
+| **Imports and webhooks** that arrive in bursts | Lambda scales out, and past its concurrency answers `503` with `Retry-After`, which webhook senders retry |
+| **Image or video thumbnails** made on the fly | The CPU they need is billed per request, not kept idle on the server all day |
+
+When it is **not** the right tool:
+
+- **The route takes longer than 15 minutes**, streams its answer, or holds a WebSocket. Queue the work instead, and let the server's [workers](https://cipi.sh/docs/workers) run it.
+- **The request or the answer is large**: about 4 MB in, about 6 MB out. Have the route write the file to S3 and redirect to a signed URL, which is what this guide does.
+- **The app is not Laravel.**
+
+## How it works
+
+```text
+visitor → nginx (the server) ─┬─ /pdf/, /exports/ → proxy → AWS Lambda (cipi-shop-web, version "live")
+                              └─ everything else   → PHP-FPM, as today
+         Lambda → the server's MariaDB, Valkey and mail, on its private address
+```
+
+nginx sends each Lambda prefix to a small proxy on the server. The proxy invokes the function through the Lambda API, with a key that may only invoke this server's functions. The function runs in a private subnet of the server's VPC and reaches the server's database, Valkey and mail on its private address, on those ports only.
+
+## Before you start
+
+- A Laravel app (Laravel 10 or later) on a Cipi server that runs on **EC2**, deployed at least once.
+- **AWS set up on the server**: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup) walks through it.
+- Sessions and cache in the database or in Valkey, and files on S3 when the routes write any: [make a Laravel app ready for Lambda](https://cipi.sh/guides/laravel-app-ready-for-lambda).
+
+## 1. Give the role what Lambda needs
+
+```bash
+$ sudo cipi aws policy
+```
+
+It prints three documents. In the IAM console:
+
+1. **Policies → `cipi-app-boundary` → Edit → JSON**: paste the first document as it is now. It lets a function write its logs, join the private subnet and read its own parameters.
+2. **Policies → Create policy → JSON**: paste the third document and name it `cipi-server-lambda`. Its statements whose `Sid` starts with `Primary` are for primary mode only: you may leave them out for now.
+3. **Roles → `cipi-server` → Add permissions → Attach policies**: `cipi-server-lambda`.
+
+## 2. Set up Lambda on the server
+
+```bash
+$ sudo cipi serverless setup
+$ sudo cipi serverless status
+```
+
+`setup` creates a small private subnet for the functions in the server's availability zone, two security groups, a bucket for the packages, the invoke-only key and the proxy. By default the functions reach the internet **through the server** (`--nat=instance`), which costs nothing more. `--nat=gateway` uses an AWS NAT gateway instead, billed by the hour, so that functions keep reaching the internet while the server is down.
+
+## 3. Add Bref to the app
+
+```bash
+$ composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader
+$ git commit -am "Bref" && git push            # or deploy the way you always do
+$ sudo cipi serverless doctor shop
+```
+
+Nothing changes on the server: Bref is only read on Lambda. `doctor` lists what is still in the way, each with what to do. Typical first findings:
+
+```text
+  ✓ bref/bref 3, bref/laravel-bridge, bref/secrets-loader
+  ! SESSION_DRIVER=file — each Lambda instance has its own /tmp: a user signed in on the server is a stranger there — database or redis
+  ✓ DB_CONNECTION=mysql (reached on the server's private address)
+  ✓ vendor/ is 74 MB
+```
+
+In offload mode a session on `file` is a warning: a webhook route needs no session. In primary mode it is an error.
+
+## 4. Make the route Lambda-friendly
+
+A function's disk is read-only, apart from `/tmp`, which each instance has to itself. A route that saves a file and links to it must save it where the visitor can fetch it. With the app's files on S3 (`sudo cipi aws storage shop on`):
+
+```php
+use Illuminate\Support\Facades\Storage;
+
+Route::get('/pdf/invoices/{invoice}', function (Invoice $invoice) {
+    $path = "invoices/{$invoice->id}.pdf";
+    if (! Storage::exists($path)) {
+        Storage::put($path, Pdf::loadView('pdf.invoice', compact('invoice'))->output());
+    }
+    return redirect(Storage::temporaryUrl($path, now()->addMinutes(10)));
+})->middleware('auth');
+```
+
+A small answer (a PDF of a few hundred KB) can also be returned directly, as before. For anything above a few MB, use the redirect.
+
+> [!TIP]
+>  **Browsershot on Lambda** needs Chromium in the function: `sudo cipi package install browsershot` installs it on the server, not there. Use a Lambda layer that brings Chromium, a PDF library in PHP (Dompdf, mPDF), or keep that route on the server.
+
+## 5. Turn it on
+
+```bash
+$ sudo cipi serverless enable shop --mode=offload --routes=/pdf/,/exports/ --memory=2048 --timeout=120
+```
+
+`enable` creates the app's role and function and deploys the release live on the server to it. It then checks the function on the app's health URL (or `/`, accepting any answer below 500), publishes a version, and only then adds the two `location` blocks to nginx and reloads it. If anything fails before that, the routes stay on the server.
+
+| Setting | Pick |
+| --- | --- |
+| `--memory` | What the route uses at peak, with a margin. CPU grows with it: 1769 MB is one full vCPU. 2048 is a good start for PDFs |
+| `--timeout` | The slowest request you accept, in seconds (up to 900) |
+| `--concurrency` | How many at once, at most (10 by default). Past it, `503` with `Retry-After`. It also caps the connections to the database |
+
+## 6. Check it with real traffic
+
+```bash
+$ curl -sI https://shop.example.com/pdf/invoices/42 -b "laravel_session=…"
+$ sudo cipi serverless logs shop --since=10m
+$ sudo cipi serverless status shop
+$ journalctl -u cipi-lambda-proxy --since "10 min ago"
+```
+
+The proxy's log has one line per request it forwarded, with the status and the duration. `logs` has the app's own log (Cipi sets `LOG_CHANNEL=stderr` on Lambda), PHP's errors, and the duration and memory of each request. Use those to set `--memory` and `--timeout` right.
+
+## 7. Deploy as always
+
+```bash
+$ sudo cipi deploy shop
+```
+
+From now on every deploy (a push, the panel, your pipeline) puts the release on Lambda too, after it passed the health check on the server. A rollback moves the function back to the version of that release, at once. When the Lambda part fails, the deploy says so and exits with an error: the release is live on the server, and the routes keep the version they had.
+
+After changing the `.env` without a deploy:
+
+```bash
+$ sudo cipi app env shop --set=PDF_FOOTER="Shop Ltd"
+$ sudo cipi serverless env sync shop
+```
+
+## In cipi.yml
+
+```yaml
+serverless:
+  mode: offload
+  web:
+    memory: 2048
+    timeout: 120
+  offload:
+    routes: [/pdf/, /exports/]
+```
+
+With [auto-apply](https://cipi.sh/docs/yml#auto) on, the file turns offload mode on at the next deploy, and keeps the routes and settings as the file says. `serverless: false` turns it off.
+
+## Going back
+
+```bash
+$ sudo cipi serverless enable shop --routes=/exports/      # /pdf/ back on the server
+$ sudo cipi serverless disable shop                         # everything back, functions removed
+```
+
+`disable` sends the routes back to nginx first, then deletes the function, its role, its parameters and its logs. The app runs on the server as it did before.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `502` on a Lambda route | `sudo cipi serverless logs shop --since=15m`. Often a class missing from `vendor/` because it was a dev dependency, or a write outside `/tmp` |
+| `503` on a Lambda route | The function is at its concurrency: raise `--concurrency`, or ask AWS for a higher Lambda quota |
+| `413` | The upload is over about 4 MB: upload to S3 from the browser with a signed URL |
+| The route doesn't know the user | Sessions on `file`: move them to `database` or `redis` |
+| The function cannot reach the database | `sudo cipi serverless status` lists the open ports. After changing `DB_HOST` or `DB_PORT`: `sudo cipi serverless env sync shop` |
+| A call to Stripe or S3 times out | With `--nat=instance` the server must be up: `sudo cipi serverless setup` puts the route back |
+
+## Reference docs
+
+- [Lambda (serverless)](https://cipi.sh/docs/serverless)
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [Deploy & roll back](https://cipi.sh/docs/deploying)
+
+## Questions
+
+### Do I deploy twice?
+
+No. You deploy the app as always. Once the release is live on the server and has passed its health check, Cipi packages that same release, checks it on Lambda and only then makes it live there. A rollback moves Lambda back too.
+
+### What happens if the Lambda part of a deploy fails?
+
+The release stays live on the server, the Lambda routes keep the version they had, and the deploy ends with an error and an urgent notification. `sudo cipi serverless deploy <app>` tries again and says why it failed.
+
+### Do the routes keep the app's sessions and login?
+
+Yes, when sessions are in the database or in Valkey: both sides read the same store. With `SESSION_DRIVER=file`, a user signed in on the server is a stranger on Lambda; the doctor says so.
+
+### Do my bearer tokens and basic auth still work?
+
+Yes. nginx checks the app's basic auth before the request leaves the server, and the proxy invokes the function through the Lambda API, so every header, `Authorization` included, reaches the app as sent.
+
+### How long can a Lambda route run?
+
+Up to the timeout you set, at most 15 minutes. nginx waits 15 seconds longer. For work that takes longer, dispatch a job: the server's workers run it.
+
+### What does it cost?
+
+Lambda bills per request and per GB-second of memory and time, so a route called a few thousand times a day costs a few dollars a month at most, often nothing within Lambda's monthly free tier. The way out through the server costs nothing; a NAT gateway is billed by the hour.
+
+### Can I move a route back?
+
+Yes. `enable` with the other routes sends that one back to nginx at the next reload. `sudo cipi serverless disable <app>` sends them all back and removes the functions.
+
+
+# Run a Laravel app on AWS Lambda behind CloudFront, with your server as fallback
+
+> Move a whole Laravel app from its Cipi server on EC2 to AWS Lambda with Bref, behind API Gateway and CloudFront, without leaving the server. The certificate, the test address, the cutover of the DNS, and the failback that sends traffic back to the server when you want.
+
+URL: https://cipi.sh/guides/laravel-lambda-primary-cloudfront · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+In **primary mode** the whole Laravel app runs on **AWS Lambda**, with Bref, behind API Gateway and **CloudFront**. Static files come from S3. The Cipi server on EC2 stays where it is: it deploys every release, runs the queues and the scheduler, holds the database and Valkey, and serves the app as it did before. When the DNS points back at it, it takes the traffic back. This guide moves an app across in steps you can check, and shows how to go back.
+
+## When it's worth it
+
+| You have | What changes |
+| --- | --- |
+| **Traffic that comes in spikes**: a launch, a TV spot, a newsletter, a sale | Lambda scales out to the concurrency you allow. The server's CPU no longer decides how many visitors you can take |
+| **A public API** with uneven traffic across the day | You pay per request, and the server can be smaller |
+| **Visitors in many countries** | CloudFront serves the static files from its edge locations, close to them |
+| **A wish to try serverless without betting on it** | The server stays a working copy of the app. Going back is a DNS change |
+
+When it is **not** the right tool:
+
+- **Requests that take longer than 28 seconds.** Queue them, or keep their prefix on the server (`--routes-vps`).
+- **WebSockets, server-sent events, streamed downloads.** Keep them on the server.
+- **An app that writes to its own disk** and cannot change that: uploads must go to S3.
+- **A server that is not on EC2**, or an app that is not Laravel.
+
+## How it works
+
+```text
+visitor → CloudFront ─┬─ build/, favicon.ico, …          → S3 (the server's bucket, assets/shop/)
+                      ├─ /.well-known/acme-challenge/    → the server, over HTTP (Let's Encrypt)
+                      ├─ the prefixes in --routes-vps    → the server, over HTTPS
+                      └─ everything else                 → API Gateway → AWS Lambda (cipi-shop-web, "live")
+                                                           Lambda → the server's MariaDB, Valkey and mail
+```
+
+## Before you start
+
+- The app is ready for Lambda: sessions and cache in the database or Valkey, uploads on S3, nothing written to the app's disk. See [make a Laravel app ready for Lambda](https://cipi.sh/guides/laravel-app-ready-for-lambda), and `sudo cipi serverless doctor shop --mode=primary`.
+- AWS and Lambda are set up on the server, with the `cipi-server-lambda` policy **including** its statements whose `Sid` starts with `Primary` (steps 1 and 2 of [the offload guide](https://cipi.sh/guides/laravel-lambda-offload-routes#iam)).
+- You can change the app's DNS records.
+- Trying [offload mode](https://cipi.sh/guides/laravel-lambda-offload-routes) on one route first is a good way to learn how the app behaves on Lambda.
+
+## 1. Check the app
+
+```bash
+$ sudo cipi serverless doctor shop --mode=primary
+```
+
+Besides the checks of offload mode, primary mode makes sessions and cache on `file` an error, and reminds you of two things in the code:
+
+- **Livewire uploads** must go to S3: the default disk, once `FILESYSTEM_DISK=s3`, or `'temporary_file_upload' => ['disk' => 's3']` in `config/livewire.php`;
+- **trusted hosts**: API Gateway answers on an address of its own too. `->trustHosts(at: ['shop.example.com'])` in `bootstrap/app.php` keeps it from serving the app. Add the CloudFront address to the list while you test on it, then remove it after the cutover.
+
+## 2. Turn primary mode on
+
+```bash
+$ sudo cipi serverless enable shop --mode=primary --routes-vps=/exports/
+```
+
+`enable` deploys the release to the function and creates the HTTP API in front of it. It also asks ACM, in `us-east-1` as CloudFront requires, for a certificate covering the app's domain and aliases. Then it prints one `CNAME` record per name:
+
+```text
+  Certificate: PENDING_VALIDATION for shop.example.com, www.shop.example.com
+  Add these DNS records, then run sudo cipi serverless enable shop again:
+    CNAME  _3f9c….shop.example.com.  →  _8a1d….acm-validations.aws.
+    CNAME  _77b2….www.shop.example.com.  →  _c04e….acm-validations.aws.
+```
+
+**Add them at your DNS.** They only prove you own the names: no traffic moves. On Cloudflare, add them DNS only.
+
+| Option | |
+| --- | --- |
+| `--assets=build,favicon.ico,robots.txt` | What CloudFront serves from S3, as named at the top of `public/`. Left out, Cipi takes everything there but PHP files, dotfiles, `hot`, `storage` and links (20 at most) |
+| `--routes-vps=/exports/` | Up to 4 prefixes CloudFront sends to the server instead: exports over 28 seconds, WebSockets, large uploads |
+| `--origin=origin.shop.example.com` | The name CloudFront reaches the server at for those prefixes, if not the instance's public name |
+| `--timeout` | At most 28 seconds |
+
+## 3. Create CloudFront
+
+```bash
+$ sudo cipi serverless status shop             # Certificate: ISSUED
+$ sudo cipi serverless enable shop             # creates the distribution
+```
+
+ACM usually issues the certificate within minutes of the records being in place. The second `enable` creates the distribution with four behaviours (the drawing above), copies the static files to S3, and prints its address. A deploy does the same once the certificate is issued, so with auto-deploy you may find CloudFront already there. CloudFront takes a few minutes to deploy a new distribution everywhere.
+
+## 4. Try it before moving anything
+
+```bash
+$ curl -sI https://d111abcdef8.cloudfront.net/
+$ curl -sI https://d111abcdef8.cloudfront.net/build/assets/app-4f1c2a.js
+$ sudo cipi serverless logs shop --since=10m
+```
+
+Open the address in a browser and go through the app: sign in, submit a form, upload a file. The app sees the CloudFront address as its host while you test. Signed URLs, redirects and `TrustHosts` follow it, and after the cutover they follow your domain. Real visitors are still on the server.
+
+## 5. Cut over
+
+Lower the TTL of the app's records a day before, if it is long. Then:
+
+```bash
+$ sudo cipi serverless cutover shop
+```
+
+`cutover` checks that the certificate is issued, that the distribution is deployed, and that the app's health URL answers through CloudFront. That URL is the app's [health check](https://cipi.sh/docs/health-checks) path, or `/up`. An app without `/up` sets one with `sudo cipi health set shop --url=https://shop.example.com/health`. Only when the answer is the one expected does it print:
+
+```text
+Point the app's names at CloudFront (lower the TTL first if it is long):
+  CNAME  shop.example.com      →  d111abcdef8.cloudfront.net
+  CNAME  www.shop.example.com  →  d111abcdef8.cloudfront.net
+```
+
+**Change the records at your DNS.** An apex name (`shop.com`) cannot be a `CNAME`: use an `ALIAS` or `ANAME` record, Route 53's alias, or Cloudflare's flattened `CNAME`, DNS only. Visitors move as their cached records expire.
+
+## 6. Live on Lambda
+
+```bash
+$ sudo cipi serverless status shop
+$ sudo cipi serverless logs shop --follow
+```
+
+Nothing changes in how you work. Every deploy goes to the server first, then to Lambda, after its check. A failed check leaves Lambda on the version it had, and the deploy says so. A rollback moves Lambda back at once. Static files are copied to S3 at each deploy before the new version goes live, without deleting the old ones, so pages still open in browsers keep finding theirs; then CloudFront's cache is emptied. Queued jobs run on the server's workers, the scheduler on the server's cron.
+
+Two things to watch in the first days:
+
+- **`--concurrency`** caps the requests at once, and so the connections to the database. Past it, visitors get errors: raise it, and the account's Lambda quota, before a launch.
+- **Cold starts.** A new instance takes a moment to start, more with a large `vendor/`. `--memory` makes it faster: Lambda gives CPU in proportion.
+
+## Failback
+
+```bash
+$ sudo cipi serverless failback shop
+```
+
+It prints the `A` and `AAAA` records of the server. Put them back at your DNS. The server already runs the current release, because each deploy updated it, and its certificate is up to date. Visitors who still hold the old records keep reaching CloudFront until their TTL ends, so leave the distribution in place for a day. `cutover` again when you want to return.
+
+## Turning it off
+
+```bash
+$ sudo cipi serverless failback shop            # then wait for the DNS
+$ sudo cipi serverless disable shop
+```
+
+`disable` is refused while the app is cut over. Once the DNS is back on the server, it disables and deletes the distribution, which takes CloudFront a quarter of an hour, then the API, the certificate, the function, its role and its parameters. A move to offload mode (`enable --mode=offload --routes=…`) is refused while cut over, too.
+
+## In cipi.yml
+
+```yaml
+serverless:
+  mode: primary
+  web:
+    memory: 2048
+    timeout: 28
+    concurrency: 50
+  primary:
+    routes_vps: [/exports/]
+```
+
+The first apply stops at the certificate's records, like `enable`; the next one, once they are in place, creates CloudFront. The cutover stays a command: the DNS is yours.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| The certificate stays `PENDING_VALIDATION` | A record is missing or proxied: `sudo cipi serverless status shop` lists them; on Cloudflare, DNS only |
+| `cutover` says the test URL answered `404` | No `/up` route: `sudo cipi health set shop --url=…` with a path that exists |
+| `cutover` says `400` or `419` | `TrustHosts`, or a session cookie bound to the domain: allow the CloudFront address while testing |
+| An error page from CloudFront or API Gateway | `sudo cipi serverless logs shop`: the function failed, ran out of time or memory, or is at its concurrency |
+| Errors on the same long requests, after about 28 seconds | Too long for API Gateway: queue the work, or keep its prefix on the server with `--routes-vps` |
+| Styles or scripts missing | The file isn't under an asset CloudFront serves: `--assets=build,…`, then `enable` again |
+| Uploads vanish | They were written to the function's disk: `sudo cipi aws storage shop on`, and the Livewire disk on `s3` |
+
+## Reference docs
+
+- [Lambda (serverless)](https://cipi.sh/docs/serverless)
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+
+## Questions
+
+### Does the server keep working after the cutover?
+
+Yes. It still deploys every release, runs the queues and the scheduler, and holds the database and Valkey that the function uses. It also keeps its own certificate up to date, because CloudFront sends Let's Encrypt's challenges to it. It can take the traffic back at any time.
+
+### Does Cipi change my DNS?
+
+No. `cutover` checks everything and prints the records to change; `failback` prints the records to put back. You change them at your DNS provider, so nothing moves without you.
+
+### How long can a request take?
+
+28 seconds at most: API Gateway answers within 30. Longer work goes to a queue, or to a prefix you keep on the server with `--routes-vps`.
+
+### What about WebSockets and Reverb?
+
+They stay on the server: keep their prefix in `--routes-vps`, or give Reverb a host name of its own that points at the server.
+
+### Is CloudFront caching my pages?
+
+No: every page reaches the function, with every header, cookie and query string. CloudFront caches only the static files it serves from S3, and each deploy empties that cache. Browsers keep the `build/` of Vite for a year, because its file names change at each build.
+
+### Can I use Cloudflare in front?
+
+Not as a proxy: leave the records DNS only (grey cloud), because CloudFront is the CDN here and its certificate is the one for your names. Cloudflare's DNS itself is fine, and its flattened CNAME works for an apex name.
+
+### Is this Laravel Vapor?
+
+No. Vapor is a hosted service; here the app is on your AWS account and your server, deployed by Cipi with Bref, and the server stays the fallback. `sudo cipi serverless eject` writes a plain Bref `serverless.yml` if you ever leave Cipi.
+
+
+# Make a Laravel app ready for AWS Lambda
+
+> What a Laravel app on a Cipi server needs before some of its routes, or all of it, can run on AWS Lambda with Bref. Sessions, cache, uploads, logs, queues, maintenance mode, Livewire, trusted hosts and the size of vendor, with the change to make for each and the doctor that checks them.
+
+URL: https://cipi.sh/guides/laravel-app-ready-for-lambda · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+A Lambda function is not a server. Each instance starts from the code alone, has its own `/tmp` and nothing else to write to, and may be stopped at any time. Most Laravel apps need a few changes before **any** of their routes can run there. The same changes keep working on the server, so the app stays one codebase. This guide goes through each of them. `sudo cipi serverless doctor` checks most of them for you.
+
+```bash
+$ sudo cipi serverless doctor shop                  # offload mode
+$ sudo cipi serverless doctor shop --mode=primary   # the whole app on Lambda
+```
+
+## The checklist
+
+| Area | On the server today | Ready for Lambda |
+| --- | --- | --- |
+| Bref | — | `bref/bref` 3, `bref/laravel-bridge`, `bref/secrets-loader` |
+| Sessions | `file` | `database`, `redis` or `cookie` |
+| Cache | `file` | `database` or `redis` |
+| Uploads and generated files | `storage/app` | S3: `sudo cipi aws storage <app> on` |
+| Logs | `storage/logs` | Nothing to do: Cipi sends them to CloudWatch on Lambda |
+| Queues | `database` or `redis` | The same: the server's workers run them |
+| Maintenance mode | `php artisan down` writes a file | `APP_MAINTENANCE_DRIVER=cache`, on a shared store |
+| Database | MariaDB, MySQL or PostgreSQL on the server | The same, reached on the server's private address. Not SQLite |
+| `vendor/` | Any size | Under about 220 MB unzipped |
+| Environment | Any size | Under 4 KB once values are moved to SSM |
+
+## 1. Add Bref
+
+```bash
+$ composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader
+```
+
+- **`bref/bref`** brings the runtime, and the list of its PHP layers that Cipi reads to pick the one for the app's PHP version and the server's architecture.
+- **`bref/laravel-bridge`** adapts Laravel to Lambda. It moves storage to `/tmp/storage`, caches the config at an instance's start, trusts API Gateway's headers and turns Lambda events into requests.
+- **`bref/secrets-loader`** reads the values Cipi puts in SSM Parameter Store when an instance starts. The function's own settings hold only their names.
+
+Commit `composer.json` and `composer.lock`, and deploy. Laravel 10 or later.
+
+## 2. Sessions and cache in a shared store
+
+Each instance of the function has its own `/tmp`. With sessions on `file`, a user signed in on the server, or on another instance, is a stranger. Cached values have the same problem. Use the database, or Valkey, which the function reaches on the server:
+
+```ini
+SESSION_DRIVER=redis
+CACHE_STORE=redis
+REDIS_HOST=127.0.0.1
+```
+
+```bash
+$ sudo cipi app env shop --set=SESSION_DRIVER=redis
+$ sudo cipi app env shop --set=CACHE_STORE=redis
+```
+
+Leave `127.0.0.1` as it is: on Lambda, Cipi writes the server's private address in its place. [Valkey for cache and sessions](https://cipi.sh/guides/laravel-valkey-cache-sessions) explains how to set it up per app. `SESSION_DRIVER=database` works too, with the `sessions` table. Users stay signed in when you switch only if you copy the sessions table or Valkey keys, so do it at a quiet hour.
+
+## 3. Files on S3
+
+A function can't keep a file. An upload saved to `storage/app`, a PDF written there to be linked later, an image resized in place: all of them vanish with the instance. Move the app's files to an S3 bucket of its own:
+
+```bash
+$ sudo cipi aws storage shop on --public=avatars/
+```
+
+[Laravel uploads on an S3 bucket of the app's own](https://cipi.sh/guides/laravel-files-s3-bucket) covers the code to change and how to move existing files. The function's role gets the app's S3 permissions too, so the same `Storage::` calls work on both sides. For files the app only needs during the request, `/tmp` is fine.
+
+**Livewire** keeps temporary uploads on the default disk, under `livewire-tmp/`. With `FILESYSTEM_DISK=s3`, which `sudo cipi aws storage` sets, that is S3 already. If the app names another disk for them, make it S3:
+
+```php
+// config/livewire.php
+'temporary_file_upload' => [
+    'disk' => 's3',
+],
+```
+
+**Large uploads** (over about 4 MB) can't go through Lambda at all. Upload them from the browser straight to S3 with a presigned URL, then send the app the key.
+
+## 4. Logs
+
+Nothing to change. On Lambda, Cipi sets `LOG_CHANNEL=stderr`, which CloudWatch collects with PHP's errors and each request's duration. On the server the app keeps its own channel.
+
+```bash
+$ sudo cipi serverless logs shop --since=1h
+```
+
+A log channel that writes to a file of its own (`daily`, `single` with another path) writes to `/tmp` on Lambda and is lost: keep such channels off what runs there.
+
+## 5. Queues and the scheduler
+
+A Lambda route can dispatch jobs as before: with `QUEUE_CONNECTION=database` or `redis`, they land in the server's database or Valkey, and the server's [workers](https://cipi.sh/docs/workers) run them. Horizon too. The [scheduler](https://cipi.sh/docs/scheduler) keeps running on the server's cron.
+
+With `QUEUE_CONNECTION=sync`, a job runs inside the request, within its timeout. The doctor points it out.
+
+## 6. Maintenance mode
+
+`php artisan down` on the server writes a file in its `storage/`, which the function never sees. To take both sides down with one command, keep the flag in the shared cache:
+
+```ini
+APP_MAINTENANCE_DRIVER=cache
+APP_MAINTENANCE_STORE=redis
+```
+
+Laravel 11 and later read these from the `.env`. In Laravel 10, set the `maintenance` key of `config/app.php` to the same.
+
+## 7. The database
+
+MariaDB, MySQL and PostgreSQL on the server work unchanged. The function reaches them on the server's private address, through a socket that forwards to `127.0.0.1`, where the app's database user already exists. SQLite doesn't work: the file is on the server's disk, which the function can't reach. Neither does `DB_SOCKET`, for the same reason. The doctor fails on both.
+
+Each instance serves one request at a time. So `--concurrency` caps the connections the function opens: keep it under what the database allows, with room for the server's own PHP-FPM and workers.
+
+## 8. Hosts, URLs and headers
+
+- **`APP_URL`** stays the app's domain. Signed URLs and redirects use the host of the request, which Bref's bridge reads from what CloudFront or the proxy sends.
+- **Trusted hosts.** In primary mode, API Gateway answers on an address of its own too. `->trustHosts(at: ['shop.example.com'])` in `bootstrap/app.php` keeps it from serving the app. Allow the CloudFront address as well while you test on it, or the test request and the cutover's check fail.
+- **Trusted proxies**: when the app doesn't configure them, Bref's bridge trusts the proxies in front of the function, so the visitor's address and HTTPS are seen right.
+
+## 9. Size
+
+The function's code is the release, without `.git`, `node_modules`, `tests/`, `storage/` and links, and may be at most about 220 MB unzipped. The doctor gives the size of `vendor/`. If it is close:
+
+- check for packages only the server needs, such as a bundled browser or large binaries;
+- keep Chromium out: Browsershot works on the server, not in the function;
+- `composer install --no-dev` is what Cipi deploys already.
+
+## 10. The environment
+
+Lambda gives a function 4 KB of settings. Cipi moves every value to SSM Parameter Store, except settings that are never secrets and empty ones. The function's settings then hold only the names, so most `.env` files fit with room to spare. When one doesn't, `enable` and the deploy say which keys are the largest: remove from the `.env` what the app no longer uses.
+
+After changing the `.env` without a deploy:
+
+```bash
+$ sudo cipi serverless env sync shop
+```
+
+## What's next
+
+- [Offload PDF and export routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes): a few routes, the rest on the server.
+- [Run the whole app on Lambda behind CloudFront](https://cipi.sh/guides/laravel-lambda-primary-cloudfront), with the server as fallback.
+- The [Lambda](https://cipi.sh/docs/serverless) docs: every command and setting.
+
+## Reference docs
+
+- [Lambda (serverless)](https://cipi.sh/docs/serverless)
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [Environment variables](https://cipi.sh/docs/environment)
+
+## Questions
+
+### Will these changes break the app on the server?
+
+No. Sessions and cache in the database or Valkey, files on S3 and a shared maintenance flag work the same on the server. Bref's packages do nothing outside Lambda. The app stays one codebase for both.
+
+### Why can't the function write to storage/?
+
+A function's code is read-only, and only `/tmp` can be written, by each instance for itself, and lost when it stops. Bref's bridge points Laravel's storage directory at `/tmp/storage`, which is fine for compiled views and the config cache, never for anything that must last or be shared.
+
+### Do I need to change the .env for Lambda?
+
+No. Cipi builds the function's environment from the app's `.env` at each deploy: values to SSM, `127.0.0.1` to the server's private address, the log to CloudWatch. You keep one `.env`.
+
+### What about dev dependencies?
+
+The package is the release on the server, built with `composer install --no-dev` like every Cipi deploy. A class from a dev package used at runtime fails on Lambda as it would in production on the server.
+
+### Can a function call artisan?
+
+Yes, through `Artisan::call()` inside a request, within its timeout. For artisan from the shell, `sudo cipi serverless run <app> -- <command>` runs it in a function made for commands. Migrations don't need it: they run on the server at each deploy.
+
+### Does Octane work on Lambda?
+
+Cipi deploys the FPM runtime of Bref. An app on Octane on the server can still use Lambda: the function runs it with PHP-FPM, as Bref does by default.
+
+
 # cipi.yml: keep your server settings in the repository
 
 > Keep PHP, workers, scheduler, domains, databases, health checks, backups and deploy options in a cipi.yml next to your Laravel code, explained from zero: generate it, edit it, validate it, review it in pull requests, plan and apply it safely.
@@ -24617,9 +25682,9 @@ Keep them in each app's `.env` on the server (`sudo cipi app env shopstg --set=S
 
 # cipi.yml recipes for common Laravel setups
 
-> 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
+> 20 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups, tuning, and AWS for mail, files and Lambda.
 
-URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 9 min read · Category: cipi.yml
+URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 10 min read · Category: cipi.yml
 
 Start from the recipe closest to your app, run `php artisan cipi:yml validate`, commit, then `sudo cipi yml plan <app>` after the deploy. Every key is documented in the [reference](https://cipi.sh/docs/yml).
 
@@ -24646,6 +25711,7 @@ Start from the recipe closest to your app, run `php artisan cipi:yml validate`, 
 | [Backups for a database that grows](https://cipi.sh/guides/cipi-yml-recipes#backups-pro) | Frequent database backups that skip noisy tables, plus weekly full backups kept for months. |
 | [A busy PHP-FPM app, tuned](https://cipi.sh/guides/cipi-yml-recipes#tuned) | More PHP processes and memory for an app with a lot of traffic. |
 | [Mail and files on AWS (EC2)](https://cipi.sh/guides/cipi-yml-recipes#aws) | Mail through Amazon SES and uploads on an S3 bucket of the app's own, on a server on EC2. |
+| [Heavy routes on AWS Lambda (EC2)](https://cipi.sh/guides/cipi-yml-recipes#lambda) | PDF, export and import routes on AWS Lambda with Bref, the rest of the app on the server, deployed together. |
 
 ## How to use a recipe
 
@@ -25009,6 +26075,31 @@ aws:
 - Leaving out `mail` or `storage` turns it off, and leaving out `aws` changes nothing. Off never deletes the identity, the bucket or its files.
 - `php artisan cipi:yml validate` doesn't know the `aws` key yet: check this one with `sudo cipi yml plan shop` on the server.
 - What to change in the code: [Laravel mail](https://cipi.sh/guides/laravel-mail-amazon-ses), [Laravel files](https://cipi.sh/guides/laravel-files-s3-bucket), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3).
+
+## Heavy routes on AWS Lambda (EC2)
+
+**When to use it.** The server runs on EC2, and a few routes (PDF invoices, exports, imports, webhooks that come in bursts) should run on AWS Lambda, so that they never slow the rest of the app.
+
+```yaml
+version: 1
+serverless:
+  mode: offload
+  web:
+    memory: 2048
+    timeout: 120
+    concurrency: 20
+  offload:
+    routes: [/pdf/, /exports/]
+aws:
+  storage:
+    public: [avatars/]
+```
+
+- The server must be set up for AWS and Lambda once, with the third IAM policy: [the guide](https://cipi.sh/guides/laravel-lambda-offload-routes).
+- The app needs `bref/bref`, `bref/laravel-bridge` and `bref/secrets-loader`, sessions and cache in the database or Valkey, and its files on S3 (here with `aws.storage`): `sudo cipi serverless doctor shop` checks them.
+- Each deploy puts the release on Lambda too, checked before it goes live. A rollback moves it back.
+- `mode: primary` puts the whole app behind CloudFront instead: [the guide](https://cipi.sh/guides/laravel-lambda-primary-cloudfront). `serverless: false` turns Lambda off; leaving out `serverless` changes nothing.
+- `php artisan cipi:yml validate` doesn't know the `serverless` key yet: check this one with `sudo cipi yml plan shop` on the server.
 
 ## Troubleshooting
 

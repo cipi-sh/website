@@ -183,7 +183,7 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 $aws = $cipi->aws();
 
 $aws->server()['data'];                                  // EC2, account, role, guard, apps
-$aws->policy()['data'];                                  // the two IAM policies to create
+$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda)
 $cipi->jobs()->wait($aws->install());
 
 $cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
@@ -197,6 +197,34 @@ $aws->disableStorage('shop');                            // back to the disk; th
 ```
 
 Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
+
+@section sdk-serverless
+
+## Lambda {#serverless}
+
+[A Laravel app on AWS Lambda](/docs/serverless), on a server where AWS is set up. Every change returns a job.
+
+```php
+$sls = $cipi->serverless();
+
+$sls->server()['data'];                                   // subnet, way out, proxy, ports, apps on Lambda
+$sls->doctor('shop')['data']['checks'];                   // what the app still needs; doctor('shop', primary: true)
+$cipi->jobs()->wait($sls->enableOffload('shop', ['/pdf/', '/exports/'], memory: 2048, timeout: 120));
+$sls->get('shop')['data']['alias_version'];               // the version live, and the release it came from
+
+$cipi->jobs()->wait($sls->enablePrimary('shop', assets: ['build', 'favicon.ico'], routesVps: ['/exports/']));
+$sls->get('shop')['data']['primary']['cert_records'];     // add them at the DNS, then enablePrimary() again
+$job = $cipi->jobs()->wait($sls->cutover('shop'));        // the output holds the DNS records to change
+$sls->failback('shop');
+
+$sls->deploy('shop', force: true);
+$sls->syncEnv('shop');
+$sls->logs('shop', since: '30m', function: 'web')['data']['lines'];
+$sls->eject('shop')['data']['yaml'];
+$sls->disable('shop');
+```
+
+`enable('shop', [...])` takes the settings as the [API](/docs/api#endpoints-serverless) does. In primary mode, `routesVps: []` removes the prefixes kept on the server and `null` keeps them. Reads need `serverless-view`, changes `serverless-manage`. A `ConflictException` means AWS or Lambda is not set up, or Lambda is off for the app. Artisan on Lambda and removing Lambda from the server stay at the server's shell.
 
 @section sdk-domains
 
