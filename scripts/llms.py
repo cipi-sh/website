@@ -400,6 +400,8 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         body = demote(htmlmd.convert(htmlmd.main_of(page), site=SITE, base=url))
         text = twin(meta["og_title"], meta["description"], url, body, seo.modified(os.path.join(ld, f)))
         w.put(path, text)
+        if meta.get("kind") == "game":  # /game has its Markdown copy, but it is not part of the product summary
+            continue
         full.append("\n---\n\n" + text.replace(FOOTER, "\n"))
         product.insert(0, (meta["crumb"], seo.md_url(path), meta["description"]))
     if os.path.exists(qs_src):

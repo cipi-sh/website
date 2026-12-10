@@ -591,6 +591,19 @@ def build_landings() -> None:
         modified = seo.modified(os.path.join(d, f))
         if meta.get("kind") == "academy":  # a collection of video courses, not a product
             ld = academy.page_ld(url) + [seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)])]
+        elif meta.get("kind") == "game":  # /game: a browser game, not a product
+            ld = [
+                {"@type": "WebPage", "@id": f"{url}#webpage", "url": url, "name": meta["seo_title"], "description": meta["description"],
+                 "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": f"{url}#game"}, "mainEntity": {"@id": f"{url}#game"},
+                 "breadcrumb": {"@id": f"{url}#breadcrumb"}, "datePublished": seo.published(os.path.join(d, f)), "dateModified": modified,
+                 "primaryImageOfPage": {"@type": "ImageObject", "url": og, "width": 1200, "height": 630}},
+                {"@type": "VideoGame", "@id": f"{url}#game", "name": meta["app_name"], "description": meta["description"], "url": url,
+                 "genre": ["Arcade", "Strategy"], "gamePlatform": "Web browser", "playMode": "SinglePlayer",
+                 "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "inLanguage": "en", "isAccessibleForFree": True,
+                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": og,
+                 "author": {"@id": seo.PERSON_ID}, "publisher": {"@id": seo.ORG_ID}, "isPartOf": {"@id": seo.WEBSITE_ID}},
+                seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)]),
+            ]
         else:
             ld = None
         ld = ld or [
@@ -613,7 +626,7 @@ def build_landings() -> None:
                 f"<details><summary>{esc(q)}</summary><p>{docmd.inline(a)}</p></details>" for q, a in meta["faq"]) + "</div>")
         ld_html = seo.jsonld(ld)
         css = ["/assets/css/base.css", "/assets/css/home.css", "/assets/css/landing.css"] + meta.get("css", [])
-        js = ["/assets/js/site.js", "/assets/js/search.js", "/assets/js/landing.js"]
+        js = ["/assets/js/site.js", "/assets/js/search.js", "/assets/js/landing.js"] + meta.get("js", [])
         if "clips" in uses:
             css.append("/assets/css/clips.css"); js.append("/assets/js/clips.js")
         if "term" in uses:

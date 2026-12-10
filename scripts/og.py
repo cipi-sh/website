@@ -56,6 +56,7 @@ def jobs() -> list[tuple[str, str]]:
     out.append(("ecosystem", tpl("Ecosystem", "One core. Every way in.", "Core, cipi.yml, Agent, MCP, REST API, web panel, cipi-cli, PHP SDK and WHMCS.", "cipi.sh/ecosystem")))
     out.append(("quickstart", tpl("Quickstart", "Pick a path.\nFollow the steps.", "From a fresh VPS to production: Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.", "cipi.sh/quickstart")))
     out.append(("academy", tpl("Cipi Academy", "Learn Cipi by\nwatching it run.", "Three free video courses: the core on the command line, the web panel and cipi.yml. 83 lessons, English captions.", "cipi.sh/academy")))
+    out.append(("game", tpl("Game", "Zero Downtime:\ndeploy & defend", "A free browser game: deploy every push, drop every attack, keep the error budget above zero.", "cipi.sh/game")))
     out.append(("cipi-yml", tpl("Configuration as code", "cipi.yml: server settings in your repository", "Planned, reviewed in pull requests, applied all or nothing.", "cipi.sh/cipi-yml")))
     return out
 
