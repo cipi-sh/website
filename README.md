@@ -16,6 +16,7 @@ the generated pages are committed.
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
 | `_source/academy/videos.json` | Cipi Academy: the two video tours (title, files, chapters). Rendered by `scripts/academy.py` |
+| `_source/landings/game.html` | `/game`: Zero Downtime, a deploy-and-defend browser game. The game is `assets/js/game.js` + `assets/css/game.css` (canvas, no dependencies, no scores kept: only the sound setting, in localStorage). `#zd-debug` exposes `window.__zd` for automated tests |
 | `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and English captions (`.vtt`) |
 | `assets/` | CSS and JS for the whole site |
 | `scripts/build.py` | Builds `index.html`, `quickstart.html`, `docs/*.html`, the docs search index, and syncs header/footer on every other page |
