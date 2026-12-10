@@ -102,6 +102,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Metrics | `metrics-view` (series, uptime, events, settings), `metrics-manage` (retention, probe, collector, heartbeat) |
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](https://cipi.sh/docs/api#audit-trail) of the API and its verification) |
+| AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -588,6 +589,32 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 > [!IMPORTANT]
 > **Kept off the API on purpose:** removing PHP versions, switching default PHP or engine, switching MariaDB and MySQL, dropping databases, installing Meilisearch, any apt package outside the [closed catalog](https://cipi.sh/docs/packages#available), stack upgrades, monitor thresholds, the OpenMetrics endpoint (it opens a port), every change to the Cloudflare side of Zero Trust (the tunnel, hostnames, Access, its locks), `sudo cipi firewall deny`, closing SSH, 80 or 443 from the firewall routes, and the CrowdSec rescue listener. The [mesh network](https://cipi.sh/docs/api#endpoints-zt) is the one place where SSH and 80/443 are closed over the API — under an ability of its own, and with the server refusing whatever would lock people out. Installing arbitrary software or destroying data is an operator decision taken at the CLI, so a compromised token can't do it: the package catalog is a fixed list of stateless tools from Ubuntu's repositories, and its removal never takes what other software needs.
 
+### AWS: SES and S3
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/aws` | `aws-view` |
+| `GET` | `/api/aws/policy` | `aws-view` |
+| `POST` | `/api/aws/install` (job `aws-install`) | `aws-manage` |
+| `GET` | `/api/apps/{name}/aws` | `aws-view` |
+| `GET` | `/api/apps/{name}/aws/doctor` | `aws-view` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/mail` (`{"domain": "example.com", "force": false}`; jobs `aws-mail-on`, `aws-mail-off`) | `aws-manage` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/storage` (`{"public": ["avatars/"], "force": false}`; jobs `aws-storage-on`, `aws-storage-off`) | `aws-manage` |
+| `POST` | `/api/apps/{name}/aws/storage/sync` (`{"from": "storage/app/public", "to": "avatars/"}`; job `aws-storage-sync`) | `aws-manage` |
+| `POST` | `/api/apps/{name}/aws/keys/rotate` (job `aws-keys-rotate`) | `aws-manage` |
+
+[SES and S3 for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
+
+- `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
+- `GET /api/aws/policy` returns the two IAM policies to create, with the account filled in.
+- `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
+- `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
+
+Every change is a job. The public prefixes sent replace the bucket's, and none sent makes it private. A copy to the bucket may run for two hours; every other job gets ten minutes. A `409` means AWS is not set up or the server is not on EC2; a domain, prefix or folder that is not one is a `422`.
+
+> [!IMPORTANT]
+> **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+
 ## Examples
 
 ```bash
@@ -666,7 +693,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

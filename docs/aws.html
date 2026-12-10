@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon SES and S3 for Laravel, Symfony and WordPress on EC2 — Cipi docs</title>
+    <meta name="description" content="Send an app&#x27;s mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/aws">
+    <link rel="alternate" type="text/markdown" href="/docs/aws.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/aws">
+    <meta property="og:title" content="Amazon SES and S3 for Laravel, Symfony and WordPress on EC2 — Cipi docs">
+    <meta property="og:description" content="Send an app&#x27;s mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="AWS: SES and S3 — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-10">
+    <meta property="article:modified_time" content="2026-12-10">
+    <meta property="article:section" content="Server &amp; runtime">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Amazon SES and S3 for Laravel, Symfony and WordPress on EC2 — Cipi docs">
+    <meta name="twitter:description" content="Send an app&#x27;s mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/aws#article", "headline": "AWS: SES and S3", "name": "Amazon SES and S3 for Laravel, Symfony and WordPress on EC2 — Cipi docs", "description": "Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.", "url": "https://cipi.sh/docs/aws", "mainEntityOfPage": "https://cipi.sh/docs/aws", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/aws#breadcrumb"}, "articleSection": "Server & runtime"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/aws#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Server & runtime", "item": "https://cipi.sh/docs/infrastructure"}, {"@type": "ListItem", "position": 4, "name": "AWS: SES and S3", "item": "https://cipi.sh/docs/aws"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/academy">Academy</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/academy">Academy: video tours</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<div class="side-academy"><a class="side-academy-logo" href="/academy"><span class="ac-logo ac-logo--sm"><svg class="ac-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="ac-mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M42 8.5v15L55 16z" fill="#14201A"/></svg><b aria-hidden="true">cipi</b><svg class="ac-tag" viewBox="0 0 166 32" aria-hidden="true"><rect width="166" height="32"/><g fill="none" stroke-width="3.3" stroke-linecap="square"><path transform="translate(8 4)" d="M2 22V6L6 2H10L14 6V22M2 13H14"/><path transform="translate(29 4)" d="M14 2H6L2 6V18L6 22H14"/><path transform="translate(50 4)" d="M2 22V6L6 2H10L14 6V22M2 13H14"/><path transform="translate(71 4)" d="M2 2H10L14 6V18L10 22H2Z"/><path transform="translate(92 4)" d="M14 2H2V22H14M2 12H11"/><path transform="translate(113 4)" d="M2 22V2L8 9L14 2V22"/><path transform="translate(134 4)" d="M2 2V9L6 13H10L14 9V2M8 13V22"/></g></svg><span class="visually-hidden">Cipi Academy</span></span></a><a href="/academy#shell" data-academy-open="shell"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>Shell tour<small>10:51</small></a><a href="/academy#gui" data-academy-open="gui"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>GUI tour<small>29:53</small></a><a href="/academy#yml" data-academy-open="yml"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>cipi.yml tour<small>1:15</small></a></div>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group"><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
+<li><a href="/docs/laravel-go">Laravel Go apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/shared-directories">Shared directories</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/server-domain">Server domain</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group" open><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/aws" aria-current="page">AWS: SES and S3</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+<li><a href="/docs/sbom">SBOM</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/infrastructure">Server &amp; runtime</a></li><li aria-current="page">AWS: SES and S3</li></ol>
+<h1>AWS: SES and S3</h1>
+<p class="docs-lead">An app&#x27;s mail through Amazon SES and its files on an S3 bucket of its own, on a server on EC2.</p>
+<div class="docs-meta"><span>Server &amp; runtime</span><span>Updated <time datetime="2026-12-10">December 10, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-aws">
+<p>On a Cipi server that runs on <strong>Amazon EC2</strong>, an app can send its mail through <strong>Amazon SES</strong> and keep its files on an <strong>S3 bucket of its own</strong>. <code>sudo cipi aws</code> sets both up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity and its own bucket.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws policy<span class="c">                                   # once: the two IAM policies to create</span>
+<span class="p"></span>sudo cipi aws install<span class="c">                                  # once: after attaching the role to the instance</span>
+<span class="p"></span>sudo cipi aws mail shop on --domain=example.com<span class="c">        # mail through SES</span>
+<span class="p"></span>sudo cipi aws storage shop on --public=avatars/<span class="c">        # files on a bucket of its own</span>
+<span class="p"></span>sudo cipi aws doctor shop<span class="c">                              # what the app's code still needs</span></pre></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Create two policies</b><span>once per AWS account</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Attach the role</b><span>to the instance</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Install</b><span>once per server</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Turn it on</b><span>per app</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 4</span><b>Create two policies</b></div><p><code>sudo cipi aws policy</code> prints them with your account filled in. You create them in the IAM console, plus a role for EC2.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 4</span><b>Attach the role</b></div><p>EC2 → the instance → Actions → Security → Modify IAM role. No access key goes on the server.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 4</span><b>Install</b></div><p><code>sudo cipi aws install</code> checks the role and lets only root use it.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 4</span><b>Turn it on</b></div><p><code>sudo cipi aws mail</code> and <code>sudo cipi aws storage</code>, from the shell, from <a href="#yml">cipi.yml</a> or from the <a href="#panel">panel</a>.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<h2 id="setup">Set up the server<a class="anchor" href="#setup" aria-label="Link to this section">#</a></h2>
+<p><code>sudo cipi aws policy</code> prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:</p>
+<ol><li><strong>IAM → Policies → Create policy → JSON</strong>: paste the first document and name it <code>cipi-app-boundary</code>. It is the most any app of this server can ever do: send mail through SES, read its sending settings, and read and write objects in buckets named <code>cipi-*</code>.</li><li><strong>IAM → Policies → Create policy → JSON</strong>: paste the second and name it <code>cipi-server</code>. It is what Cipi itself may do (see <a href="#security">How it is kept safe</a>).</li><li><strong>IAM → Roles → Create role → AWS service: EC2</strong>: attach <code>cipi-server</code> and name the role <code>cipi-server</code>.</li><li><strong>EC2 → your instance → Actions → Security → Modify IAM role</strong>: choose <code>cipi-server</code>.</li></ol>
+<p>Then, on the server:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws install
+<span class="p"></span>sudo cipi aws status<span class="c">          # the account, the role, the metadata guard, the apps</span></pre></div>
+<p><code>install</code> reads the account and region from the instance metadata and installs the AWS CLI if it is missing. It then checks that the credentials in use are the instance's role (not a key left in <code>/root/.aws</code>) and that the role can read <code>cipi-app-boundary</code>. Last, it turns on the <strong>metadata guard</strong> (below). Run it again after you change the role. <code>--json</code> on <code>policy</code> and <code>status</code> prints the same as JSON.</p>
+<h2 id="security">How it is kept safe<a class="anchor" href="#security" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>The role is for root only.</strong> Any process on an EC2 instance can ask the instance metadata for the role's credentials. <code>install</code> adds a firewall rule (UFW, IPv4 <code>169.254.169.254</code> and IPv6 <code>fd00:ec2::254</code>) that refuses those requests to every user but root. An app, a WordPress plugin or a shell as the app's user cannot borrow the role. <code>sudo cipi aws status</code> and <code>sudo cipi aws doctor</code> check that the rule works.</li><li><strong>Each app has an IAM user of its own</strong>, <code>cipi-&lt;app&gt;</code>, under the path <code>/cipi/</code>. Its policy allows its own SES identity and its own bucket, and nothing else.</li><li><strong>The boundary is yours, not Cipi's.</strong> Every user Cipi creates carries <code>cipi-app-boundary</code> as its permissions boundary. The role may create users only under <code>/cipi/</code> and only with that boundary, and it may not change or remove the boundary. Even a mistake in Cipi, or a server taken over, cannot give an app more than you allowed in that policy.</li><li><strong>The app's key goes where the app reads it</strong>: <code>shared/.env</code> for Laravel, Symfony and WordPress with Bedrock; Cipi's block in <code>wp-config.php</code> for a classic WordPress. It never goes into the repository, a job of the panel or an answer of the API.</li><li><strong>Nothing is deleted from the panel or the API.</strong> Deleting an identity or a bucket, and removing AWS from the server, are commands for the server's shell only (<a href="#off">below</a>).</li></ul>
+<div class="callout info"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><p> An agent that runs on the server as a user other than root and needs the instance role (the CloudWatch agent as <code>cwagent</code>, for one) is refused by the metadata guard too. Run it as root, or give it credentials of its own.</p></div></div>
+<h2 id="ses">Mail through SES<a class="anchor" href="#ses" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws mail shop on --domain=example.com
+<span class="p"></span>sudo cipi aws mail shop<span class="c">                  # the DKIM records to add, verification, sandbox</span></pre></div>
+<p><code>on</code> creates the SES identity of the domain with Easy DKIM in the server's region, or reuses one that is already there. It also creates the app's IAM user and key, and sets the app's mailer. The domain must be one of the app's domains or a parent of one (<code>shop.example.com</code> → <code>example.com</code>). An app sends from one domain: to change it, delete the identity first (<code>destroy</code>, <a href="#off">below</a>).</p>
+<p><strong>Add the three CNAME records</strong> that <code>sudo cipi aws mail shop</code> lists at your DNS. SES checks them by itself, and the identity shows as verified within minutes to hours. Until then SES refuses to send from it.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>App</th><th>What Cipi writes</th></tr></thead><tbody><tr><td>Laravel</td><td><code>MAIL_MAILER=ses</code>, <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_DEFAULT_REGION</code> in <code>.env</code> (needs <code>aws/aws-sdk-php</code>)</td></tr><tr><td>Symfony</td><td><code>MAILER_DSN=ses+api://KEY:SECRET@default?region=…</code> in <code>.env</code> (needs <code>symfony/amazon-mailer</code>)</td></tr><tr><td>WordPress</td><td>For the <strong>WP Offload SES</strong> plugin (choose the server's region in its settings). Classic: <code>WPOSES_AWS_ACCESS_KEY_ID</code> and <code>WPOSES_AWS_SECRET_ACCESS_KEY</code> in Cipi's block in <code>wp-config.php</code>. Bedrock: the keys in <code>.env</code>, and the two lines for <code>config/application.php</code> that <a href="#doctor"><code>doctor</code></a> prints</td></tr></tbody></table></div>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p> <strong>A new AWS account is in the SES sandbox</strong>: it sends only to addresses verified in SES, and at most 200 messages a day. Ask AWS for production access in the SES console of the server's region. <code>sudo cipi aws mail &lt;app&gt;</code> says whether the account is still in it, and shows its daily quota.</p></div></div>
+<p>Keys the app already has for AWS (<code>AWS_ACCESS_KEY_ID</code> in <code>.env</code>, say) are refused, so a key of yours is never overwritten. <code>--force</code> replaces them. <code>off</code> keeps the values that were there before: <code>sudo cipi aws mail shop off</code> puts them back.</p>
+<h2 id="s3">Files on S3<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws storage shop on<span class="c">                              # private</span>
+<span class="p"></span>sudo cipi aws storage shop on --public=avatars/,media/<span class="c">     # anyone may read these two prefixes</span>
+<span class="p"></span>sudo cipi aws storage shop sync --from=storage/app/public --to=avatars/
+<span class="p"></span>sudo cipi aws storage shop<span class="c">                                 # the bucket and its public prefixes</span></pre></div>
+<p><code>on</code> creates a bucket of the app's own, <code>cipi-&lt;app&gt;-&lt;random&gt;</code>, in the server's region:</p>
+<ul><li><strong>versioning</strong> on: an overwritten or deleted file can be recovered for 30 days, then the old version expires. Uploads left half done are cleaned up after 7 days;</li><li><strong>ACLs off</strong> (Bucket owner enforced) and <strong>HTTPS only</strong>;</li><li><strong>readable by anyone only under the public prefixes</strong> you give, by the bucket's policy. Everything else is private, and the app serves it with signed URLs. Run <code>on</code> again with other prefixes to change them: the ones you give replace the bucket's. <code>--public=none</code> makes it all private again.</li></ul>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>App</th><th>What Cipi writes</th></tr></thead><tbody><tr><td>Laravel</td><td><code>FILESYSTEM_DISK=s3</code>, <code>AWS_BUCKET</code> and the keys in <code>.env</code> (needs <code>league/flysystem-aws-s3-v3</code>)</td></tr><tr><td>Symfony</td><td><code>AWS_BUCKET</code> and the keys in <code>.env</code>, for a Flysystem S3 storage you configure with <code>%env(AWS_BUCKET)%</code> (needs <code>league/flysystem-aws-s3-v3</code>)</td></tr><tr><td>WordPress</td><td>For the <strong>WP Offload Media</strong> plugin. Classic: <code>AS3CF_SETTINGS</code> (provider, keys, bucket, region) in Cipi's block in <code>wp-config.php</code>. Bedrock: <code>AWS_BUCKET</code> and the keys in <code>.env</code>, and the <code>AS3CF_SETTINGS</code> line for <code>config/application.php</code> that <a href="#doctor"><code>doctor</code></a> prints</td></tr></tbody></table></div>
+<div class="callout success"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><p> Laravel's <code>public</code> visibility sets an ACL, and Cipi's buckets have ACLs off. Put what the world may read under a public prefix (<code>avatars/…</code>) instead, and use <code>Storage::temporaryUrl()</code> for the rest.</p></div></div>
+<p><strong>Existing files</strong> stay where they are when storage is turned on. <code>sync</code> copies a folder of the app's <code>~/shared</code> to the bucket. Nothing is deleted on either side, and a copy that stops resumes when run again. For a classic WordPress, <code>sync</code> without <code>--from</code> copies <code>wp-content/uploads</code> to <code>wp-content/uploads/</code>.</p>
+<h2 id="yml">In cipi.yml<a class="anchor" href="#yml" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">yaml</span><button class="code-copy-btn" type="button">Copy</button></div><pre>aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/, media/]</pre></div>
+<p><code>storage: true</code> is a private bucket. With an <code>aws:</code> key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an <code>aws:</code> key, the file changes nothing. <code>sudo cipi yml plan</code> shows what would change. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a <code>database</code>, <code>queues</code> or <code>cache</code> key under <code>aws:</code> is refused. See <a href="/docs/yml#cli-yml-aws">cipi.yml</a>.</p>
+<h2 id="doctor">What the app's code needs<a class="anchor" href="#doctor" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws doctor shop</pre></div>
+<p>One line per check, each with what to do when it fails:</p>
+<ul><li><strong>Laravel</strong>: <code>aws/aws-sdk-php</code> for mail, <code>league/flysystem-aws-s3-v3</code> for storage, read from <code>composer.lock</code>;</li><li><strong>Symfony</strong>: <code>symfony/amazon-mailer</code>, and <code>league/flysystem-aws-s3-v3</code> for storage;</li><li><strong>WordPress</strong>: the WP Offload SES and WP Offload Media plugins, committed with the site. For Bedrock, the three lines to add to <code>config/application.php</code>;</li><li>the metadata guard, whether the domain is verified in SES, and a cached Laravel config (the new values apply at the next deploy, or after <code>php artisan config:clear</code>).</li></ul>
+<p><code>--json</code> prints the checks for scripts. The panel and <code>cipi-cli aws doctor</code> show the same, and <code>cipi-cli</code> exits with 1 when something is missing.</p>
+<h2 id="keys">Rotate the key<a class="anchor" href="#keys" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi aws keys shop rotate</pre></div>
+<p>A new access key for the app's IAM user is written where the app reads it, then the old key is deleted. AWS can take up to a minute before a new key works. A Laravel app with a cached config picks the key up at its next deploy.</p>
+<h2 id="off">Turn off, delete, uninstall<a class="anchor" href="#off" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Command</th><th>Does</th><th>Panel and API</th></tr></thead><tbody><tr><td><code>sudo cipi aws mail &lt;app&gt; off</code></td><td>The app's earlier mail settings come back. The identity stays</td><td>Yes</td></tr><tr><td><code>sudo cipi aws storage &lt;app&gt; off</code></td><td>Back to the server's disk. The bucket and its files stay</td><td>Yes</td></tr><tr><td><code>sudo cipi aws mail &lt;app&gt; destroy --confirm=&lt;app&gt;</code></td><td>Deletes the SES identity Cipi created</td><td>No</td></tr><tr><td><code>sudo cipi aws storage &lt;app&gt; destroy --confirm=&lt;app&gt;</code></td><td>Deletes the bucket, only when it is empty</td><td>No</td></tr><tr><td><code>sudo cipi aws uninstall</code></td><td>Removes the metadata guard and the server's AWS settings. Refused while an app still has an identity or a bucket, even a detached one</td><td>No</td></tr></tbody></table></div>
+<p>The app's IAM user is deleted with the last resource it had.</p>
+<h2 id="panel">From the panel, the API and the CLI<a class="anchor" href="#panel" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Web panel</strong>: <strong>Server → AWS</strong> shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the two policies to copy, and <strong>Set up AWS</strong> runs <code>install</code>. <strong>App → AWS</strong> turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.</li><li><strong><a href="/docs/api#endpoints-aws">REST API</a></strong>: <code>GET /api/aws</code>, <code>GET /api/apps/{name}/aws</code> and the routes that turn things on and off, with the abilities <code>aws-view</code> and <code>aws-manage</code>. MCP: <code>AwsStatus</code>, <code>AwsMail</code>, <code>AwsStorage</code>.</li><li><strong><a href="/docs/cli-client#aws">cipi-cli</a></strong>: <code>cipi-cli aws status|policy|install|doctor|mail|storage|keys</code>.</li><li><strong><a href="/docs/php-sdk#aws">PHP SDK</a></strong>: <code>$cipi-&gt;aws()</code>.</li></ul>
+<p>Everything is logged in the server's <a href="/docs/compliance#audit">ledger of who changed what</a>.</p>
+<h2 id="commands">Commands<a class="anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>sudo cipi aws policy [--json]</code></td><td>The two IAM policies and the role to create</td></tr><tr><td><code>sudo cipi aws install</code></td><td>Once per EC2 server: checks the role, installs the AWS CLI, lets only root use the role</td></tr><tr><td><code>sudo cipi aws status [&lt;app&gt;] [--json]</code></td><td>The account, the metadata guard, and what each app has</td></tr><tr><td><code>sudo cipi aws doctor &lt;app&gt; [--json]</code></td><td>What the code still needs</td></tr><tr><td><code>sudo cipi aws mail &lt;app&gt; on --domain=&lt;domain&gt; [--force]</code></td><td>Send mail through SES as the domain</td></tr><tr><td><code>sudo cipi aws mail &lt;app&gt; [status|off|destroy --confirm=&lt;app&gt;]</code></td><td>DKIM records and sandbox; back to the earlier settings; delete the identity</td></tr><tr><td><code>sudo cipi aws storage &lt;app&gt; on [--public=a/,b/|none] [--force]</code></td><td>Files on a bucket of the app's own</td></tr><tr><td><code>sudo cipi aws storage &lt;app&gt; sync --from=&lt;folder&gt; [--to=&lt;prefix&gt;]</code></td><td>Copy a folder of <code>~/shared</code> to the bucket</td></tr><tr><td><code>sudo cipi aws storage &lt;app&gt; [status|off|destroy --confirm=&lt;app&gt;]</code></td><td>The bucket; back to the disk; delete the empty bucket</td></tr><tr><td><code>sudo cipi aws keys &lt;app&gt; rotate</code></td><td>A new access key, the old one deleted</td></tr><tr><td><code>sudo cipi aws uninstall</code></td><td>Remove AWS from the server</td></tr></tbody></table></div>
+</section>
+
+</div>
+<nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/packages" rel="prev"><small>Previous</small><b>Packages</b></a><a class="next" href="/docs/stack-upgrades" rel="next"><small>Next</small><b>Stack upgrades</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/aws.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <div class="sf-social">
+                    <a class="sf-social-gh" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub" title="GitHub: source code and releases">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                    <a class="sf-social-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener" aria-label="Cipi on Telegram" title="Telegram: releases and security notes">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    </a>
+                    <a class="sf-social-yt" href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener" aria-label="Cipi on YouTube" title="YouTube: Cipi Academy videos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/preview-branches">A live URL for every branch</a></li>
+                    <li><a href="/guides/wordpress-git-zero-downtime">WordPress from Git</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="https://www.youtube.com/@cipicloud">YouTube channel</a></li>
+                    <li><a href="/academy">Cipi Academy</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+
+</body>
+</html>

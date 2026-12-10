@@ -684,6 +684,38 @@ $ cipi-cli audit-log --verify                   # walk both hash chains
 
 Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `CIPI_ACTOR` if set, otherwise your user name on this computer followed by `(cipi-cli)`. The server records it next to the token, as a claim.
 
+@section cli-aws
+
+## `aws` {#aws}
+
+[SES mail and S3 storage for an app](/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
+
+```bash
+$ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
+$ cipi-cli aws policy                           # the two IAM policies to create, then:
+$ cipi-cli aws install
+$ cipi-cli aws mail shop on --domain=example.com
+$ cipi-cli aws status shop                      # the DKIM records to add, the SES sandbox
+$ cipi-cli aws storage shop on --public=avatars/,media/
+$ cipi-cli aws storage shop sync --from=storage/app/public --to=avatars/
+$ cipi-cli aws doctor shop                      # exits 1 when the code still needs something
+$ cipi-cli aws keys shop rotate
+$ cipi-cli aws mail shop off                    # the earlier settings back; the identity stays
+```
+
+| Command | Does |
+| --- | --- |
+| `aws [status [app]]` | The server, or an app's SES identity and bucket |
+| `aws policy` | The two IAM policies, with the server's account filled in |
+| `aws install` | Checks the role and lets only root use it |
+| `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
+| `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
+| `aws storage <app> sync [--from=<folder>] [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket; nothing is deleted. Followed for up to two hours |
+| `aws doctor <app>` | What the app's code still needs |
+| `aws keys <app> rotate` | A new access key, the old one deleted |
+
+The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+
 @section cli-global-flags
 
 ## Global flags {#flags}
@@ -710,6 +742,7 @@ $ cipi-cli apps list --json | jq '.[].name'
 | `deploy`, `deploy audit` | `deploy-manage` |
 | `apps sbom` | `apps-view` |
 | `audit-log` | `audit-view` |
+| `aws` | `aws-view` (`aws`, `status`, `policy`, `doctor`), `aws-manage` |
 | `yml` | `yml-view`, `yml-manage` |
 | `ssl`, `www`, `aliases`, `redirect`, `proxies` | `ssl-manage`, `www-manage`, `aliases-*`, `redirects-*`, `proxies-*` |
 | `nginx`, `cache` | `nginx-view`, `nginx-manage` |
