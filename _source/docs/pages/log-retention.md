@@ -41,7 +41,7 @@ Every night, after the rotation, each rotated log (`auth.log`, `/var/log/cipi`, 
 
 ## The audit trail {#audit-trail}
 
-`/var/log/cipi/audit.log` gathers, through rsyslog, what the [panel's API records](/docs/api#audit-trail) (every change, every read of a secret, every refused request), every deploy and every seal. It belongs to root, where the web server user can't write, and is kept like the admin logs. These records still go to syslog as before, so [forwarding syslog](#forwarding) sends them off the server.
+`/var/log/cipi/audit.log` gathers, through rsyslog, what the [panel's API records](/docs/api#audit-trail) (every change, every read of a secret, every refused request), every change made through cipi on the server — over SSH, by cron, by the panel, with who and from where ([`sudo cipi audit`](/docs/compliance#audit), whose own ledger is `/var/log/cipi/actions.jsonl`) — every deploy and every seal. It belongs to root, where the web server user can't write, and is kept like the admin logs. These records still go to syslog as before, so [forwarding syslog](#forwarding) sends them off the server.
 
 ## Forwarding {#forwarding}
 

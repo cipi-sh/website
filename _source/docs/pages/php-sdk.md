@@ -168,9 +168,10 @@ $cipi->sbom()->summary('shop', release: '20261201080000')['data']; // counts, on
 
 $cipi->auditLog()->list(['days' => 30, 'app' => 'shop', 'status' => '4xx']);
 $cipi->auditLog()->verify()['data']['chain'];           // ok, empty or broken
+$cipi->auditLog()->server(['days' => 7]);              // changes made on the server: SSH, cron
 ```
 
-[The SBOM](/docs/sbom) needs `apps-view`; [the audit trail](/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim.
+[The SBOM](/docs/sbom) needs `apps-view`; [the audit trail](/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: `'actor_ip' => $request->ip()` (one IP address), recorded as `actor_ip`.
 
 @section sdk-domains
 

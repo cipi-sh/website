@@ -7,7 +7,7 @@ lead: "European rules now ask hosting for things you can prove: who did what on 
 category: security
 order: 7
 published: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 keywords: nis2 hosting, nis2 laravel server, implementing regulation 2024/2690, nis2 article 21, nis2 incident 24 hours 72 hours, cada cloud and ai development act, gdpr log retention, gdpr ip address logs, sbom laravel, cyclonedx php composer, cyber resilience act sbom, garante amministratori di sistema log, d.lgs. 138/2024 acn, self-hosted eu data sovereignty
 docs:
   - compliance
@@ -160,19 +160,21 @@ Auditors ask "who changed this, when, from where?". On a Cipi server the answer 
 | Action | Recorded by | Where |
 | --- | --- | --- |
 | SSH logins, `sudo`, `su` | The system (PAM, sshd) | `auth.log`, security class |
-| What Cipi did, from any origin | Cipi, as root | `/var/log/cipi/cipi.log`, admin class |
+| Every change made through cipi — `sudo cipi …` over SSH, the panel, cron — with who, the SSH key of the session and its address | Root, reading `/proc` (PAM's login uid, the session's key and address) | [Ledger of actions](/docs/compliance#audit), hash-chained: `sudo cipi audit` |
 | Deploys, rollbacks, failures | A root helper that verifies origin, operator, IP and commit itself | [Deploy ledger](/docs/deploy-audit), hash-chained |
 | Changes, secret reads and refusals through the panel, the API, `cipi-cli`, the SDK and MCP | The API: token, IP, app, job, and who the client says it acts for | [API audit trail](/docs/api#audit-trail), hash-chained, and root's copy in `/var/log/cipi/audit.log` |
 
-The panel sends the e-mail of who is signed in with every call, `cipi-cli` sends your user name, and the SDK what you configure: the trail says *"token panel, from 203.0.113.7, acting for jane@acme.example, changed the .env of shop"*. The person is a **claim** — the token and the address are what the server knows — and the trail keeps the two apart.
+The panel sends the e-mail of who is signed in and the address of their browser with every call, `cipi-cli` sends your user name, and the SDK what you configure: the trail says *"token panel, acting for jane@acme.example from 198.51.100.4, via the panel at 127.0.0.1, changed the .env of shop"*. The person and their address are a **claim** — the token and the address the API saw are what the server knows — and the trail keeps the two apart. Over SSH there is no claim at all: the ledger reads the login user and the SSH key of the session itself, so give each person their own key with a comment that names them.
 
 ```bash
-$ sudo cipi compliance admin_audit       # the panel's records against root's copy
+$ sudo cipi audit --days=30              # every change made through cipi: SSH, panel, cron
+$ sudo cipi audit verify
+$ sudo cipi compliance admin_audit       # the ledger's chain, the panel's records against root's copy
 $ cipi-cli audit-log --days=30 --status=4xx
 $ cipi-cli audit-log --verify
 ```
 
-The web server user can delete rows from the API's database. It can't touch root's copy. The `admin_audit` control compares the two by sequence number, so a deleted record is a **fail**, with its number. In the panel: **Server → Audit trail**.
+The web server user can delete rows from the API's database. It can't touch root's copy. The `admin_audit` control compares the two by sequence number, so a deleted record is a **fail**, with its number, and it checks the chain of the ledger of actions too. In the panel: **Server → Audit trail**, where the changes made over SSH show next to the panel's.
 
 ## SBOM: what runs on the server {#sbom}
 
