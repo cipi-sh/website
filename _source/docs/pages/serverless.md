@@ -60,7 +60,7 @@ It is **not** the right tool for:
 
 **In primary mode**, Cipi creates an HTTP API in API Gateway and a CloudFront distribution in front of it, with a certificate from ACM for the app's domains. CloudFront sends the app's static files (`build/`, `favicon.ico`…) to S3. It sends the prefixes you keep on the server, and Let's Encrypt's `/.well-known/acme-challenge/`, to the server. Everything else goes to the function. The server keeps its own certificate up to date, so it can take the traffic back at any time.
 
-**In both modes** the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at [setup](#setup).
+**In both modes** the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. An app whose database, cache or jobs are [on RDS, ElastiCache or SQS](/docs/aws#data) reaches them there instead. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at [setup](#setup).
 
 ## What the app needs {#requirements}
 
@@ -72,7 +72,7 @@ $ sudo cipi serverless doctor shop                 # --mode=primary for the chec
 - **A Laravel app** (Laravel 10 or later), deployed at least once: Lambda runs the release that is live on the server.
 - **Bref 3, `bref/laravel-bridge` and `bref/secrets-loader`** in `composer.lock`. Cipi reads the Bref layer for the app's PHP version and the server's architecture (x86 or Graviton) from the release's `vendor/bref/bref/layers.json`. A PHP version Bref has no layer for is refused.
 - **Sessions and cache that both sides reach**: `SESSION_DRIVER` and `CACHE_STORE` on `database`, `redis` or `cookie`, not `file`. The doctor says when they are not.
-- **A database on the server**, MariaDB, MySQL or PostgreSQL, through `DB_HOST=127.0.0.1` as Cipi writes it. SQLite and `DB_SOCKET` are refused: a function has no access to the server's disk.
+- **A database on the server**, MariaDB, MySQL or PostgreSQL, through `DB_HOST=127.0.0.1` as Cipi writes it, or [on RDS](/docs/aws#rds). SQLite and `DB_SOCKET` are refused: a function has no access to the server's disk.
 - **Files on S3** when Lambda routes write them: `sudo cipi aws storage <app> on` ([AWS](/docs/aws#s3)). The function's role gets the app's S3 and SES permissions too.
 - **`vendor/` under about 220 MB** unzipped, the most a function's code can be. The doctor gives the size.
 - **An environment under 4 KB** once secrets are moved out of it ([below](#env)).
@@ -202,6 +202,8 @@ At each deploy, Cipi reads the app's `.env` with the app's own `vlucas/phpdotenv
 
 A function reaches the server on its private address, on the ports the app's `.env` uses: MariaDB or MySQL `3306`, PostgreSQL `5432`, Valkey `6379`, Memcached `11211`, and the mail port when the mailer is SMTP on the server. For each port, a systemd socket on the private address forwards to `127.0.0.1`, so the database and Valkey keep listening where they always have. The firewall opens each port only to the functions' subnet. `sudo cipi serverless status` lists them.
 
+**On RDS and ElastiCache.** When the app's database is [on RDS](/docs/aws#rds) or its cache [on ElastiCache](/docs/aws#elasticache), the function goes there directly: the instances' security group lets in the functions' subnet as well as the server, from `setup` on. The RDS certificate authorities travel in the package, so the TLS that Laravel uses on the server works on Lambda too. Jobs [on SQS](/docs/aws#sqs) are dispatched from Lambda with the function's role, which gets the app's queues. Workers still run on the server: Lambda doesn't consume the queues.
+
 The app's database users don't change: a forwarded connection arrives from `127.0.0.1`, where they already exist. An instance of the function serves one request at a time, so `--concurrency` also caps the connections Lambda opens to the database.
 
 ## Logs, status and artisan {#logs}
@@ -256,7 +258,7 @@ serverless:
 - **Cipi touches only what it created.** Functions, roles and parameters are named `cipi-…`. Network resources carry a `cipi:server` tag with the instance's id, and Cipi changes or deletes only those that carry this server's.
 - **The proxy may only invoke.** Its IAM user can call `lambda:InvokeFunction` on this server's functions and nothing else, and its key never leaves `/etc/cipi-lambda/`.
 - **No secret in the function's settings, the panel or the API**: they hold the names of the parameters, and `status` leaves out even those.
-- **The functions reach only the server**, on the ports the app uses, and the server lets in only them.
+- **The functions reach only the server**, on the ports the app uses, and the server lets in only them; and RDS and ElastiCache, when the app is there, which let in only the server and the functions.
 
 ## Costs {#costs}
 

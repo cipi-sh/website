@@ -344,12 +344,12 @@ $cipi-&gt;auditLog()-&gt;server(['days' =&gt; 7]);              // changes made 
 <p><a href="/docs/sbom">The SBOM</a> needs <code>apps-view</code>; <a href="/docs/api#audit-trail">the audit trail</a> <code>audit-view</code>. Every request can say who it acts for: pass <code>'actor' =&gt; 'jane@acme.example'</code> in the options (or <code>CIPI_ACTOR</code> in Laravel's <code>.env</code>) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: <code>'actor_ip' =&gt; $request-&gt;ip()</code> (one IP address), recorded as <code>actor_ip</code>.</p>
 </section>
 <section class="doc-section" id="sdk-aws">
-<h2 id="aws">AWS: SES and S3<a class="anchor" href="#aws" aria-label="Link to this section">#</a></h2>
-<p><a href="/docs/aws">SES mail and S3 storage for an app</a>, on a server that runs on EC2. Every change returns a job; nothing here deletes.</p>
+<h2 id="aws">AWS: SES, S3, RDS, ElastiCache and SQS<a class="anchor" href="#aws" aria-label="Link to this section">#</a></h2>
+<p><a href="/docs/aws">SES mail, S3 storage, the database on RDS, the cache on ElastiCache and the jobs on SQS for an app</a>, on a server that runs on EC2. Every change returns a job; nothing here deletes.</p>
 <div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre>$aws = $cipi-&gt;aws();
 
 $aws-&gt;server()['data'];                                  // EC2, account, role, guard, apps
-$aws-&gt;policy()['data'];                                  // the IAM policies to create (a third for Lambda)
+$aws-&gt;policy()['data'];                                  // the IAM policies to create (a third for Lambda, a fourth for RDS, ElastiCache, SQS)
 $cipi-&gt;jobs()-&gt;wait($aws-&gt;install());
 
 $cipi-&gt;jobs()-&gt;wait($aws-&gt;enableMail('shop', 'example.com'));
@@ -359,8 +359,19 @@ $aws-&gt;sync('shop', from: 'storage/app/public', to: 'avatars/');
 $aws-&gt;doctor('shop')['data']['checks'];                  // what the code still needs
 $aws-&gt;rotateKey('shop');
 $aws-&gt;disableMail('shop');                               // the earlier settings back; the identity stays
-$aws-&gt;disableStorage('shop');                            // back to the disk; the bucket stays</pre></div>
-<p>Reads need <code>aws-view</code>, changes <code>aws-manage</code>. A <code>ConflictException</code> means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.</p>
+$aws-&gt;disableStorage('shop');                            // back to the disk; the bucket stays
+
+$cipi-&gt;jobs()-&gt;wait($aws-&gt;enableDatabase('shop'));       // copied to RDS, on the server's shared instance
+$aws-&gt;enableDatabase('blog', dedicated: true, class: 'db.t4g.small', force: true);   // WordPress: no maintenance mode
+$aws-&gt;enableDatabase('shop', replace: true);             // again, over what RDS holds
+$aws-&gt;disableDatabase('shop');                           // back to the server's database; sends yes
+$aws-&gt;enableCache('shop', sessions: true);
+$aws-&gt;disableCache('shop');
+$aws-&gt;enableQueues('shop', ['default', 'pdf']);          // the first is the default queue
+$aws-&gt;disableQueues('shop');
+$aws-&gt;instances()['data'];                               // the RDS and ElastiCache instances, the apps on each
+$aws-&gt;get('shop')['data']['queues']['queues'];           // each queue with the jobs waiting</pre></div>
+<p>Reads need <code>aws-view</code>, changes <code>aws-manage</code>. A <code>ConflictException</code> means AWS is not set up or the server is not on EC2. A class that is not <code>db.*</code> or <code>cache.*</code>, a queue name that is not one, or <code>replace</code> without a copy throws a <code>ConfigurationException</code> before anything is sent. Turning a database or a cache on can create an instance (5 to 15 minutes, billed by the hour): wait for the job with a longer timeout. Deleting an identity, a bucket, a database, a cache, queues or an instance stays at the server's shell.</p>
 </section>
 <section class="doc-section" id="sdk-serverless">
 <h2 id="serverless">Lambda<a class="anchor" href="#serverless" aria-label="Link to this section">#</a></h2>

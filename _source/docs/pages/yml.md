@@ -100,7 +100,7 @@ backup:
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](/docs/backups) | The file owns the profiles it created; [`exclude_paths`](/docs/backups#exclude-paths) is validated like `--exclude-paths` |
-| `aws` | [cipi aws](/docs/aws) | SES and S3 on a server on EC2; [below](#cli-yml-aws) |
+| `aws` | [cipi aws](/docs/aws) | SES, S3, RDS, ElastiCache and SQS on a server on EC2; [below](#cli-yml-aws) |
 | `serverless` | [cipi serverless](/docs/serverless) | A Laravel app on AWS Lambda, offload or primary; [below](#cli-yml-serverless) |
 
 ## Routes: www, basic auth, redirects, proxies {#cli-yml-routes}
@@ -177,7 +177,7 @@ Order of a deploy: build → swap → `sudo cipi yml apply` (if auto) → `deplo
 
 ## AWS: `aws:` {#cli-yml-aws}
 
-On a server that runs on EC2 and where [`sudo cipi aws install`](/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own. It works for Laravel, Symfony and WordPress apps.
+On a server that runs on EC2 and where [`sudo cipi aws install`](/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own, for Laravel, Symfony and WordPress apps. With the `cipi-server-data` policy on the server's role, it also moves the app's database to RDS (Laravel, Symfony, WordPress), its cache to ElastiCache and its jobs to SQS (Laravel, Symfony).
 
 ```yaml
 aws:
@@ -185,15 +185,29 @@ aws:
     domain: example.com          # one of the app's domains, or a parent of one
   storage:
     public: [avatars/, media/]   # prefixes anyone may read; storage: true for a private bucket
+  database: true                 # the server's shared RDS instance
+  cache:
+    dedicated: true              # an ElastiCache instance of the app's own
+    class: cache.t4g.small       # for an instance created now
+    sessions: true               # Laravel's sessions too
+  queues: [default, pdf]         # SQS queues of the app's own; the first is the default
 ```
 
-- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files.
+| Key | Takes |
+| --- | --- |
+| `database` | `true` (the server's shared instance), or `dedicated` (`true` for an instance of the app's own) and `class` (`db.t4g.micro` by default) |
+| `cache` | `true`, or `dedicated`, `class` (`cache.t4g.micro` by default) and `sessions` |
+| `queues` | 1 to 10 names: lower case letters, digits, `-` and `_` |
+
+- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files, the database, the cache or the queues.
 - Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
-- The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
-- `database`, `queues` and `cache` under `aws:` are refused for now.
+- **A database is moved only by you.** The database is copied with Laravel in maintenance, so `database` is applied by `sudo cipi yml apply <app>`. The apply after a deploy blocks on it, and on any instance that is not there yet, since one takes minutes to create. A database left out of the file while the app uses RDS blocks the plan: going back would leave behind what the app wrote on RDS. Turn it off yourself, with `sudo cipi aws database <app> off --yes`.
+- Changing `dedicated` blocks the plan while the app has its database or cache on the other kind of instance: delete it on AWS first (`sudo cipi aws database|cache <app> destroy --confirm=<app>`).
+- The plan blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress (Laravel or Symfony for `cache` and `queues`), and for `queues` on an app that runs Horizon.
+- A Symfony or WordPress app has no maintenance mode for the copy: move its database with `sudo cipi aws database <app> on --force` when the site is quiet, and the file then keeps it there.
 - `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
-What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](/docs/aws).
+What is written into the app, the DNS records to add, the SES sandbox and the instances are on the [AWS page](/docs/aws).
 
 ## Lambda: `serverless:` {#cli-yml-serverless}
 

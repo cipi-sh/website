@@ -16,6 +16,7 @@ related:
   - laravel-mail-amazon-ses
   - laravel-files-s3-bucket
   - wordpress-ses-s3-offload
+  - laravel-rds-elasticache-sqs
 faq:
   - Does this work on Lightsail, Hetzner or DigitalOcean? | No: it needs an EC2 instance, because it relies on the IAM role attached to the instance. Elsewhere, an app can still use SES and S3 with an access key of its own in its environment, or with a key the web panel's AWS connector creates for one bucket.
   - Do I paste an access key anywhere? | No. The server uses the role attached to the instance, whose credentials AWS rotates by itself. Each app gets a key of its own, created by Cipi and written only where the app reads it.
@@ -24,7 +25,7 @@ faq:
   - Which region are the identity and the bucket in? | The server's. SES's sandbox, quotas and production access are per region, so ask for production access in that one.
   - Does Cipi charge for this? | No. AWS bills SES per message and S3 per GB stored and per request, on your account. Versioning keeps overwritten files for 30 days, and those count as storage.
   - Can I undo everything? | Yes. Turning mail or storage off puts the app's earlier settings back. Deleting the identity and the empty bucket, then `sudo cipi aws uninstall`, leaves the server as it was. The two policies and the role stay in your account until you delete them.
-  - Does it cover RDS, SQS or Lambda? | Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+  - Does it cover RDS, SQS or Lambda? | Yes, on the same set-up. With a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](/docs/serverless)). With a fourth, `cipi-server-data`, an app moves its database to RDS, its cache to ElastiCache and its jobs to SQS ([database, cache and jobs on AWS](/docs/aws#data)), from the shell, from cipi.yml or from the panel.
 ---
 On a Cipi server that runs on **Amazon EC2**, every Laravel, Symfony or WordPress app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. Nobody pastes an access key: the server uses the role of its instance, and each app gets an IAM user that can touch only its own identity and its own bucket. This guide does the one-time set-up of the server. The guides for [Laravel mail](/guides/laravel-mail-amazon-ses), [Laravel files](/guides/laravel-files-s3-bucket), [WordPress](/guides/wordpress-ses-s3-offload) and [Symfony](/guides/symfony-ses-s3) take it from there.
 
@@ -42,7 +43,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](/guides/laravel-lambda-offload-routes).
+- **You need RDS, ElastiCache or SQS too.** They use the same set-up plus the fourth policy, `cipi-server-data`: see [move a Laravel app's database, cache and jobs to AWS](/guides/laravel-rds-elasticache-sqs). Lambda too: see [offload routes to Lambda](/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words {#ideas}
 

@@ -20,7 +20,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](https://cipi.sh/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
+- **You need RDS, ElastiCache or SQS too.** They use the same set-up plus the fourth policy, `cipi-server-data`: see [move a Laravel app's database, cache and jobs to AWS](https://cipi.sh/guides/laravel-rds-elasticache-sqs). Lambda too: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words
 
@@ -222,7 +222,7 @@ Yes. Turning mail or storage off puts the app's earlier settings back. Deleting 
 
 ### Does it cover RDS, SQS or Lambda?
 
-Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+Yes, on the same set-up. With a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). With a fourth, `cipi-server-data`, an app moves its database to RDS, its cache to ElastiCache and its jobs to SQS ([database, cache and jobs on AWS](https://cipi.sh/docs/aws#data)), from the shell, from cipi.yml or from the panel.
 
 ---
 

@@ -169,15 +169,15 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 
 [The SBOM](https://cipi.sh/docs/sbom) needs `apps-view`; [the audit trail](https://cipi.sh/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: `'actor_ip' => $request->ip()` (one IP address), recorded as `actor_ip`.
 
-## AWS: SES and S3
+## AWS: SES, S3, RDS, ElastiCache and SQS
 
-[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. Every change returns a job; nothing here deletes.
+[SES mail, S3 storage, the database on RDS, the cache on ElastiCache and the jobs on SQS for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. Every change returns a job; nothing here deletes.
 
 ```php
 $aws = $cipi->aws();
 
 $aws->server()['data'];                                  // EC2, account, role, guard, apps
-$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda)
+$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda, a fourth for RDS, ElastiCache, SQS)
 $cipi->jobs()->wait($aws->install());
 
 $cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
@@ -188,9 +188,20 @@ $aws->doctor('shop')['data']['checks'];                  // what the code still 
 $aws->rotateKey('shop');
 $aws->disableMail('shop');                               // the earlier settings back; the identity stays
 $aws->disableStorage('shop');                            // back to the disk; the bucket stays
+
+$cipi->jobs()->wait($aws->enableDatabase('shop'));       // copied to RDS, on the server's shared instance
+$aws->enableDatabase('blog', dedicated: true, class: 'db.t4g.small', force: true);   // WordPress: no maintenance mode
+$aws->enableDatabase('shop', replace: true);             // again, over what RDS holds
+$aws->disableDatabase('shop');                           // back to the server's database; sends yes
+$aws->enableCache('shop', sessions: true);
+$aws->disableCache('shop');
+$aws->enableQueues('shop', ['default', 'pdf']);          // the first is the default queue
+$aws->disableQueues('shop');
+$aws->instances()['data'];                               // the RDS and ElastiCache instances, the apps on each
+$aws->get('shop')['data']['queues']['queues'];           // each queue with the jobs waiting
 ```
 
-Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
+Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. A class that is not `db.*` or `cache.*`, a queue name that is not one, or `replace` without a copy throws a `ConfigurationException` before anything is sent. Turning a database or a cache on can create an instance (5 to 15 minutes, billed by the hour): wait for the job with a longer timeout. Deleting an identity, a bucket, a database, a cache, queues or an instance stays at the server's shell.
 
 ## Lambda
 
