@@ -27,6 +27,8 @@ Deployer and Composer always use **the app's PHP version**, whatever started the
 
 What the app writes while it runs stays in the release it was written to: the `.env` and the folders each type shares are linked from `shared/`, and any other one is kept with [shared directories](/docs/shared-directories). A deploy whose SQLite database is inside the release stops before it builds.
 
+An app also on [AWS Lambda](/docs/serverless) gets the same release there once it is live on the server and has passed its health check: checked on Lambda first, then made live, and moved back on a rollback. When the Lambda part fails, the release stays live on the server and the deploy exits non-zero ([deploys on Lambda](/docs/serverless#deploys)).
+
 Workers are not stopped before the swap: the deploy never waits for a long job, and jobs keep running on the previous release until it is live. Write migrations the previous release can live with for a minute — add columns before using them, drop them a release later — as you would for any zero-downtime deploy. See [workers during deploys](/docs/workers#deploys).
 
 ## Commands {#commands}

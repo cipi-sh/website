@@ -20,7 +20,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](https://cipi.sh/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS, SQS or Lambda from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand.
+- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words
 
@@ -61,7 +61,7 @@ $ ssh cipi@your-server
 $ sudo cipi aws policy
 ```
 
-Cipi reads the account and region from the instance and prints two policy documents with your account number already in them, then the steps below. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
+Cipi reads the account and region from the instance and prints the policy documents with your account number already in them, then the steps below. The first two are the ones for SES and S3. The third, `cipi-server-lambda`, is only for apps on [Lambda](https://cipi.sh/docs/serverless): skip it for now, or create it too and attach it to the same role in step 3. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
 
 ## 2. Create the two policies in IAM
 
@@ -69,7 +69,7 @@ In the AWS console, **IAM → Policies → Create policy → JSON**, twice:
 
 | Name | Paste | What it means |
 | --- | --- | --- |
-| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*` |
+| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*`. For apps on Lambda, also what a function needs: its logs, the private subnet, its own parameters |
 | `cipi-server` | The second document | What Cipi may do: manage SES identities, create and configure `cipi-*` buckets, and create IAM users **only** under `/cipi/` and **only** with `cipi-app-boundary` attached. It is denied changing, removing or replacing that boundary |
 
 Keep the names exactly as printed: the second policy refers to the first by name.
@@ -222,7 +222,7 @@ Yes. Turning mail or storage off puts the app's earlier settings back. Deleting 
 
 ### Does it cover RDS, SQS or Lambda?
 
-Not yet. Today it is mail through SES and files on S3. `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
 
 ---
 

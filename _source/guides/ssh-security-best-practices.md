@@ -28,7 +28,7 @@ faq:
   - Can I use a password instead of a key? | Not for the admin user: passwords are off (`PasswordAuthentication no`). An app user can get a password for SFTP if you allow it per app (`sudo cipi ssh apps enable shop`).
   - Which key type? | Ed25519, protected by a passphrase. `cipi ssh add` takes `ssh-ed25519`, `ecdsa-sha2-*` and `ssh-rsa`; for a second factor use Cloudflare's short-lived certificates or Tailscale SSH (step 6).
   - How do I know someone logged in? | Every SSH login of `cipi`, root or a sudoer, every `sudo` and `su`, and every key added or removed is a security notification, with source IP and key fingerprint. Send them to Telegram or Slack with `sudo cipi notification events <channel> urgent`.
-  - I banned myself. What now? | Wait for the Fail2ban ban to expire, connect from another network, use the CrowdSec rescue if you enabled CrowdSec, or open your provider's web console and run `sudo cipi ban unban <your-ip>`.
+  - I banned myself. What now? | Wait for the Fail2ban ban to expire, connect from another network, use the CrowdSec rescue if you enabled CrowdSec, or open your provider's web console and run `sudo cipi ban lift <your-ip>`.
   - Do deploys need port 22? | No. Webhook deploys run on the server, and deploys from CI can go through the REST API with a token that may only deploy. Deploys use SSH to `localhost`, which no lock closes.
 ---
 SSH is how you, your team and sometimes your CI reach a server. Bots try it all day long: within minutes of a VPS going online, its log fills with guesses for `root`, `admin` and `ubuntu`. On a Cipi server those guesses can't work — but there is still a lot you can do to make SSH *quiet*, *auditable* and, in the end, **invisible to the internet**.
@@ -150,10 +150,11 @@ Fail2ban bans an address after **3 failed logins within an hour**, and a little 
 $ sudo cipi firewall attempts         # the current threshold
 $ sudo cipi firewall attempts 5       # more forgiving, for a team on shared IPs
 $ sudo cipi ban list                  # who is banned now (Fail2ban and CrowdSec together)
-$ sudo cipi ban unban 198.51.100.23   # a colleague who fat-fingered a passphrase
+$ sudo cipi ban check 198.51.100.23   # where it is banned, and for how much longer
+$ sudo cipi ban lift 198.51.100.23    # a colleague who fat-fingered a passphrase
 ```
 
-For the web *and* SSH, [CrowdSec](/guides/crowdsec-laravel-server) adds behaviour detection and a community blocklist of known attackers, with your own SSH session allowlisted before it starts. The panel's [Firewall tab](/docs/firewall#panel) shows UFW, Fail2ban and CrowdSec together, each ban with *Unban*.
+For the web *and* SSH, [CrowdSec](/guides/crowdsec-laravel-server) adds behaviour detection and a community blocklist of known attackers, with your own SSH session allowlisted before it starts. The panel's [Firewall tab](/docs/firewall#panel) shows UFW, Fail2ban and CrowdSec together, each ban with what is left of it and *Lift*.
 
 ## 4. Be told about every login {#alerts}
 
@@ -274,7 +275,7 @@ For a copy of production on your laptop without anyone's personal data, use the 
 
 | You lost… | Way back |
 | --- | --- |
-| Your IP (banned) | Wait for the ban to expire, or connect from another network and `sudo cipi ban unban <ip>` |
+| Your IP (banned) | Wait for the ban to expire, or connect from another network and `sudo cipi ban lift <ip>` |
 | Your IP, with CrowdSec on | The rescue command you stored off the server: `sudo cipi crowdsec rescue token` prints it ([rescue](/docs/crowdsec#rescue)) |
 | Your laptop's key | A teammate's key, or the provider's web console; then `sudo cipi ssh add` a new key and `sudo cipi ssh remove` the old one |
 | The mesh or Cloudflare | The provider's web console, then `sudo cipi zt tailscale unlock ssh` or `sudo cipi zt ssh unlock` |
@@ -300,7 +301,7 @@ Write down where the provider's console is (Hetzner, DigitalOcean, AWS all have 
 | --- | --- |
 | `Permission denied (publickey)` | The key on your laptop isn't on the server: `ssh -v` shows which key is offered. Add the right one with `sudo cipi ssh add` from a working session |
 | Asked for a password as `cipi` | You're offering no key: check `IdentityFile` and `ssh-add -l` |
-| Connection times out after a few tries | Fail2ban banned your IP: from elsewhere, `sudo cipi ban list` and `sudo cipi ban unban <ip>` |
+| Connection times out after a few tries | Fail2ban banned your IP: from elsewhere, `sudo cipi ban check <ip>` and `sudo cipi ban lift <ip>` |
 | `lock ssh` refused | Cipi hasn't seen a login over the mesh or the tunnel yet: log in that way first, from that session lock |
 | An app user can't log in with its password | SSH for that app is disabled: `sudo cipi ssh apps enable <app>` |
 | SFTP client fails but SSH works | Use the app user (`blog@server`), not `cipi`, and the path `/home/blog/htdocs` |

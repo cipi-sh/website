@@ -121,6 +121,7 @@ backup:
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](https://cipi.sh/docs/backups) | The file owns the profiles it created; [`exclude_paths`](https://cipi.sh/docs/backups#exclude-paths) is validated like `--exclude-paths` |
 | `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES and S3 on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
+| `serverless` | [cipi serverless](https://cipi.sh/docs/serverless) | A Laravel app on AWS Lambda, offload or primary; [below](https://cipi.sh/docs/yml#cli-yml-serverless) |
 
 ## Routes: www, basic auth, redirects, proxies
 
@@ -213,6 +214,40 @@ aws:
 - `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
 What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
+
+## Lambda: `serverless:`
+
+On a server where [AWS is set up](https://cipi.sh/docs/aws#setup), with the `cipi-server-lambda` policy on its role, the file puts a Laravel app on [AWS Lambda](https://cipi.sh/docs/serverless) with Bref: some routes (offload) or the whole app behind CloudFront (primary).
+
+```yaml
+serverless:
+  mode: offload                  # offload | primary
+  runtime: bref                  # optional: the only runtime
+  web:
+    memory: 1024                 # MB, 128 to 10240
+    timeout: 60                  # seconds: up to 900, 28 in primary mode
+    concurrency: 20              # at once, at most: it also caps the connections to the database
+  offload:
+    routes: [/pdf/, /exports/]   # 1 to 10 prefixes, each with both slashes
+```
+
+```yaml
+serverless:
+  mode: primary
+  primary:
+    assets: [build, favicon.ico]   # of public/, served from S3; left out: found by the server
+    routes_vps: [/exports/]        # up to 4 prefixes kept on the server
+    origin: origin.example.com     # optional: a name of the server with the app's certificate
+```
+
+- **Without a `serverless:` key nothing changes.** With one, the file decides: the mode and every setting, a setting left out taking its default (memory 1024, timeout 30 or 28, concurrency 10). `serverless: false` turns Lambda off: the routes come back to the server, and what Cipi made on AWS is removed.
+- `offload.routes` is required in offload mode; `primary:` only in primary mode. A prefix that is `/`, that has `..`, `//` or `%`, or that is under `/.well-known/` blocks the plan.
+- The plan blocks when AWS is not set up on the server, when the app is not Laravel, and while the app is cut over to CloudFront (for `false` or a move to offload): `sudo cipi serverless failback` first.
+- The first apply in primary mode stops at the certificate's DNS records, as `enable` does. The next apply, once AWS has issued it, creates CloudFront. The [cutover](https://cipi.sh/docs/serverless#cutover) stays a command: the DNS is yours.
+- `queues` and `previews` under `serverless:` are refused for now.
+- `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `serverless` key yet: check it with `sudo cipi yml plan` on the server.
+
+Each deploy puts the release on Lambda too, whether or not the file changed: see [deploys and rollbacks](https://cipi.sh/docs/serverless#deploys).
 
 ## Auto-apply
 

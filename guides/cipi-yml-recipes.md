@@ -1,8 +1,8 @@
 # cipi.yml recipes for common Laravel setups
 
-> 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
+> 20 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups, tuning, and AWS for mail, files and Lambda.
 
-URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 9 min read · Category: cipi.yml
+URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 10 min read · Category: cipi.yml
 
 Start from the recipe closest to your app, run `php artisan cipi:yml validate`, commit, then `sudo cipi yml plan <app>` after the deploy. Every key is documented in the [reference](https://cipi.sh/docs/yml).
 
@@ -29,6 +29,7 @@ Start from the recipe closest to your app, run `php artisan cipi:yml validate`, 
 | [Backups for a database that grows](https://cipi.sh/guides/cipi-yml-recipes#backups-pro) | Frequent database backups that skip noisy tables, plus weekly full backups kept for months. |
 | [A busy PHP-FPM app, tuned](https://cipi.sh/guides/cipi-yml-recipes#tuned) | More PHP processes and memory for an app with a lot of traffic. |
 | [Mail and files on AWS (EC2)](https://cipi.sh/guides/cipi-yml-recipes#aws) | Mail through Amazon SES and uploads on an S3 bucket of the app's own, on a server on EC2. |
+| [Heavy routes on AWS Lambda (EC2)](https://cipi.sh/guides/cipi-yml-recipes#lambda) | PDF, export and import routes on AWS Lambda with Bref, the rest of the app on the server, deployed together. |
 
 ## How to use a recipe
 
@@ -392,6 +393,31 @@ aws:
 - Leaving out `mail` or `storage` turns it off, and leaving out `aws` changes nothing. Off never deletes the identity, the bucket or its files.
 - `php artisan cipi:yml validate` doesn't know the `aws` key yet: check this one with `sudo cipi yml plan shop` on the server.
 - What to change in the code: [Laravel mail](https://cipi.sh/guides/laravel-mail-amazon-ses), [Laravel files](https://cipi.sh/guides/laravel-files-s3-bucket), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3).
+
+## Heavy routes on AWS Lambda (EC2)
+
+**When to use it.** The server runs on EC2, and a few routes (PDF invoices, exports, imports, webhooks that come in bursts) should run on AWS Lambda, so that they never slow the rest of the app.
+
+```yaml
+version: 1
+serverless:
+  mode: offload
+  web:
+    memory: 2048
+    timeout: 120
+    concurrency: 20
+  offload:
+    routes: [/pdf/, /exports/]
+aws:
+  storage:
+    public: [avatars/]
+```
+
+- The server must be set up for AWS and Lambda once, with the third IAM policy: [the guide](https://cipi.sh/guides/laravel-lambda-offload-routes).
+- The app needs `bref/bref`, `bref/laravel-bridge` and `bref/secrets-loader`, sessions and cache in the database or Valkey, and its files on S3 (here with `aws.storage`): `sudo cipi serverless doctor shop` checks them.
+- Each deploy puts the release on Lambda too, checked before it goes live. A rollback moves it back.
+- `mode: primary` puts the whole app behind CloudFront instead: [the guide](https://cipi.sh/guides/laravel-lambda-primary-cloudfront). `serverless: false` turns Lambda off; leaving out `serverless` changes nothing.
+- `php artisan cipi:yml validate` doesn't know the `serverless` key yet: check this one with `sudo cipi yml plan shop` on the server.
 
 ## Troubleshooting
 

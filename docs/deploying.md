@@ -2,7 +2,7 @@
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-10 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
@@ -47,6 +47,8 @@ $ sudo cipi deploy shop --rollback
 Deployer and Composer always use **the app's PHP version**, whatever started the deploy. Old releases beyond the last five are pruned. Octane apps restart Octane on the new release, with PHP-FPM answering in the seconds it takes ([Octane](https://cipi.sh/docs/octane#octane-setup)); apps with a [front-end build](https://cipi.sh/docs/manage-apps#edit) run it right after Composer, well before the swap, with [more time than the other steps](https://cipi.sh/docs/deploying#time-limits).
 
 What the app writes while it runs stays in the release it was written to: the `.env` and the folders each type shares are linked from `shared/`, and any other one is kept with [shared directories](https://cipi.sh/docs/shared-directories). A deploy whose SQLite database is inside the release stops before it builds.
+
+An app also on [AWS Lambda](https://cipi.sh/docs/serverless) gets the same release there once it is live on the server and has passed its health check: checked on Lambda first, then made live, and moved back on a rollback. When the Lambda part fails, the release stays live on the server and the deploy exits non-zero ([deploys on Lambda](https://cipi.sh/docs/serverless#deploys)).
 
 Workers are not stopped before the swap: the deploy never waits for a long job, and jobs keep running on the previous release until it is live. Write migrations the previous release can live with for a minute — add columns before using them, drop them a release later — as you would for any zero-downtime deploy. See [workers during deploys](https://cipi.sh/docs/workers#deploys).
 

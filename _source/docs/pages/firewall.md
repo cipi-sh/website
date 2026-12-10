@@ -60,12 +60,31 @@ Every change is written to `cipi.log`, and says when the rule was already there,
 ## Bans {#ban}
 
 ```bash
-$ sudo cipi ban list              # banned IPs, by jail (Fail2ban and CrowdSec)
-$ sudo cipi ban unban 203.0.113.42  # from every jail at once
-$ sudo cipi ban unban 203.0.113.0/24  # a CrowdSec range decision
+$ sudo cipi ban list                                  # who is banned, by jail, with what is left
+$ sudo cipi ban check 203.0.113.42                    # where one address is banned, and until when
+$ sudo cipi ban lift 203.0.113.42                     # every ban of the address
+$ sudo cipi ban lift 203.0.113.42 --from=recidive     # that ban only
+$ sudo cipi ban lift 203.0.113.0/24 --from=crowdsec   # a CrowdSec range decision
 ```
 
-The address is matched whole (`unban 1.2.3.4` never lifts a ban on `11.2.3.45`), and `ban unban` takes nothing but an address or a CIDR. Locked out a colleague or a CI runner by mistake? Unban from another session, the provider's console or the [panel](#panel). For CI, use a dedicated key (key logins don't fail).
+A ban comes from a **source**:
+
+| Source | Bans | For |
+| --- | --- | --- |
+| `sshd` | An address after [failed SSH logins](#ports) within an hour (`sudo cipi firewall attempts`, 3 by default) | 24 hours, doubling on each repeat, up to 7 days |
+| `recidive` | The **repeat offenders**: an address fail2ban banned 3 times within a day | 7 days |
+| `crowdsec` | What CrowdSec's scenarios decided, when [CrowdSec](/docs/crowdsec) runs | Its decision's duration |
+
+`sudo cipi ban check` lists each source that holds an address. For fail2ban it shows when the ban began, when it ends, and what is left ("6d 23h left", or "for good"); for CrowdSec, the scenario. `--json` gives the same for scripts. `sudo cipi ban list` shows every banned address that way, by jail. `--from=recidive` narrows it to one source.
+
+`sudo cipi ban lift` takes away **every** ban of the address: each jail that holds it, and CrowdSec. `--from` lifts **one source only**, for instance the week of `recidive` while `sshd`'s shorter ban runs out by itself. `--from=recidive` is what `fail2ban-client set recidive unbanip <IP>` does. Afterwards the command says where the address is still banned, and for how long. `sudo cipi ban unban` is the same command as `lift`.
+
+- Lifting a ban in a jail also clears the address's record in that jail: in `sshd`, its next ban starts at 24 hours again, not doubled.
+- The address is matched whole (`lift 1.2.3.4` never lifts a ban on `11.2.3.45`). `check` takes nothing but an address; `lift`, an address or, for CrowdSec, a CIDR range.
+- An unknown jail is refused with the list of jails. A range goes with `--from=crowdsec` only, since fail2ban bans addresses.
+- When fail2ban refuses to lift a ban, the command says so and ends with an error. It never claims a ban was lifted when it wasn't.
+
+Locked out a colleague or a CI runner by mistake? Lift the ban from another session, the provider's console or the [panel](#panel). For CI, use a dedicated key: key logins don't fail.
 
 @section firewall-panel
 
@@ -78,7 +97,7 @@ The server page of the [web panel](/docs/gui-overview) has a **Firewall** tab (o
 | At a glance | UFW and its default policy, the ports always kept open, fail2ban and its threshold, CrowdSec, how many addresses are banned; the Zero Trust locks, when there are — who holds each (Cloudflare, the Tailscale or NetBird network), with a link to the Zero Trust tab for the ones reopened there |
 | Rules | UFW's rules in its order (port or range, protocol, action, source, IPv4/IPv6), *Kept open* on SSH, 80 and 443, the Cipi feature that owns a rule (Zero Trust, HTTP/3, Metrics, CrowdSec rescue); **Remove** on what may be removed; **Open a port** or a range, TCP or UDP, to everyone or to one address or range |
 | Blocked addresses | [Blocks](#block): **Block**, **Unblock** |
-| Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once; **Unban** lifts every ban on it |
+| Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once, each of its bans with what is left of it (`recidive`, the repeat offenders, in amber); **×** lifts one ban only, **Lift** or **Lift all** every ban of the address |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
 | CrowdSec | [Enable](/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
@@ -101,7 +120,8 @@ The server's API token needs `firewall-view` and `firewall-manage` (a `--full-ac
 
 | Question | Answer |
 | --- | --- |
-| I locked myself out. | Use the provider's web console to log in, then `sudo cipi ban unban <your IP>` (or Unban in the panel, from another network). Key logins never count as failures, only passwords. |
+| I locked myself out. | Use the provider's web console to log in, then `sudo cipi ban lift <your IP>` (or Lift in the panel, from another network). Key logins never count as failures, only passwords. |
+| An address is banned for a week: why? | It is in `recidive`: fail2ban banned it three times within a day. `sudo cipi ban check <IP>` shows each of its bans; `sudo cipi ban lift <IP> --from=recidive` lifts the week only, `sudo cipi ban lift <IP>` every ban. |
 | Should I open the database port? | Avoid it. Connect over SSH (TablePlus, DBeaver support it). If you must, allow one address with `--from`. |
 | How do I close a port I opened? | `sudo cipi firewall remove <port>` with the same `--from` and `--proto` you opened it with, or Remove in the panel. |
 | Deny, block or ban? | `deny` refuses a port; `block` refuses every port to an address until you unblock it; a ban is Fail2ban's or CrowdSec's, and expires. |

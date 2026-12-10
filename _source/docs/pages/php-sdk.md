@@ -183,7 +183,7 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 $aws = $cipi->aws();
 
 $aws->server()['data'];                                  // EC2, account, role, guard, apps
-$aws->policy()['data'];                                  // the two IAM policies to create
+$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda)
 $cipi->jobs()->wait($aws->install());
 
 $cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
@@ -197,6 +197,34 @@ $aws->disableStorage('shop');                            // back to the disk; th
 ```
 
 Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
+
+@section sdk-serverless
+
+## Lambda {#serverless}
+
+[A Laravel app on AWS Lambda](/docs/serverless), on a server where AWS is set up. Every change returns a job.
+
+```php
+$sls = $cipi->serverless();
+
+$sls->server()['data'];                                   // subnet, way out, proxy, ports, apps on Lambda
+$sls->doctor('shop')['data']['checks'];                   // what the app still needs; doctor('shop', primary: true)
+$cipi->jobs()->wait($sls->enableOffload('shop', ['/pdf/', '/exports/'], memory: 2048, timeout: 120));
+$sls->get('shop')['data']['alias_version'];               // the version live, and the release it came from
+
+$cipi->jobs()->wait($sls->enablePrimary('shop', assets: ['build', 'favicon.ico'], routesVps: ['/exports/']));
+$sls->get('shop')['data']['primary']['cert_records'];     // add them at the DNS, then enablePrimary() again
+$job = $cipi->jobs()->wait($sls->cutover('shop'));        // the output holds the DNS records to change
+$sls->failback('shop');
+
+$sls->deploy('shop', force: true);
+$sls->syncEnv('shop');
+$sls->logs('shop', since: '30m', function: 'web')['data']['lines'];
+$sls->eject('shop')['data']['yaml'];
+$sls->disable('shop');
+```
+
+`enable('shop', [...])` takes the settings as the [API](/docs/api#endpoints-serverless) does. In primary mode, `routesVps: []` removes the prefixes kept on the server and `null` keeps them. Reads need `serverless-view`, changes `serverless-manage`. A `ConflictException` means AWS or Lambda is not set up, or Lambda is off for the app. Artisan on Lambda and removing Lambda from the server stay at the server's shell.
 
 @section sdk-domains
 
@@ -395,6 +423,17 @@ $cipi->protocols()->disableHttp3();
 ```
 
 ```php
+$where = $cipi->bans()->check('203.0.113.7')['data'];   // banned, bans: each with its source, jail, until, left
+$cipi->bans()->lift('203.0.113.7', from: 'recidive');   // that ban only: the others stay
+$cipi->bans()->lift('203.0.113.7');                     // every ban of the address
+$cipi->bans()->lift('203.0.113.0/24', 'crowdsec');      // a CrowdSec range decision
+
+foreach ($cipi->bans()->list()['fail2ban']['jails'] as $jail) {   // also crowdsec_decisions
+    foreach ($jail['bans'] as $ban) { /* ip, until, left in seconds (null for good), permanent */ }
+}
+```
+
+```php
 $cipi->sync()->key();                                    // this server's sync key: what a target trusts
 $cipi->sync()->ready('203.0.113.77');                    // key accepted there, Cipi answering
 $cipi->wait($cipi->sync()->push('203.0.113.77', ['shop'], withDb: true));
@@ -405,6 +444,8 @@ $cipi->updates()->setPolicy(verify: true, fingerprint: 'SHA256:…');
 ```
 
 `sync()` [moves apps to another server](/docs/sync): this server is the source, `push()` is a job (`sync-push`), and the target trusts the source's key first — `key()` here, `trust($key)` there (`untrust()` takes it back); `check()` says why the way isn't open. There's no passphrase to handle. Ability `sync-manage`, as strong as `ssh-manage`. `updates()` is [how the server updates Cipi](/docs/self-update): only signed releases (not available at the moment), a delay — both off by default; starting an update isn't in the API. Abilities `updates-view`, `updates-manage`.
+
+`bans()` are the [addresses Fail2ban and CrowdSec keep out](/docs/firewall#ban): `sshd` bans after failed SSH logins, `recidive` keeps out for a week the repeat offenders, addresses banned three times within a day. `lift()` with a source (a jail, or `crowdsec`) lifts that ban only, the same as `sudo cipi ban lift <IP> --from=recidive`; without one, every ban of the address. Lifting a ban in a jail also clears the address's record there, so its next ban there starts short. The address, the source and a range with a jail are checked before anything is sent (a `ConfigurationException`); an address not banned there is a `ValidationException` with the server's words. Abilities `firewall-view`, `firewall-manage`.
 
 `octane()` is [the PHP of an Octane app](/docs/octane#octane-php), `valkey()` is [Valkey per app](/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](/docs/notifications#written). `protocols()` is [HTTP/2 and HTTP/3](/docs/nginx#protocols), each off until turned on for the whole server: the server tests Nginx before it reloads, and what it refuses — an Nginx to update first, QUIC already set up by hand — is a `ValidationException` with its reason.
 

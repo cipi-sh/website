@@ -82,7 +82,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Databases | `dbs-view`, `dbs-create`, `dbs-manage` |
 | Backups | `backups-view` (never secret keys; the public key of an SFTP destination), `backups-manage` (profiles, runs, SFTP destinations) |
 | Server | `status-view`, `php-view`, `php-manage`, `ssh-view`, `ssh-manage`, `services-view`, `services-manage`, `smtp-view`, `smtp-manage`, `health-view`, `health-manage`, `ip-whitelist-view`, `ip-whitelist-manage` |
-| Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, unban, threshold, CrowdSec on/off and allowlist) |
+| Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, lift bans, threshold, CrowdSec on/off and allowlist) |
 | Optional packages | `packages-view` (the catalog and its state), `packages-manage` (install and remove an entry of the closed catalog) |
 | Read-only insights | `search-view`, `search-manage`, `monitor-view`, `zt-view`, `disk-view` |
 | Zero Trust: the mesh network | `zt-manage` (join and leave a Tailscale or NetBird network, close and reopen SSH and 80/443, Tailscale SSH) — as strong as `ssh-manage` |
@@ -92,6 +92,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](#audit-trail) of the API and its verification) |
 | AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
+| Lambda | `serverless-view` (Lambda on the server, an app on Lambda, its checks, its logs, its `serverless.yml`), `serverless-manage` (set up, on and settings, off, deploy, environment, cutover, failback — never artisan on Lambda, never uninstall) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -317,7 +318,8 @@ What the [panel's Firewall tab](/docs/firewall#panel) uses.
 | `POST`, `DELETE` | `/api/firewall/rules` (`port`, `from`, `proto`; `action: deny` to remove a deny) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/blocks` (`address`) | `firewall-manage` |
 | `PUT` | `/api/firewall/attempts` (1–100, `null` for the default) | `firewall-manage` |
-| `DELETE` | `/api/firewall/bans` (`address`: Fail2ban and CrowdSec at once) | `firewall-manage` |
+| `GET` | `/api/firewall/bans/{ip}` (where an address is banned, and until when) | `firewall-view` |
+| `DELETE` | `/api/firewall/bans` (`ip`; `from`: a jail such as `recidive`, or `crowdsec`, for one ban only — without it, every ban of the address) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/crowdsec/allowlist` (`address`) | `firewall-manage` |
 | `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
@@ -326,6 +328,8 @@ What the [panel's Firewall tab](/docs/firewall#panel) uses.
 | `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
 `GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+
+**Bans.** Each Fail2ban jail in `GET /api/firewall` has `repeat_offenders` (`true` for `recidive`: [addresses banned three times within a day](/docs/firewall#ban)) and `bans` — one per address, with `since` and `until` (the server's time), `bantime` and `left` in seconds, and `permanent` (`left` is `null` for a ban for good; every time is `null` from a server whose Cipi doesn't report them yet). `GET /api/firewall/bans/{ip}` is `sudo cipi ban check <IP> --json`: `banned`, and `bans`, each with its `source` (`fail2ban` with its `jail`, the same times and `repeat_offenders`; `crowdsec` with `reason`, `duration`, `origin`); an address that isn't valid, or a range, is `422`. `DELETE /api/firewall/bans` is `sudo cipi ban lift`: with `from`, one ban only (`--from=recidive` is `fail2ban-client set recidive unbanip`), and an address not banned there is `422`; without `from`, every ban of the address. A range takes `from: crowdsec` or nothing. Lifting a ban also clears the address's record in that jail, so its next ban there starts at the jail's first length again. A server whose Cipi can't lift one ban yet answers `503` to `from`, with what to update; `check` too.
 
 `GET /api/firewall` has `real_ip` — [the visitor's address behind Cloudflare](/docs/nginx#real-ip): `enabled`, `kept_by` (`real-ip`, `zero-trust`, `both`, `other` for a configuration Cipi didn't write), `ranges`, `refreshed_at`, `can_disable`, `bans_active` — `null` when the server's Cipi doesn't have it yet. `PUT /api/firewall/real-ip` turns it on, `DELETE` turns it off (`off --yes`: ask first, with what `bans_active` means) and answers `409` when the request itself came through Cloudflare (`CF-Connecting-IP`), since from then on the API would see Cloudflare instead of the caller.
 
@@ -592,13 +596,49 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 [SES and S3 for an app](/docs/aws), on a server that runs on EC2.
 
 - `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
-- `GET /api/aws/policy` returns the two IAM policies to create, with the account filled in.
+- `GET /api/aws/policy` returns the IAM policies to create, with the account filled in: `boundary_policy`, `server_policy`, and `server_lambda_policy` (named in `server_lambda_policy_name`), the third one, only for [Lambda](/docs/serverless).
 - `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
 - `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
 
 Every change is a job. The public prefixes sent replace the bucket's, and none sent makes it private. A copy to the bucket may run for two hours; every other job gets ten minutes. A `409` means AWS is not set up or the server is not on EC2; a domain, prefix or folder that is not one is a `422`.
 
 > [!security] **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+
+### Lambda {#endpoints-serverless}
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/serverless` | `serverless-view` |
+| `POST` | `/api/serverless/setup` (`{"nat": "instance"}` or `"gateway"`; job `serverless-setup`) | `serverless-manage` |
+| `GET` | `/api/apps/{name}/serverless` | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/doctor` (`?mode=primary`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/logs` (`?since=1h&function=web`) | `serverless-view` |
+| `GET` | `/api/apps/{name}/serverless/eject` | `serverless-view` |
+| `POST` | `/api/apps/{name}/serverless` (settings below; job `serverless-enable`) | `serverless-manage` |
+| `DELETE` | `/api/apps/{name}/serverless` (job `serverless-disable`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/deploy` (`{"force": false}`; job `serverless-deploy`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/env/sync` (job `serverless-env-sync`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/cutover` (job `serverless-cutover`) | `serverless-manage` |
+| `POST` | `/api/apps/{name}/serverless/failback` (job `serverless-failback`) | `serverless-manage` |
+
+[A Laravel app on AWS Lambda](/docs/serverless), on a server where AWS is set up.
+
+- `GET /api/serverless` returns `setup`, `nat`, the `subnet` and its `cidr`, the server's `private_ip`, the `bucket`, whether the `proxy` runs, the `ports` open to the functions, and `apps`: each with its `mode`, `version`, `routes` and, in primary mode, `live`.
+- `GET /api/apps/{name}/serverless` returns `enabled`, `mode`, `memory`, `timeout`, `concurrency` (and `concurrency_reserved: false` when the account's quota was too low), `routes`, the `alias_version` live and the `release` it came from, `release_on_ec2` and `in_sync`, `deployed_at`, `php`, `arch`, the `functions`, and `env` (`ssm` and `inline` counts, `synced_at`). In primary mode, `primary` holds the `domains`, `cert_status`, the `cert_records` to add, `api_endpoint`, `distribution_domain`, `live`, `cutover_at` and `failback_at`. No secret, and not even the names of the parameters.
+- `doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`); `logs` the last 2,000 `lines` CloudWatch has; `eject` the `serverless.yml` as text (`yaml`).
+
+The settings of `POST /api/apps/{name}/serverless` turn Lambda on, or change it. `mode` is required:
+
+```json
+{"mode": "offload", "routes": ["/pdf/", "/exports/"], "memory": 1024, "timeout": 60, "concurrency": 20}
+{"mode": "primary", "assets": ["build", "favicon.ico"], "routes_vps": ["/exports/"], "origin": "origin.example.com"}
+```
+
+A setting left out keeps its value. In primary mode, `routes_vps: []` removes the prefixes kept on the server. `routes` is for offload mode, and `assets`, `routes_vps` and `origin` for primary mode: the other way round is a `422`, like a prefix that is not one or a timeout over 28 seconds in primary mode. `nat` may come with it the first time. A `409` means AWS or Lambda is not set up, or Lambda is off for the app.
+
+Set-up, on, off, deploy and the environment may run for two hours, like a deploy: CloudFront alone takes a quarter of an hour to disable a distribution. Cutover and failback get ten minutes, and their output holds the DNS records to change.
+
+> [!security] **Never from the API:** artisan on Lambda (`sudo cipi serverless run`) and removing Lambda from the server (`sudo cipi serverless uninstall`). The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses `uninstall` from the API's user.
 
 ## Examples {#cipi-api-curl}
 
@@ -678,7 +718,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server {#mcp}
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

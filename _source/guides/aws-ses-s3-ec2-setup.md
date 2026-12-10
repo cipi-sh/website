@@ -24,7 +24,7 @@ faq:
   - Which region are the identity and the bucket in? | The server's. SES's sandbox, quotas and production access are per region, so ask for production access in that one.
   - Does Cipi charge for this? | No. AWS bills SES per message and S3 per GB stored and per request, on your account. Versioning keeps overwritten files for 30 days, and those count as storage.
   - Can I undo everything? | Yes. Turning mail or storage off puts the app's earlier settings back. Deleting the identity and the empty bucket, then `sudo cipi aws uninstall`, leaves the server as it was. The two policies and the role stay in your account until you delete them.
-  - Does it cover RDS, SQS or Lambda? | Not yet. Today it is mail through SES and files on S3. `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+  - Does it cover RDS, SQS or Lambda? | Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
 ---
 On a Cipi server that runs on **Amazon EC2**, every Laravel, Symfony or WordPress app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. Nobody pastes an access key: the server uses the role of its instance, and each app gets an IAM user that can touch only its own identity and its own bucket. This guide does the one-time set-up of the server. The guides for [Laravel mail](/guides/laravel-mail-amazon-ses), [Laravel files](/guides/laravel-files-s3-bucket), [WordPress](/guides/wordpress-ses-s3-offload) and [Symfony](/guides/symfony-ses-s3) take it from there.
 
@@ -42,7 +42,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS, SQS or Lambda from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand.
+- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words {#ideas}
 
@@ -87,7 +87,7 @@ $ ssh cipi@your-server
 $ sudo cipi aws policy
 ```
 
-Cipi reads the account and region from the instance and prints two policy documents with your account number already in them, then the steps below. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
+Cipi reads the account and region from the instance and prints the policy documents with your account number already in them, then the steps below. The first two are the ones for SES and S3. The third, `cipi-server-lambda`, is only for apps on [Lambda](/docs/serverless): skip it for now, or create it too and attach it to the same role in step 3. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
 
 ## 2. Create the two policies in IAM {#iam}
 
@@ -95,7 +95,7 @@ In the AWS console, **IAM → Policies → Create policy → JSON**, twice:
 
 | Name | Paste | What it means |
 | --- | --- | --- |
-| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*` |
+| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*`. For apps on Lambda, also what a function needs: its logs, the private subnet, its own parameters |
 | `cipi-server` | The second document | What Cipi may do: manage SES identities, create and configure `cipi-*` buckets, and create IAM users **only** under `/cipi/` and **only** with `cipi-app-boundary` attached. It is denied changing, removing or replacing that boundary |
 
 Keep the names exactly as printed: the second policy refers to the first by name.

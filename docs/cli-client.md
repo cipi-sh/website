@@ -453,6 +453,27 @@ $ cipi-cli ip-whitelist allow-all
 
 Your current IP is kept when tightening the list (`--no-ensure-client-ip` to skip).
 
+## `ban`
+
+The addresses [Fail2ban and CrowdSec keep out](https://cipi.sh/docs/firewall#ban), as `sudo cipi ban` shows them on the server.
+
+```bash
+$ cipi-cli ban list                                  # who is banned, by jail, with what is left of each ban
+$ cipi-cli ban list --from=recidive                  # the repeat offenders only
+$ cipi-cli ban check 203.0.113.7                     # where that address is banned, and until when
+$ cipi-cli ban lift 203.0.113.7 --from=recidive      # that ban only: the others stay
+$ cipi-cli ban lift 203.0.113.7                      # every ban of the address
+$ cipi-cli ban lift 203.0.113.0/24 --from=crowdsec   # a CrowdSec range decision
+```
+
+| Command | Does |
+| --- | --- |
+| `ban list [--from=<jail>\|crowdsec]` | Fail2ban's jails and CrowdSec's decisions, each ban with what is left of it |
+| `ban check <ip>` | Each source that bans the address: its jail, until when, what is left |
+| `ban lift <ip> [--from=<jail>\|crowdsec]` | Lifts that ban only, or every ban of the address. `unban` is the same command |
+
+A source is a Fail2ban jail — `sshd` (failed SSH logins), `recidive` (the repeat offenders: banned three times within a day, kept out for a week), any other jail the server runs — or `crowdsec`. `ban lift <ip> --from=recidive` is `fail2ban-client set recidive unbanip <ip>` on the server, without a shell there, and the command then says where the address is still banned. Lifting a ban in a jail also clears the address's record there, so its next ban starts short. The address and the source are checked before anything is sent; a range goes with `--from=crowdsec` only. Reads need `firewall-view`, lifting `firewall-manage`.
+
 ## `server domain` and `previews`
 
 The [server's own domain](https://cipi.sh/docs/server-domain) — one wildcard record — and the [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) that live under it:
@@ -662,7 +683,7 @@ Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `
 
 ```bash
 $ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
-$ cipi-cli aws policy                           # the two IAM policies to create, then:
+$ cipi-cli aws policy                           # the IAM policies to create, then:
 $ cipi-cli aws install
 $ cipi-cli aws mail shop on --domain=example.com
 $ cipi-cli aws status shop                      # the DKIM records to add, the SES sandbox
@@ -676,7 +697,7 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | Command | Does |
 | --- | --- |
 | `aws [status [app]]` | The server, or an app's SES identity and bucket |
-| `aws policy` | The two IAM policies, with the server's account filled in |
+| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless) |
 | `aws install` | Checks the role and lets only root use it |
 | `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
 | `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
@@ -685,6 +706,37 @@ $ cipi-cli aws mail shop off                    # the earlier settings back; the
 | `aws keys <app> rotate` | A new access key, the old one deleted |
 
 The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+
+## `serverless`
+
+[A Laravel app on AWS Lambda](https://cipi.sh/docs/serverless), on a server where AWS is set up. The commands follow `sudo cipi serverless` on the server, without `run` and `uninstall`. `lambda` is the same command.
+
+```bash
+$ cipi-cli serverless                                # the server: subnet, way out, proxy, ports, apps
+$ cipi-cli serverless doctor shop                    # exits 1 when the app still needs something
+$ cipi-cli serverless enable shop --mode=offload --routes=/pdf/,/exports/ --memory=2048 --timeout=120
+$ cipi-cli serverless status shop                    # live version, release, routes
+$ cipi-cli serverless logs shop --since=30m
+$ cipi-cli serverless enable shop --mode=primary     # then the certificate's records, then enable again
+$ cipi-cli serverless cutover shop                   # prints the DNS records to change
+$ cipi-cli serverless failback shop
+```
+
+| Command | Does |
+| --- | --- |
+| `serverless [status [app]]` | The server, or the app on Lambda; in primary mode the certificate's records and CloudFront |
+| `serverless setup [--nat=instance\|gateway]` | The functions' network, bucket and proxy (the first `enable` does it too) |
+| `serverless enable <app> --mode=offload --routes=/a/,/b/` | Those prefixes on Lambda; `[--memory] [--timeout] [--concurrency] [--nat]` |
+| `serverless enable <app> --mode=primary` | The whole app behind CloudFront; `[--assets] [--routes-vps=…\|none] [--origin]` |
+| `serverless deploy <app> [--force]` | The release live on the server, on Lambda |
+| `serverless env sync <app>` | The `.env` to SSM and the function |
+| `serverless doctor <app> [--mode=primary]` | What the app still needs; exits 1 when something fails |
+| `serverless logs <app> [--since=1h] [--function=web\|artisan]` | The function's logs |
+| `serverless eject <app>` | A `serverless.yml` for plain Bref, on standard output |
+| `serverless cutover <app>` / `failback <app>` | Primary mode: the checks, then the DNS records to change |
+| `serverless disable <app>` | Lambda off for the app |
+
+Prefixes, sizes and the mode are checked before anything is sent. `setup`, `enable`, `disable`, `deploy` and `env sync` are followed for up to two hours. Reads need `serverless-view`, changes `serverless-manage`.
 
 ## Global flags
 

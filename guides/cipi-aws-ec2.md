@@ -77,13 +77,13 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 Attach an IAM role to the instance and every Laravel, Symfony or WordPress app on it can send mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. There are no access keys to paste: each app gets an IAM user that can use only its own identity and bucket.
 
 ```bash
-$ sudo cipi aws policy                              # the two IAM policies to create, once
+$ sudo cipi aws policy                              # the IAM policies to create, once
 $ sudo cipi aws install                             # after attaching the role
 $ sudo cipi aws mail shop on --domain=example.com
 $ sudo cipi aws storage shop on --public=avatars/
 ```
 
-Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup). On the same role, with a third policy, a Laravel app can run its heaviest routes, or all of itself, on [AWS Lambda](https://cipi.sh/docs/serverless).
 
 ## AWS services that fit well
 
@@ -92,6 +92,7 @@ Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s
 | Off-site backups | An S3 bucket as destination: `sudo cipi backup configure` ([guide](https://cipi.sh/guides/backup-vps-s3)) |
 | Outgoing mail | Amazon SES through the instance role: `sudo cipi aws mail <app> on` ([Laravel](https://cipi.sh/guides/laravel-mail-amazon-ses), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3)) |
 | Uploads and media | A bucket per app: `sudo cipi aws storage <app> on` ([Laravel](https://cipi.sh/guides/laravel-files-s3-bucket)) |
+| Bursts of heavy work, or of traffic | A Laravel app's routes, or the whole app, on AWS Lambda with Bref: `sudo cipi serverless enable <app>` ([some routes](https://cipi.sh/guides/laravel-lambda-offload-routes), [the whole app](https://cipi.sh/guides/laravel-lambda-primary-cloudfront)) |
 | Code on AWS | CodeCommit works with Cipi's automatic deploy keys |
 | Snapshots of the whole disk | EBS snapshots, on top of Cipi's database and file backups |
 
@@ -126,9 +127,9 @@ Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s
 
 Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM before CPU when you add Octane, Meilisearch or more apps.
 
-### Can I use S3, SES or RDS?
+### Can I use S3, SES, Lambda or RDS?
 
-Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
 
 ### Why can't I send e-mail from the instance?
 

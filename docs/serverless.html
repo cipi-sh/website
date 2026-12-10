@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laravel on AWS Lambda with Bref, from your own EC2 server — Cipi docs</title>
+    <meta name="description" content="Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/docs/serverless">
+    <link rel="alternate" type="text/markdown" href="/docs/serverless.md" title="This page as Markdown">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/docs/serverless">
+    <meta property="og:title" content="Laravel on AWS Lambda with Bref, from your own EC2 server — Cipi docs">
+    <meta property="og:description" content="Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.">
+    <meta property="og:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Lambda (serverless) — Cipi documentation">
+    <meta property="article:published_time" content="2026-12-10">
+    <meta property="article:modified_time" content="2026-12-10">
+    <meta property="article:section" content="Server &amp; runtime">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Laravel on AWS Lambda with Bref, from your own EC2 server — Cipi docs">
+    <meta name="twitter:description" content="Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/home.jpg?v=d12293d8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/docs.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/docs/serverless#article", "headline": "Lambda (serverless)", "name": "Laravel on AWS Lambda with Bref, from your own EC2 server — Cipi docs", "description": "Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.", "url": "https://cipi.sh/docs/serverless", "mainEntityOfPage": "https://cipi.sh/docs/serverless", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "inLanguage": "en", "image": "https://cipi.sh/img/og/home.jpg?v=d12293d8", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/#software"}, "breadcrumb": {"@id": "https://cipi.sh/docs/serverless#breadcrumb"}, "articleSection": "Server & runtime"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/docs/serverless#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Docs", "item": "https://cipi.sh/docs/"}, {"@type": "ListItem", "position": 3, "name": "Server & runtime", "item": "https://cipi.sh/docs/infrastructure"}, {"@type": "ListItem", "position": 4, "name": "Lambda (serverless)", "item": "https://cipi.sh/docs/serverless"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="docs">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <a href="/quickstart">Quickstart</a>
+            <a href="/cipi-yml">cipi.yml</a>
+            <a href="/web-panel">Web panel</a>
+            <a href="/api">API</a>
+            <a href="/mcp">MCP</a>
+            <a href="/ecosystem">Ecosystem</a>
+            <a href="/guides/">Guides</a>
+            <a href="/academy">Academy</a>
+            <a href="/docs/">Docs</a>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <a href="/quickstart">Quickstart</a>
+    <a href="/cipi-yml">cipi.yml</a>
+    <a href="/web-panel">Web panel</a>
+    <a href="/api">API</a>
+    <a href="/mcp">MCP</a>
+    <a href="/ecosystem">Ecosystem</a>
+    <a href="/guides/">Guides</a>
+    <a href="/academy">Academy: video tours</a>
+    <a href="/docs/">Docs</a>
+    <a href="https://github.com/cipi-sh/cipi">GitHub</a>
+    <a href="https://t.me/cipicloud">Telegram channel</a>
+    <button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button>
+</div>
+<!-- /site:nav -->
+<button class="docs-menu-btn" type="button" aria-controls="docsSide" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Docs menu</button>
+<div class="docs-shell">
+<aside class="docs-side" id="docsSide" aria-label="Documentation">
+<button class="side-search" type="button" data-search-open><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span><kbd class="kbd">/</kbd></button>
+<a class="side-start" href="/docs/">Documentation home</a>
+<div class="side-academy"><a class="side-academy-logo" href="/academy"><span class="ac-logo ac-logo--sm"><svg class="ac-mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="ac-mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M42 8.5v15L55 16z" fill="#14201A"/></svg><b aria-hidden="true">cipi</b><svg class="ac-tag" viewBox="0 0 166 32" aria-hidden="true"><rect width="166" height="32"/><g fill="none" stroke-width="3.3" stroke-linecap="square"><path transform="translate(8 4)" d="M2 22V6L6 2H10L14 6V22M2 13H14"/><path transform="translate(29 4)" d="M14 2H6L2 6V18L6 22H14"/><path transform="translate(50 4)" d="M2 22V6L6 2H10L14 6V22M2 13H14"/><path transform="translate(71 4)" d="M2 2H10L14 6V18L10 22H2Z"/><path transform="translate(92 4)" d="M14 2H2V22H14M2 12H11"/><path transform="translate(113 4)" d="M2 22V2L8 9L14 2V22"/><path transform="translate(134 4)" d="M2 2V9L6 13H10L14 9V2M8 13V22"/></g></svg><span class="visually-hidden">Cipi Academy</span></span></a><a href="/academy#shell" data-academy-open="shell"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>Shell tour<small>10:51</small></a><a href="/academy#gui" data-academy-open="gui"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>GUI tour<small>29:53</small></a><a href="/academy#yml" data-academy-open="yml"><span class="ac-btn-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>cipi.yml tour<small>1:15</small></a></div>
+<details class="side-group"><summary>Start here</summary><ul>
+<li><a href="/docs/quickstart">Quickstart</a></li>
+<li><a href="/docs/installation">Install Cipi</a></li>
+<li><a href="/docs/how-cipi-works">How Cipi works</a></li>
+</ul></details>
+<details class="side-group"><summary>Apps</summary><ul>
+<li><a href="/docs/create-app">Create an app</a></li>
+<li><a href="/docs/octane">Laravel Octane</a></li>
+<li><a href="/docs/php-jit">PHP JIT per app</a></li>
+<li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/node-apps">Node apps</a></li>
+<li><a href="/docs/wordpress-apps">WordPress apps</a></li>
+<li><a href="/docs/symfony-apps">Symfony apps</a></li>
+<li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
+<li><a href="/docs/laravel-go">Laravel Go apps</a></li>
+<li><a href="/docs/custom-apps">Custom PHP &amp; static sites</a></li>
+<li><a href="/docs/manage-apps">Manage apps</a></li>
+<li><a href="/docs/environment">Environment variables</a></li>
+<li><a href="/docs/workers">Queues &amp; Horizon</a></li>
+<li><a href="/docs/scheduler">Scheduler &amp; cron</a></li>
+<li><a href="/docs/reverb">Reverb WebSockets</a></li>
+<li><a href="/docs/limits">Limits &amp; suspension</a></li>
+<li><a href="/docs/basic-auth">Basic auth</a></li>
+<li><a href="/docs/artisan-logs">Artisan, commands &amp; logs</a></li>
+<li><a href="/docs/app-ssh">SSH as the app user</a></li>
+</ul></details>
+<details class="side-group"><summary>Deploy</summary><ul>
+<li><a href="/docs/how-deploys-work">How deploys work</a></li>
+<li><a href="/docs/deploying">Deploy &amp; roll back</a></li>
+<li><a href="/docs/shared-directories">Shared directories</a></li>
+<li><a href="/docs/git">Git providers &amp; deploy keys</a></li>
+<li><a href="/docs/auto-deploy">Auto-deploy on push</a></li>
+<li><a href="/docs/ci-pipelines">CI/CD pipelines</a></li>
+<li><a href="/docs/jenkins">Jenkins</a></li>
+<li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+<li><a href="/docs/yml">cipi.yml</a></li>
+<li><a href="/docs/deploy-script">Customize the pipeline</a></li>
+<li><a href="/docs/safe-deploy">Safe deploy &amp; DB snapshots</a></li>
+<li><a href="/docs/deploy-audit">Deploy audit ledger</a></li>
+<li><a href="/docs/preview-environments">Preview environments</a></li>
+<li><a href="/docs/deploy-notifications">Deploy notifications</a></li>
+</ul></details>
+<details class="side-group"><summary>Domains &amp; SSL</summary><ul>
+<li><a href="/docs/domains">Domains &amp; aliases</a></li>
+<li><a href="/docs/ssl">SSL certificates</a></li>
+<li><a href="/docs/wildcard-domains">Wildcard domains</a></li>
+<li><a href="/docs/server-domain">Server domain</a></li>
+<li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
+<li><a href="/docs/nginx">Nginx</a></li>
+</ul></details>
+<details class="side-group" open><summary>Server &amp; runtime</summary><ul>
+<li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
+<li><a href="/docs/nodejs">Node.js</a></li>
+<li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/valkey">Valkey</a></li>
+<li><a href="/docs/search">Search (Meilisearch)</a></li>
+<li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/packages">Packages</a></li>
+<li><a href="/docs/aws">AWS: SES and S3</a></li>
+<li><a href="/docs/serverless" aria-current="page">Lambda (serverless)</a></li>
+<li><a href="/docs/stack-upgrades">Stack upgrades</a></li>
+<li><a href="/docs/server-commands">Server commands &amp; updates</a></li>
+<li><a href="/docs/self-update">Safer self-updates</a></li>
+<li><a href="/docs/uninstall">Uninstall</a></li>
+</ul></details>
+<details class="side-group"><summary>Backups &amp; monitoring</summary><ul>
+<li><a href="/docs/backups">Backups to S3 &amp; SFTP</a></li>
+<li><a href="/docs/sync">Server sync &amp; migration</a></li>
+<li><a href="/docs/health-checks">Health checks</a></li>
+<li><a href="/docs/monitor">Server monitor</a></li>
+<li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/disk">Disk usage</a></li>
+<li><a href="/docs/notifications">Notifications</a></li>
+<li><a href="/docs/log-retention">Log retention</a></li>
+</ul></details>
+<details class="side-group"><summary>Security</summary><ul>
+<li><a href="/docs/security-model">Security model</a></li>
+<li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/crowdsec">CrowdSec</a></li>
+<li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
+<li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
+<li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/compliance">Compliance evidence</a></li>
+<li><a href="/docs/sbom">SBOM</a></li>
+</ul></details>
+<details class="side-group"><summary>Cipi Agent &amp; AI</summary><ul>
+<li><a href="/docs/agent-install">Install the agent</a></li>
+<li><a href="/docs/agent-webhook">Webhook &amp; health check</a></li>
+<li><a href="/docs/mcp">MCP server</a></li>
+<li><a href="/docs/agent-yml">cipi.yml tooling</a></li>
+<li><a href="/docs/anonymizer">Database anonymizer</a></li>
+<li><a href="/docs/agent-config">Agent security &amp; ENV</a></li>
+</ul></details>
+<details class="side-group"><summary>Web panel</summary><ul>
+<li><a href="/docs/gui-overview">Panel overview</a></li>
+<li><a href="/docs/gui-install">Install the panel</a></li>
+<li><a href="/docs/gui-connectors">Connectors</a></li>
+<li><a href="/docs/gui-sso">Single sign-on</a></li>
+<li><a href="/docs/gui-maintenance">Update &amp; remove</a></li>
+<li><a href="/docs/gui-architecture">Panel architecture</a></li>
+</ul></details>
+<details class="side-group"><summary>API &amp; integrations</summary><ul>
+<li><a href="/docs/api">REST API</a></li>
+<li><a href="/docs/cli-client">CLI client (cipi-cli)</a></li>
+<li><a href="/docs/php-sdk">PHP SDK</a></li>
+<li><a href="/docs/whmcs">WHMCS module</a></li>
+</ul></details>
+<details class="side-group"><summary>About</summary><ul>
+<li><a href="/docs/vs-alternatives">Cipi vs alternatives</a></li>
+<li><a href="/docs/design-decisions">Design decisions</a></li>
+<li><a href="/docs/history">History</a></li>
+<li><a href="/docs/brand">Brand &amp; logo</a></li>
+<li><a href="/docs/community">Companion tools &amp; community</a></li>
+</ul></details>
+</aside>
+<div class="docs-main">
+<main class="docs-article" id="main">
+<header>
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/docs/">Docs</a></li><li><a href="/docs/infrastructure">Server &amp; runtime</a></li><li aria-current="page">Lambda (serverless)</li></ol>
+<h1>Lambda (serverless)</h1>
+<p class="docs-lead">A Laravel app on AWS Lambda too, with Bref: a few routes, or the whole app behind CloudFront with the server as fallback.</p>
+<div class="docs-meta"><span>Server &amp; runtime</span><span>Updated <time datetime="2026-12-10">December 10, 2026</time></span></div>
+</header>
+<div class="prose">
+<section class="doc-section" id="cli-serverless">
+<p>On a Cipi server that runs on <strong>Amazon EC2</strong>, a Laravel app can run on <strong>AWS Lambda</strong> too, with <a href="https://bref.sh">Bref</a>. It works in two modes. In <strong>offload</strong> mode, a few URL prefixes (a PDF, an export, an import) go to a function, and the rest of the app stays on the server, under nginx. In <strong>primary</strong> mode, the whole app runs behind CloudFront and API Gateway, and the server stays as the fallback the DNS can go back to. Either way the app is deployed once, on the server, and every deploy and rollback moves Lambda with it. Its database, Valkey and mail stay on the server.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless setup<span class="c">                                  # once per server</span>
+<span class="p"></span>sudo cipi serverless doctor shop<span class="c">                            # what the app still needs</span>
+<span class="p"></span>sudo cipi serverless enable shop --mode=offload --routes=/pdf/,/exports/
+<span class="p"></span>sudo cipi deploy shop<span class="c">                                       # deploys on the server and on Lambda</span>
+<span class="p"></span>sudo cipi serverless status shop</pre></div>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Set up AWS</b><span>once per server</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Set up Lambda</b><span>once per server</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Prepare the app</b><span>in its composer.json</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>Turn it on</b><span>offload or primary</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 4</span><b>Set up AWS</b></div><p><code>sudo cipi aws install</code> on an EC2 server, with the third IAM policy, <code>cipi-server-lambda</code>, attached to its role. See <a href="/docs/aws#setup">AWS</a>.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 4</span><b>Set up Lambda</b></div><p><code>sudo cipi serverless setup</code>: a private subnet for the functions, their way out to the internet, a bucket, and the proxy nginx sends offloaded routes to.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 4</span><b>Prepare the app</b></div><p><code>bref/bref</code>, <code>bref/laravel-bridge</code> and <code>bref/secrets-loader</code>, deployed. <code>sudo cipi serverless doctor</code> says what is missing.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 4</span><b>Turn it on</b></div><p><code>sudo cipi serverless enable</code>, from the shell, from <a href="#yml">cipi.yml</a> or from the <a href="#panel">panel</a>. Then every deploy is a deploy on Lambda too.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<h2 id="use-cases">When to use it<a class="anchor" href="#use-cases" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Use case</th><th>Mode</th><th>What you get</th></tr></thead><tbody><tr><td><strong>PDF invoices, reports, image or video thumbnails</strong> that take seconds of CPU each</td><td>offload</td><td>Each request gets its own function instance. A burst of exports doesn't slow the pages of everyone else, and the server needs no extra CPU for a few busy minutes a day</td></tr><tr><td><strong>Imports and webhooks that arrive in bursts</strong> (a Stripe or Shopify webhook storm, a CSV upload)</td><td>offload</td><td>Lambda scales out to the concurrency you allow, then answers <code>503</code> with <code>Retry-After</code>. The server's PHP-FPM pool is never filled by them</td></tr><tr><td><strong>A public API or a marketing site with spiky traffic</strong>: a launch, a TV spot, a newsletter</td><td>primary</td><td>CloudFront and Lambda take the peak. The server only serves what you keep on it, and stays ready as the fallback</td></tr><tr><td><strong>An app you want to try on Lambda without leaving your server</strong></td><td>offload, then primary</td><td>Start with one route, check it with real traffic, then move the whole app. Each step goes back with one command</td></tr><tr><td><strong>Leaving Cipi for plain Bref one day</strong></td><td>either</td><td><code>sudo cipi serverless eject</code> writes the <code>serverless.yml</code> of what Cipi made</td></tr></tbody></table></div>
+<p>It is <strong>not</strong> the right tool for:</p>
+<ul><li><strong>Long work</strong>: a request on Lambda ends after its timeout (at most 15 minutes in offload mode, 28 seconds in primary mode). Queue the work and let the server's <a href="/docs/workers">workers</a> run it.</li><li><strong>WebSockets</strong> (<a href="/docs/reverb">Reverb</a>), <strong>server-sent events</strong> and <strong>streamed responses</strong>: keep them on the server (<code>routes_vps</code> in primary mode).</li><li><strong>Large uploads and downloads</strong>: a request body up to about 4 MB and an answer up to about 6 MB. Upload straight to S3 with a signed URL instead.</li><li><strong>Apps that write to their own disk</strong>: a function's disk is read-only apart from <code>/tmp</code>. Sessions, cache and uploads must live somewhere both sides reach: the database, Valkey or <a href="/docs/aws#s3">S3</a>.</li><li><strong>Apps other than Laravel</strong>: Symfony, WordPress and the other types stay on the server.</li></ul>
+<p><strong>Step by step:</strong></p>
+<ul><li><a href="/guides/laravel-lambda-offload-routes">Offload PDF and export routes of a Laravel app to Lambda</a>: the first route, checked with real traffic;</li><li><a href="/guides/laravel-lambda-primary-cloudfront">Run a Laravel app on Lambda behind CloudFront, with the server as fallback</a>: primary mode, cutover and failback;</li><li><a href="/guides/laravel-app-ready-for-lambda">Make a Laravel app ready for AWS Lambda</a>: sessions, cache, files, logs, queues, in the app's code.</li></ul>
+<h2 id="how">How it works<a class="anchor" href="#how" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th></th><th>Offload</th><th>Primary</th></tr></thead><tbody><tr><td>Who receives the request</td><td>nginx, on the server</td><td>CloudFront, then API Gateway</td></tr><tr><td>What runs on Lambda</td><td>The prefixes in <code>--routes</code></td><td>Everything except the prefixes in <code>--routes-vps</code></td></tr><tr><td>Static files</td><td>nginx, as today</td><td>S3, through CloudFront</td></tr><tr><td>The request's time limit</td><td>The timeout you set, up to 15 minutes</td><td>28 seconds (API Gateway answers within 30)</td></tr><tr><td>Basic auth of the app</td><td>Kept: nginx checks it before Lambda</td><td>Not available: protect the app in its code</td></tr><tr><td>DNS</td><td>Unchanged</td><td>Moved to CloudFront by you, at <a href="#cutover">cutover</a></td></tr><tr><td>Going back</td><td><code>sudo cipi serverless disable</code></td><td><code>sudo cipi serverless failback</code>, then the DNS</td></tr></tbody></table></div>
+<p><strong>In offload mode</strong>, nginx sends each Lambda prefix to a small proxy on the server. The proxy turns the request into the event Bref reads and invokes the app's function, signed with a key that may only invoke the functions of this server. Every header reaches the app, <code>Authorization</code> included, and the app sees the request's real host and address. When the function is at its concurrency, the visitor gets a <code>503</code> with <code>Retry-After: 1</code>; when it fails, a <code>502</code>. Both are in the proxy's log: <code>journalctl -u cipi-lambda-proxy</code>.</p>
+<p><strong>In primary mode</strong>, Cipi creates an HTTP API in API Gateway and a CloudFront distribution in front of it, with a certificate from ACM for the app's domains. CloudFront sends the app's static files (<code>build/</code>, <code>favicon.ico</code>…) to S3. It sends the prefixes you keep on the server, and Let's Encrypt's <code>/.well-known/acme-challenge/</code>, to the server. Everything else goes to the function. The server keeps its own certificate up to date, so it can take the traffic back at any time.</p>
+<p><strong>In both modes</strong> the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at <a href="#setup">setup</a>.</p>
+<h2 id="requirements">What the app needs<a class="anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader
+<span class="p"></span>sudo cipi serverless doctor shop<span class="c">                 # --mode=primary for the checks of primary mode</span></pre></div>
+<ul><li><strong>A Laravel app</strong> (Laravel 10 or later), deployed at least once: Lambda runs the release that is live on the server.</li><li><strong>Bref 3, <code>bref/laravel-bridge</code> and <code>bref/secrets-loader</code></strong> in <code>composer.lock</code>. Cipi reads the Bref layer for the app's PHP version and the server's architecture (x86 or Graviton) from the release's <code>vendor/bref/bref/layers.json</code>. A PHP version Bref has no layer for is refused.</li><li><strong>Sessions and cache that both sides reach</strong>: <code>SESSION_DRIVER</code> and <code>CACHE_STORE</code> on <code>database</code>, <code>redis</code> or <code>cookie</code>, not <code>file</code>. The doctor says when they are not.</li><li><strong>A database on the server</strong>, MariaDB, MySQL or PostgreSQL, through <code>DB_HOST=127.0.0.1</code> as Cipi writes it. SQLite and <code>DB_SOCKET</code> are refused: a function has no access to the server's disk.</li><li><strong>Files on S3</strong> when Lambda routes write them: <code>sudo cipi aws storage &lt;app&gt; on</code> (<a href="/docs/aws#s3">AWS</a>). The function's role gets the app's S3 and SES permissions too.</li><li><strong><code>vendor/</code> under about 220 MB</strong> unzipped, the most a function's code can be. The doctor gives the size.</li><li><strong>An environment under 4 KB</strong> once secrets are moved out of it (<a href="#env">below</a>).</li></ul>
+<p>Each check of <code>doctor</code> comes with what to do when it fails. <code>--json</code> prints them for scripts, and <code>cipi-cli serverless doctor</code> exits with 1 when something fails.</p>
+<h2 id="setup">Set up the server<a class="anchor" href="#setup" aria-label="Link to this section">#</a></h2>
+<p>First set up <a href="/docs/aws#setup">AWS on the server</a>. Then:</p>
+<ol><li><strong>Update the boundary.</strong> <code>sudo cipi aws policy</code> prints the documents again. Replace the JSON of <code>cipi-app-boundary</code> in the IAM console with the one it prints now: it adds what a function may do (write its logs, join the private subnet, read its own parameters).</li><li><strong>Create the third policy.</strong> IAM → Policies → Create policy → JSON: paste the third document and name it <code>cipi-server-lambda</code>. Attach it to the role of the instance, next to <code>cipi-server</code>.</li><li><strong>Set up Lambda</strong> on the server:</li></ol>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless setup<span class="c">                    # --nat=gateway for a NAT gateway</span>
+<span class="p"></span>sudo cipi serverless status<span class="c">                   # the subnet, the way out, the proxy, the ports, the apps</span></pre></div>
+<p><code>setup</code> creates, in the server's VPC and availability zone:</p>
+<ul><li>a <strong>private subnet</strong> for the functions, a <code>/26</code> at the end of the VPC's free space;</li><li>two <strong>security groups</strong>: one for the functions, and one on the server that lets only the functions in;</li><li>the functions' <strong>way out to the internet</strong>. <code>--nat=instance</code> (the default) sends it through the server itself. It costs nothing extra and the server's firewall still applies, but a function has no internet while the server is down. <code>--nat=gateway</code> creates a NAT gateway, which AWS bills by the hour and by the GB;</li><li>a <strong>bucket</strong>, <code>cipi-lambda-&lt;random&gt;</code>, for the packages of the functions (removed after 14 days) and the static files of apps in primary mode;</li><li>an <strong>IAM user that may only invoke</strong> this server's functions, for the proxy. Its key is in <code>/etc/cipi-lambda/credentials</code>, readable by root only;</li><li>the <strong>proxy</strong>, a systemd service that runs as a user of its own and listens on a Unix socket only nginx can reach.</li></ul>
+<p>Run <code>setup</code> again at any time: it puts back what is missing. With another <code>--nat</code>, the subnet's route changes. The first <code>enable</code> runs <code>setup</code> by itself if it has not run.</p>
+<h2 id="offload">Offload: some routes on Lambda<a class="anchor" href="#offload" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless enable shop --mode=offload --routes=/pdf/,/exports/
+<span class="p"></span>sudo cipi serverless enable shop --routes=/pdf/,/exports/,/api/reports/ --memory=2048 --timeout=120</pre></div>
+<p>A route is a <strong>prefix</strong>: it starts and ends with <code>/</code> (<code>/pdf/</code> covers <code>/pdf/invoice/42</code>), and it may not be <code>/</code> alone. Up to 10. A prefix already used by a <a href="/docs/redirects-proxies">proxy, a redirect</a> or a static route of the app is refused. Cipi adds one nginx <code>location</code> per prefix, with the app's <a href="/docs/basic-auth">basic auth</a> if it has one, and checks nginx before reloading.</p>
+<p><code>enable</code> creates the app's role and function, deploys the release live on the server, checks it (<a href="#deploys">below</a>) and only then sends the routes to it. Run it again with other values to change them: what you give replaces the setting, and what you leave out keeps it.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Setting</th><th>Default</th><th></th></tr></thead><tbody><tr><td><code>--memory</code></td><td><code>1024</code></td><td>MB, 128 to 10240. Lambda gives CPU in proportion: 1769 MB is one full vCPU</td></tr><tr><td><code>--timeout</code></td><td><code>30</code></td><td>Seconds, up to 900. nginx waits 15 seconds more before giving up</td></tr><tr><td><code>--concurrency</code></td><td><code>10</code></td><td>How many requests the function serves at once. It also caps the connections the function opens to the server's database</td></tr></tbody></table></div>
+<div class="callout info"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg><div><p> When the AWS account's concurrency quota is too low to reserve it (new accounts often have 10 in all), Cipi says so and runs the function without a reserved cap. <code>sudo cipi serverless status &lt;app&gt;</code> shows it. Ask AWS for a higher quota in Service Quotas → Lambda.</p></div></div>
+<h2 id="primary">Primary: the whole app on Lambda<a class="anchor" href="#primary" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless enable shop --mode=primary
+<span class="p"></span>sudo cipi serverless status shop<span class="c">             # the certificate's DNS records, then the CloudFront address</span></pre></div>
+<p>Primary mode takes three steps, because AWS issues a certificate only once you prove you own the domains:</p>
+<ol><li><strong><code>enable</code></strong> deploys the function and creates the API. It also asks ACM for a certificate for the app's domain and aliases, and prints one <code>CNAME</code> record per name. Add those records at your DNS. They only prove you own the names, and <strong>move no traffic</strong>.</li><li>When <code>status</code> says the certificate is issued (minutes, sometimes an hour), run <strong><code>enable</code> again</strong>: it creates the CloudFront distribution. A deploy does the same once the certificate is issued. CloudFront takes a few minutes to deploy it. Then try the app on its address, <code>https://dXXXXXXXX.cloudfront.net</code>.</li><li><strong><a href="#cutover">Cut over</a></strong> when that address works.</li></ol>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Setting</th><th>Default</th><th></th></tr></thead><tbody><tr><td><code>--assets</code></td><td>Found by Cipi</td><td>The files and folders at the top of <code>public/</code> that CloudFront serves from S3: <code>build</code>, <code>favicon.ico</code>, <code>robots.txt</code>… Up to 20. Found by Cipi: everything at the top of <code>public/</code> but PHP files, dotfiles, <code>hot</code>, <code>storage</code> and links. <code>build/</code> is cached for a year (its file names change at each build)</td></tr><tr><td><code>--routes-vps</code></td><td>None</td><td>Up to 4 prefixes CloudFront sends to the server rather than to the function: WebSockets, exports that take longer than 28 seconds, large uploads. <code>none</code> removes them</td></tr><tr><td><code>--origin</code></td><td>The instance's public name</td><td>A name of the server that answers with the app's certificate, for those prefixes</td></tr><tr><td><code>--timeout</code></td><td><code>28</code></td><td>At most 28 seconds</td></tr><tr><td><code>--memory</code>, <code>--concurrency</code></td><td><code>1024</code>, <code>10</code></td><td>As in offload mode</td></tr></tbody></table></div>
+<p>CloudFront doesn't cache the app's pages: each request reaches the function, with every header, cookie and query string. At each deploy, the static files of the release are copied to S3 before the new version goes live, and the old ones stay, so pages still open in browsers keep finding theirs. CloudFront's cache is then emptied. The request's <code>Host</code> reaches the app as <code>X-Forwarded-Host</code>, which Bref's Laravel bridge reads, so URLs, signed routes and redirects use the app's domain.</p>
+<div class="callout warning"><svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><p> <strong>Uploads in primary mode go to S3</strong>, never to the function's disk: <code>sudo cipi aws storage &lt;app&gt; on</code>, and Livewire's <code>temporary_file_upload.disk</code> on <code>s3</code> if the app sets it. The API Gateway address answers too: restricting hosts with <code>trustHosts(at: ['your-domain'])</code> keeps it from serving the app, as long as you also allow the CloudFront address while you test on it. <code>doctor --mode=primary</code> reminds you of both.</p></div></div>
+<h2 id="cutover">Cutover and failback<a class="anchor" href="#cutover" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless cutover shop
+<span class="p"></span>sudo cipi serverless failback shop</pre></div>
+<p><strong><code>cutover</code></strong> checks that the certificate is issued and the distribution deployed. It then requests the app's health URL through CloudFront. That is the <a href="/docs/health-checks">health check</a> path, or <code>/up</code>: set it with <code>sudo cipi health set shop --url=…</code> if the app has no <code>/up</code>. Only when the answer is the one expected does it print the records to change:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">text</span><button class="code-copy-btn" type="button">Copy</button></div><pre>Point the app's names at CloudFront (lower the TTL first if it is long):
+  CNAME  shop.example.com      →  d111abcdef8.cloudfront.net
+  CNAME  www.shop.example.com  →  d111abcdef8.cloudfront.net</pre></div>
+<p><strong>Cipi doesn't change your DNS</strong>: you do, at your DNS provider. An apex name (<code>example.com</code>) cannot be a <code>CNAME</code>. Use an <code>ALIAS</code> or <code>ANAME</code> record, Route 53's alias, or Cloudflare's flattened <code>CNAME</code>. On Cloudflare, leave the records <strong>DNS only</strong> (grey cloud): CloudFront is the CDN here.</p>
+<p><strong><code>failback</code></strong> prints the <code>A</code> and <code>AAAA</code> records that send the names back to the server. The server serves the current release already: each deploy updated it too. Visitors who still hold the old records keep reaching CloudFront until their TTL ends, so leave the distribution in place.</p>
+<p>While the app is cut over, <code>disable</code> and a change to offload mode are refused: fail back first, and wait for the DNS.</p>
+<h2 id="deploys">Deploys and rollbacks<a class="anchor" href="#deploys" aria-label="Link to this section">#</a></h2>
+<p>Nothing changes in how you deploy. <code>sudo cipi deploy</code>, a push through the <a href="/docs/auto-deploy">webhook</a>, the panel, the API or your <a href="/docs/ci-pipelines">pipeline</a> deploy the app on the server. Once the release is live there and has passed its health check, Cipi puts it on Lambda:</p>
+<ol><li>it packages the release: no <code>.git</code>, <code>node_modules</code>, <code>tests/</code>, <code>.env</code>, <code>storage/</code> or links, and a <code>php.ini</code> that turns on <code>intl</code>, <code>apcu</code> and <code>redis</code> when the app uses them;</li><li>it gives the function the new code and the <a href="#env">environment</a>, and checks it by invoking it: on the app's health URL when it has one, or on <code>/</code> accepting any answer below 500;</li><li>only if the check passes, it publishes a version and moves the alias <code>live</code> to it. The routes, or CloudFront, call <code>live</code>: a release that fails its check never takes traffic. One warm request follows.</li></ol>
+<p>A <strong>rollback</strong> on the server moves the alias back to the version of that release, at once, without building it again. Cipi keeps the last five versions.</p>
+<p>When the Lambda part fails, the release stays live on the server, the routes keep the version they had, and <strong>the deploy exits with an error</strong>. It says why, and so does the <code>serverless_deploy_fail</code> <a href="/docs/notifications#triggers">notification</a>, an urgent one. Fix the cause and run <code>sudo cipi serverless deploy shop</code>. <code>--force</code> publishes again a release that already has a version.</p>
+<h2 id="env">The environment and secrets<a class="anchor" href="#env" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless env sync shop</pre></div>
+<p>At each deploy, Cipi reads the app's <code>.env</code> with the app's own <code>vlucas/phpdotenv</code>, as the app's user, so quotes and <code>${VAR}</code> mean what they mean to Laravel. Then:</p>
+<ul><li><strong>every value goes to SSM Parameter Store</strong>, as an encrypted parameter under <code>/cipi/&lt;app&gt;/</code>, written from files only root can read and never on a command line. The function's settings hold only its name (<code>bref-ssm:/cipi/&lt;app&gt;/APP_KEY</code>), and <code>bref/secrets-loader</code> reads the values when an instance starts;</li><li><strong>except settings that are never secrets</strong> and empty values, which stay in the function's settings as they are: <code>APP_ENV</code>, <code>APP_DEBUG</code>, <code>DB_CONNECTION</code>, <code>DB_PORT</code>, <code>SESSION_DRIVER</code>, <code>CACHE_STORE</code>, <code>QUEUE_CONNECTION</code>, <code>MAIL_MAILER</code> and the like. Only parameters that changed are written again;</li><li>the function's settings are <strong>limited by Lambda to 4 KB</strong> in all, names of the parameters included. A larger environment is refused, with its largest keys: remove from the <code>.env</code> what the app doesn't use;</li><li><strong><code>127.0.0.1</code> and <code>localhost</code></strong> in <code>DB_HOST</code>, <code>REDIS_HOST</code>, <code>MEMCACHED_HOST</code> and, for the <code>smtp</code> mailer, <code>MAIL_HOST</code> become the server's private address. The same goes for <code>DB_URL</code>, <code>DATABASE_URL</code> and <code>REDIS_URL</code>, which stay secret;</li><li>Cipi sets <code>LOG_CHANNEL=stderr</code>, so the app's log goes to <a href="#logs">CloudWatch</a>.</li></ul>
+<p><code>env sync</code> does the same without a deploy, after you change the <code>.env</code> with <code>sudo cipi app env</code>. <code>doctor</code> says when the <code>.env</code> changed since the last sync. A function that is running keeps the values it read when it started: a new version, which <code>env sync</code> publishes, reads the new ones.</p>
+<h2 id="services">The database, Valkey and mail<a class="anchor" href="#services" aria-label="Link to this section">#</a></h2>
+<p>A function reaches the server on its private address, on the ports the app's <code>.env</code> uses: MariaDB or MySQL <code>3306</code>, PostgreSQL <code>5432</code>, Valkey <code>6379</code>, Memcached <code>11211</code>, and the mail port when the mailer is SMTP on the server. For each port, a systemd socket on the private address forwards to <code>127.0.0.1</code>, so the database and Valkey keep listening where they always have. The firewall opens each port only to the functions' subnet. <code>sudo cipi serverless status</code> lists them.</p>
+<p>The app's database users don't change: a forwarded connection arrives from <code>127.0.0.1</code>, where they already exist. An instance of the function serves one request at a time, so <code>--concurrency</code> also caps the connections Lambda opens to the database.</p>
+<h2 id="logs">Logs, status and artisan<a class="anchor" href="#logs" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless status shop<span class="c">             # live version, release, settings, environment, CloudFront</span>
+<span class="p"></span>sudo cipi serverless logs shop --since=30m --follow
+<span class="p"></span>sudo cipi serverless logs shop --function=artisan
+<span class="p"></span>sudo cipi serverless run shop -- about</pre></div>
+<ul><li><strong><code>status</code></strong> shows the version that is live and the release it came from, and warns when the server runs a release Lambda doesn't have. It also shows the settings, how many secrets are in SSM, the routes or, in primary mode, the certificate and CloudFront. Without an app it shows the server: subnet, way out, proxy, ports, apps. <code>--json</code> for scripts.</li><li><strong><code>logs</code></strong> reads CloudWatch: the app's log, PHP's errors and the duration and memory of each request. Logs are kept 14 days.</li><li><strong><code>run</code></strong> runs artisan on Lambda, in a second function made for commands (<code>cipi-&lt;app&gt;-artisan</code>, created the first time, 15 minutes at most). Migrations don't need it: they run on the server at each deploy, against the same database.</li><li>The proxy of offloaded routes logs each request it forwards, with its status and duration: <code>journalctl -u cipi-lambda-proxy</code>.</li></ul>
+<h2 id="yml">In cipi.yml<a class="anchor" href="#yml" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">yaml</span><button class="code-copy-btn" type="button">Copy</button></div><pre>serverless:
+  mode: offload
+  web:
+    memory: 1024
+    timeout: 60
+    concurrency: 20
+  offload:
+    routes: [/pdf/, /exports/]</pre></div>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">yaml</span><button class="code-copy-btn" type="button">Copy</button></div><pre>serverless:
+  mode: primary
+  web:
+    timeout: 28
+  primary:
+    assets: [build, favicon.ico, robots.txt]
+    routes_vps: [/exports/]</pre></div>
+<ul><li><strong>Without a <code>serverless:</code> key nothing changes.</strong> With one, the file decides the mode and settings, and <code>serverless: false</code> turns Lambda off. A setting left out takes its default, so a change made with <code>enable</code> is undone at the next apply: change the file instead.</li><li><code>runtime: bref</code> may be written; it is the only runtime.</li><li>The plan blocks when AWS is not set up, when the app is not Laravel, when a prefix is not one, and while the app is cut over (for <code>false</code> or offload mode).</li><li><code>queues</code> and <code>previews</code> under <code>serverless:</code> are refused for now.</li><li>The first apply in primary mode stops at the certificate, like <code>enable</code>. The next apply, once the records are in place, creates CloudFront.</li></ul>
+<p><code>sudo cipi yml plan shop</code> shows what would change. See <a href="/docs/yml#cli-yml-serverless">cipi.yml</a>.</p>
+<h2 id="security">How it is kept safe<a class="anchor" href="#security" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Root only.</strong> Everything runs as root with the role of the instance, which the <a href="/docs/aws#security">metadata guard</a> keeps from every other user of the server. Neither the app's code nor a package in <code>vendor/</code> ever runs with the role.</li><li><strong>Every role Cipi creates carries your boundary.</strong> The app's execution role, <code>cipi-&lt;app&gt;-lambda</code>, is created under <code>/cipi/</code> with <code>cipi-app-boundary</code>, which the role of the instance may not change or remove. It may write its own logs, use the private subnet, read <code>/cipi/&lt;app&gt;/*</code> in SSM, and use the app's own SES identity and bucket. Nothing else.</li><li><strong>Cipi touches only what it created.</strong> Functions, roles and parameters are named <code>cipi-…</code>. Network resources carry a <code>cipi:server</code> tag with the instance's id, and Cipi changes or deletes only those that carry this server's.</li><li><strong>The proxy may only invoke.</strong> Its IAM user can call <code>lambda:InvokeFunction</code> on this server's functions and nothing else, and its key never leaves <code>/etc/cipi-lambda/</code>.</li><li><strong>No secret in the function's settings, the panel or the API</strong>: they hold the names of the parameters, and <code>status</code> leaves out even those.</li><li><strong>The functions reach only the server</strong>, on the ports the app uses, and the server lets in only them.</li></ul>
+<h2 id="costs">Costs<a class="anchor" href="#costs" aria-label="Link to this section">#</a></h2>
+<p>All of it is billed by AWS to your account; Cipi charges nothing. What it creates:</p>
+<ul><li><strong>Lambda</strong>, per request and per GB-second of memory and time. A function that is not called costs nothing.</li><li><strong>CloudWatch Logs</strong>, per GB written and stored. They are kept 14 days.</li><li><strong>SSM parameters</strong>: standard parameters are free.</li><li>With <code>--nat=gateway</code>, a <strong>NAT gateway</strong>, billed by the hour even when idle, and per GB. <code>--nat=instance</code> costs nothing.</li><li>In primary mode, <strong>API Gateway</strong> per request and <strong>CloudFront</strong> per request and per GB. ACM certificates are free.</li><li>The <strong>bucket</strong>, per GB: packages expire after 14 days.</li></ul>
+<h2 id="off">Turn off, eject, uninstall<a class="anchor" href="#off" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi serverless disable shop
+<span class="p"></span>sudo cipi serverless eject shop &gt; serverless.yml
+<span class="p"></span>sudo cipi serverless uninstall</pre></div>
+<ul><li><strong><code>disable</code></strong> sends the routes back to the server first. It then deletes the app's functions, log groups, role and parameters, and in primary mode the distribution, the function of CloudFront, the API and the certificate. The app keeps running on the server, as it did before. CloudFront takes several minutes to disable a distribution before Cipi can delete it.</li><li><strong><code>eject</code></strong> writes a <code>serverless.yml</code> for <a href="https://bref.sh/docs/laravel/getting-started">plain Bref</a> with the same function, memory, timeout, subnet, security group and environment. Secrets stay in SSM, referenced as <code>bref-ssm:/cipi/&lt;app&gt;/KEY</code> for <code>bref/secrets-loader</code>: none is written out. Nothing changes on AWS, and a stack deployed from that file creates functions of its own.</li><li><strong><code>uninstall</code></strong> removes what <code>setup</code> made: the proxy, the forwarding sockets, the firewall rules, the bucket, the invoke-only user, the NAT, the security groups and the subnet. It is refused while an app is on Lambda. Lambda can hold on to the network interfaces of deleted functions for about 20 minutes. When that stops a step, <code>uninstall</code> says so and finishes when run again later.</li></ul>
+<p>After <code>uninstall</code>, <code>sudo cipi aws uninstall</code> removes AWS from the server, and the three policies and the role can be deleted in the IAM console.</p>
+<h2 id="panel">From the panel, the API and the CLI<a class="anchor" href="#panel" aria-label="Link to this section">#</a></h2>
+<ul><li><strong>Web panel</strong>: <strong>Server → Lambda</strong> (Stack) shows the subnet, the way out, the proxy, the ports open to the functions and the apps on Lambda. <strong>Set up Lambda</strong> runs <code>setup</code>. <strong>App → Lambda</strong> turns Lambda on in either mode and changes its settings. It shows the live version and the certificate's records, and offers the CloudFront address to try, <strong>Cutover</strong> and <strong>Failback</strong> (the job's output gives the records). It also deploys on Lambda, syncs the environment, runs the doctor, reads the function's logs, shows the <code>serverless.yml</code> of <code>eject</code>, and turns Lambda off. <strong>Server → AWS</strong> shows the third policy.</li><li><strong><a href="/docs/api#endpoints-serverless">REST API</a></strong>: <code>GET /api/serverless</code>, <code>GET /api/apps/{name}/serverless</code> and the routes that change it, as jobs, with the abilities <code>serverless-view</code> and <code>serverless-manage</code>. MCP: <code>Serverless</code>.</li><li><strong><a href="/docs/cli-client#serverless">cipi-cli</a></strong>: <code>cipi-cli serverless status|setup|enable|disable|deploy|env sync|doctor|logs|eject|cutover|failback</code>.</li><li><strong><a href="/docs/php-sdk#serverless">PHP SDK</a></strong>: <code>$cipi-&gt;serverless()</code>.</li></ul>
+<p><code>run</code> and <code>uninstall</code> are for the server's shell only. Everything is logged in the server's <a href="/docs/compliance#audit">ledger of who changed what</a>, and the <a href="/docs/notifications#triggers">notifications</a> <code>serverless_change</code> and <code>serverless_deploy_fail</code> say when Lambda is turned on or off, cut over, failed back or not deployed.</p>
+<h2 id="troubleshooting">Troubleshooting<a class="anchor" href="#troubleshooting" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What you see</th><th>What to do</th></tr></thead><tbody><tr><td><code>enable</code> says Bref is missing, or has no layer for the app's PHP</td><td><code>composer require bref/bref:^3 bref/laravel-bridge:^3 bref/secrets-loader</code>, commit, deploy, then <code>enable</code> again</td></tr><tr><td>A Lambda route answers <code>502</code></td><td><code>sudo cipi serverless logs &lt;app&gt; --since=15m</code>: the function failed. <code>journalctl -u cipi-lambda-proxy</code> says what the proxy saw</td></tr><tr><td>A Lambda route answers <code>503</code></td><td>The function is at its concurrency. Raise <code>--concurrency</code>, or check the account's quota</td></tr><tr><td>A Lambda route answers <code>413</code></td><td>The request body is over about 4 MB: upload to S3 with a signed URL instead</td></tr><tr><td>The function cannot reach the database</td><td><code>sudo cipi serverless status</code> lists the open ports; <code>sudo cipi serverless env sync &lt;app&gt;</code> after changing <code>DB_HOST</code> or <code>DB_PORT</code></td></tr><tr><td>The function cannot reach the internet (Stripe, SES, S3)</td><td>With <code>--nat=instance</code>, the server must be up; <code>sudo cipi serverless setup</code> puts the route back. Or set up with <code>--nat=gateway</code></td></tr><tr><td><code>status</code> says the server runs a release Lambda doesn't have</td><td>The last deploy on Lambda failed: <code>sudo cipi serverless deploy &lt;app&gt;</code> says why</td></tr><tr><td>The certificate stays pending</td><td>The <code>CNAME</code> records are missing or wrong at the DNS: <code>sudo cipi serverless status &lt;app&gt;</code> lists them again</td></tr><tr><td><code>cutover</code> refuses: the test URL didn't answer as expected</td><td>Open the CloudFront address: often <code>TrustHosts</code>, or no <code>/up</code> route (<code>sudo cipi health set &lt;app&gt; --url=…</code>)</td></tr><tr><td><code>uninstall</code> stops at the subnet or a security group</td><td>Lambda still holds network interfaces of deleted functions: run it again in about 20 minutes</td></tr></tbody></table></div>
+<h2 id="commands">Commands<a class="anchor" href="#commands" aria-label="Link to this section">#</a></h2>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>sudo cipi serverless setup [--nat=instance|gateway]</code></td><td>Once per server: subnet, way out, bucket, invoke-only user, proxy</td></tr><tr><td><code>sudo cipi serverless enable &lt;app&gt; --mode=offload --routes=/a/,/b/</code></td><td>Some prefixes on Lambda; <code>[--memory] [--timeout] [--concurrency]</code></td></tr><tr><td><code>sudo cipi serverless enable &lt;app&gt; --mode=primary</code></td><td>The whole app behind CloudFront; <code>[--assets] [--routes-vps=…|none] [--origin]</code></td></tr><tr><td><code>sudo cipi serverless status [&lt;app&gt;] [--json]</code></td><td>The server, or the app on Lambda</td></tr><tr><td><code>sudo cipi serverless doctor &lt;app&gt; [--mode=primary] [--json]</code></td><td>What the app still needs</td></tr><tr><td><code>sudo cipi serverless deploy &lt;app&gt; [--force]</code></td><td>The release live on the server, on Lambda (a deploy does it)</td></tr><tr><td><code>sudo cipi serverless env sync &lt;app&gt;</code></td><td>The <code>.env</code> to SSM and the function</td></tr><tr><td><code>sudo cipi serverless logs &lt;app&gt; [--since=1h] [--follow] [--function=web|artisan]</code></td><td>The function's logs</td></tr><tr><td><code>sudo cipi serverless run &lt;app&gt; -- &lt;artisan arguments&gt;</code></td><td>Artisan on Lambda</td></tr><tr><td><code>sudo cipi serverless cutover &lt;app&gt;</code></td><td>Primary: checks, then the DNS records to move to CloudFront</td></tr><tr><td><code>sudo cipi serverless failback &lt;app&gt;</code></td><td>Primary: the DNS records back to the server</td></tr><tr><td><code>sudo cipi serverless eject &lt;app&gt;</code></td><td>A <code>serverless.yml</code> for plain Bref</td></tr><tr><td><code>sudo cipi serverless disable &lt;app&gt;</code></td><td>Lambda off for the app: what Cipi made on AWS removed</td></tr><tr><td><code>sudo cipi serverless uninstall</code></td><td>Lambda off the server, once no app is on it</td></tr></tbody></table></div>
+<p><code>sudo cipi lambda</code> is the same command. <code>sudo cipi help serverless</code> lists it on the server.</p>
+</section>
+
+</div>
+<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/laravel-app-ready-for-lambda"><b>Make a Laravel app ready for AWS Lambda</b><span>What a Laravel app on a Cipi server needs before some of its routes, or all of it, can run on AWS Lambda with Bref. Sessions, cache, uploads, logs, queues, maintenance mode, Livewire, trusted hosts and the size of vendor, with the change to make for each and the doctor that checks them.</span></a></li><li><a href="/guides/laravel-lambda-offload-routes"><b>Offload PDF and export routes of a Laravel app to AWS Lambda</b><span>Keep a Laravel app on its Cipi server on EC2 and send only its heaviest routes, such as PDF invoices, exports and imports, to AWS Lambda with Bref. Prepare the app, turn on offload mode for a few URL prefixes, deploy, check it with real traffic and go back with one command.</span></a></li><li><a href="/guides/laravel-lambda-primary-cloudfront"><b>Run a Laravel app on AWS Lambda behind CloudFront, with your server as fallback</b><span>Move a whole Laravel app from its Cipi server on EC2 to AWS Lambda with Bref, behind API Gateway and CloudFront, without leaving the server. The certificate, the test address, the cutover of the DNS, and the failback that sends traffic back to the server when you want.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/aws" rel="prev"><small>Previous</small><b>AWS: SES and S3</b></a><a class="next" href="/docs/stack-upgrades" rel="next"><small>Next</small><b>Stack upgrades</b></a></nav>
+<footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/serverless.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
+</main>
+</div>
+</div>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>Laravel &amp; PHP? Consider it deployed. The self-hosted deploy platform, free and open source under the MIT license.</p>
+                <div class="sf-social">
+                    <a class="sf-social-gh" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub" title="GitHub: source code and releases">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                    <a class="sf-social-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener" aria-label="Cipi on Telegram" title="Telegram: releases and security notes">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    </a>
+                    <a class="sf-social-yt" href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener" aria-label="Cipi on YouTube" title="YouTube: Cipi Academy videos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <nav class="sf-col" aria-label="Product">
+                <h2>Product</h2>
+                <ul>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/web-panel">Web panel</a></li>
+                    <li><a href="/api">REST API</a></li>
+                    <li><a href="/mcp">MCP for AI</a></li>
+                    <li><a href="/ecosystem">Ecosystem</a></li>
+                    <li><a href="/cipi-yml">cipi.yml</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternative-to-laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternative-to-ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternative-to-laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternative-to-coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternative-to-cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Guides">
+                <h2>Guides</h2>
+                <ul>
+                    <li><a href="/guides/deploy-laravel-ubuntu-vps">Laravel on a VPS in 15 minutes</a></li>
+                    <li><a href="/guides/manage-apps-with-cipi-yml">Server settings in Git</a></li>
+                    <li><a href="/guides/preview-branches">A live URL for every branch</a></li>
+                    <li><a href="/guides/wordpress-git-zero-downtime">WordPress from Git</a></li>
+                    <li><a href="/guides/cipi-mcp-ai-agents">Run production with AI, safely</a></li>
+                    <li><a href="/guides/">All guides</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Project">
+                <h2>Project</h2>
+                <ul>
+                    <li><a href="https://github.com/cipi-sh/cipi">GitHub</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="https://www.youtube.com/@cipicloud">YouTube channel</a></li>
+                    <li><a href="/academy">Cipi Academy</a></li>
+                    <li><a href="/game">Zero Downtime (game)</a></li>
+                    <li><a href="/docs/community">Community &amp; tools</a></li>
+                    <li><a href="/docs/history">History</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/docs.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/stepper.js" defer></script>
+
+</body>
+</html>

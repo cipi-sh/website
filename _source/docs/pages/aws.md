@@ -3,7 +3,7 @@
 On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. `sudo cipi aws` sets both up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity and its own bucket.
 
 ```bash
-$ sudo cipi aws policy                                   # once: the two IAM policies to create
+$ sudo cipi aws policy                                   # once: the IAM policies to create
 $ sudo cipi aws install                                  # once: after attaching the role to the instance
 $ sudo cipi aws mail shop on --domain=example.com        # mail through SES
 $ sudo cipi aws storage shop on --public=avatars/        # files on a bucket of its own
@@ -12,7 +12,7 @@ $ sudo cipi aws doctor shop                              # what the app's code s
 
 ```flow
 Create two policies | once per AWS account
-> `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2.
+> `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2. A third one is for [Lambda](/docs/serverless) only.
 Attach the role | to the instance
 > EC2 → the instance → Actions → Security → Modify IAM role. No access key goes on the server.
 Install | once per server
@@ -31,7 +31,9 @@ Turn it on | per app
 | **Files nobody should lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
 | **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity and one bucket, under a boundary you own |
 
-It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](#connector). RDS, SQS and Lambda are not available from Cipi yet.
+It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](#connector). RDS and SQS are not available from Cipi yet.
+
+On the same set-up, a Laravel app can also run on **AWS Lambda**: a few routes, or the whole app behind CloudFront. See [Lambda](/docs/serverless).
 
 **Step by step:**
 - [SES and S3 for your apps on EC2](/guides/aws-ses-s3-ec2-setup): the one-time set-up, explained;
@@ -42,12 +44,14 @@ It is **not** for servers outside EC2: there, put a key of your own in the app's
 
 ## Set up the server {#setup}
 
-`sudo cipi aws policy` prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:
+`sudo cipi aws policy` prints the policies, with the server's account and region filled in, and the steps to follow in the AWS console:
 
 1. **IAM → Policies → Create policy → JSON**: paste the first document and name it `cipi-app-boundary`. It is the most any app of this server can ever do: send mail through SES, read its sending settings, and read and write objects in buckets named `cipi-*`.
 2. **IAM → Policies → Create policy → JSON**: paste the second and name it `cipi-server`. It is what Cipi itself may do (see [How it is kept safe](#security)).
 3. **IAM → Roles → Create role → AWS service: EC2**: attach `cipi-server` and name the role `cipi-server`.
 4. **EC2 → your instance → Actions → Security → Modify IAM role**: choose `cipi-server`.
+
+The third document it prints, `cipi-server-lambda`, is only for [Lambda](/docs/serverless#setup): create it and attach it to the same role when an app goes on Lambda. A role set up before Lambda needs `cipi-app-boundary` updated with the document `policy` prints now, too.
 
 Then, on the server:
 
@@ -170,7 +174,7 @@ The web panel also has an **AWS connector** (Integrations → AWS). It works wit
 
 ## From the panel, the API and the CLI {#panel}
 
-- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the two policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
+- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
 - **[REST API](/docs/api#endpoints-aws)**: `GET /api/aws`, `GET /api/apps/{name}/aws` and the routes that turn things on and off, with the abilities `aws-view` and `aws-manage`. MCP: `AwsStatus`, `AwsMail`, `AwsStorage`.
 - **[cipi-cli](/docs/cli-client#aws)**: `cipi-cli aws status|policy|install|doctor|mail|storage|keys`.
 - **[PHP SDK](/docs/php-sdk#aws)**: `$cipi->aws()`.
@@ -181,7 +185,7 @@ Everything is logged in the server's [ledger of who changed what](/docs/complian
 
 | Command | Does |
 | --- | --- |
-| `sudo cipi aws policy [--json]` | The two IAM policies and the role to create |
+| `sudo cipi aws policy [--json]` | The IAM policies and the role to create (the third only for Lambda) |
 | `sudo cipi aws install` | Once per EC2 server: checks the role, installs the AWS CLI, lets only root use the role |
 | `sudo cipi aws status [<app>] [--json]` | The account, the metadata guard, and what each app has |
 | `sudo cipi aws doctor <app> [--json]` | What the code still needs |
