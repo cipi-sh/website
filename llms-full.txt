@@ -5296,7 +5296,7 @@ Step by step from an empty AWS account: [Deploy Laravel with AWS CodeDeploy](htt
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-10 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -5414,6 +5414,7 @@ backup:
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](https://cipi.sh/docs/backups) | The file owns the profiles it created; [`exclude_paths`](https://cipi.sh/docs/backups#exclude-paths) is validated like `--exclude-paths` |
+| `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES and S3 on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
 
 ## Routes: www, basic auth, redirects, proxies
 
@@ -5486,6 +5487,25 @@ deploy:
 | `artisan`, `composer`, `npm`, `npx`, `yarn`, `pnpm`, `php`/`node` + a script inside the release | shells, pipes, `;`, `..`, `artisan tinker`, unknown commands |
 
 Order of a deploy: build → swap → `sudo cipi yml apply` (if auto) → `deploy.post` → health check → notification.
+
+## AWS: `aws:`
+
+On a server that runs on EC2 and where [`sudo cipi aws install`](https://cipi.sh/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own. It works for Laravel, Symfony and WordPress apps.
+
+```yaml
+aws:
+  mail:
+    domain: example.com          # one of the app's domains, or a parent of one
+  storage:
+    public: [avatars/, media/]   # prefixes anyone may read; storage: true for a private bucket
+```
+
+- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files.
+- Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
+- The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
+- `database`, `queues` and `cache` under `aws:` are refused for now.
+
+What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
 
 ## Auto-apply
 
@@ -8065,6 +8085,181 @@ For a library entry (`browsershot`, `fonts-cjk`) the libraries are often shared:
 The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Packages** tab: the whole catalog, each entry with what it brings (`ffmpeg, ffprobe`, or *Libraries*), what a partial install lacks, the pinned version of an *Upstream* entry (and **Update to x.y.z** when an older one is installed), and **Install**, **Complete install** and **Remove**, confirmed and run as jobs over the [API](https://cipi.sh/docs/api#endpoints-packages).
 
 Changing needs **Manage** on the server, and the token the `packages-manage` ability. The panel takes only ids the page lists, and the server's catalog is closed whatever is sent: the panel passes `--yes`, its `--force` and `--autoremove` are ignored and the disk check holds. The [MCP server](https://cipi.sh/docs/mcp) lists the catalog but doesn't install or remove.
+
+
+# AWS: SES and S3
+
+> Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
+
+URL: https://cipi.sh/docs/aws · Last updated: 2026-12-10 · Section: Server & runtime
+
+On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. `sudo cipi aws` sets both up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity and its own bucket.
+
+```bash
+$ sudo cipi aws policy                                   # once: the two IAM policies to create
+$ sudo cipi aws install                                  # once: after attaching the role to the instance
+$ sudo cipi aws mail shop on --domain=example.com        # mail through SES
+$ sudo cipi aws storage shop on --public=avatars/        # files on a bucket of its own
+$ sudo cipi aws doctor shop                              # what the app's code still needs
+```
+
+1. **Create two policies** — once per AWS account
+   `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2.
+2. **Attach the role** — to the instance
+   EC2 → the instance → Actions → Security → Modify IAM role. No access key goes on the server.
+3. **Install** — once per server
+   `sudo cipi aws install` checks the role and lets only root use it.
+4. **Turn it on** — per app
+   `sudo cipi aws mail` and `sudo cipi aws storage`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel).
+
+## Set up the server
+
+`sudo cipi aws policy` prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:
+
+1. **IAM → Policies → Create policy → JSON**: paste the first document and name it `cipi-app-boundary`. It is the most any app of this server can ever do: send mail through SES, read its sending settings, and read and write objects in buckets named `cipi-*`.
+2. **IAM → Policies → Create policy → JSON**: paste the second and name it `cipi-server`. It is what Cipi itself may do (see [How it is kept safe](https://cipi.sh/docs/aws#security)).
+3. **IAM → Roles → Create role → AWS service: EC2**: attach `cipi-server` and name the role `cipi-server`.
+4. **EC2 → your instance → Actions → Security → Modify IAM role**: choose `cipi-server`.
+
+Then, on the server:
+
+```bash
+$ sudo cipi aws install
+$ sudo cipi aws status          # the account, the role, the metadata guard, the apps
+```
+
+`install` reads the account and region from the instance metadata and installs the AWS CLI if it is missing. It then checks that the credentials in use are the instance's role (not a key left in `/root/.aws`) and that the role can read `cipi-app-boundary`. Last, it turns on the **metadata guard** (below). Run it again after you change the role. `--json` on `policy` and `status` prints the same as JSON.
+
+## How it is kept safe
+
+- **The role is for root only.** Any process on an EC2 instance can ask the instance metadata for the role's credentials. `install` adds a firewall rule (UFW, IPv4 `169.254.169.254` and IPv6 `fd00:ec2::254`) that refuses those requests to every user but root. An app, a WordPress plugin or a shell as the app's user cannot borrow the role. `sudo cipi aws status` and `sudo cipi aws doctor` check that the rule works.
+- **Each app has an IAM user of its own**, `cipi-<app>`, under the path `/cipi/`. Its policy allows its own SES identity and its own bucket, and nothing else.
+- **The boundary is yours, not Cipi's.** Every user Cipi creates carries `cipi-app-boundary` as its permissions boundary. The role may create users only under `/cipi/` and only with that boundary, and it may not change or remove the boundary. Even a mistake in Cipi, or a server taken over, cannot give an app more than you allowed in that policy.
+- **The app's key goes where the app reads it**: `shared/.env` for Laravel, Symfony and WordPress with Bedrock; Cipi's block in `wp-config.php` for a classic WordPress. It never goes into the repository, a job of the panel or an answer of the API.
+- **Nothing is deleted from the panel or the API.** Deleting an identity or a bucket, and removing AWS from the server, are commands for the server's shell only ([below](https://cipi.sh/docs/aws#off)).
+
+> [!NOTE]
+>  An agent that runs on the server as a user other than root and needs the instance role (the CloudWatch agent as `cwagent`, for one) is refused by the metadata guard too. Run it as root, or give it credentials of its own.
+
+## Mail through SES
+
+```bash
+$ sudo cipi aws mail shop on --domain=example.com
+$ sudo cipi aws mail shop                  # the DKIM records to add, verification, sandbox
+```
+
+`on` creates the SES identity of the domain with Easy DKIM in the server's region, or reuses one that is already there. It also creates the app's IAM user and key, and sets the app's mailer. The domain must be one of the app's domains or a parent of one (`shop.example.com` → `example.com`). An app sends from one domain: to change it, delete the identity first (`destroy`, [below](https://cipi.sh/docs/aws#off)).
+
+**Add the three CNAME records** that `sudo cipi aws mail shop` lists at your DNS. SES checks them by itself, and the identity shows as verified within minutes to hours. Until then SES refuses to send from it.
+
+| App | What Cipi writes |
+| --- | --- |
+| Laravel | `MAIL_MAILER=ses`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` in `.env` (needs `aws/aws-sdk-php`) |
+| Symfony | `MAILER_DSN=ses+api://KEY:SECRET@default?region=…` in `.env` (needs `symfony/amazon-mailer`) |
+| WordPress | For the **WP Offload SES** plugin (choose the server's region in its settings). Classic: `WPOSES_AWS_ACCESS_KEY_ID` and `WPOSES_AWS_SECRET_ACCESS_KEY` in Cipi's block in `wp-config.php`. Bedrock: the keys in `.env`, and the two lines for `config/application.php` that [`doctor`](https://cipi.sh/docs/aws#doctor) prints |
+
+> [!WARNING]
+>  **A new AWS account is in the SES sandbox**: it sends only to addresses verified in SES, and at most 200 messages a day. Ask AWS for production access in the SES console of the server's region. `sudo cipi aws mail <app>` says whether the account is still in it, and shows its daily quota.
+
+Keys the app already has for AWS (`AWS_ACCESS_KEY_ID` in `.env`, say) are refused, so a key of yours is never overwritten. `--force` replaces them. `off` keeps the values that were there before: `sudo cipi aws mail shop off` puts them back.
+
+## Files on S3
+
+```bash
+$ sudo cipi aws storage shop on                              # private
+$ sudo cipi aws storage shop on --public=avatars/,media/     # anyone may read these two prefixes
+$ sudo cipi aws storage shop sync --from=storage/app/public --to=avatars/
+$ sudo cipi aws storage shop                                 # the bucket and its public prefixes
+```
+
+`on` creates a bucket of the app's own, `cipi-<app>-<random>`, in the server's region:
+
+- **versioning** on: an overwritten or deleted file can be recovered for 30 days, then the old version expires. Uploads left half done are cleaned up after 7 days;
+- **ACLs off** (Bucket owner enforced) and **HTTPS only**;
+- **readable by anyone only under the public prefixes** you give, by the bucket's policy. Everything else is private, and the app serves it with signed URLs. Run `on` again with other prefixes to change them: the ones you give replace the bucket's. `--public=none` makes it all private again.
+
+| App | What Cipi writes |
+| --- | --- |
+| Laravel | `FILESYSTEM_DISK=s3`, `AWS_BUCKET` and the keys in `.env` (needs `league/flysystem-aws-s3-v3`) |
+| Symfony | `AWS_BUCKET` and the keys in `.env`, for a Flysystem S3 storage you configure with `%env(AWS_BUCKET)%` (needs `league/flysystem-aws-s3-v3`) |
+| WordPress | For the **WP Offload Media** plugin. Classic: `AS3CF_SETTINGS` (provider, keys, bucket, region) in Cipi's block in `wp-config.php`. Bedrock: `AWS_BUCKET` and the keys in `.env`, and the `AS3CF_SETTINGS` line for `config/application.php` that [`doctor`](https://cipi.sh/docs/aws#doctor) prints |
+
+> [!TIP]
+>  Laravel's `public` visibility sets an ACL, and Cipi's buckets have ACLs off. Put what the world may read under a public prefix (`avatars/…`) instead, and use `Storage::temporaryUrl()` for the rest.
+
+**Existing files** stay where they are when storage is turned on. `sync` copies a folder of the app's `~/shared` to the bucket. Nothing is deleted on either side, and a copy that stops resumes when run again. For a classic WordPress, `sync` without `--from` copies `wp-content/uploads` to `wp-content/uploads/`.
+
+## In cipi.yml
+
+```yaml
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/, media/]
+```
+
+`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-aws).
+
+## What the app's code needs
+
+```bash
+$ sudo cipi aws doctor shop
+```
+
+One line per check, each with what to do when it fails:
+
+- **Laravel**: `aws/aws-sdk-php` for mail, `league/flysystem-aws-s3-v3` for storage, read from `composer.lock`;
+- **Symfony**: `symfony/amazon-mailer`, and `league/flysystem-aws-s3-v3` for storage;
+- **WordPress**: the WP Offload SES and WP Offload Media plugins, committed with the site. For Bedrock, the three lines to add to `config/application.php`;
+- the metadata guard, whether the domain is verified in SES, and a cached Laravel config (the new values apply at the next deploy, or after `php artisan config:clear`).
+
+`--json` prints the checks for scripts. The panel and `cipi-cli aws doctor` show the same, and `cipi-cli` exits with 1 when something is missing.
+
+## Rotate the key
+
+```bash
+$ sudo cipi aws keys shop rotate
+```
+
+A new access key for the app's IAM user is written where the app reads it, then the old key is deleted. AWS can take up to a minute before a new key works. A Laravel app with a cached config picks the key up at its next deploy.
+
+## Turn off, delete, uninstall
+
+| Command | Does | Panel and API |
+| --- | --- | --- |
+| `sudo cipi aws mail <app> off` | The app's earlier mail settings come back. The identity stays | Yes |
+| `sudo cipi aws storage <app> off` | Back to the server's disk. The bucket and its files stay | Yes |
+| `sudo cipi aws mail <app> destroy --confirm=<app>` | Deletes the SES identity Cipi created | No |
+| `sudo cipi aws storage <app> destroy --confirm=<app>` | Deletes the bucket, only when it is empty | No |
+| `sudo cipi aws uninstall` | Removes the metadata guard and the server's AWS settings. Refused while an app still has an identity or a bucket, even a detached one | No |
+
+The app's IAM user is deleted with the last resource it had.
+
+## From the panel, the API and the CLI
+
+- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the two policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
+- **[REST API](https://cipi.sh/docs/api#endpoints-aws)**: `GET /api/aws`, `GET /api/apps/{name}/aws` and the routes that turn things on and off, with the abilities `aws-view` and `aws-manage`. MCP: `AwsStatus`, `AwsMail`, `AwsStorage`.
+- **[cipi-cli](https://cipi.sh/docs/cli-client#aws)**: `cipi-cli aws status|policy|install|doctor|mail|storage|keys`.
+- **[PHP SDK](https://cipi.sh/docs/php-sdk#aws)**: `$cipi->aws()`.
+
+Everything is logged in the server's [ledger of who changed what](https://cipi.sh/docs/compliance#audit).
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `sudo cipi aws policy [--json]` | The two IAM policies and the role to create |
+| `sudo cipi aws install` | Once per EC2 server: checks the role, installs the AWS CLI, lets only root use the role |
+| `sudo cipi aws status [<app>] [--json]` | The account, the metadata guard, and what each app has |
+| `sudo cipi aws doctor <app> [--json]` | What the code still needs |
+| `sudo cipi aws mail <app> on --domain=<domain> [--force]` | Send mail through SES as the domain |
+| `sudo cipi aws mail <app> [status\|off\|destroy --confirm=<app>]` | DKIM records and sandbox; back to the earlier settings; delete the identity |
+| `sudo cipi aws storage <app> on [--public=a/,b/\|none] [--force]` | Files on a bucket of the app's own |
+| `sudo cipi aws storage <app> sync --from=<folder> [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket |
+| `sudo cipi aws storage <app> [status\|off\|destroy --confirm=<app>]` | The bucket; back to the disk; delete the empty bucket |
+| `sudo cipi aws keys <app> rotate` | A new access key, the old one deleted |
+| `sudo cipi aws uninstall` | Remove AWS from the server |
 
 
 # Stack upgrades
@@ -11358,6 +11553,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
 | Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the two IAM policies to copy, and **Set up AWS** runs the set-up. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It never deletes |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
@@ -12621,6 +12817,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Metrics | `metrics-view` (series, uptime, events, settings), `metrics-manage` (retention, probe, collector, heartbeat) |
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](https://cipi.sh/docs/api#audit-trail) of the API and its verification) |
+| AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
@@ -13107,6 +13304,32 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 > [!IMPORTANT]
 > **Kept off the API on purpose:** removing PHP versions, switching default PHP or engine, switching MariaDB and MySQL, dropping databases, installing Meilisearch, any apt package outside the [closed catalog](https://cipi.sh/docs/packages#available), stack upgrades, monitor thresholds, the OpenMetrics endpoint (it opens a port), every change to the Cloudflare side of Zero Trust (the tunnel, hostnames, Access, its locks), `sudo cipi firewall deny`, closing SSH, 80 or 443 from the firewall routes, and the CrowdSec rescue listener. The [mesh network](https://cipi.sh/docs/api#endpoints-zt) is the one place where SSH and 80/443 are closed over the API — under an ability of its own, and with the server refusing whatever would lock people out. Installing arbitrary software or destroying data is an operator decision taken at the CLI, so a compromised token can't do it: the package catalog is a fixed list of stateless tools from Ubuntu's repositories, and its removal never takes what other software needs.
 
+### AWS: SES and S3
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/aws` | `aws-view` |
+| `GET` | `/api/aws/policy` | `aws-view` |
+| `POST` | `/api/aws/install` (job `aws-install`) | `aws-manage` |
+| `GET` | `/api/apps/{name}/aws` | `aws-view` |
+| `GET` | `/api/apps/{name}/aws/doctor` | `aws-view` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/mail` (`{"domain": "example.com", "force": false}`; jobs `aws-mail-on`, `aws-mail-off`) | `aws-manage` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/storage` (`{"public": ["avatars/"], "force": false}`; jobs `aws-storage-on`, `aws-storage-off`) | `aws-manage` |
+| `POST` | `/api/apps/{name}/aws/storage/sync` (`{"from": "storage/app/public", "to": "avatars/"}`; job `aws-storage-sync`) | `aws-manage` |
+| `POST` | `/api/apps/{name}/aws/keys/rotate` (job `aws-keys-rotate`) | `aws-manage` |
+
+[SES and S3 for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
+
+- `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
+- `GET /api/aws/policy` returns the two IAM policies to create, with the account filled in.
+- `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
+- `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
+
+Every change is a job. The public prefixes sent replace the bucket's, and none sent makes it private. A copy to the bucket may run for two hours; every other job gets ten minutes. A `409` means AWS is not set up or the server is not on EC2; a domain, prefix or folder that is not one is a `422`.
+
+> [!IMPORTANT]
+> **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+
 ## Examples
 
 ```bash
@@ -13185,7 +13408,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -13868,6 +14091,36 @@ $ cipi-cli audit-log --verify                   # walk both hash chains
 
 Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `CIPI_ACTOR` if set, otherwise your user name on this computer followed by `(cipi-cli)`. The server records it next to the token, as a claim.
 
+## `aws`
+
+[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
+
+```bash
+$ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
+$ cipi-cli aws policy                           # the two IAM policies to create, then:
+$ cipi-cli aws install
+$ cipi-cli aws mail shop on --domain=example.com
+$ cipi-cli aws status shop                      # the DKIM records to add, the SES sandbox
+$ cipi-cli aws storage shop on --public=avatars/,media/
+$ cipi-cli aws storage shop sync --from=storage/app/public --to=avatars/
+$ cipi-cli aws doctor shop                      # exits 1 when the code still needs something
+$ cipi-cli aws keys shop rotate
+$ cipi-cli aws mail shop off                    # the earlier settings back; the identity stays
+```
+
+| Command | Does |
+| --- | --- |
+| `aws [status [app]]` | The server, or an app's SES identity and bucket |
+| `aws policy` | The two IAM policies, with the server's account filled in |
+| `aws install` | Checks the role and lets only root use it |
+| `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
+| `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
+| `aws storage <app> sync [--from=<folder>] [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket; nothing is deleted. Followed for up to two hours |
+| `aws doctor <app>` | What the app's code still needs |
+| `aws keys <app> rotate` | A new access key, the old one deleted |
+
+The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+
 ## Global flags
 
 | Flag | Effect |
@@ -13890,6 +14143,7 @@ $ cipi-cli apps list --json | jq '.[].name'
 | `deploy`, `deploy audit` | `deploy-manage` |
 | `apps sbom` | `apps-view` |
 | `audit-log` | `audit-view` |
+| `aws` | `aws-view` (`aws`, `status`, `policy`, `doctor`), `aws-manage` |
 | `yml` | `yml-view`, `yml-manage` |
 | `ssl`, `www`, `aliases`, `redirect`, `proxies` | `ssl-manage`, `www-manage`, `aliases-*`, `redirects-*`, `proxies-*` |
 | `nginx`, `cache` | `nginx-view`, `nginx-manage` |
@@ -14074,6 +14328,29 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 ```
 
 [The SBOM](https://cipi.sh/docs/sbom) needs `apps-view`; [the audit trail](https://cipi.sh/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: `'actor_ip' => $request->ip()` (one IP address), recorded as `actor_ip`.
+
+## AWS: SES and S3
+
+[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. Every change returns a job; nothing here deletes.
+
+```php
+$aws = $cipi->aws();
+
+$aws->server()['data'];                                  // EC2, account, role, guard, apps
+$aws->policy()['data'];                                  // the two IAM policies to create
+$cipi->jobs()->wait($aws->install());
+
+$cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
+$aws->get('shop')['data']['mail']['records'];            // the DKIM CNAME records to add
+$cipi->jobs()->wait($aws->enableStorage('shop', ['avatars/']));
+$aws->sync('shop', from: 'storage/app/public', to: 'avatars/');
+$aws->doctor('shop')['data']['checks'];                  // what the code still needs
+$aws->rotateKey('shop');
+$aws->disableMail('shop');                               // the earlier settings back; the identity stays
+$aws->disableStorage('shop');                            // back to the disk; the bucket stays
+```
+
+Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
 
 ## Domains and SSL
 

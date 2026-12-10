@@ -79,6 +79,7 @@ PHP, Node, databases and the services that run on the server.
 - [Search (Meilisearch)](https://cipi.sh/docs/search): Opt-in, self-hosted Meilisearch for Laravel Scout: localhost only, one key per app that touches only its own indexes, no Algolia account, no per-record billing.
 - [Services](https://cipi.sh/docs/services): See, start, stop and restart every service Cipi runs on the server, such as Nginx, PHP-FPM, MariaDB, Valkey and Supervisor, from the CLI, the API or the panel.
 - [Packages](https://cipi.sh/docs/packages): Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
+- [AWS: SES and S3](https://cipi.sh/docs/aws): Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
 - [Stack upgrades](https://cipi.sh/docs/stack-upgrades): Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
 - [Server commands & updates](https://cipi.sh/docs/server-commands): Everyday commands for a Cipi server: cipi status, credentials export, the nightly self-update and shell completion, with every sensitive action logged.
 - [Safer self-updates](https://cipi.sh/docs/self-update): Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
