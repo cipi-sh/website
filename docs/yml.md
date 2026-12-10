@@ -2,7 +2,7 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-06 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-10 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
 
@@ -120,6 +120,7 @@ backup:
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](https://cipi.sh/docs/backups) | The file owns the profiles it created; [`exclude_paths`](https://cipi.sh/docs/backups#exclude-paths) is validated like `--exclude-paths` |
+| `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES and S3 on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
 
 ## Routes: www, basic auth, redirects, proxies
 
@@ -192,6 +193,25 @@ deploy:
 | `artisan`, `composer`, `npm`, `npx`, `yarn`, `pnpm`, `php`/`node` + a script inside the release | shells, pipes, `;`, `..`, `artisan tinker`, unknown commands |
 
 Order of a deploy: build → swap → `sudo cipi yml apply` (if auto) → `deploy.post` → health check → notification.
+
+## AWS: `aws:`
+
+On a server that runs on EC2 and where [`sudo cipi aws install`](https://cipi.sh/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own. It works for Laravel, Symfony and WordPress apps.
+
+```yaml
+aws:
+  mail:
+    domain: example.com          # one of the app's domains, or a parent of one
+  storage:
+    public: [avatars/, media/]   # prefixes anyone may read; storage: true for a private bucket
+```
+
+- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files.
+- Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
+- The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
+- `database`, `queues` and `cache` under `aws:` are refused for now.
+
+What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
 
 ## Auto-apply
 
