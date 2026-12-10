@@ -80,7 +80,7 @@ Below, the tour in eight parts, with the minute each topic starts and the page o
 
 ## 7. Firewall and Zero Trust
 
-- [18:35](#t=1115) **Firewall.** UFW, fail2ban and CrowdSec together: rules in UFW's order with the feature that owns each one, open and block, bans with Unban, Cloudflare real IP, HTTP/2 and HTTP/3. What keeps the server reachable is never closed from here. → [Firewall](/docs/firewall)
+- [18:35](#t=1115) **Firewall.** UFW, fail2ban and CrowdSec together: rules in UFW's order with the feature that owns each one, open and block, bans with what is left of each, lifted one at a time or all at once, Cloudflare real IP, HTTP/2 and HTTP/3. What keeps the server reachable is never closed from here. → [Firewall](/docs/firewall)
 - [20:11](#t=1211) **Zero Trust.** The Cloudflare tunnel as Cloudflare sees it, read-only, and the mesh you manage: join Tailscale or NetBird, sign in once over the network, then close SSH and ports 80 and 443 to the world. A button the server would refuse is grey, with its reason. → [Zero Trust](/docs/zero-trust) · [Mesh network](/docs/mesh-network)
 
 ## 8. Moving apps, providers and people

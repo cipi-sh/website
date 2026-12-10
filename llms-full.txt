@@ -10209,7 +10209,7 @@ If one app is compromised (a vulnerable plugin, a leaked `.env`), the attacker g
 
 > UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
 
-URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-02 · Section: Security
+URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-10 · Section: Security
 
 UFW allows only SSH, HTTP and HTTPS; everything else is closed. Fail2ban bans addresses that keep failing SSH logins, longer each time. The [web panel](https://cipi.sh/docs/firewall#panel) shows all of it, CrowdSec included, and changes what is safe to change from a browser.
 
@@ -10284,12 +10284,31 @@ Every change is written to `cipi.log`, and says when the rule was already there,
 ## Bans
 
 ```bash
-$ sudo cipi ban list              # banned IPs, by jail (Fail2ban and CrowdSec)
-$ sudo cipi ban unban 203.0.113.42  # from every jail at once
-$ sudo cipi ban unban 203.0.113.0/24  # a CrowdSec range decision
+$ sudo cipi ban list                                  # who is banned, by jail, with what is left
+$ sudo cipi ban check 203.0.113.42                    # where one address is banned, and until when
+$ sudo cipi ban lift 203.0.113.42                     # every ban of the address
+$ sudo cipi ban lift 203.0.113.42 --from=recidive     # that ban only
+$ sudo cipi ban lift 203.0.113.0/24 --from=crowdsec   # a CrowdSec range decision
 ```
 
-The address is matched whole (`unban 1.2.3.4` never lifts a ban on `11.2.3.45`), and `ban unban` takes nothing but an address or a CIDR. Locked out a colleague or a CI runner by mistake? Unban from another session, the provider's console or the [panel](https://cipi.sh/docs/firewall#panel). For CI, use a dedicated key (key logins don't fail).
+A ban comes from a **source**:
+
+| Source | Bans | For |
+| --- | --- | --- |
+| `sshd` | An address after [failed SSH logins](https://cipi.sh/docs/firewall#ports) within an hour (`sudo cipi firewall attempts`, 3 by default) | 24 hours, doubling on each repeat, up to 7 days |
+| `recidive` | The **repeat offenders**: an address fail2ban banned 3 times within a day | 7 days |
+| `crowdsec` | What CrowdSec's scenarios decided, when [CrowdSec](https://cipi.sh/docs/crowdsec) runs | Its decision's duration |
+
+`sudo cipi ban check` lists each source that holds an address. For fail2ban it shows when the ban began, when it ends, and what is left ("6d 23h left", or "for good"); for CrowdSec, the scenario. `--json` gives the same for scripts. `sudo cipi ban list` shows every banned address that way, by jail. `--from=recidive` narrows it to one source.
+
+`sudo cipi ban lift` takes away **every** ban of the address: each jail that holds it, and CrowdSec. `--from` lifts **one source only**, for instance the week of `recidive` while `sshd`'s shorter ban runs out by itself. `--from=recidive` is what `fail2ban-client set recidive unbanip <IP>` does. Afterwards the command says where the address is still banned, and for how long. `sudo cipi ban unban` is the same command as `lift`.
+
+- Lifting a ban in a jail also clears the address's record in that jail: in `sshd`, its next ban starts at 24 hours again, not doubled.
+- The address is matched whole (`lift 1.2.3.4` never lifts a ban on `11.2.3.45`). `check` takes nothing but an address; `lift`, an address or, for CrowdSec, a CIDR range.
+- An unknown jail is refused with the list of jails. A range goes with `--from=crowdsec` only, since fail2ban bans addresses.
+- When fail2ban refuses to lift a ban, the command says so and ends with an error. It never claims a ban was lifted when it wasn't.
+
+Locked out a colleague or a CI runner by mistake? Lift the ban from another session, the provider's console or the [panel](https://cipi.sh/docs/firewall#panel). For CI, use a dedicated key: key logins don't fail.
 
 ## From the panel
 
@@ -10300,7 +10319,7 @@ The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Fi
 | At a glance | UFW and its default policy, the ports always kept open, fail2ban and its threshold, CrowdSec, how many addresses are banned; the Zero Trust locks, when there are — who holds each (Cloudflare, the Tailscale or NetBird network), with a link to the Zero Trust tab for the ones reopened there |
 | Rules | UFW's rules in its order (port or range, protocol, action, source, IPv4/IPv6), *Kept open* on SSH, 80 and 443, the Cipi feature that owns a rule (Zero Trust, HTTP/3, Metrics, CrowdSec rescue); **Remove** on what may be removed; **Open a port** or a range, TCP or UDP, to everyone or to one address or range |
 | Blocked addresses | [Blocks](https://cipi.sh/docs/firewall#block): **Block**, **Unblock** |
-| Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once; **Unban** lifts every ban on it |
+| Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once, each of its bans with what is left of it (`recidive`, the repeat offenders, in amber); **×** lifts one ban only, **Lift** or **Lift all** every ban of the address |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
 | CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
@@ -10318,7 +10337,8 @@ The server's API token needs `firewall-view` and `firewall-manage` (a `--full-ac
 
 | Question | Answer |
 | --- | --- |
-| I locked myself out. | Use the provider's web console to log in, then `sudo cipi ban unban <your IP>` (or Unban in the panel, from another network). Key logins never count as failures, only passwords. |
+| I locked myself out. | Use the provider's web console to log in, then `sudo cipi ban lift <your IP>` (or Lift in the panel, from another network). Key logins never count as failures, only passwords. |
+| An address is banned for a week: why? | It is in `recidive`: fail2ban banned it three times within a day. `sudo cipi ban check <IP>` shows each of its bans; `sudo cipi ban lift <IP> --from=recidive` lifts the week only, `sudo cipi ban lift <IP>` every ban. |
 | Should I open the database port? | Avoid it. Connect over SSH (TablePlus, DBeaver support it). If you must, allow one address with `--from`. |
 | How do I close a port I opened? | `sudo cipi firewall remove <port>` with the same `--from` and `--proto` you opened it with, or Remove in the panel. |
 | Deny, block or ban? | `deny` refuses a port; `block` refuses every port to an address until you unblock it; a ban is Fail2ban's or CrowdSec's, and expires. |
@@ -10428,7 +10448,7 @@ Backups use their own key (`sudo cipi backup key show`); sync archives use your 
 
 > Opt-in CrowdSec: read Nginx logs, recognise scanners, credential stuffing and exploit probes, share a community blocklist and drop bad IPs at the firewall.
 
-URL: https://cipi.sh/docs/crowdsec · Last updated: 2026-11-28 · Section: Security
+URL: https://cipi.sh/docs/crowdsec · Last updated: 2026-12-10 · Section: Security
 
 CrowdSec reads your Nginx logs, recognises attack patterns (scanners, credential stuffing, exploit probes), shares and receives a community blocklist, and a firewall bouncer drops the offending IPs. It complements Fail2ban; it is not a WAF. Off until you enable it.
 
@@ -10441,7 +10461,7 @@ $ sudo cipi crowdsec unallow 203.0.113.42
 $ sudo cipi crowdsec disable           # flush rules first, then remove
 ```
 
-The [web panel](https://cipi.sh/docs/firewall#panel) does the same from a server's Firewall tab: enable and disable run as jobs, the allowlist is edited in place, and CrowdSec's decisions sit next to Fail2ban's bans, each with *Unban*. What would stop `enable` (too little RAM, a reverse proxy without real-IP config) is shown before you try.
+The [web panel](https://cipi.sh/docs/firewall#panel) does the same from a server's Firewall tab: enable and disable run as jobs, the allowlist is edited in place, and CrowdSec's decisions sit next to Fail2ban's bans, each with *Lift*. What would stop `enable` (too little RAM, a reverse proxy without real-IP config) is shown before you try.
 
 ## Safe by construction
 
@@ -10466,7 +10486,7 @@ $ sudo cipi crowdsec rescue token  # print the curl command (keep it off the ser
 $ sudo cipi crowdsec rescue rotate  # new token, mailed to you
 ```
 
-It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list` and `sudo cipi ban unban` cover CrowdSec too (a range decision: `sudo cipi ban unban 203.0.113.0/24`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.
+It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.
 
 
 # Cloudflare Zero Trust
@@ -11951,7 +11971,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, the [Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain) of Laravel Rust apps (update, remove unused toolchains, clean an app's build cache), the [Go](https://cipi.sh/docs/laravel-go#toolchain) of Laravel Go apps (update, the Go each app runs on, clean an app's build caches), SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
-| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with *Unban*, the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
 | AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda), and **Set up AWS** runs the set-up. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It never deletes |
 | Lambda | **Server → Lambda** (Stack) shows what the server set up for [Lambda](https://cipi.sh/docs/serverless#panel): the functions' subnet, their way out to the internet, the proxy, the ports open to the functions alone and the apps on Lambda; **Set up Lambda** runs the set-up. **App → Lambda** (Laravel) turns Lambda on, in offload mode (the prefixes nginx sends to the function) or primary mode (the whole app behind CloudFront), and changes its settings, each field checked as the server checks it. It shows the version live, a release that did not reach Lambda, the certificate's DNS records and the CloudFront address to try. **Cutover** and **Failback** give the DNS records to change. It also deploys on Lambda, syncs the environment, runs the doctor's checks, reads the function's logs, shows the `serverless.yml` for plain Bref, and turns Lambda off |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
@@ -12104,7 +12124,7 @@ Every channel of the server and which events reach it. Secrets never come back t
 
 ### Firewall
 
-UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with *Unban*, the SSH login threshold and CrowdSec with its allowlist. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
+UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with what is left of each ban, *×* to lift one and *Lift all* for every ban of an address, the SSH login threshold and CrowdSec with its allowlist. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
 
 ### Zero Trust
 
@@ -13208,7 +13228,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Databases | `dbs-view`, `dbs-create`, `dbs-manage` |
 | Backups | `backups-view` (never secret keys; the public key of an SFTP destination), `backups-manage` (profiles, runs, SFTP destinations) |
 | Server | `status-view`, `php-view`, `php-manage`, `ssh-view`, `ssh-manage`, `services-view`, `services-manage`, `smtp-view`, `smtp-manage`, `health-view`, `health-manage`, `ip-whitelist-view`, `ip-whitelist-manage` |
-| Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, unban, threshold, CrowdSec on/off and allowlist) |
+| Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, lift bans, threshold, CrowdSec on/off and allowlist) |
 | Optional packages | `packages-view` (the catalog and its state), `packages-manage` (install and remove an entry of the closed catalog) |
 | Read-only insights | `search-view`, `search-manage`, `monitor-view`, `zt-view`, `disk-view` |
 | Zero Trust: the mesh network | `zt-manage` (join and leave a Tailscale or NetBird network, close and reopen SSH and 80/443, Tailscale SSH) — as strong as `ssh-manage` |
@@ -13444,7 +13464,8 @@ What the [panel's Firewall tab](https://cipi.sh/docs/firewall#panel) uses.
 | `POST`, `DELETE` | `/api/firewall/rules` (`port`, `from`, `proto`; `action: deny` to remove a deny) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/blocks` (`address`) | `firewall-manage` |
 | `PUT` | `/api/firewall/attempts` (1–100, `null` for the default) | `firewall-manage` |
-| `DELETE` | `/api/firewall/bans` (`address`: Fail2ban and CrowdSec at once) | `firewall-manage` |
+| `GET` | `/api/firewall/bans/{ip}` (where an address is banned, and until when) | `firewall-view` |
+| `DELETE` | `/api/firewall/bans` (`ip`; `from`: a jail such as `recidive`, or `crowdsec`, for one ban only — without it, every ban of the address) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/crowdsec/allowlist` (`address`) | `firewall-manage` |
 | `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
@@ -13453,6 +13474,8 @@ What the [panel's Firewall tab](https://cipi.sh/docs/firewall#panel) uses.
 | `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
 `GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](https://cipi.sh/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+
+**Bans.** Each Fail2ban jail in `GET /api/firewall` has `repeat_offenders` (`true` for `recidive`: [addresses banned three times within a day](https://cipi.sh/docs/firewall#ban)) and `bans` — one per address, with `since` and `until` (the server's time), `bantime` and `left` in seconds, and `permanent` (`left` is `null` for a ban for good; every time is `null` from a server whose Cipi doesn't report them yet). `GET /api/firewall/bans/{ip}` is `sudo cipi ban check <IP> --json`: `banned`, and `bans`, each with its `source` (`fail2ban` with its `jail`, the same times and `repeat_offenders`; `crowdsec` with `reason`, `duration`, `origin`); an address that isn't valid, or a range, is `422`. `DELETE /api/firewall/bans` is `sudo cipi ban lift`: with `from`, one ban only (`--from=recidive` is `fail2ban-client set recidive unbanip`), and an address not banned there is `422`; without `from`, every ban of the address. A range takes `from: crowdsec` or nothing. Lifting a ban also clears the address's record in that jail, so its next ban there starts at the jail's first length again. A server whose Cipi can't lift one ban yet answers `503` to `from`, with what to update; `check` too.
 
 `GET /api/firewall` has `real_ip` — [the visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip): `enabled`, `kept_by` (`real-ip`, `zero-trust`, `both`, `other` for a configuration Cipi didn't write), `ranges`, `refreshed_at`, `can_disable`, `bans_active` — `null` when the server's Cipi doesn't have it yet. `PUT /api/firewall/real-ip` turns it on, `DELETE` turns it off (`off --yes`: ask first, with what `bans_active` means) and answers `409` when the request itself came through Cloudflare (`CF-Connecting-IP`), since from then on the API would see Cloudflare instead of the caller.
 
@@ -13846,7 +13869,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -14325,6 +14348,27 @@ $ cipi-cli ip-whitelist allow-all
 ```
 
 Your current IP is kept when tightening the list (`--no-ensure-client-ip` to skip).
+
+## `ban`
+
+The addresses [Fail2ban and CrowdSec keep out](https://cipi.sh/docs/firewall#ban), as `sudo cipi ban` shows them on the server.
+
+```bash
+$ cipi-cli ban list                                  # who is banned, by jail, with what is left of each ban
+$ cipi-cli ban list --from=recidive                  # the repeat offenders only
+$ cipi-cli ban check 203.0.113.7                     # where that address is banned, and until when
+$ cipi-cli ban lift 203.0.113.7 --from=recidive      # that ban only: the others stay
+$ cipi-cli ban lift 203.0.113.7                      # every ban of the address
+$ cipi-cli ban lift 203.0.113.0/24 --from=crowdsec   # a CrowdSec range decision
+```
+
+| Command | Does |
+| --- | --- |
+| `ban list [--from=<jail>\|crowdsec]` | Fail2ban's jails and CrowdSec's decisions, each ban with what is left of it |
+| `ban check <ip>` | Each source that bans the address: its jail, until when, what is left |
+| `ban lift <ip> [--from=<jail>\|crowdsec]` | Lifts that ban only, or every ban of the address. `unban` is the same command |
+
+A source is a Fail2ban jail — `sshd` (failed SSH logins), `recidive` (the repeat offenders: banned three times within a day, kept out for a week), any other jail the server runs — or `crowdsec`. `ban lift <ip> --from=recidive` is `fail2ban-client set recidive unbanip <ip>` on the server, without a shell there, and the command then says where the address is still banned. Lifting a ban in a jail also clears the address's record there, so its next ban starts short. The address and the source are checked before anything is sent; a range goes with `--from=crowdsec` only. Reads need `firewall-view`, lifting `firewall-manage`.
 
 ## `server domain` and `previews`
 
@@ -15038,6 +15082,17 @@ $cipi->protocols()->disableHttp3();
 ```
 
 ```php
+$where = $cipi->bans()->check('203.0.113.7')['data'];   // banned, bans: each with its source, jail, until, left
+$cipi->bans()->lift('203.0.113.7', from: 'recidive');   // that ban only: the others stay
+$cipi->bans()->lift('203.0.113.7');                     // every ban of the address
+$cipi->bans()->lift('203.0.113.0/24', 'crowdsec');      // a CrowdSec range decision
+
+foreach ($cipi->bans()->list()['fail2ban']['jails'] as $jail) {   // also crowdsec_decisions
+    foreach ($jail['bans'] as $ban) { /* ip, until, left in seconds (null for good), permanent */ }
+}
+```
+
+```php
 $cipi->sync()->key();                                    // this server's sync key: what a target trusts
 $cipi->sync()->ready('203.0.113.77');                    // key accepted there, Cipi answering
 $cipi->wait($cipi->sync()->push('203.0.113.77', ['shop'], withDb: true));
@@ -15048,6 +15103,8 @@ $cipi->updates()->setPolicy(verify: true, fingerprint: 'SHA256:…');
 ```
 
 `sync()` [moves apps to another server](https://cipi.sh/docs/sync): this server is the source, `push()` is a job (`sync-push`), and the target trusts the source's key first — `key()` here, `trust($key)` there (`untrust()` takes it back); `check()` says why the way isn't open. There's no passphrase to handle. Ability `sync-manage`, as strong as `ssh-manage`. `updates()` is [how the server updates Cipi](https://cipi.sh/docs/self-update): only signed releases (not available at the moment), a delay — both off by default; starting an update isn't in the API. Abilities `updates-view`, `updates-manage`.
+
+`bans()` are the [addresses Fail2ban and CrowdSec keep out](https://cipi.sh/docs/firewall#ban): `sshd` bans after failed SSH logins, `recidive` keeps out for a week the repeat offenders, addresses banned three times within a day. `lift()` with a source (a jail, or `crowdsec`) lifts that ban only, the same as `sudo cipi ban lift <IP> --from=recidive`; without one, every ban of the address. Lifting a ban in a jail also clears the address's record there, so its next ban there starts short. The address, the source and a range with a jail are checked before anything is sent (a `ConfigurationException`); an address not banned there is a `ValidationException` with the server's words. Abilities `firewall-view`, `firewall-manage`.
 
 `octane()` is [the PHP of an Octane app](https://cipi.sh/docs/octane#octane-php), `valkey()` is [Valkey per app](https://cipi.sh/docs/valkey#manage) — no password is ever returned — and the notification settings are [how notifications are written](https://cipi.sh/docs/notifications#written). `protocols()` is [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols), each off until turned on for the whole server: the server tests Nginx before it reloads, and what it refuses — an Nginx to update first, QUIC already set up by hand — is a `ValidationException` with its reason.
 
@@ -17271,7 +17328,7 @@ Below, the tour in eight parts, with the minute each topic starts and the page o
 
 ## 7. Firewall and Zero Trust
 
-- [18:35](https://cipi.sh/guides/cipi-academy-gui-tour#t=1115) **Firewall.** UFW, fail2ban and CrowdSec together: rules in UFW's order with the feature that owns each one, open and block, bans with Unban, Cloudflare real IP, HTTP/2 and HTTP/3. What keeps the server reachable is never closed from here. → [Firewall](https://cipi.sh/docs/firewall)
+- [18:35](https://cipi.sh/guides/cipi-academy-gui-tour#t=1115) **Firewall.** UFW, fail2ban and CrowdSec together: rules in UFW's order with the feature that owns each one, open and block, bans with what is left of each, lifted one at a time or all at once, Cloudflare real IP, HTTP/2 and HTTP/3. What keeps the server reachable is never closed from here. → [Firewall](https://cipi.sh/docs/firewall)
 - [20:11](https://cipi.sh/guides/cipi-academy-gui-tour#t=1211) **Zero Trust.** The Cloudflare tunnel as Cloudflare sees it, read-only, and the mesh you manage: join Tailscale or NetBird, sign in once over the network, then close SSH and ports 80 and 443 to the world. A button the server would refuse is grey, with its reason. → [Zero Trust](https://cipi.sh/docs/zero-trust) · [Mesh network](https://cipi.sh/docs/mesh-network)
 
 ## 8. Moving apps, providers and people
@@ -27092,10 +27149,11 @@ Fail2ban bans an address after **3 failed logins within an hour**, and a little 
 $ sudo cipi firewall attempts         # the current threshold
 $ sudo cipi firewall attempts 5       # more forgiving, for a team on shared IPs
 $ sudo cipi ban list                  # who is banned now (Fail2ban and CrowdSec together)
-$ sudo cipi ban unban 198.51.100.23   # a colleague who fat-fingered a passphrase
+$ sudo cipi ban check 198.51.100.23   # where it is banned, and for how much longer
+$ sudo cipi ban lift 198.51.100.23    # a colleague who fat-fingered a passphrase
 ```
 
-For the web *and* SSH, [CrowdSec](https://cipi.sh/guides/crowdsec-laravel-server) adds behaviour detection and a community blocklist of known attackers, with your own SSH session allowlisted before it starts. The panel's [Firewall tab](https://cipi.sh/docs/firewall#panel) shows UFW, Fail2ban and CrowdSec together, each ban with *Unban*.
+For the web *and* SSH, [CrowdSec](https://cipi.sh/guides/crowdsec-laravel-server) adds behaviour detection and a community blocklist of known attackers, with your own SSH session allowlisted before it starts. The panel's [Firewall tab](https://cipi.sh/docs/firewall#panel) shows UFW, Fail2ban and CrowdSec together, each ban with what is left of it and *Lift*.
 
 ## 4. Be told about every login
 
@@ -27215,7 +27273,7 @@ For a copy of production on your laptop without anyone's personal data, use the 
 
 | You lost… | Way back |
 | --- | --- |
-| Your IP (banned) | Wait for the ban to expire, or connect from another network and `sudo cipi ban unban <ip>` |
+| Your IP (banned) | Wait for the ban to expire, or connect from another network and `sudo cipi ban lift <ip>` |
 | Your IP, with CrowdSec on | The rescue command you stored off the server: `sudo cipi crowdsec rescue token` prints it ([rescue](https://cipi.sh/docs/crowdsec#rescue)) |
 | Your laptop's key | A teammate's key, or the provider's web console; then `sudo cipi ssh add` a new key and `sudo cipi ssh remove` the old one |
 | The mesh or Cloudflare | The provider's web console, then `sudo cipi zt tailscale unlock ssh` or `sudo cipi zt ssh unlock` |
@@ -27241,7 +27299,7 @@ Write down where the provider's console is (Hetzner, DigitalOcean, AWS all have 
 | --- | --- |
 | `Permission denied (publickey)` | The key on your laptop isn't on the server: `ssh -v` shows which key is offered. Add the right one with `sudo cipi ssh add` from a working session |
 | Asked for a password as `cipi` | You're offering no key: check `IdentityFile` and `ssh-add -l` |
-| Connection times out after a few tries | Fail2ban banned your IP: from elsewhere, `sudo cipi ban list` and `sudo cipi ban unban <ip>` |
+| Connection times out after a few tries | Fail2ban banned your IP: from elsewhere, `sudo cipi ban check <ip>` and `sudo cipi ban lift <ip>` |
 | `lock ssh` refused | Cipi hasn't seen a login over the mesh or the tunnel yet: log in that way first, from that session lock |
 | An app user can't log in with its password | SSH for that app is disabled: `sudo cipi ssh apps enable <app>` |
 | SFTP client fails but SSH works | Use the app user (`blog@server`), not `cipi`, and the path `/home/blog/htdocs` |
@@ -27283,7 +27341,7 @@ Every SSH login of `cipi`, root or a sudoer, every `sudo` and `su`, and every ke
 
 ### I banned myself. What now?
 
-Wait for the Fail2ban ban to expire, connect from another network, use the CrowdSec rescue if you enabled CrowdSec, or open your provider's web console and run `sudo cipi ban unban <your-ip>`.
+Wait for the Fail2ban ban to expire, connect from another network, use the CrowdSec rescue if you enabled CrowdSec, or open your provider's web console and run `sudo cipi ban lift <your-ip>`.
 
 ### Do deploys need port 22?
 
@@ -28331,11 +28389,12 @@ Allowlist anything that hits the site hard on purpose: uptime monitors, load tes
 ```bash
 $ sudo cipi crowdsec status        # engine, bouncer, rescue, active decisions
 $ sudo cipi ban list               # banned IPs, CrowdSec and Fail2ban together
-$ sudo cipi ban unban 192.0.2.10   # lift a ban everywhere at once
-$ sudo cipi ban unban 203.0.113.0/24   # a range decision
+$ sudo cipi ban lift 192.0.2.10                       # lift a ban everywhere at once
+$ sudo cipi ban lift 192.0.2.10 --from=crowdsec       # CrowdSec's decision only
+$ sudo cipi ban lift 203.0.113.0/24 --from=crowdsec   # a range decision
 ```
 
-Within a day you'll usually see bans for scanners that probed paths your apps don't have. The panel's **Firewall** tab shows the same list, CrowdSec's decisions next to Fail2ban's bans, each with *Unban*, and edits the allowlist in place.
+Within a day you'll usually see bans for scanners that probed paths your apps don't have. The panel's **Firewall** tab shows the same list, CrowdSec's decisions next to Fail2ban's bans, each with *Lift*, and edits the allowlist in place.
 
 Curious about the details? CrowdSec's own CLI works from a root shell (`su root`):
 
@@ -28400,7 +28459,7 @@ Firewall rules are flushed **before** the packages are removed, so nothing stays
 | --- | --- |
 | `enable` refused: proxy without real IP | `sudo cipi nginx real-ip cloudflare` first (or `sudo cipi zt enable` with a tunnel) |
 | `enable` refused: not enough RAM | Free memory, or keep Fail2ban only |
-| A colleague is banned | `sudo cipi ban unban <ip>`, then `sudo cipi crowdsec allow <ip>` |
+| A colleague is banned | `sudo cipi ban lift <ip>`, then `sudo cipi crowdsec allow <ip>` |
 | The uptime monitor reports outages | Allowlist the monitor's IPs |
 | Git pushes stopped deploying | `sudo cipi crowdsec refresh` updates the webhook ranges now (it runs every week); check `sudo cipi ban list` |
 | You're locked out | The rescue curl (step 5), or the provider's web console |
@@ -28429,7 +28488,7 @@ No. A WAF inspects each request and blocks bad ones; CrowdSec bans an IP after i
 
 ### Can it ban my own users?
 
-It bans on behaviour, not on normal browsing. Shared IPs (offices, mobile carriers) can rarely be caught; allowlist known addresses with `sudo cipi crowdsec allow`, and lift a ban with `sudo cipi ban unban`.
+It bans on behaviour, not on normal browsing. Shared IPs (offices, mobile carriers) can rarely be caught; allowlist known addresses with `sudo cipi crowdsec allow`, and lift a ban with `sudo cipi ban lift`.
 
 ### I'm behind Cloudflare. Will it ban Cloudflare?
 

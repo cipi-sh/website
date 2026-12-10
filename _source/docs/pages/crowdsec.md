@@ -11,7 +11,7 @@ $ sudo cipi crowdsec unallow 203.0.113.42
 $ sudo cipi crowdsec disable           # flush rules first, then remove
 ```
 
-The [web panel](/docs/firewall#panel) does the same from a server's Firewall tab: enable and disable run as jobs, the allowlist is edited in place, and CrowdSec's decisions sit next to Fail2ban's bans, each with *Unban*. What would stop `enable` (too little RAM, a reverse proxy without real-IP config) is shown before you try.
+The [web panel](/docs/firewall#panel) does the same from a server's Firewall tab: enable and disable run as jobs, the allowlist is edited in place, and CrowdSec's decisions sit next to Fail2ban's bans, each with *Lift*. What would stop `enable` (too little RAM, a reverse proxy without real-IP config) is shown before you try.
 
 ## Safe by construction {#safety}
 
@@ -36,4 +36,4 @@ $ sudo cipi crowdsec rescue token  # print the curl command (keep it off the ser
 $ sudo cipi crowdsec rescue rotate  # new token, mailed to you
 ```
 
-It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list` and `sudo cipi ban unban` cover CrowdSec too (a range decision: `sudo cipi ban unban 203.0.113.0/24`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.
+It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.

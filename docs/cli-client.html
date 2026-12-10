@@ -415,6 +415,18 @@ Deployed to release #14. Zero downtime.</pre></div>
 <span class="p"></span>cipi-cli ip-whitelist allow-all</pre></div>
 <p>Your current IP is kept when tightening the list (<code>--no-ensure-client-ip</code> to skip).</p>
 </section>
+<section class="doc-section" id="cli-ban">
+<h2 id="ban"><code>ban</code><a class="anchor" href="#ban" aria-label="Link to this section">#</a></h2>
+<p>The addresses <a href="/docs/firewall#ban">Fail2ban and CrowdSec keep out</a>, as <code>sudo cipi ban</code> shows them on the server.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>cipi-cli ban list<span class="c">                                  # who is banned, by jail, with what is left of each ban</span>
+<span class="p"></span>cipi-cli ban list --from=recidive<span class="c">                  # the repeat offenders only</span>
+<span class="p"></span>cipi-cli ban check 203.0.113.7<span class="c">                     # where that address is banned, and until when</span>
+<span class="p"></span>cipi-cli ban lift 203.0.113.7 --from=recidive<span class="c">      # that ban only: the others stay</span>
+<span class="p"></span>cipi-cli ban lift 203.0.113.7<span class="c">                      # every ban of the address</span>
+<span class="p"></span>cipi-cli ban lift 203.0.113.0/24 --from=crowdsec<span class="c">   # a CrowdSec range decision</span></pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Command</th><th>Does</th></tr></thead><tbody><tr><td><code>ban list [--from=&lt;jail&gt;|crowdsec]</code></td><td>Fail2ban's jails and CrowdSec's decisions, each ban with what is left of it</td></tr><tr><td><code>ban check &lt;ip&gt;</code></td><td>Each source that bans the address: its jail, until when, what is left</td></tr><tr><td><code>ban lift &lt;ip&gt; [--from=&lt;jail&gt;|crowdsec]</code></td><td>Lifts that ban only, or every ban of the address. <code>unban</code> is the same command</td></tr></tbody></table></div>
+<p>A source is a Fail2ban jail — <code>sshd</code> (failed SSH logins), <code>recidive</code> (the repeat offenders: banned three times within a day, kept out for a week), any other jail the server runs — or <code>crowdsec</code>. <code>ban lift &lt;ip&gt; --from=recidive</code> is <code>fail2ban-client set recidive unbanip &lt;ip&gt;</code> on the server, without a shell there, and the command then says where the address is still banned. Lifting a ban in a jail also clears the address's record there, so its next ban starts short. The address and the source are checked before anything is sent; a range goes with <code>--from=crowdsec</code> only. Reads need <code>firewall-view</code>, lifting <code>firewall-manage</code>.</p>
+</section>
 <section class="doc-section" id="cli-insights">
 <h2 id="server-domain"><code>server domain</code> and <code>previews</code><a class="anchor" href="#server-domain" aria-label="Link to this section">#</a></h2>
 <p>The <a href="/docs/server-domain">server's own domain</a> — one wildcard record — and the <a href="/docs/preview-environments#builtin">previews of a branch</a> that live under it:</p>

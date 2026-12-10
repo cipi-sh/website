@@ -24,7 +24,7 @@ faq:
   - What is CrowdSec? | An open-source security engine. It reads your logs, recognises attack behaviour with "scenarios" (vulnerability scanners, credential stuffing, exploit probes, brute force), turns it into "decisions" (ban this IP for a while) and a firewall "bouncer" enforces them. It also receives a community blocklist of IPs that other users have seen attacking.
   - Do I still need Fail2ban? | Cipi keeps both. Fail2ban guards SSH logins on every server; CrowdSec adds behaviour detection on web traffic and SSH, and the shared blocklist. `sudo cipi ban list` shows the bans of both.
   - Is it a WAF? | No. A WAF inspects each request and blocks bad ones; CrowdSec bans an IP after it has seen bad behaviour, at the firewall, before it reaches Nginx. For request filtering, put Cloudflare in front ([guide](/guides/cloudflare-proxy-ssl-wildcard)).
-  - Can it ban my own users? | It bans on behaviour, not on normal browsing. Shared IPs (offices, mobile carriers) can rarely be caught; allowlist known addresses with `sudo cipi crowdsec allow`, and lift a ban with `sudo cipi ban unban`.
+  - Can it ban my own users? | It bans on behaviour, not on normal browsing. Shared IPs (offices, mobile carriers) can rarely be caught; allowlist known addresses with `sudo cipi crowdsec allow`, and lift a ban with `sudo cipi ban lift`.
   - I'm behind Cloudflare. Will it ban Cloudflare? | No: Cipi refuses to enable it behind a proxy until Nginx sees the real visitor IP. `sudo cipi nginx real-ip cloudflare` sets that up (or one button in the panel's Firewall tab); then CrowdSec bans real visitors, not Cloudflare.
   - How much memory does it need? | Cipi refuses below 512 MB of available RAM. On a very small server, keep Fail2ban only.
   - Does it share my data? | The community blocklist works by sharing signals about the IPs that attacked you (IP, scenario, time) with CrowdSec, not your logs or your apps' data. Read CrowdSec's privacy terms; Cipi itself sends nothing anywhere.
@@ -127,11 +127,12 @@ Allowlist anything that hits the site hard on purpose: uptime monitors, load tes
 ```bash
 $ sudo cipi crowdsec status        # engine, bouncer, rescue, active decisions
 $ sudo cipi ban list               # banned IPs, CrowdSec and Fail2ban together
-$ sudo cipi ban unban 192.0.2.10   # lift a ban everywhere at once
-$ sudo cipi ban unban 203.0.113.0/24   # a range decision
+$ sudo cipi ban lift 192.0.2.10                       # lift a ban everywhere at once
+$ sudo cipi ban lift 192.0.2.10 --from=crowdsec       # CrowdSec's decision only
+$ sudo cipi ban lift 203.0.113.0/24 --from=crowdsec   # a range decision
 ```
 
-Within a day you'll usually see bans for scanners that probed paths your apps don't have. The panel's **Firewall** tab shows the same list, CrowdSec's decisions next to Fail2ban's bans, each with *Unban*, and edits the allowlist in place.
+Within a day you'll usually see bans for scanners that probed paths your apps don't have. The panel's **Firewall** tab shows the same list, CrowdSec's decisions next to Fail2ban's bans, each with *Lift*, and edits the allowlist in place.
 
 Curious about the details? CrowdSec's own CLI works from a root shell (`su root`):
 
@@ -198,7 +199,7 @@ Firewall rules are flushed **before** the packages are removed, so nothing stays
 | --- | --- |
 | `enable` refused: proxy without real IP | `sudo cipi nginx real-ip cloudflare` first (or `sudo cipi zt enable` with a tunnel) |
 | `enable` refused: not enough RAM | Free memory, or keep Fail2ban only |
-| A colleague is banned | `sudo cipi ban unban <ip>`, then `sudo cipi crowdsec allow <ip>` |
+| A colleague is banned | `sudo cipi ban lift <ip>`, then `sudo cipi crowdsec allow <ip>` |
 | The uptime monitor reports outages | Allowlist the monitor's IPs |
 | Git pushes stopped deploying | `sudo cipi crowdsec refresh` updates the webhook ranges now (it runs every week); check `sudo cipi ban list` |
 | You're locked out | The rescue curl (step 5), or the provider's web console |
