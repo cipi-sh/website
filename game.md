@@ -20,7 +20,7 @@ A push lands: the app glows and a bar starts running. Click it, or press its num
 
 #### Drop
 
-Payloads fly in from every edge: `/wp-login.php`, `' OR 1=1--`, `<script>`. Click or tap them before they reach an app. Miners and zero-days take more than one hit.
+Payloads fly in from every edge: `/wp-login.php`, `' OR 1=1--`, `<script>`. Click or tap them before they reach an app. Floods don't break in: they pile up load until the app answers 503.
 
 #### Defend
 
@@ -28,7 +28,7 @@ Deploys brew coffee; defenses drink it. CrowdSec bans on its own, basic auth ans
 
 #### Survive
 
-Breaches, stale pushes and downtime burn the error budget; a finished wave gives some back. At zero the SLA is breached, the shift is over, and you get your final score with a blameless postmortem.
+Breaches, stale pushes and downtime (a pwned app, or one down under a flood) burn the error budget; a finished wave gives some back. At zero the SLA is breached, the shift is over, and you get your final score with a blameless postmortem.
 
 Along the way: Friday at 17:00, the front page of Hacker News, a `.env` leaked on GitHub, Dependabot, `composer update`, and a botnet every fifth wave. Power-ups drop now and then: coffee, a certificate renewal, Octane.
 
@@ -43,7 +43,7 @@ The payloads come from any server's access log. The defenses are real Cipi comma
 | SQL injection, XSS | `' OR 1=1--`, `<script>`: click | That one is your code's job: query bindings and Blade's `{{ }}`. Cipi makes sure a hole in one app stays there: each app has its own user, PHP pool, database and Valkey. [Security model](https://cipi.sh/docs/security-model) |
 | Cryptominer | `xmrig`, four hits | The malware scan checks every night that no file changed without a deploy, then runs ClamAV on upload folders. [Malware scan](https://cipi.sh/docs/malware-scan) |
 | Zero-day | `CVE-2026-…`, fast, two hits | PHP and the rest of the stack are patched every night, one component at a time. [Stack upgrades](https://cipi.sh/docs/stack-upgrades) |
-| Floods, botnets | `GET /` by the hundred: Zero Trust | A Cloudflare Tunnel puts CDN and WAF in front and the origin closes its ports; the page cache answers repeat visits without running PHP. [Zero Trust](https://cipi.sh/docs/zero-trust), [Page cache](https://cipi.sh/docs/page-cache) |
+| DoS and DDoS | `SYN` floods, `GET /` floods, Slowloris and a botnet: they push an app's load to 503. Zero Trust clears them | A Cloudflare Tunnel puts CDN, WAF and rate limits in front and the origin closes its ports, so floods hit Cloudflare, not your VPS; the page cache answers repeat visits without running PHP, and per-app limits keep a busy app from starving the others. [Zero Trust](https://cipi.sh/docs/zero-trust), [Page cache](https://cipi.sh/docs/page-cache), [Limits](https://cipi.sh/docs/limits) |
 | A pwned app | Click it, or rollback | `sudo cipi deploy shop --rollback` switches back to the previous release; backups to S3 or SFTP cover the database and the files. [Deploying](https://cipi.sh/docs/deploying#commands), [Backups](https://cipi.sh/docs/backups) |
 
 ### Questions about the game
@@ -62,7 +62,7 @@ Yes. Tap the apps with a push and tap the attacks; the four defenses are buttons
 
 #### Are the attacks real?
 
-The payloads are the ones any public server sees in its logs every day: scanners looking for `/wp-login.php` and `/.env`, SQL injection, XSS, SSH password guessing. The defenses are real Cipi commands: [the table above](https://cipi.sh/game#threats) says what each one does on a real server. The addresses in the log are from the ranges reserved for documentation, so none of them is anybody's.
+The payloads are the ones any public server sees in its logs every day: scanners looking for `/wp-login.php` and `/.env`, SQL injection, XSS, SSH password guessing, SYN and HTTP floods, Slowloris. The defenses are real Cipi commands: [the table above](https://cipi.sh/game#threats) says what each one does on a real server. The addresses in the log are from the ranges reserved for documentation, so none of them is anybody's.
 
 #### How is the score made?
 

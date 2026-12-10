@@ -34,7 +34,9 @@
         xss: { name: 'XSS', labels: ['<script>', '<img onerror>', 'javascript:', '<svg onload>'], color: '#E879F9', speed: 60, hp: 1, r: 8, pts: 15 },
         miner: { name: 'Cryptominer', labels: ['xmrig'], color: '#FB923C', speed: 28, hp: 4, r: 14, pts: 50 },
         cve: { name: 'Zero-day', labels: ['CVE'], color: '#FF4D4D', speed: 108, hp: 2, r: 9, pts: 40 },
-        ddos: { name: 'DDoS flood', labels: ['GET /'], color: '#8FA396', speed: 88, hp: 1, r: 4, pts: 3 },
+        ddos: { name: 'HTTP flood', labels: ['GET /'], color: '#8FA396', speed: 88, hp: 1, r: 4, pts: 3, load: 9 },
+        syn: { name: 'SYN flood', labels: ['SYN'], color: '#38BDF8', speed: 104, hp: 1, r: 3.5, pts: 2, load: 8 },
+        slowloris: { name: 'Slowloris', labels: ['Slowloris'], color: '#FACC15', speed: 24, hp: 3, r: 12, pts: 35, load: 120 },
         boss: { name: 'Botnet', labels: ['BOTNET C2'], color: '#FF4D4D', speed: 15, hp: 30, r: 34, pts: 1000 }
     };
 
@@ -61,6 +63,7 @@
         miner: ['a cryptominer on the box', 'a nightly malware scan (cipi scan enable).'],
         cve: ['a zero-day', 'patch day was yesterday.'],
         ddos: ['the front page of Hacker News', 'Cloudflare in front of the origin.'],
+        dos: ['a DoS: nobody got in, the apps just stopped answering', 'Cloudflare in front, the page cache, and per-app limits.'],
         boss: ['a botnet', 'more coffee.'],
         missed: ['pushes waited too long', 'let the Agent deploy on push.']
     };
@@ -330,6 +333,7 @@
     function newRun(auto) {
         cells.forEach(function (c) {
             c.active = false; c.state = 'idle'; c.born = 0; c.commit = null; c.prog = 0; c.flash = 0; c.hit = 0; c.target = false;
+            c.load = 0; c.over = 0;
         });
         return {
             auto: !!auto, t: 0, wave: 0, waveT: 0, phase: 'break', breakT: 1.8, c: cfg(1),
@@ -438,14 +442,35 @@
         return f;
     }
 
-    function spawnWaveFoe() {
+    function spawnWaveFoe(force) {
         var R = run, w = R.wave;
         var pool = [['probe', 5], ['sqli', 4]];
-        if (w >= 2) pool.push(['ssh', 2.4]);
-        if (w >= 3) pool.push(['xss', 3], ['miner', 1]);
+        if (w >= 2) pool.push(['ssh', 2.4], ['syn', 1.6]);
+        if (w >= 3) pool.push(['xss', 3], ['miner', 1], ['slowloris', 1], ['httpflood', 0.9]);
         if (w >= 4) pool.push(['cve', 1 + w * 0.1]);
         var tot = pool.reduce(function (s, p) { return s + p[1]; }, 0), r = Math.random() * tot, type = 'probe';
         for (var i = 0; i < pool.length; i++) { r -= pool[i][1]; if (r <= 0) { type = pool[i][0]; break; } }
+        if (force) type = force;
+        if (type === 'syn') { // a SYN flood: a fast stream of half-open connections at one app
+            var sa = edgePoint(), st = chooseTarget(), sn = Math.floor(rnd(9, 14) + w * 0.4);
+            for (var j = 0; j < sn; j++) {
+                var sf = spawnFoe('syn', [sa[0] + rnd(-40, 40), sa[1] + rnd(-40, 40)], st);
+                if (sf) { sf.delay = j * 0.07; sf.quiet = j > 0; }
+            }
+            if (!R.auto) log('<span class="c">[kernel]</span> TCP: possible SYN flooding on port 443. Sending cookies.');
+            return;
+        }
+        if (type === 'httpflood') { // a DDoS: GET / from three sides at once
+            for (var e = 0; e < 3; e++) {
+                var ha = edgePoint(), ht = chooseTarget(), hn = Math.floor(rnd(5, 8));
+                for (var q = 0; q < hn; q++) {
+                    var hf = spawnFoe('ddos', [ha[0] + rnd(-35, 35), ha[1] + rnd(-35, 35)], ht);
+                    if (hf) hf.delay = q * 0.12;
+                }
+            }
+            if (!R.auto) log('<span class="w">[nginx]</span> request rate ×40 from a botnet · <span class="d">HTTP flood</span>');
+            return;
+        }
         if (type === 'ssh') { // brute force comes in swarms, from one place
             var at = edgePoint(), tg = chooseTarget(), n = Math.floor(rnd(4, 7));
             for (var k = 0; k < n; k++) {
@@ -456,7 +481,7 @@
             return;
         }
         spawnFoe(type);
-        if (w >= 4 && Math.random() < Math.min(0.45, 0.08 * w)) spawnFoe(type === 'miner' ? 'probe' : type); // later waves come in pairs
+        if (w >= 4 && Math.random() < Math.min(0.45, 0.08 * w)) spawnFoe(type === 'miner' || type === 'slowloris' ? 'probe' : type); // later waves come in pairs
     }
 
     // ------------------------------------------------------------------ events
@@ -492,6 +517,11 @@
     function cellAction(c) {
         var R = run;
         if (!c || !c.active || c.born < 1) return;
+        if (c.over > 0 && c.state !== 'breached') {
+            c.hit = 0.3;
+            if (!R.auto && performance.now() - (c.nopeAt || 0) > 900) { c.nopeAt = performance.now(); log('<span class="d">$</span> sudo cipi deploy ' + c.app.name + ' <span class="w">· 503: the app is overloaded, wait or drop the flood</span>'); SFX.deny(); }
+            return;
+        }
         if (c.state === 'pending') {
             c.state = 'deploying'; c.prog = 0;
             c.dur = R.active.octane > 0 ? 0.08 : 0.7 * (ev('composer') ? 2.6 : 1);
@@ -563,6 +593,26 @@
         }
     }
 
+    function overload(c, f) { // DoS: nobody gets in, the app just stops answering
+        var R = run, d = FOES[f.type];
+        burst(f.x, f.y, d.color, f.type === 'slowloris' ? 10 : 2);
+        R.budget -= f.type === 'slowloris' ? 3 : 0.3;
+        R.shake = Math.max(R.shake, f.type === 'slowloris' ? 6 : 2);
+        if (c.state === 'breached' || c.state === 'restoring') return;
+        c.load = Math.min(100, c.load + d.load);
+        if (f.type === 'slowloris' && !R.auto) log('<span class="w">[nginx]</span> <b>' + c.app.name + '</b>: 512 connections held open, one byte at a time <span class="d">(Slowloris)</span>', 'w');
+        if (c.load >= 100 && c.over <= 0) {
+            c.over = 5; c.hit = 0.4;
+            R.combo = 0;
+            R.causes.dos = (R.causes.dos || 0) + 1;
+            floatText(c.x, c.y - CS * 0.62, '503 · overloaded', '#F0B35A', 1.1);
+            if (!R.auto) {
+                log('<span class="w">[!] 503</span> on <b>' + c.app.name + '</b>: upstream overloaded by ' + d.name + ' <span class="d">· down until it drains</span>', 'w', true);
+                tone(180, 0.3, 'square', 0.04, 90);
+            }
+        }
+    }
+
     function hitFoe(f, how) {
         var R = run;
         if (f.dead) return;
@@ -577,9 +627,10 @@
         f.dead = true;
         R.blocks++;
         R.score += d.pts;
-        R.coffee = Math.min(9, R.coffee + (f.type === 'ddos' ? 0.01 : 0.04));
+        R.coffee = Math.min(9, R.coffee + (f.type === 'ddos' || f.type === 'syn' ? 0.01 : 0.04));
         burst(f.x, f.y, d.color, f.type === 'boss' ? 60 : reduce ? 4 : 9);
-        if (f.type !== 'ddos' && f.type !== 'boss') floatText(f.x, f.y - 12, how === 'basicauth' ? '401' : '+' + d.pts, how === 'basicauth' ? '#A3E635' : d.color, 0.7);
+        var tiny = f.type === 'ddos' || f.type === 'syn';
+        if (!tiny && f.type !== 'boss') floatText(f.x, f.y - 12, how === 'basicauth' ? '401' : '+' + d.pts, how === 'basicauth' ? '#A3E635' : d.color, 0.7);
         if (f.type === 'boss') {
             R.boss = null; R.bossDone = true; R.shake = 16; R.flash = 0.5;
             ring(f.x, f.y, '#FF4D4D', M * 0.7);
@@ -588,7 +639,7 @@
         }
         if (!R.auto) {
             SFX.drop();
-            if (!f.quiet && f.type !== 'ddos') {
+            if (!f.quiet && f.type !== 'ddos' && f.type !== 'syn') {
                 if (how === 'crowdsec') log('<span class="c">[crowdsec]</span> ban ' + f.ip + ' <span class="d">(' + d.name.toLowerCase() + ', 4h)</span>');
                 else if (how === 'basicauth') log('<span class="c">[nginx]</span> 401 ' + esc(f.label) + ' <span class="d">→ ' + f.tg.app.name + '</span>');
                 else if (how !== 'zt') log('<span class="c">[ufw]</span> DROP ' + f.ip + ' → ' + f.tg.app.name + ' <span class="d">' + esc(f.label) + '</span>');
@@ -596,7 +647,7 @@
         }
         // something to pick up, now and then
         var r = Math.random();
-        if (f.type !== 'ddos' && f.type !== 'boss') {
+        if (f.type !== 'ddos' && f.type !== 'syn' && f.type !== 'boss') {
             if (r < 0.07) drop('coffee', f.x, f.y);
             else if (r < 0.095) drop('ssl', f.x, f.y);
             else if (r < 0.115) drop('octane', f.x, f.y);
@@ -639,6 +690,7 @@
             });
             R.foes = R.foes.filter(function (f) { return !f.dead; });
             R.spawnHold = 2.5; R.flash = 0.45; R.shake = 8;
+            cells.forEach(function (c) { c.load = 0; c.over = 0; });
             ring(CX, CY, '#A3E635', Math.max(W, H));
             SFX.nuke();
             log('<span class="o">[zt]</span> lockdown: origin ports closed · ' + n + ' connections dropped', 'o', true);
@@ -748,12 +800,18 @@
                 }
             }
             if (c.state === 'breached' || c.state === 'restoring') R.budget -= dt * 1.6; // downtime burns the budget
+            if (c.over > 0) {
+                c.over -= dt;
+                R.budget -= dt * 1.2;
+                if (c.over <= 0) { c.load = 45; if (!R.auto) log('<span class="o">✓</span> <b>' + c.app.name + '</b> answering again', 'o'); }
+            } else if (c.load > 0) c.load = Math.max(0, c.load - dt * 14);
         });
     }
 
     function updateFoes(dt) {
         var R = run, shield = R.active.basicauth > 0, turret = R.active.crowdsec > 0;
         R.foes.forEach(function (f) {
+            if (f.delay > 0) { f.delay -= dt; return; }
             f.age += dt; f.ph += dt * 6;
             if (f.hurt > 0) f.hurt -= dt;
             var tx = f.tg.x, ty = f.tg.y;
@@ -780,12 +838,7 @@
             if (dist < CS * 0.5 + f.r * 0.4) {
                 f.dead = true;
                 if (shield && f.tg.state !== 'breached') { R.hintDrop = false; killFoe(f, 'basicauth'); return; }
-                if (f.type === 'ddos') {
-                    R.budget -= 1.2; R.shake = Math.max(R.shake, 3);
-                    R.causes.ddos = (R.causes.ddos || 0) + 0.2;
-                    burst(f.x, f.y, '#8FA396', 3);
-                    return;
-                }
+                if (FOES[f.type].load) { overload(f.tg, f); return; }
                 breach(f.tg, f);
             }
         });
@@ -794,7 +847,7 @@
             if (R.turretT <= 0) {
                 var best = null, bd = 1e9;
                 R.foes.forEach(function (f) {
-                    if (f.dead) return;
+                    if (f.dead || f.delay > 0) return;
                     var d = Math.hypot(f.x - f.tg.x, f.y - f.tg.y) - (f.type === 'boss' ? CS * 1.9 : 0);
                     if (d < bd) { bd = d; best = f; }
                 });
@@ -830,7 +883,7 @@
             if (c.state === 'breached') cellAction(c);
         });
         R.foes.forEach(function (f) {
-            if (f.age > f.ai && Math.hypot(f.x - f.tg.x, f.y - f.tg.y) < CS * 2.4) { f.ai = f.age + 0.25; hitFoe(f, 'click'); }
+            if (!(f.delay > 0) && f.age > f.ai && Math.hypot(f.x - f.tg.x, f.y - f.tg.y) < CS * 2.4) { f.ai = f.age + 0.25; hitFoe(f, 'click'); }
         });
     }
 
@@ -954,9 +1007,9 @@
             ctx.globalAlpha = k;
         }
         if (c.hit > 0) ctx.translate(Math.sin(c.hit * 60) * 3, 0);
-        var st = c.state, broken = st === 'breached' || st === 'restoring';
-        var fill = broken ? '#2A1212' : st === 'pending' ? '#1A2416' : '#141C17';
-        var stroke = broken ? '#F4776B' : st === 'pending' ? '#A3E635' : 'rgba(163,230,53,.3)';
+        var st = c.state, broken = st === 'breached' || st === 'restoring', over = c.over > 0 && !broken;
+        var fill = broken ? '#2A1212' : over ? '#2A2110' : st === 'pending' ? '#1A2416' : '#141C17';
+        var stroke = broken ? '#F4776B' : over ? '#F0B35A' : st === 'pending' ? '#A3E635' : 'rgba(163,230,53,.3)';
         if (broken && st === 'breached' && !reduce) { // glitch
             for (var g = 0; g < 3; g++) {
                 ctx.fillStyle = Math.random() < 0.5 ? 'rgba(244,119,107,.25)' : 'rgba(103,212,228,.18)';
@@ -967,10 +1020,22 @@
         ctx.fillStyle = fill; ctx.fill();
         ctx.lineWidth = st === 'pending' ? 1.6 : 1.2; ctx.strokeStyle = stroke; ctx.stroke();
         if (c.flash > 0) { ctx.fillStyle = 'rgba(163,230,53,' + (c.flash * 0.45) + ')'; ctx.fill(); }
+        if (over) { // hazard stripes while it answers 503
+            ctx.save(); rr(ctx, x, y, s, s, r); ctx.clip();
+            ctx.strokeStyle = 'rgba(240,179,90,.13)'; ctx.lineWidth = s * 0.07;
+            var off = (R.t * 18) % (s * 0.25);
+            for (var sx = -s; sx < s * 2; sx += s * 0.25) { ctx.beginPath(); ctx.moveTo(x + sx + off, y + s); ctx.lineTo(x + sx + off + s, y); ctx.stroke(); }
+            ctx.restore();
+        }
+        if (c.load > 1 && !broken) { // CPU load, along the left edge
+            var lh = (s - r * 2) * clamp(c.load / 100, 0, 1);
+            ctx.fillStyle = c.load > 75 ? '#F4776B' : c.load > 45 ? '#F0B35A' : 'rgba(163,230,53,.6)';
+            ctx.fillRect(x + 2.5, y + s - r - lh, 3, lh);
+        }
 
         // the brand's lime cell, top-right: lit when the app is healthy
         var kq = s * 0.2;
-        ctx.fillStyle = broken ? '#F4776B' : st === 'pending' ? '#A3E635' : 'rgba(132,204,22,.85)';
+        ctx.fillStyle = broken ? '#F4776B' : over ? '#F0B35A' : st === 'pending' ? '#A3E635' : 'rgba(132,204,22,.85)';
         ctx.fillRect(x + s - kq - s * 0.1, y + s * 0.1, kq, kq);
         ctx.fillStyle = '#0D1310'; ctx.font = fontMono(9.5, 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(c.slot + 1), x + s - kq / 2 - s * 0.1, y + s * 0.1 + kq / 2 + 0.5);
@@ -984,7 +1049,16 @@
         ctx.fillText(c.app.kind, x + s * 0.1, y + s * 0.46);
 
         var by = y + s * 0.66, bw = s * 0.8, bx = x + s * 0.1;
-        if (st === 'pending') {
+        if (over && st !== 'deploying') {
+            ctx.fillStyle = '#F0B35A'; ctx.font = fontMono(11, 800);
+            ctx.fillText('503', bx, by + s * 0.08);
+            ctx.fillStyle = '#B9935A'; ctx.font = fontMono(8, 500);
+            ctx.fillText(st === 'pending' ? 'push waiting' : 'overloaded', bx, by + s * 0.22);
+            if (st === 'pending') {
+                var lf = 1 - (R.t - c.commit.t0) / c.commit.timeout;
+                ctx.fillStyle = lerpColor(lf); ctx.fillRect(bx, by + s * 0.27, bw * clamp(lf, 0, 1), 2);
+            }
+        } else if (st === 'pending') {
             var left = 1 - (R.t - c.commit.t0) / c.commit.timeout, col = lerpColor(left);
             ctx.fillStyle = col; ctx.font = fontMono(9.5, 700);
             ctx.fillText('↑ ' + c.commit.hash, bx, by + s * 0.08);
@@ -1024,6 +1098,7 @@
     }
 
     function drawFoe(f) {
+        if (f.delay > 0) return;
         var d = FOES[f.type], col = d.color;
         if (f.type === 'boss') return drawBoss(f);
         var tl = (f.type === 'ddos' ? 10 : 22) * U;
@@ -1315,6 +1390,7 @@
         }
         var best = null, bd = 1e9;
         R.foes.forEach(function (f) {
+            if (f.delay > 0) return;
             var dd = Math.hypot(f.x - x, f.y - y);
             if (dd < f.r + slack + 8 && dd < bd) { bd = dd; best = f; }
         });
@@ -1398,7 +1474,7 @@
     if (DEBUG) { // #zd-debug: a handle for automated tests
         window.__zd = {
             get state() { return state; }, get run() { return run; }, cells: cells, start: start,
-            act: cellAction, ability: useAbility, gameOver: gameOver, layout: layout
+            act: cellAction, ability: useAbility, gameOver: gameOver, layout: layout, spawn: spawnWaveFoe
         };
     }
 })();
