@@ -190,6 +190,7 @@ aws:
 - Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
 - The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
 - `database`, `queues` and `cache` under `aws:` are refused for now.
+- `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
 What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](/docs/aws).
 

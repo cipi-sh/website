@@ -5504,6 +5504,7 @@ aws:
 - Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
 - The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
 - `database`, `queues` and `cache` under `aws:` are refused for now.
+- `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
 What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
 
@@ -8112,6 +8113,25 @@ $ sudo cipi aws doctor shop                              # what the app's code s
 4. **Turn it on** — per app
    `sudo cipi aws mail` and `sudo cipi aws storage`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel).
 
+## When to use it
+
+| Use case | What you get |
+| --- | --- |
+| **Password resets, receipts, notifications** from a Laravel, Symfony or WordPress app on EC2 | Mail sent through SES from the app's own domain, signed with DKIM. EC2's blocked port 25 no longer matters, and there's no SMTP password to keep |
+| **Several apps or client sites on one server** | One SES identity, one bucket and one IAM user per app. One app cannot send as another's domain or read another's files |
+| **User uploads and media** (avatars, documents, product photos, the WordPress media library) | Files that survive rebuilding or replacing the server, served by S3 rather than by PHP, out of the server's backups |
+| **Files nobody should lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
+| **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity and one bucket, under a boundary you own |
+
+It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](https://cipi.sh/docs/aws#connector). RDS, SQS and Lambda are not available from Cipi yet.
+
+**Step by step:**
+- [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup): the one-time set-up, explained;
+- [Send Laravel mail through Amazon SES](https://cipi.sh/guides/laravel-mail-amazon-ses): DKIM, the sandbox, queues, DMARC;
+- [Laravel uploads on an S3 bucket of the app's own](https://cipi.sh/guides/laravel-files-s3-bucket): code changes, moving existing files, Filament, Livewire, Media Library;
+- [WordPress mail and media on Amazon SES and S3](https://cipi.sh/guides/wordpress-ses-s3-offload): WP Offload SES and WP Offload Media, classic and Bedrock;
+- [Symfony Mailer and Flysystem on Amazon SES and S3](https://cipi.sh/guides/symfony-ses-s3).
+
 ## Set up the server
 
 `sudo cipi aws policy` prints the two policies, with the server's account and region filled in, and the steps to follow in the AWS console:
@@ -8155,7 +8175,7 @@ $ sudo cipi aws mail shop                  # the DKIM records to add, verificati
 | App | What Cipi writes |
 | --- | --- |
 | Laravel | `MAIL_MAILER=ses`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` in `.env` (needs `aws/aws-sdk-php`) |
-| Symfony | `MAILER_DSN=ses+api://KEY:SECRET@default?region=…` in `.env` (needs `symfony/amazon-mailer`) |
+| Symfony | `MAILER_DSN=ses+api://KEY:SECRET@default?region=…` in `~/shared/.env`, which each release reads as `.env.local` (needs `symfony/amazon-mailer`) |
 | WordPress | For the **WP Offload SES** plugin (choose the server's region in its settings). Classic: `WPOSES_AWS_ACCESS_KEY_ID` and `WPOSES_AWS_SECRET_ACCESS_KEY` in Cipi's block in `wp-config.php`. Bedrock: the keys in `.env`, and the two lines for `config/application.php` that [`doctor`](https://cipi.sh/docs/aws#doctor) prints |
 
 > [!WARNING]
@@ -8181,7 +8201,7 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 | App | What Cipi writes |
 | --- | --- |
 | Laravel | `FILESYSTEM_DISK=s3`, `AWS_BUCKET` and the keys in `.env` (needs `league/flysystem-aws-s3-v3`) |
-| Symfony | `AWS_BUCKET` and the keys in `.env`, for a Flysystem S3 storage you configure with `%env(AWS_BUCKET)%` (needs `league/flysystem-aws-s3-v3`) |
+| Symfony | `AWS_BUCKET` and the keys in `~/shared/.env` (read as `.env.local`), for a Flysystem S3 storage you configure with `%env(AWS_BUCKET)%` (needs `league/flysystem-aws-s3-v3`) |
 | WordPress | For the **WP Offload Media** plugin. Classic: `AS3CF_SETTINGS` (provider, keys, bucket, region) in Cipi's block in `wp-config.php`. Bedrock: `AWS_BUCKET` and the keys in `.env`, and the `AS3CF_SETTINGS` line for `config/application.php` that [`doctor`](https://cipi.sh/docs/aws#doctor) prints |
 
 > [!TIP]
@@ -8199,7 +8219,7 @@ aws:
     public: [avatars/, media/]
 ```
 
-`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-aws).
+`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. The Cipi Agent's `php artisan cipi:yml validate` doesn't know the `aws` key yet, so check it with the plan on the server. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-aws).
 
 ## What the app's code needs
 
@@ -8235,6 +8255,10 @@ A new access key for the app's IAM user is written where the app reads it, then 
 | `sudo cipi aws uninstall` | Removes the metadata guard and the server's AWS settings. Refused while an app still has an identity or a bucket, even a detached one | No |
 
 The app's IAM user is deleted with the last resource it had.
+
+## `cipi aws` or the panel's AWS connector?
+
+The web panel also has an **AWS connector** (Integrations → AWS). It works with an access key you give it, for a server anywhere. It lets you manage the account (EC2, S3, SES, Route 53, CloudWatch…) and create a key for one bucket, which you then put in an app yourself. `sudo cipi aws` is for servers **on EC2**. It needs no key, and it wires the identity and the bucket into the app: the `.env` or `wp-config.php`, the mailer, the disk. The two can be used side by side. [The comparison, in detail](https://cipi.sh/guides/aws-ses-s3-ec2-setup#connector).
 
 ## From the panel, the API and the CLI
 
@@ -18342,9 +18366,9 @@ PHP-FPM children, `memory_limit`, queue workers and Octane workers are enforced.
 
 # Install Cipi on AWS EC2
 
-> Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and connect S3, SES and CodeCommit.
+> Launch an AWS EC2 instance for Laravel step by step (Ubuntu AMI, instance type, gp3 storage, security group, Elastic IP), install Cipi, point DNS, and give your apps SES mail and S3 buckets through the instance role.
 
-URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Cloud providers
+URL: https://cipi.sh/guides/cipi-aws-ec2 · Last updated: 2026-12-10 · By Andrea Pollastri · 4 min read · Category: Cloud providers
 
 EC2 gives you a full virtual machine, which is exactly what Cipi needs. This walkthrough uses the AWS console; the same settings work from Terraform or the CLI.
 
@@ -18414,20 +18438,34 @@ $ sudo cipi status
 ## 5. Point DNS and create the first app
 Create an `A` record (Route 53 or your DNS provider) for your domain to the Elastic IP, then follow [Deploy Laravel on an Ubuntu VPS](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) from step 4.
 
+## 6. Give your apps SES and S3 (optional)
+
+Attach an IAM role to the instance and every Laravel, Symfony or WordPress app on it can send mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. There are no access keys to paste: each app gets an IAM user that can use only its own identity and bucket.
+
+```bash
+$ sudo cipi aws policy                              # the two IAM policies to create, once
+$ sudo cipi aws install                             # after attaching the role
+$ sudo cipi aws mail shop on --domain=example.com
+$ sudo cipi aws storage shop on --public=avatars/
+```
+
+Step by step: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+
 ## AWS services that fit well
 
 | Need | Use |
 | --- | --- |
 | Off-site backups | An S3 bucket as destination: `sudo cipi backup configure` ([guide](https://cipi.sh/guides/backup-vps-s3)) |
-| Outgoing mail | Amazon SES SMTP credentials in the app's `.env` |
+| Outgoing mail | Amazon SES through the instance role: `sudo cipi aws mail <app> on` ([Laravel](https://cipi.sh/guides/laravel-mail-amazon-ses), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3)) |
+| Uploads and media | A bucket per app: `sudo cipi aws storage <app> on` ([Laravel](https://cipi.sh/guides/laravel-files-s3-bucket)) |
 | Code on AWS | CodeCommit works with Cipi's automatic deploy keys |
 | Snapshots of the whole disk | EBS snapshots, on top of Cipi's database and file backups |
 
 > [!TIP]
-> Outbound port 25 is restricted on EC2 by default. Use SES or another provider on port 587 for app mail and for Cipi's [notifications](https://cipi.sh/docs/notifications).
+> Outbound port 25 is restricted on EC2 by default. Send app mail through SES ([above](https://cipi.sh/guides/cipi-aws-ec2#aws)). Cipi's own [notifications](https://cipi.sh/docs/notifications) need an SMTP provider on port 587.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](https://cipi.sh/docs/gui-connectors#aws), and [how it differs from `sudo cipi aws`](https://cipi.sh/guides/aws-ses-s3-ec2-setup#connector).
 
 ## Troubleshooting
 
@@ -18443,6 +18481,7 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 ## Reference docs
 
 - [Install Cipi](https://cipi.sh/docs/installation)
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
 - [Firewall & bans](https://cipi.sh/docs/firewall)
 - [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
 - [Notifications](https://cipi.sh/docs/notifications)
@@ -18453,17 +18492,17 @@ Create an `A` record (Route 53 or your DNS provider) for your domain to the Elas
 
 Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM before CPU when you add Octane, Meilisearch or more apps.
 
-### Can I use RDS or S3?
+### Can I use S3, SES or RDS?
 
-Yes. Point an app's `DB_*` variables at RDS if you prefer a managed database, and use S3 as the destination for `sudo cipi backup`.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
 
 ### Why can't I send e-mail from the instance?
 
-AWS restricts outbound port 25 by default. Use SES (or another SMTP provider) on port 587 for the app and for Cipi's notifications.
+AWS restricts outbound port 25 by default. Send app mail through SES with `sudo cipi aws mail <app> on` ([guide](https://cipi.sh/guides/laravel-mail-amazon-ses)). Cipi's own notifications need an SMTP provider on port 587.
 
 ### Can I use Graviton (ARM) instances?
 
-Choose x86 to be safe: parts of the stack, such as the AWS CLI used for S3 backups, are installed as x86_64 builds.
+Yes. The tools Cipi downloads come in arm64 builds too, the AWS CLI included. Check that your own Composer or npm packages don't ship x86-only binaries before moving a production app.
 
 ### Does Cipi need root?
 
@@ -18951,6 +18990,233 @@ No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-
 ### Can I run these commands from my laptop?
 
 Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+
+
+# SES and S3 for your apps on EC2, without access keys
+
+> Let every Laravel, Symfony and WordPress app on a Cipi server on AWS EC2 send mail through Amazon SES and keep its files on an S3 bucket of its own. The two IAM policies, the instance role, sudo cipi aws install, and how each app is kept to what it owns.
+
+URL: https://cipi.sh/guides/aws-ses-s3-ec2-setup · Last updated: 2026-12-10 · By Andrea Pollastri · 8 min read · Category: Cloud providers
+
+On a Cipi server that runs on **Amazon EC2**, every Laravel, Symfony or WordPress app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. Nobody pastes an access key: the server uses the role of its instance, and each app gets an IAM user that can touch only its own identity and its own bucket. This guide does the one-time set-up of the server. The guides for [Laravel mail](https://cipi.sh/guides/laravel-mail-amazon-ses), [Laravel files](https://cipi.sh/guides/laravel-files-s3-bucket), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload) and [Symfony](https://cipi.sh/guides/symfony-ses-s3) take it from there.
+
+## When it's worth it
+
+| You have | What changes |
+| --- | --- |
+| **Several apps or client sites on one EC2 server**, each sending password resets, invoices or contact-form mail | Each sends through SES from its own domain, signed with DKIM, with no shared SMTP password. A leak in one site's code cannot send as another's domain |
+| **User uploads** (avatars, documents, product photos) that live in `storage/` or `wp-content/uploads` | They move to a bucket that survives rebuilding, resizing or replacing the server, and backups of the server shrink |
+| **A second server**, or plans for one | Both read the same files from the bucket instead of each keeping its own copy |
+| **Files people must never lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
+| **A security review** that asks where cloud keys live | There are no long-lived keys on the server, one IAM user per app, and a boundary on what any of them can do, set by you and not by Cipi |
+
+When it is **not** the right tool:
+
+- **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](https://cipi.sh/guides/johnny-s3-storage) for storage on your own server.
+- **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
+- **You need RDS, SQS or Lambda from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand.
+
+## Key ideas, in plain words
+
+| Term | Meaning |
+| --- | --- |
+| **IAM** | AWS's users and permissions |
+| **Instance role** | Permissions attached to the EC2 instance itself. Programs on it get short-lived credentials from the **instance metadata** (`169.254.169.254`), with no key stored on disk |
+| **Metadata guard** | A firewall rule Cipi adds so that only root can ask the instance metadata for those credentials |
+| **IAM user per app** | `cipi-shop`, `cipi-blog`…: one per app, with a key the app reads from its `.env` or `wp-config.php` |
+| **Permissions boundary** | A policy that caps what a user can ever do, whatever else it is given. You create it; Cipi attaches it to every app user and cannot change it |
+| **SES identity** | A domain SES may send from, once you have added its **DKIM** records at your DNS |
+| **SES sandbox** | Where every new AWS account starts, per region: 200 messages a day, only to verified addresses |
+| **Public prefix** | A folder of the bucket (`avatars/`) anyone may read. The rest of the bucket stays private |
+
+- **Your AWS account** — cipi-app-boundary (the cap) · cipi-server (the role)
+- **EC2 instance** — root and Cipi use the role, nobody else
+- **App users** — cipi-shop, cipi-blog: keys in each app's .env
+- **SES and S3** — one identity and one bucket per app
+
+## Before you start
+
+- A Cipi server on **EC2**, with UFW active as Cipi sets it up. If you don't have one yet: [Install Cipi on AWS EC2](https://cipi.sh/guides/cipi-aws-ec2).
+- An AWS user who may create **IAM policies and roles** (an administrator, once).
+- The apps you want to wire, with their domains, and access to those domains' DNS.
+
+The identity and the bucket are created in the **server's region**. If you are still choosing one, pick a region where SES is offered.
+
+1. **Print the policies** — sudo cipi aws policy
+2. **Create them in IAM** — two policies, one role
+3. **Attach the role** — to the instance
+4. **Install** — sudo cipi aws install
+5. **Turn it on per app** — mail, storage
+
+## 1. Print the two policies
+
+```bash
+$ ssh cipi@your-server
+$ sudo cipi aws policy
+```
+
+Cipi reads the account and region from the instance and prints two policy documents with your account number already in them, then the steps below. `sudo cipi aws policy --json` gives the same as JSON, and the web panel shows them under **Server → AWS** with a copy button.
+
+## 2. Create the two policies in IAM
+
+In the AWS console, **IAM → Policies → Create policy → JSON**, twice:
+
+| Name | Paste | What it means |
+| --- | --- | --- |
+| `cipi-app-boundary` | The first document | The most any app of this server can **ever** do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*` |
+| `cipi-server` | The second document | What Cipi may do: manage SES identities, create and configure `cipi-*` buckets, and create IAM users **only** under `/cipi/` and **only** with `cipi-app-boundary` attached. It is denied changing, removing or replacing that boundary |
+
+Keep the names exactly as printed: the second policy refers to the first by name.
+
+## 3. Create the role and attach it to the instance
+
+1. **IAM → Roles → Create role → AWS service → EC2.** Attach `cipi-server` and name the role `cipi-server`.
+2. **EC2 → Instances →** your server **→ Actions → Security → Modify IAM role**, choose `cipi-server`, save.
+
+Nothing else: no access key, no file on the server. AWS gives the instance short-lived credentials for the role and renews them by itself.
+
+## 4. Set it up on the server
+
+```bash
+$ sudo cipi aws install
+```
+
+It checks, in order:
+
+- that the server **is** an EC2 instance, and which account and region it is in;
+- that the credentials in use **are the role's**, not a key left in `/root/.aws` or in the environment;
+- that the role can read `cipi-app-boundary`, so the boundary exists.
+
+It then installs the AWS CLI for the machine's architecture (Graviton included) and turns on the **metadata guard**. That is a UFW rule, for IPv4 `169.254.169.254` and IPv6 `fd00:ec2::254`, that refuses the instance metadata to every user but root. Install tests the rule with a real request made by another user before it says it is done.
+
+## 5. Check it
+
+```bash
+$ sudo cipi aws status
+```
+
+It shows the account and region, the role, **who may use it** (root only), and the apps with SES or S3: none yet. To see the guard at work, ask the metadata as an app's user:
+
+```bash
+$ sudo -u shop curl -sS -m 3 -X PUT http://169.254.169.254/latest/api/token \
+    -H 'X-aws-ec2-metadata-token-ttl-seconds: 60'
+curl: (7) Failed to connect to 169.254.169.254 port 80 …     # refused by the guard
+```
+
+Root still gets an answer. That is the point: only Cipi uses the role.
+
+> [!NOTE]
+>  A monitoring agent that runs as a user other than root and needs the role, such as the CloudWatch agent as `cwagent`, is refused too. Run it as root, or give it credentials of its own.
+
+## 6. Turn it on for an app
+
+```bash
+$ sudo cipi aws mail shop on --domain=example.com      # mail through SES
+$ sudo cipi aws status shop                            # the 3 DKIM records to add at your DNS
+$ sudo cipi aws storage shop on --public=avatars/      # a bucket of its own
+$ sudo cipi aws doctor shop                            # what the app's code still needs
+```
+
+Or in the app's `cipi.yml`, so the settings travel with the repository:
+
+```yaml
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/]
+```
+
+Or from the web panel, under **App → AWS**. What to change in the code, per framework:
+
+| App | Guide |
+| --- | --- |
+| Laravel, mail | [Send Laravel mail through Amazon SES](https://cipi.sh/guides/laravel-mail-amazon-ses) |
+| Laravel, files | [Laravel uploads on an S3 bucket of the app's own](https://cipi.sh/guides/laravel-files-s3-bucket) |
+| WordPress | [WordPress mail and media on SES and S3](https://cipi.sh/guides/wordpress-ses-s3-offload) |
+| Symfony | [Symfony Mailer and Flysystem on SES and S3](https://cipi.sh/guides/symfony-ses-s3) |
+
+## What each piece may do
+
+| Who | Can | Cannot |
+| --- | --- | --- |
+| **`cipi-server`** (the role, root only) | Create and delete SES identities. Create and configure `cipi-*` buckets. Create users under `/cipi/` that carry the boundary, and manage their keys and policies | Create a user without the boundary, take the boundary off a user, change or delete the boundary policy, touch any bucket not named `cipi-*` |
+| **`cipi-shop`** (one app) | Send mail from its own identity. Read, write and delete in its own bucket | Reach another app's bucket or identity, change bucket settings, create users |
+| **`cipi-app-boundary`** (yours) | Is the ceiling of every app user: SES sending, `cipi-*` objects | Is never edited by Cipi |
+
+Every change is recorded in the server's [ledger of who changed what](https://cipi.sh/docs/compliance#audit), with the SSH key or panel token that made it.
+
+## The panel's AWS connector is something else
+
+The web panel has an **AWS connector** too, under Integrations. The two work side by side:
+
+| | `sudo cipi aws` (this guide) | The panel's AWS connector |
+| --- | --- | --- |
+| Where the server runs | EC2 only | Anywhere |
+| Credentials | The instance role; nothing to paste | An access key of an IAM user, kept encrypted in the panel |
+| What it does for an app | Creates the identity and the bucket and **wires them into the app**: `.env` or `wp-config.php`, the mailer, the disk | Lets you browse and manage the account (EC2, S3, SES, Route 53…) and create a key for one bucket, which you put in the app yourself |
+| Best for | Apps on EC2 that should just work | Managing an AWS account from one place |
+
+## Turning it off and removing it
+
+- `sudo cipi aws mail shop off` and `sudo cipi aws storage shop off` put the app's earlier settings back. The identity, the bucket and its files stay, so you can turn them on again.
+- `sudo cipi aws mail shop destroy --confirm=shop` deletes the SES identity. `sudo cipi aws storage shop destroy --confirm=shop` deletes the bucket, **only when it is empty**: empty it first in the S3 console.
+- `sudo cipi aws uninstall` takes the guard and the settings off the server, once no app has an identity or a bucket.
+
+Deleting is only possible from the server's shell. The panel, the API and `cipi-cli` turn things off but never delete them.
+
+## Troubleshooting
+
+| Message or symptom | Fix |
+| --- | --- |
+| `No instance metadata: this server is not an EC2 instance` | The server runs elsewhere (Lightsail, another provider). See [when it's not the right tool](https://cipi.sh/guides/aws-ses-s3-ec2-setup#use-cases) |
+| `No AWS credentials on this instance` | The role is not attached yet: [step 3](https://cipi.sh/guides/aws-ses-s3-ec2-setup#role). It can take a minute to apply |
+| `The credentials in use are not this instance's role` | A key in `/root/.aws/credentials` or `AWS_*` variables in root's environment win over the role. Remove them |
+| `The policy cipi-app-boundary is missing, or the role may not read it` | The first policy has another name, or the role has the wrong policy attached: [step 2](https://cipi.sh/guides/aws-ses-s3-ec2-setup#iam) |
+| `UFW is not active` | `sudo ufw enable`. Cipi's firewall is normally on: check `sudo cipi firewall status` first |
+| `AccessDenied` on a later command | The role's policy is older than your Cipi: print it again with `sudo cipi aws policy` and replace the `cipi-server` policy's document |
+| `AWS is not set up on this server` | `sudo cipi aws install` has not run, or ran on another server |
+| A CloudWatch or other agent stopped working | The metadata guard refuses users other than root: [see the note](https://cipi.sh/guides/aws-ses-s3-ec2-setup#check) |
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [cipi.yml](https://cipi.sh/docs/yml)
+- [Firewall & bans](https://cipi.sh/docs/firewall)
+
+## Questions
+
+### Does this work on Lightsail, Hetzner or DigitalOcean?
+
+No: it needs an EC2 instance, because it relies on the IAM role attached to the instance. Elsewhere, an app can still use SES and S3 with an access key of its own in its environment, or with a key the web panel's AWS connector creates for one bucket.
+
+### Do I paste an access key anywhere?
+
+No. The server uses the role attached to the instance, whose credentials AWS rotates by itself. Each app gets a key of its own, created by Cipi and written only where the app reads it.
+
+### Can one app read another app's bucket or send as another app's domain?
+
+No. Each app has its own IAM user, whose policy names its own bucket and its own SES identity. A WordPress plugin or a compromised app cannot borrow the server's role either: the firewall refuses the instance metadata to every user but root.
+
+### What if someone takes over the server?
+
+They get what root has: the role. The role can create users only with the boundary you created, and may not change or remove it, so no app user can ever do more than send mail and use `cipi-*` buckets. Keep the boundary as narrow as the one Cipi prints.
+
+### Which region are the identity and the bucket in?
+
+The server's. SES's sandbox, quotas and production access are per region, so ask for production access in that one.
+
+### Does Cipi charge for this?
+
+No. AWS bills SES per message and S3 per GB stored and per request, on your account. Versioning keeps overwritten files for 30 days, and those count as storage.
+
+### Can I undo everything?
+
+Yes. Turning mail or storage off puts the app's earlier settings back. Deleting the identity and the empty bucket, then `sudo cipi aws uninstall`, leaves the server as it was. The two policies and the role stay in your account until you delete them.
+
+### Does it cover RDS, SQS or Lambda?
+
+Not yet. Today it is mail through SES and files on S3. `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
 
 
 # Preview branches: a live URL for every branch, built into Cipi
@@ -23422,6 +23688,449 @@ With the built-in command: one wildcard DNS record, then `sudo cipi preview crea
 No. Built-in previews work for Laravel, WordPress, Symfony, Node and Laravel Rust apps — a WordPress redesign or a WooCommerce update is reviewed the same way, on a copy of the site's database.
 
 
+# Send Laravel mail through Amazon SES
+
+> Send a Laravel app's password resets, receipts and notifications through Amazon SES from a Cipi server on EC2. The SDK, sudo cipi aws mail, the DKIM records, the sender, a first test, leaving the SES sandbox, queues, bounces and DMARC.
+
+URL: https://cipi.sh/guides/laravel-mail-amazon-ses · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+Amazon SES sends a Laravel app's mail through AWS's API, signed with DKIM for your domain, billed per message, with no SMTP password to keep. On a Cipi server on EC2, one command creates the identity, gives the app an IAM user of its own and points Laravel at it. You add three DNS records and the sender address.
+
+> [!NOTE]
+>  The server must be set up for AWS once, which takes about ten minutes: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup). This guide starts after that.
+
+## Good uses, and less good ones
+
+| Mail | Fit |
+| --- | --- |
+| Password resets, e-mail verification, two-factor codes | **Very good.** They must arrive fast and land in the inbox: DKIM on your domain helps |
+| Order confirmations, invoices, receipts with PDF attachments | **Very good.** Attachments up to SES's message size limit |
+| Notifications: a comment, a mention, a job finished | **Very good**, sent from the queue |
+| Many apps or client sites, each from its own domain | **Very good.** One identity and one IAM user per app |
+| Newsletters to thousands of people | **Possible**, but you handle unsubscribes, bounces and complaints yourself. A newsletter tool is often simpler |
+| Receiving mail | **Not covered.** Your mailboxes stay where they are |
+
+## Before you start
+
+- The server is [set up for AWS](https://cipi.sh/guides/aws-ses-s3-ec2-setup): `sudo cipi aws status` shows the account and "root only".
+- The Laravel app is deployed on Cipi, and the domain you will send from is one of its domains, or a parent of one: `shop.example.com` may send as `example.com`.
+- You can edit that domain's DNS.
+
+1. **SDK** — composer require aws/aws-sdk-php
+2. **Turn on** — sudo cipi aws mail
+3. **DKIM** — 3 CNAME records
+4. **Sender** — MAIL_FROM_ADDRESS
+5. **Test, then production** — sandbox → production access
+
+## 1. Add the AWS SDK
+
+Laravel's `ses` mailer uses the AWS SDK for PHP:
+
+```bash
+$ composer require aws/aws-sdk-php
+$ git commit -am "AWS SDK for SES" && git push
+$ sudo cipi deploy shop          # or let the push deploy it
+```
+
+## 2. Turn on SES for the app
+
+```bash
+$ sudo cipi aws mail shop on --domain=example.com
+```
+
+Cipi creates the SES identity for `example.com` with Easy DKIM in the server's region, or reuses one that already exists. It creates the IAM user `cipi-shop` with a key, and writes into the app's `.env`:
+
+| Variable | Value |
+| --- | --- |
+| `MAIL_MAILER` | `ses` |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | The key of `cipi-shop` |
+| `AWS_DEFAULT_REGION` | The server's region, which Laravel's `services.ses.region` reads |
+
+Laravel's default `config/services.php` already reads these three `AWS_*` variables for SES, so there is nothing to change in the config.
+
+If the app already has `AWS_ACCESS_KEY_ID` of its own, Cipi refuses rather than overwrite it. Run it with `--force` to replace it: the old values are kept and come back with `off`.
+
+## 3. Add the DKIM records
+
+```bash
+$ sudo cipi aws mail shop
+  Mail (SES): example.com attached
+    Verified for sending: not yet   DKIM: PENDING
+  DNS records (DKIM) — add them where example.com is hosted:
+    CNAME  abc123…._domainkey.example.com    → abc123….dkim.amazonses.com
+    CNAME  def456…._domainkey.example.com    → def456….dkim.amazonses.com
+    CNAME  ghi789…._domainkey.example.com    → ghi789….dkim.amazonses.com
+    SES sandbox in eu-south-1: 200 messages a day, only to verified addresses
+```
+
+Add the three **CNAME** records at your DNS exactly as shown. The panel's **App → AWS** lists them with a copy button.
+
+> [!WARNING]
+>  **On Cloudflare, set the three records to DNS only** (grey cloud). A proxied CNAME hides the value SES checks, and the domain never gets verified. If your DNS provider adds the domain to every name by itself, enter only the part before `.example.com`.
+
+SES checks by itself. Most domains are verified within minutes, though AWS allows up to 72 hours. Run `sudo cipi aws mail shop` again: **Verified for sending: yes**.
+
+## 4. Set the sender
+
+Laravel sends from `MAIL_FROM_ADDRESS`, and that address must be at the verified domain:
+
+```bash
+$ sudo cipi app env shop --set=MAIL_FROM_ADDRESS=hello@example.com
+$ sudo cipi app env shop --set="MAIL_FROM_NAME=Example Shop"
+$ sudo cipi app artisan shop config:cache
+```
+
+The last line makes the cached config pick up the new `.env` at once. The next deploy would do the same.
+
+## 5. Send a test
+
+While the account is in the **SES sandbox**, SES delivers only to addresses you have verified. Verify your own: **SES console → Identities → Create identity → Email address**, then click the link AWS sends you. Then:
+
+```bash
+$ sudo cipi app tinker shop
+> Mail::raw('SES works.', fn ($m) => $m->to('you@example.com')->subject('SES test'));
+```
+
+The message arrives within seconds. In Gmail, **Show original** shows `DKIM: 'PASS' with domain example.com`.
+
+## 6. Leave the sandbox
+
+A new AWS account starts in the sandbox **in every region**: 200 messages a day, one per second, only to verified addresses. To send to your users:
+
+1. **SES console** (in the server's region) **→ Account dashboard → Request production access**.
+2. Choose **Transactional**. Describe what the app sends and why people expect it, and how you handle bounces and complaints: for example, that SES's suppression list stops mail to addresses that bounced and that users can turn notifications off in their settings.
+3. AWS usually answers within a day.
+
+`sudo cipi aws mail shop` then shows **Production access: yes**, with the daily quota. The panel removes its sandbox warning.
+
+## 7. Send from the queue
+
+A request that sends mail waits for SES's answer, so a slow moment or the sending-rate limit turns into a slow page. Queue the mail and the worker sends it, retrying if SES refuses for a moment:
+
+```php
+class OrderShipped extends Mailable implements ShouldQueue
+{
+    // …
+}
+```
+
+Notifications implement `ShouldQueue` the same way. On Cipi the app's queue worker is already running. For more workers, separate queues or Horizon, see [Laravel queues with Horizon](https://cipi.sh/guides/laravel-horizon-queues).
+
+## Bounces, complaints and DMARC
+
+- **Bounces and complaints.** SES keeps a suppression list of addresses that hard-bounced or marked your mail as spam, and stops sending to them. Look there in the SES console when a user says they get nothing. AWS reviews accounts whose bounce or complaint rate gets high: send only to people who asked for the mail, and remove addresses that bounce.
+- **DMARC.** DKIM signs your mail with your domain, which is what DMARC checks. Add a DMARC record to say so and to receive reports. Start with monitoring only:
+
+```text
+  _dmarc.example.com  TXT  "v=DMARC1; p=none; rua=mailto:dmarc@example.com"
+```
+
+  Move to `p=quarantine` once the reports show only your own senders. Gmail and Yahoo require DMARC from anyone who sends to them in bulk.
+- **Custom MAIL FROM** (optional). By default the envelope sender is an `amazonses.com` address, so SPF passes for Amazon's domain rather than yours. DMARC still passes through DKIM. To align SPF too, set a custom MAIL FROM domain on the identity in the SES console, such as `bounce.example.com`, and add the MX and TXT records it shows.
+
+## In cipi.yml, or from the panel
+
+The same, kept with the code:
+
+```yaml
+aws:
+  mail:
+    domain: example.com
+```
+
+`sudo cipi yml plan shop` shows what would change, and the next deploy applies it. Removing `mail:` turns it off, without deleting anything. In the web panel, **App → AWS → Mail through SES** does the same, shows the DKIM records to copy and warns while the account is in the sandbox. Who may edit the app may turn it on.
+
+## Turning it off
+
+```bash
+$ sudo cipi aws mail shop off
+```
+
+`MAIL_MAILER` and the AWS values go back to what they were before. The identity stays in SES, so turning it on again needs no new DNS records. To delete the identity: `sudo cipi aws mail shop destroy --confirm=shop`, at the server's shell only.
+
+## Troubleshooting
+
+| Message or symptom | Fix |
+| --- | --- |
+| `Email address is not verified. The following identities failed the check…` | Still in the sandbox and the recipient isn't verified, or `MAIL_FROM_ADDRESS` is not at the verified domain: [step 4](https://cipi.sh/guides/laravel-mail-amazon-ses#from), [step 6](https://cipi.sh/guides/laravel-mail-amazon-ses#production) |
+| `AccessDenied … ses:SendRawEmail` | The From address is at another domain than the app's identity: each app may only send as its own |
+| `Class "Aws\…" not found` | The SDK is missing: [step 1](https://cipi.sh/guides/laravel-mail-amazon-ses#sdk), then deploy |
+| Mail still goes through the old SMTP | The config is cached: `sudo cipi app artisan shop config:cache` |
+| DKIM stays `PENDING` for hours | The record names are wrong (the domain written twice), or Cloudflare is proxying them: [step 3](https://cipi.sh/guides/laravel-mail-amazon-ses#dkim) |
+| `… already sets AWS_ACCESS_KEY_ID` | The app has AWS keys of its own: add `--force` to replace them (they come back with `off`) |
+| `'example.com' is not a domain of 'shop' nor a parent of one` | Add the domain to the app first, or use the domain it already has |
+| Mail arrives in spam | Check that DKIM passes (Show original), add [DMARC](https://cipi.sh/guides/laravel-mail-amazon-ses#reputation), and avoid sending from a brand-new domain at high volume on day one |
+| `Maximum sending rate exceeded` | Send from the [queue](https://cipi.sh/guides/laravel-mail-amazon-ses#queue): the worker retries. Ask AWS for a higher rate if it keeps happening |
+
+`sudo cipi aws doctor shop` checks the SDK, the identity and a cached config in one go.
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [Environment variables](https://cipi.sh/docs/environment)
+- [cipi.yml](https://cipi.sh/docs/yml)
+
+## Questions
+
+### Do I need SMTP credentials?
+
+No. Laravel's `ses` mailer calls the SES API with the app's own IAM key, which Cipi writes into the `.env`. There is no SMTP user or password.
+
+### Which From address can I use?
+
+Any address at the domain you turned on, such as `hello@example.com` or `no-reply@example.com`. The app's IAM user may only send as that identity.
+
+### Do notifications and queued mail work?
+
+Yes. Mail notifications, mailables and `Mail::raw()` all go through the default mailer, which is now `ses`, whether sent at once or from a queue.
+
+### Can I keep another provider for some mail?
+
+Yes. Keep its mailer in `config/mail.php` and pick it where needed with `Mail::mailer('postmark')`. Only the default changes.
+
+### Can two apps send from the same domain?
+
+Yes, when the domain belongs to both, for example `shop.example.com` and `blog.example.com` both sending as `example.com`. The identity is created once and kept while an app still uses it.
+
+### What does it cost?
+
+SES charges per message sent, plus data for large attachments, on your AWS bill. There is no monthly minimum.
+
+### Can SES receive mail for my domain?
+
+Cipi sets up sending only. Your mailboxes stay where they are, and the DKIM records don't touch your MX records.
+
+### What happens to my old mail settings?
+
+Cipi keeps the previous `MAIL_MAILER` and AWS values and puts them back when you run `sudo cipi aws mail shop off`.
+
+
+# Laravel uploads on an S3 bucket of the app's own
+
+> Move a Laravel app's uploads to an S3 bucket of its own from a Cipi server on EC2. Plan public and private folders, turn it on with sudo cipi aws storage, change the code that names the public disk, copy existing files without downtime, and handle Filament, Livewire and Spatie Media Library.
+
+URL: https://cipi.sh/guides/laravel-files-s3-bucket · Last updated: 2026-12-10 · By Andrea Pollastri · 5 min read · Category: Laravel
+
+A Laravel app keeps uploads in `storage/app/public` unless told otherwise. That's fine until the server is rebuilt, a second server needs the same files, or backups grow with every photo. On a Cipi server on EC2, `sudo cipi aws storage` gives the app an **S3 bucket of its own** and makes it the app's default disk. This guide covers the code to change and how to move existing files without losing an upload.
+
+> [!NOTE]
+>  The server must be set up for AWS once: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+
+## When it's worth it
+
+| Your app stores | Why a bucket helps |
+| --- | --- |
+| **User uploads**: avatars, documents, attachments | They no longer depend on one server's disk, and survive a rebuild or a move |
+| **Product photos, galleries, media** served on public pages | S3 serves them, not your PHP workers |
+| **Generated files**: invoices, exports, reports | Private by default, handed out with links that expire |
+| **Files that must not be lost by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
+
+Files the app only needs while it runs (cache, sessions, logs) stay on the server.
+
+## Key ideas, in plain words
+
+| Term | Meaning |
+| --- | --- |
+| **Default disk** | What `Storage::put()` and `$file->store()` use without a disk name: `FILESYSTEM_DISK` |
+| **Public prefix** | A folder of the bucket anyone may read by URL, such as `avatars/`. Set on the bucket, not per file |
+| **Private file** | Everything else: readable only by the app, or by whoever gets a temporary URL from it |
+| **Temporary URL** | A signed link that works for a few minutes: `Storage::temporaryUrl()` |
+| **Versioning** | S3 keeps the previous version of a file you overwrite or delete, here for 30 days |
+
+## 1. Plan the folders
+
+Decide which folders the world may read. Everything else stays private.
+
+| Folder | Example | Public? |
+| --- | --- | --- |
+| `avatars/` | Profile pictures shown on public pages | Yes |
+| `products/` | Shop photos | Yes |
+| `invoices/` | PDFs for one customer | **No**: temporary URL |
+| `exports/` | CSVs a user downloads | **No**: temporary URL |
+
+Public prefixes are relative, lower case and end with `/`. You can change them later: the ones you give each time replace the bucket's.
+
+## 2. Add the S3 driver
+
+```bash
+$ composer require league/flysystem-aws-s3-v3 "^3.0" --with-all-dependencies
+$ git commit -am "S3 driver" && git push        # deploy as usual
+```
+
+Nothing changes yet: the default disk is still local.
+
+## 3. Turn on the bucket
+
+```bash
+$ sudo cipi aws storage shop on --public=avatars/,products/
+```
+
+Cipi creates `cipi-shop-<random>` in the server's region. It has versioning (old versions kept 30 days), ACLs off, HTTPS only, and anyone may read `avatars/` and `products/`. It then writes into the app's `.env`:
+
+| Variable | Value |
+| --- | --- |
+| `FILESYSTEM_DISK` | `s3` |
+| `AWS_BUCKET` | The bucket's name |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` | The app's own key and the region |
+
+Laravel's default `config/filesystems.php` reads them all for the `s3` disk. Refresh the cached config:
+
+```bash
+$ sudo cipi app artisan shop config:cache
+```
+
+From now on, `Storage::put()` and `$file->store('avatars')` write to the bucket. Code that names `'public'` still writes on the server, so the next step is safe to do in your own time.
+
+## 4. Change the code
+
+Store without naming the public disk, and build URLs with `Storage`:
+
+```php
+// Before: on the server, URL through the storage symlink
+$path = $request->file('avatar')->store('avatars', 'public');
+$url  = Storage::disk('public')->url($path);   // or asset('storage/'.$path)
+
+// After: on the default disk, the bucket
+$path = $request->file('avatar')->store('avatars');
+$url  = Storage::url($path);                   // https://cipi-shop-….s3.eu-south-1.amazonaws.com/avatars/…
+
+// A private file: a link that expires
+$url = Storage::temporaryUrl('invoices/2026/0042.pdf', now()->addMinutes(10));
+```
+
+> [!WARNING]
+>  **Don't ask for `public` visibility** (`storePublicly()`, `->put($path, $data, 'public')`, `'visibility' => 'public'` on the disk). S3 refuses it with `AccessControlListNotSupported`, because ACLs are off. A file is public because of the folder it is in.
+
+Search the code for `'public'`, `asset('storage/` and `storePublicly`, change them, and deploy.
+
+### Filament
+
+Point Filament at the bucket:
+
+```bash
+$ sudo cipi app env shop --set=FILAMENT_FILESYSTEM_DISK=s3
+```
+
+Current Filament uploads with **private** visibility to any disk not named `public`, and previews private files with temporary URLs, so it works as is. On **Filament 3**, add `->visibility('private')` to each `FileUpload`. To show the files on public pages, give the field a public folder: `->directory('avatars')`.
+
+### Livewire
+
+Livewire keeps temporary uploads on the default disk, which is now the bucket. Its S3 cleanup command needs a bucket permission the app's user doesn't have, so keep temporary uploads on the server in `config/livewire.php`:
+
+```php
+'temporary_file_upload' => [
+    'disk' => 'local',
+    // …
+],
+```
+
+### Spatie Media Library
+
+Media Library stores each item under its own numbered folder. Put them all under one prefix, so it can be public:
+
+```bash
+$ sudo cipi app env shop --set=MEDIA_DISK=s3
+$ sudo cipi app env shop --set=MEDIA_PREFIX=media
+$ sudo cipi aws storage shop on --public=avatars/,products/,media/
+```
+
+Leave the `s3` disk without `'visibility' => 'public'`. `$media->getUrl()` then returns a URL in the bucket, and `getTemporaryUrl()` one that expires.
+
+## 5. Copy the existing files
+
+Copy what is already on the server, keeping the same paths, so the paths in your database stay valid:
+
+```bash
+$ sudo cipi aws storage shop sync --from=storage/app/public
+```
+
+It copies `~/shared/storage/app/public` to the root of the bucket: `avatars/abc.jpg` stays `avatars/abc.jpg`. Nothing is deleted on either side. A copy that stops resumes when run again. A large folder can take a while.
+
+Run the same command **again after deploying the new code**. It copies only what was uploaded in between, so no file is lost in the switch.
+
+## 6. Check, then clean up
+
+- Open a page with images: their URLs point at `…amazonaws.com`.
+- Open a public file's URL in a private window: it loads. A private one gives `AccessDenied`, as it should.
+- `sudo cipi aws doctor shop` checks the S3 driver and whether a cached config still holds the old values.
+
+Keep the old files on the server for a while. Once you're sure, remove them from `~/shared/storage/app/public` to shrink the backups.
+
+## Backups and recovery
+
+[Cipi's backups](https://cipi.sh/docs/backups) cover the database and the files **on the server**, so files in the bucket are no longer part of them. What protects them instead:
+
+- **Versioning**: an overwritten or deleted file can be restored for 30 days from the S3 console (**Show versions**).
+- **A copy elsewhere**, if you need one outside AWS: replicate the bucket, or sync it on a schedule to other storage, such as [Johnny](https://cipi.sh/guides/johnny-s3-storage).
+
+## In cipi.yml, or from the panel
+
+```yaml
+aws:
+  storage:
+    public: [avatars/, products/, media/]
+```
+
+`storage: true` is a private bucket. `sudo cipi yml plan shop` shows the change, and the next deploy applies it. In the web panel, **App → AWS → Files on S3** turns it on, edits the public prefixes and copies existing files.
+
+## Turning it off
+
+```bash
+$ sudo cipi aws storage shop off
+```
+
+`FILESYSTEM_DISK` and the rest go back to what they were. The bucket and its files stay, so files uploaded meanwhile are still there to copy back. Deleting the bucket (`sudo cipi aws storage shop destroy --confirm=shop`) works only when it is empty, from the server's shell.
+
+## Troubleshooting
+
+| Message or symptom | Fix |
+| --- | --- |
+| `AccessControlListNotSupported: The bucket does not allow ACLs` | Something asks for `public` visibility: [step 4](https://cipi.sh/guides/laravel-files-s3-bucket#code), [Filament](https://cipi.sh/guides/laravel-files-s3-bucket#filament) |
+| A public image gives `AccessDenied` | Its folder is not a public prefix: add it with `sudo cipi aws storage shop on --public=…` (list all of them) |
+| `Class "League\Flysystem\AwsS3V3\…" not found` | [Step 2](https://cipi.sh/guides/laravel-files-s3-bucket#driver), then deploy |
+| Files still land in `storage/app/public` | The code names `'public'`, or the config is cached: `sudo cipi app artisan shop config:cache` |
+| Old images are broken after the switch | They weren't copied, or were copied under another prefix: run [step 5](https://cipi.sh/guides/laravel-files-s3-bucket#copy) without `--to` |
+| `Storage::url()` returns `/storage/…` | That call names the `public` disk: use `Storage::url()` on the default disk |
+| `--from: … not found` | The folder is relative to `~/shared`: `storage/app/public`, not `/home/shop/…` |
+| Livewire uploads fail or pile up in the bucket | [Keep temporary uploads local](https://cipi.sh/guides/laravel-files-s3-bucket#livewire) |
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [Environment variables](https://cipi.sh/docs/environment)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+## Questions
+
+### Why can't I upload with 'public' visibility?
+
+Cipi's buckets have ACLs off, as AWS recommends, and S3 refuses a per-file `public-read` ACL with `AccessControlListNotSupported`. What anyone may read is decided by folder: the public prefixes you chose. Store files normally and put public ones under a public prefix.
+
+### Are the files still in Cipi's backups?
+
+No: backups cover what is on the server. Files in the bucket are protected by versioning instead, which keeps an overwritten or deleted file for 30 days. For a copy outside AWS, sync the bucket elsewhere on a schedule.
+
+### Can I put CloudFront in front of the bucket?
+
+Yes: create a distribution with the bucket as origin and set `AWS_URL` to its domain, so `Storage::url()` returns CloudFront URLs. Cipi doesn't set it up for you.
+
+### Does it slow the app down?
+
+Each write and read goes over the network instead of the local disk, which adds a little time to each one. Public files are served by S3 directly, not by your server, so pages with many images usually get lighter on the server.
+
+### Can two apps share a bucket?
+
+No, each app has its own and can't reach another's. To share files between apps, expose them through an API, or give both apps a key of your own on a bucket you manage.
+
+### What about the local and public disks?
+
+They stay as they are. `FILESYSTEM_DISK=s3` changes only the default disk, so code that names `'public'` or `'local'` keeps writing on the server until you change it.
+
+### How big can a file be?
+
+S3 takes very large objects. Uploads go through PHP, though, so the limits are `upload_max_filesize`, `post_max_size` and the request timeout, as before. For very large files, upload straight from the browser to S3 with a presigned URL.
+
+
 # cipi.yml: keep your server settings in the repository
 
 > Keep PHP, workers, scheduler, domains, databases, health checks, backups and deploy options in a cipi.yml next to your Laravel code, explained from zero: generate it, edit it, validate it, review it in pull requests, plan and apply it safely.
@@ -23910,7 +24619,7 @@ Keep them in each app's `.env` on the server (`sudo cipi app env shopstg --set=S
 
 > 18 copy-paste cipi.yml recipes, each with when to use it and what to change: a first app, SaaS with Horizon and Reverb, Octane API, online shop, multi-tenant, staging, redirects, Next.js, Nuxt, static sites, long jobs, AI apps, backups and tuning.
 
-URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-11-23 · By Andrea Pollastri · 8 min read · Category: cipi.yml
+URL: https://cipi.sh/guides/cipi-yml-recipes · Last updated: 2026-12-10 · By Andrea Pollastri · 9 min read · Category: cipi.yml
 
 Start from the recipe closest to your app, run `php artisan cipi:yml validate`, commit, then `sudo cipi yml plan <app>` after the deploy. Every key is documented in the [reference](https://cipi.sh/docs/yml).
 
@@ -23936,6 +24645,7 @@ Start from the recipe closest to your app, run `php artisan cipi:yml validate`, 
 | [Extra scheduled commands without touching code](https://cipi.sh/guides/cipi-yml-recipes#crons) | Commands on a timer, declared in the file instead of `routes/console. |
 | [Backups for a database that grows](https://cipi.sh/guides/cipi-yml-recipes#backups-pro) | Frequent database backups that skip noisy tables, plus weekly full backups kept for months. |
 | [A busy PHP-FPM app, tuned](https://cipi.sh/guides/cipi-yml-recipes#tuned) | More PHP processes and memory for an app with a lot of traffic. |
+| [Mail and files on AWS (EC2)](https://cipi.sh/guides/cipi-yml-recipes#aws) | Mail through Amazon SES and uploads on an S3 bucket of the app's own, on a server on EC2. |
 
 ## How to use a recipe
 
@@ -24279,6 +24989,26 @@ app:
 
 - Bounds are enforced: `fpm_max_children` 1–50, `worker_procs` 1–20, `octane_workers` 1–16. Out-of-range values block the plan.
 - Each PHP process can use up to `memory_limit`: 30 × 512M must fit in RAM.
+
+## Mail and files on AWS (EC2)
+
+**When to use it.** The server runs on EC2, and the app should send its mail through Amazon SES and keep its uploads on an S3 bucket of its own, with no keys in the repository.
+
+```yaml
+version: 1
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/, products/]
+```
+
+- The server must be set up for AWS once (`sudo cipi aws install`): [the guide](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+- `domain` is one of the app's domains or a parent of one. After the first apply, add the DKIM records that `sudo cipi aws mail shop` lists.
+- `public` lists the folders anyone may read. `storage: true` is a private bucket.
+- Leaving out `mail` or `storage` turns it off, and leaving out `aws` changes nothing. Off never deletes the identity, the bucket or its files.
+- `php artisan cipi:yml validate` doesn't know the `aws` key yet: check this one with `sudo cipi yml plan shop` on the server.
+- What to change in the code: [Laravel mail](https://cipi.sh/guides/laravel-mail-amazon-ses), [Laravel files](https://cipi.sh/guides/laravel-files-s3-bucket), [WordPress](https://cipi.sh/guides/wordpress-ses-s3-offload), [Symfony](https://cipi.sh/guides/symfony-ses-s3).
 
 ## Troubleshooting
 
@@ -32737,6 +33467,434 @@ Yes. Empty it after the switch with `sudo /usr/local/bin/cipi-cache-clear <app>`
 ### Do I need the web panel for this?
 
 No. Everything here is the CLI, your repository and your CI.
+
+
+# WordPress mail and media on Amazon SES and S3
+
+> Send a WordPress site's mail through Amazon SES with WP Offload SES, and serve its media library from an S3 bucket of its own with WP Offload Media, on a Cipi server on EC2. Classic, Bedrock and Radicle, with no keys typed into wp-admin.
+
+URL: https://cipi.sh/guides/wordpress-ses-s3-offload · Last updated: 2026-12-10 · By Andrea Pollastri · 7 min read · Category: PHP, WordPress & e-commerce
+
+WordPress sends mail with `wp_mail()` and keeps every upload in `wp-content/uploads`. On EC2 the first rarely reaches an inbox, and the second grows with every image. Two plugins fix both: **WP Offload SES** sends through Amazon SES, and **WP Offload Media** puts new uploads on S3 and serves them from there. On a Cipi server on EC2, `sudo cipi aws` creates the AWS side and writes the plugins' settings, so you never paste a key into wp-admin.
+
+> [!NOTE]
+>  The server must be set up for AWS once: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+
+## When it's worth it
+
+| You have | What changes |
+| --- | --- |
+| Contact forms, WooCommerce orders or password resets that never arrive | Mail leaves through SES, signed with DKIM for your domain |
+| A media library of many GB, in every backup | New uploads go to S3; backups stop growing with them |
+| Several client sites on one server | Each sends from its own domain and has its own bucket; one hacked site can't use another's |
+| Sites moved from [shared hosting](https://cipi.sh/guides/move-wordpress-from-shared-hosting) | The same SMTP-free sending they had there, without an SMTP password in the database |
+
+## Which WordPress do you have?
+
+Cipi writes the plugins' settings where your layout reads them:
+
+| Your site | Where Cipi writes | What you add |
+| --- | --- | --- |
+| [WordPress app](https://cipi.sh/docs/wordpress-apps) from Git, classic layout | Its block in `~/shared/wp-config.php` | Nothing |
+| WordPress app with **Bedrock** or **Radicle** | `AWS_*` in `~/shared/.env` | Three lines in `config/application.php`. [`doctor`](https://cipi.sh/guides/wordpress-ses-s3-offload#doctor) prints them |
+| [Custom app](https://cipi.sh/guides/deploy-wordpress-custom-app) uploaded over SFTP | Its block in `wp-config.php` | Nothing |
+
+`sudo cipi aws status blog --json` says which (`target`), and so does the panel's **App → AWS**.
+
+## Part 1: mail through SES
+
+### 1. Install WP Offload SES
+
+The free **WP Offload SES Lite** is enough:
+
+| Your site | Install |
+| --- | --- |
+| From Git, classic | Commit the plugin to `wp-content/plugins/wp-ses`, or `composer require wpackagist-plugin/wp-ses` if the repository has a `composer.json` |
+| Bedrock, Radicle | `composer require wpackagist-plugin/wp-ses` |
+| SFTP | `sudo cipi app run blog wp plugin install wp-ses --activate`, or from the dashboard |
+
+Deploy, then activate it in **Plugins**.
+
+### 2. Turn on SES
+
+```bash
+$ sudo cipi aws mail blog on --domain=example.com
+```
+
+The domain must be one of the site's, or a parent of one. Cipi creates the SES identity with DKIM and the IAM user `cipi-blog`. For a classic site it writes, in its block of `wp-config.php`:
+
+```php
+define( 'WPOSES_AWS_ACCESS_KEY_ID', '…' );
+define( 'WPOSES_AWS_SECRET_ACCESS_KEY', '…' );
+```
+
+### 3. Add the DKIM records
+
+`sudo cipi aws mail blog` lists three CNAME records. The panel's **App → AWS** has a copy button for each. Add them at your DNS. On **Cloudflare, set them to DNS only**: a proxied record is never verified. SES verifies the domain by itself, usually within minutes.
+
+### 4. Set up the plugin
+
+In **Settings → WP Offload SES**:
+
+- The access keys show as **defined in wp-config.php**: nothing to enter.
+- **Region**: the server's region, which `sudo cipi aws doctor blog` names.
+- **Send site emails via Amazon SES**: on.
+- **Default sender**: an address at the verified domain, such as `hello@example.com`, and the site's name.
+
+Send yourself the plugin's **test e-mail**. While the AWS account is in the **SES sandbox**, it delivers only to addresses verified in the SES console: verify yours there first. To mail your visitors, ask for production access in the SES console (**Account dashboard → Request production access**), in the server's region. [What to write](https://cipi.sh/guides/laravel-mail-amazon-ses#production).
+
+## Part 2: media on S3
+
+### 5. Install WP Offload Media
+
+The free **WP Offload Media Lite** (`amazon-s3-and-cloudfront`) is installed the same way as WP Offload SES: commit it, `composer require wpackagist-plugin/amazon-s3-and-cloudfront`, or `wp plugin install amazon-s3-and-cloudfront --activate`.
+
+### 6. Turn on the bucket
+
+WordPress media must be readable by visitors, so make the uploads folder a public prefix:
+
+```bash
+$ sudo cipi aws storage blog on --public=wp-content/uploads/
+```
+
+Cipi creates `cipi-blog-<random>` with versioning, ACLs off and HTTPS only, and anyone may read `wp-content/uploads/`. For a classic site it writes `AS3CF_SETTINGS` (provider, keys, bucket, region) in its block of `wp-config.php`. The plugin opens with the bucket already chosen.
+
+> [!TIP]
+>  `wp-content/uploads/` is the plugin's default path on a classic site. On Bedrock and Radicle, use the path that **WP Offload Media → Storage** shows, and run the command again with it.
+
+### 7. Set up the plugin
+
+In **WP Offload Media → Settings**:
+
+- **Offload Media**: on, so new uploads are copied to the bucket.
+- **Deliver Offloaded Media**: on, with **Amazon S3** as delivery provider. Images are served from the bucket's URL.
+- **Remove Local Media**: off at first. Turn it on once you've seen everything works, if you want the server's disk and backups to stop holding new uploads.
+
+The plugin may show a notice that **Object Ownership is enforced**, or one about public access. That is expected: Cipi's bucket gives read access to `wp-content/uploads/` through its bucket policy, and WP Offload Media supports that. Leave the plugin's **Bucket Security** settings alone: the site's key may not change them, by design.
+
+Upload an image and open it: its URL is now `https://cipi-blog-….s3.<region>.amazonaws.com/wp-content/uploads/…`. Then empty Cipi's page cache so cached pages use the new URLs:
+
+```bash
+$ sudo cipi cache blog clear
+```
+
+### 8. The images you already have
+
+WP Offload Media **Lite offloads new uploads only**. Images uploaded before stay on the server and keep working, with their old URLs. You have two options:
+
+- **Leave them**: nothing breaks, and the bucket fills from now on.
+- **Move them** with the paid WP Offload Media's **Offload Existing Media**. It copies each item and records it, so the plugin serves it from S3.
+
+`sudo cipi aws storage blog sync` would copy the files to the bucket, but the plugin serves from S3 only the media it has recorded itself. Use the plugin's own tool.
+
+## Bedrock and Radicle
+
+Cipi writes `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` and, with storage on, `AWS_BUCKET` into `~/shared/.env`. Your `config/application.php` turns them into the plugins' constants. `doctor` prints the exact lines:
+
+```bash
+$ sudo cipi aws doctor blog
+```
+
+```php
+Config::define('WPOSES_AWS_ACCESS_KEY_ID', env('AWS_ACCESS_KEY_ID'));
+Config::define('WPOSES_AWS_SECRET_ACCESS_KEY', env('AWS_SECRET_ACCESS_KEY'));
+Config::define('AS3CF_SETTINGS', serialize(['provider' => 'aws', 'access-key-id' => env('AWS_ACCESS_KEY_ID'), 'secret-access-key' => env('AWS_SECRET_ACCESS_KEY'), 'bucket' => env('AWS_BUCKET'), 'region' => env('AWS_DEFAULT_REGION')]));
+```
+
+Add the lines for what you use (mail, media or both) before `Config::apply()`, commit and deploy. On Radicle the file is `bedrock/application.php`.
+
+## What the site still needs: doctor
+
+```bash
+$ sudo cipi aws doctor blog
+```
+
+It checks that the plugins are in the site (`wp-content/plugins`, `web/app/plugins` or `public/content/plugins`), the metadata guard, whether the domain is verified in SES and which region to choose in WP Offload SES. On Bedrock and Radicle it also prints the lines for `config/application.php`. The panel's **App → AWS → What the app's code needs** shows the same.
+
+## In cipi.yml, or from the panel
+
+```yaml
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [wp-content/uploads/]
+```
+
+In the web panel, **App → AWS** turns mail and media on and off, lists the DKIM records to copy and warns while SES is in the sandbox. Who may edit the site may change them.
+
+## Turning it off
+
+- `sudo cipi aws mail blog off` removes Cipi's mail constants. Deactivate WP Offload SES too, so WordPress goes back to sending mail its own way.
+- `sudo cipi aws storage blog off` removes the media settings, so the plugin no longer has its bucket and keys. Images already offloaded **stay in the bucket**, which still serves them, but the site needs the plugin to point at them. With the paid plugin, copy them back to the server before turning storage off. Otherwise, a site with offloaded images is best left on.
+
+Deleting the identity or the bucket is `sudo cipi aws mail|storage blog destroy --confirm=blog`, at the server's shell only. A bucket with files in it is refused.
+
+## Troubleshooting
+
+| Message or symptom | Fix |
+| --- | --- |
+| The test e-mail fails: `Email address is not verified` | Sandbox: verify the recipient in the SES console, or ask for production access. Check that the sender is at the verified domain |
+| WP Offload SES asks for access keys | The constants aren't read: on Bedrock and Radicle add the [`Config::define` lines](https://cipi.sh/guides/wordpress-ses-s3-offload#bedrock). Otherwise check that Cipi's block is in `wp-config.php` with `sudo cipi aws doctor blog` |
+| Mail is sent through the wrong region | Choose the server's region in the plugin's settings |
+| New images are still on the server | **Offload Media** is off in the plugin, or the plugin isn't active |
+| Offloaded images give `AccessDenied` | The public prefix doesn't match the plugin's path: [step 6](https://cipi.sh/guides/wordpress-ses-s3-offload#media-on) |
+| Pages show the old image URLs | Empty the page cache: `sudo cipi cache blog clear` |
+| `… already sets AWS_ACCESS_KEY_ID` (Bedrock) | The `.env` has AWS keys of your own: add `--force` to replace them (they come back with `off`) |
+| `'example.com' is not a domain of 'blog' nor a parent of one` | Add the domain to the site first, or use one it has |
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [WordPress apps](https://cipi.sh/docs/wordpress-apps)
+- [Custom PHP & static sites](https://cipi.sh/docs/custom-apps)
+
+## Questions
+
+### Why not just use PHP's mail()?
+
+On EC2, outgoing port 25 is restricted by default, so `wp_mail()` through the server's own mail usually never arrives. Even where it does, mail sent from a server IP with no DKIM tends to land in spam.
+
+### Do I type the AWS keys into the plugins?
+
+No. Cipi writes them where each plugin reads them: constants in Cipi's block of `wp-config.php`, or the `.env` for Bedrock and Radicle. The plugins see them as set and skip that step.
+
+### Do I need the paid versions of the plugins?
+
+Not for this. WP Offload SES Lite sends through SES and WP Offload Media Lite offloads new uploads. The paid WP Offload Media adds moving the existing library and private media.
+
+### Will my existing images break?
+
+No. Images uploaded before stay on the server and keep their URLs. New uploads go to S3.
+
+### Does Cipi's page cache still work?
+
+Yes. Empty it once after turning on media offload, so cached pages pick up the new image URLs.
+
+### Can several WordPress sites share an identity?
+
+Sites whose domains share a parent can all send as it, like `blog.example.com` and `shop.example.com` as `example.com`. Each still has its own IAM user and its own bucket.
+
+### Does this work for WooCommerce?
+
+Yes: order e-mails go through `wp_mail()` and product images through the media library, so both plugins cover them.
+
+
+# Symfony Mailer and Flysystem on Amazon SES and S3
+
+> Send a Symfony app's mail through Amazon SES and keep its uploads on an S3 bucket of its own, from a Cipi server on EC2. symfony/amazon-mailer, the MAILER_DSN Cipi writes, Messenger, and a Flysystem storage on the bucket with public folders and temporary URLs.
+
+URL: https://cipi.sh/guides/symfony-ses-s3 · Last updated: 2026-12-10 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+
+On a Cipi server on EC2, `sudo cipi aws` gives a Symfony app Amazon SES for its mail and an S3 bucket of its own for its files. Cipi creates the AWS resources and the app's own IAM user, and writes the variables the app reads. You add two packages and a few lines of configuration.
+
+> [!NOTE]
+>  The server must be set up for AWS once: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup).
+
+## What Cipi writes
+
+Into `~/shared/.env`, which each release reads as **`.env.local`**:
+
+| Variable | When | Value |
+| --- | --- | --- |
+| `MAILER_DSN` | Mail on | `ses+api://KEY:SECRET@default?region=…`, the secret URL-encoded |
+| `AWS_BUCKET` | Storage on | The app's bucket |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` | Either | The app's own key and the server's region |
+
+The previous values are kept, and `off` puts them back. If the app already sets AWS keys of its own, Cipi refuses without `--force`.
+
+> [!WARNING]
+>  If your deploy runs `composer dump-env prod`, the values are compiled at deploy time: changes reach the app at the **next deploy**. A `.env.local.php` committed to the repository would hide them altogether: remove it from Git ([why](https://cipi.sh/docs/symfony-apps)).
+
+## Part 1: Mailer through SES
+
+### 1. Add the SES transport
+
+```bash
+$ composer require symfony/amazon-mailer
+```
+
+Commit and deploy.
+
+### 2. Turn on SES
+
+```bash
+$ sudo cipi aws mail api on --domain=example.com
+$ sudo cipi aws mail api            # the three DKIM records to add at your DNS
+```
+
+The domain must be one of the app's, or a parent of one. Add the three **CNAME** records. On Cloudflare, set them to **DNS only**. SES verifies the domain by itself.
+
+### 3. Set the sender
+
+Mail must come from an address at the verified domain. Set it once in `config/packages/mailer.yaml`:
+
+```yaml
+framework:
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
+        envelope:
+            sender: 'hello@example.com'
+        headers:
+            From: 'Example <hello@example.com>'
+```
+
+### 4. Test
+
+```bash
+$ sudo cipi app run api php bin/console mailer:test you@example.com
+```
+
+While the AWS account is in the **SES sandbox**, the recipient must be verified in the SES console. To send to anyone, ask for production access in the server's region: [what to write](https://cipi.sh/guides/laravel-mail-amazon-ses#production). DMARC and bounces work as for any app: [the details](https://cipi.sh/guides/laravel-mail-amazon-ses#reputation).
+
+### 5. Send from Messenger (optional)
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        routing:
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
+```
+
+The worker sends the mail and retries if SES is busy, so a request never waits for it.
+
+## Part 2: uploads on S3
+
+### 6. Add Flysystem for S3
+
+```bash
+$ composer require league/flysystem-bundle league/flysystem-aws-s3-v3
+```
+
+### 7. Turn on the bucket
+
+Choose the folders anyone may read, such as `avatars/`. Everything else stays private:
+
+```bash
+$ sudo cipi aws storage api on --public=avatars/
+```
+
+### 8. Define the storage
+
+```yaml
+# config/services.yaml
+services:
+    app.s3_client:
+        class: Aws\S3\S3Client
+        arguments:
+            - version: 'latest'
+              region: '%env(AWS_DEFAULT_REGION)%'
+              credentials:
+                  key: '%env(AWS_ACCESS_KEY_ID)%'
+                  secret: '%env(AWS_SECRET_ACCESS_KEY)%'
+```
+
+```yaml
+# config/packages/flysystem.yaml
+flysystem:
+    storages:
+        uploads.storage:
+            adapter: 'aws'
+            options:
+                client: 'app.s3_client'
+                bucket: '%env(AWS_BUCKET)%'
+```
+
+Inject it by name:
+
+```php
+use League\Flysystem\FilesystemOperator;
+
+public function __construct(private FilesystemOperator $uploadsStorage) {}
+
+// A public file, readable by URL because it is under avatars/
+$this->uploadsStorage->write('avatars/'.$name, $contents);
+
+// A private file, handed out with a link that expires
+$this->uploadsStorage->write('invoices/0042.pdf', $pdf);
+$url = $this->uploadsStorage->temporaryUrl('invoices/0042.pdf', new \DateTimeImmutable('+10 minutes'));
+```
+
+> [!WARNING]
+>  Don't write with `'visibility' => 'public'`. The bucket has ACLs off, and S3 refuses a per-file public ACL with `AccessControlListNotSupported`. Public means "under a public prefix".
+
+A public file's address is `https://<bucket>.s3.<region>.amazonaws.com/avatars/…`. To have the storage build it, set `public_url` on the storage, or put CloudFront in front.
+
+### 9. Existing files
+
+Uploads that must survive a deploy live in a folder shared between releases, declared with [`--shared-dirs`](https://cipi.sh/docs/shared-directories), such as `public/uploads`. Copy it to the bucket:
+
+```bash
+$ sudo cipi aws storage api sync --from=public/uploads --to=avatars/
+```
+
+`--from` is relative to `~/shared`. A folder that lives only inside a release can't be copied this way.
+
+Nothing is deleted on either side, and a copy that stops resumes when run again. Run it once more after deploying the code that writes to the bucket, to catch what was uploaded in between.
+
+## Check it: doctor
+
+```bash
+$ sudo cipi aws doctor api
+```
+
+It checks `symfony/amazon-mailer` and `league/flysystem-aws-s3-v3` in `composer.lock`, the metadata guard and the domain in SES, and reminds you how to point the Flysystem adapter at the variables.
+
+## In cipi.yml, or from the panel
+
+```yaml
+aws:
+  mail:
+    domain: example.com
+  storage:
+    public: [avatars/]
+```
+
+The web panel's **App → AWS** does the same, with the DKIM records to copy.
+
+## Troubleshooting
+
+| Message or symptom | Fix |
+| --- | --- |
+| `The "ses+api" scheme is not supported` | `composer require symfony/amazon-mailer`, then deploy |
+| `Email address is not verified` | Sandbox, or the From address is not at the verified domain: [step 3](https://cipi.sh/guides/symfony-ses-s3#mail) |
+| The app still uses the old DSN | `composer dump-env` compiled it: deploy again |
+| `AccessControlListNotSupported` | A write asks for public visibility: [step 8](https://cipi.sh/guides/symfony-ses-s3#storage) |
+| A public file gives `AccessDenied` | Its folder is not a public prefix: `sudo cipi aws storage api on --public=…` with every folder |
+| `… already sets AWS_ACCESS_KEY_ID` | The app has AWS keys of its own: `--force` replaces them (they come back with `off`) |
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [Symfony apps](https://cipi.sh/docs/symfony-apps)
+- [Environment variables](https://cipi.sh/docs/environment)
+
+## Questions
+
+### Where does Cipi write the values?
+
+In `~/shared/.env`, which every release of a Symfony app reads as `.env.local`. The `.env` in your repository keeps its defaults, and the server's values win.
+
+### Is the secret safe in the DSN?
+
+It is written URL-encoded in `MAILER_DSN`, in the app's own `.env.local`, readable only by the app's user. It is not in your repository or in any answer of the panel or the API.
+
+### Does Messenger send the mail?
+
+If your Mailer routes `SendEmailMessage` to an async transport, yes: the worker sends it, and retries if SES refuses for a moment. Nothing changes for SES.
+
+### Can I use the SMTP transport instead?
+
+Cipi writes the API transport (`ses+api`), which needs no SMTP password. SES SMTP needs separate SMTP credentials, which Cipi doesn't create.
+
+### Do I need flysystem-bundle?
+
+Not strictly: any code that builds an `S3Client` from the same variables works. The bundle is the usual way to get a storage service you can inject.
+
+### What about VichUploaderBundle or LiipImagine?
+
+Both work on Flysystem storages: point them at the storage you define here.
 
 
 
