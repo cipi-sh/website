@@ -660,24 +660,27 @@ $ cipi-cli completion install --shell bash
 
 ## `audit-log` {#audit-log}
 
-The [audit trail of the API](/docs/api#audit-trail): who changed what on the server through the panel, the API or MCP, from which address, with which token. Needs `audit-view`.
+Who changed what on the server: the [audit trail of the API](/docs/api#audit-trail) — through the panel, the API or MCP, with which token, for whom, from which address — and the server's own [ledger](/docs/compliance#audit) of changes made with `sudo cipi` over SSH, by cron or by a timer. Needs `audit-view`.
 
 ```bash
 $ cipi-cli audit-log                            # last 7 days
 $ cipi-cli audit-log --days=30 --app=shop
 $ cipi-cli audit-log --status=4xx --event=auth.denied
 $ cipi-cli audit-log --token=ci --limit=200 --json
-$ cipi-cli audit-log --verify                   # walk the hash chain
+$ cipi-cli audit-log --source=server           # what was done over SSH, by cron
+$ cipi-cli audit-log --verify                   # walk both hash chains
 ```
 
 | Flag | Meaning |
 | --- | --- |
 | `--days` | How far back (1–3650, default 7) |
 | `--app`, `--token`, `--actor` | Only the records of an app, of a token (by name), of an actor |
-| `--event` | `api.request`, `api.read`, `mcp.call` or `auth.denied` |
+| `--event` | `api.request`, `api.read`, `mcp.call`, `auth.denied` or `cli.action` (a change made on the server) |
+| `--source` | `all` (the default), `api` or `server` |
+| `--with-reads` | Show who opened the audit trail too (left out by default) |
 | `--status` | A status (`403`) or a class (`4xx`) |
 | `--limit`, `--page` | Up to 200 records a page |
-| `--verify` | Check the chain instead of listing |
+| `--verify` | Check both chains instead of listing |
 
 Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `CIPI_ACTOR` if set, otherwise your user name on this computer followed by `(cipi-cli)`. The server records it next to the token, as a claim.
 

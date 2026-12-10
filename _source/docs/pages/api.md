@@ -624,14 +624,16 @@ The API keeps its own record of who did what through it — the panel, scripts, 
 | `event` | `api.request`, `api.read` (a secret), `mcp.call` (a tool, with its name), `auth.denied` |
 | `method`, `path`, `status` | The request and its answer |
 | `token_id`, `token_name`, `ip` | The token used and the address it came from |
-| `actor` | Who the client says it acts for (`X-Cipi-Actor`): the panel sends the e-mail of who is signed in, `cipi-cli` your user name, the SDK what you set. **Claimed**, not verified: the token and the IP are what the server knows |
+| `actor`, `actor_ip` | Who the client says it acts for (`X-Cipi-Actor`), and where that person is (`X-Cipi-Actor-Ip`): the panel sends the e-mail of who is signed in and the address of their browser — it calls the API from its own server, often `127.0.0.1`, which is all `ip` can say; `cipi-cli` sends your user name, the SDK what you set. **Claimed**, not verified: the token and `ip` are what the server knows |
 | `app`, `job_id` | The app the request was about, and the job it queued |
 | `prev_hash`, `hash` | SHA-256 of the previous record and of this one: a hash chain |
 
 | Method | Path | Ability |
 | --- | --- | --- |
-| `GET` | `/api/audit-log?days=7&app=&token=&event=&method=&status=4xx&actor=&ip=&page=&per_page=` | `audit-view` |
-| `GET` | `/api/audit-log/verify` (walks the chain: `records`, `first_seq`, `last_seq`, `chain` `ok`, `empty` or `broken`, `broken_at`) | `audit-view` |
+| `GET` | `/api/audit-log?days=7&app=&token=&event=&method=&status=4xx&actor=&ip=&source=all&include_audit_reads=1&page=&per_page=` | `audit-view` |
+| `GET` | `/api/audit-log/verify` (walks the chain: `records`, `first_seq`, `last_seq`, `chain` `ok`, `empty` or `broken`, `broken_at`; the server's ledger under `server`) | `audit-view` |
+
+**Changes made on the server itself.** The list also holds the server's [ledger of who changed what](/docs/compliance#audit) — every `sudo cipi …` run over SSH, by cron or by a timer that changed something — merged by time with the API's records (`source=all`, the default). A server record has `source: server`, `event: cli.action`, `origin`, `operator` (the user who logged in), `key` (the SSH key of the session), `ip` (its address), `action`, `command` (without its secrets) and `app`. What the panel itself ran on the server is left out of the merged list — the API's own record says more — and shown with `source=server`. `source=api` lists the API's records alone, as do the filters only the API knows (`token`, `method`, `status`, an API `event`); `event=cli.action` lists the server's. `meta.sources` says what each side holds, and why the server's are missing (a server that does not have the ledger yet: `sudo cipi self-update`). `include_audit_reads=0` leaves out who opened the trail itself — still recorded.
 
 Records are kept in the API's database for `CIPI_AUDIT_RETENTION_DAYS` (365 by default, 30 at least) and sent to syslog as `cipi-api` (`CIPI_AUDIT_SYSLOG=false` turns that off). On the server, rsyslog copies them into `/var/log/cipi/audit.log`, owned by root: the web server user can delete rows from its own database, but not that file. The [compliance report](/docs/compliance) (`admin_audit`) matches the two by sequence number, so a deleted record shows up as a gap. The panel shows the trail under **Server → Audit trail**; `cipi-cli audit-log` and `$cipi->auditLog()` read it too.
 

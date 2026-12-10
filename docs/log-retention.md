@@ -2,7 +2,7 @@
 
 > Security, admin, HTTP and app logs rotate and expire on their own, kept for the days you set per class, with rotated logs sealed in a hash chain every night.
 
-URL: https://cipi.sh/docs/log-retention · Last updated: 2026-12-09 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/log-retention · Last updated: 2026-12-10 · Section: Backups & monitoring
 
 Logs rotate and expire automatically. Each class of logs is kept for a fixed number of days, chosen for GDPR's storage-limitation principle on one side and for audits and incident investigations on the other. No manual cleanup, no disk filling up with years of access logs, and no evidence gone before anyone could look at it.
 
@@ -47,7 +47,7 @@ Every night, after the rotation, each rotated log (`auth.log`, `/var/log/cipi`, 
 
 ## The audit trail
 
-`/var/log/cipi/audit.log` gathers, through rsyslog, what the [panel's API records](https://cipi.sh/docs/api#audit-trail) (every change, every read of a secret, every refused request), every deploy and every seal. It belongs to root, where the web server user can't write, and is kept like the admin logs. These records still go to syslog as before, so [forwarding syslog](https://cipi.sh/docs/log-retention#forwarding) sends them off the server.
+`/var/log/cipi/audit.log` gathers, through rsyslog, what the [panel's API records](https://cipi.sh/docs/api#audit-trail) (every change, every read of a secret, every refused request), every change made through cipi on the server — over SSH, by cron, by the panel, with who and from where ([`sudo cipi audit`](https://cipi.sh/docs/compliance#audit), whose own ledger is `/var/log/cipi/actions.jsonl`) — every deploy and every seal. It belongs to root, where the web server user can't write, and is kept like the admin logs. These records still go to syslog as before, so [forwarding syslog](https://cipi.sh/docs/log-retention#forwarding) sends them off the server.
 
 ## Forwarding
 

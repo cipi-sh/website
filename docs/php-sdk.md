@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-09 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-10 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -164,9 +164,10 @@ $cipi->sbom()->summary('shop', release: '20261201080000')['data']; // counts, on
 
 $cipi->auditLog()->list(['days' => 30, 'app' => 'shop', 'status' => '4xx']);
 $cipi->auditLog()->verify()['data']['chain'];           // ok, empty or broken
+$cipi->auditLog()->server(['days' => 7]);              // changes made on the server: SSH, cron
 ```
 
-[The SBOM](https://cipi.sh/docs/sbom) needs `apps-view`; [the audit trail](https://cipi.sh/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim.
+[The SBOM](https://cipi.sh/docs/sbom) needs `apps-view`; [the audit trail](https://cipi.sh/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: `'actor_ip' => $request->ip()` (one IP address), recorded as `actor_ip`.
 
 ## Domains and SSL
 

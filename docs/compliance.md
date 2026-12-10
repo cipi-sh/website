@@ -2,7 +2,7 @@
 
 > Read-only evidence for ISO 27001, SOC 2 and NIS2 with one command: 23 controls, an SBOM per app, sealed logs and an incident timeline with its deadlines.
 
-URL: https://cipi.sh/docs/compliance · Last updated: 2026-12-09 · Section: Security
+URL: https://cipi.sh/docs/compliance · Last updated: 2026-12-10 · Section: Security
 
 Under an ISO 27001 or SOC 2 audit, or as an entity under NIS2, you need **evidence** that your hosting meets the controls. `sudo cipi compliance` collects it from the server, read-only, in a form an auditor accepts, and maps every control to ISO 27001:2022, SOC 2, NIS2 Article 21(2) and the Annex of Implementing Regulation (EU) 2024/2690.
 
@@ -15,7 +15,7 @@ $ sudo cipi compliance controls       # mapping to ISO 27001:2022 Annex A and SO
 $ sudo cipi compliance controls --framework=nis2   # mapping to NIS2 and IR 2024/2690
 ```
 
-What Cipi can't know (who runs the server, where it is, whether you are under NIS2) you declare once with [`compliance profile`](https://cipi.sh/docs/compliance#profile). Logs have their own commands: how long each class is kept ([`retention`](https://cipi.sh/docs/compliance#retention)), whether rotated logs were changed ([`seal`](https://cipi.sh/docs/compliance#seal)) and one chronology for an incident ([`timeline`](https://cipi.sh/docs/compliance#timeline)). The regulations behind all this, and where Cipi stops, are in [NIS2, CADA and GDPR on your own servers](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance).
+Who changed what on the server, whatever the channel, is in [`sudo cipi audit`](https://cipi.sh/docs/compliance#audit). What Cipi can't know (who runs the server, where it is, whether you are under NIS2) you declare once with [`compliance profile`](https://cipi.sh/docs/compliance#profile). Logs have their own commands: how long each class is kept ([`retention`](https://cipi.sh/docs/compliance#retention)), whether rotated logs were changed ([`seal`](https://cipi.sh/docs/compliance#seal)) and one chronology for an incident ([`timeline`](https://cipi.sh/docs/compliance#timeline)). The regulations behind all this, and where Cipi stops, are in [NIS2, CADA and GDPR on your own servers](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance).
 
 ## Controls
 
@@ -26,7 +26,7 @@ What Cipi can't know (who runs the server, where it is, whether you are under NI
 | `patching`, `time` | Security updates, reboots pending; NTP |
 | `tls` | Protocols, HSTS, certificate expiry and key type |
 | `api_tokens`, `gui_2fa` | Token expiry, scope, IP allowlists; two-factor on panel accounts: [required](https://cipi.sh/docs/gui-install#two-factor-required) with everyone enrolled passes, required with accounts still to enrol warns and names them |
-| `admin_audit` | Cipi's own log of what admins did; the panel API's [audit trail](https://cipi.sh/docs/api#audit-trail) and root's copy of it in `/var/log/cipi/audit.log`, matched record by record: a record missing from the panel's database **fails** |
+| `admin_audit` | The [ledger of who changed what](https://cipi.sh/docs/compliance#audit) through cipi — over SSH, in the panel, by cron — and its hash chain; the panel API's [audit trail](https://cipi.sh/docs/api#audit-trail) and root's copy of it in `/var/log/cipi/audit.log`, matched record by record. A record changed or missing from either **fails** |
 | `secrets` | Encrypted, root-only configuration |
 | `deploys` | [Deploy audit](https://cipi.sh/docs/deploy-audit) chain intact, hooks present, no unaudited releases |
 | `sbom` | The [SBOM](https://cipi.sh/docs/sbom) of every app with a live release, in CycloneDX, put in the bundle; apps that can't be listed completely |
@@ -37,6 +37,42 @@ What Cipi can't know (who runs the server, where it is, whether you are under NI
 | `malware` | [Malware scan](https://cipi.sh/docs/malware-scan) enabled |
 | `incident` | A security contact, the authority to notify for an essential or important entity, alerts that reach someone |
 | `residency` | Where the server and its backups are, as declared in the profile: the EU, the EEA, or outside |
+
+## Who changed what
+
+Every change made through cipi is a record of `/var/log/cipi/actions.jsonl`, whatever the channel: `sudo cipi …` in an SSH session, the [web panel](https://cipi.sh/docs/gui-overview) and the [API](https://cipi.sh/docs/api), cron, systemd timers, a console. Reading `cipi.log` tells you *what*; the ledger also tells you *who* and *from where*.
+
+```bash
+$ sudo cipi audit                          # the last 7 days, newest first
+$ sudo cipi audit --days=90 --app=shop
+$ sudo cipi audit --origin=ssh             # only what was done over SSH
+$ sudo cipi audit --operator=jane@laptop   # one person's key
+$ sudo cipi audit --json                   # for tooling, and for the panel
+$ sudo cipi audit verify                   # the hash chain, record by record
+```
+
+```text
+Who changed what — last 7 day(s) · /var/log/cipi/actions.jsonl
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  WHEN (server time)   ORIGIN   WHO                       FROM             WHAT
+  2026-12-10 00:35:00  ssh      cipi (jane@laptop)        203.0.113.9      APP DELETED: shop
+  2026-12-10 00:32:16  api      www-data                  -                APP DELETED: provaaaaa
+  2026-12-09 03:00:12  cron     root                      -                AUTOUPDATE: php8.5-fpm
+```
+
+| Field | Where it comes from |
+| --- | --- |
+| `origin` | The process chain above `cipi`, read by root: `ssh` (an SSH session), `api` (the panel's API: its own [audit trail](https://cipi.sh/docs/api#audit-trail) says which token and who was signed in), `cron`, `systemd` (a timer), `console`, `local` |
+| `operator` | The user PAM logged in (the audit login uid): who is behind `sudo`, even after `sudo -i` |
+| `key` | The SSH key that opened the session, by its comment in `authorized_keys`, and its fingerprint. Several people usually share the admin user, each with a key of their own: give every key a comment that says whose it is — the last word of the key line, `ssh-ed25519 AAAA… jane@laptop` — before `sudo cipi ssh add` |
+| `ip` | The address of the SSH session |
+| `command` | The command, without its secrets: a value after `=` is shown only for flags that never carry one (`--php=`, `--days=`), anything else — a token, a password, `KEY=VALUE` — is `…` |
+| `action` | What Cipi did, as `cipi.log` says it |
+
+Each record carries the SHA-256 of the one before it, and is sent to syslog as `cipi-cli`, so a copy reaches `/var/log/cipi/audit.log` and your log forwarding. `sudo cipi audit verify` exits 1 when a record was changed or removed; the [compliance check](https://cipi.sh/docs/compliance#controls) `admin_audit` fails then. Nothing a user can set changes who a record names: it is read from `/proc` by root.
+
+> [!NOTE]
+> The ledger starts with the update that brought it; what happened before is in `cipi.log` (what) and `auth.log` (`sudo` and SSH logins: who and from where). The panel's [Audit trail](https://cipi.sh/docs/gui-overview#features) shows these records next to its own.
 
 ## NIS2 and the Implementing Regulation
 
@@ -124,7 +160,8 @@ $ sudo cipi compliance timeline --from=2026-12-08 --aware="2026-12-09 07:40" --o
 | Source | Events |
 | --- | --- |
 | `auth.log` and its rotations | SSH logins and failures, `sudo`, `su` |
-| `/var/log/cipi` | What Cipi did, its events, the panel API's audit trail |
+| The [ledger of actions](https://cipi.sh/docs/compliance#audit) | Every change made through cipi, with who (and which SSH key) and from where |
+| `/var/log/cipi` | Cipi's events, the panel API's audit trail, `cipi.log` from before the ledger |
 | Fail2ban | Bans and unbans |
 | Deploy ledger | Deploys, rollbacks, failures, with origin and operator |
 
