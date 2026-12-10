@@ -176,6 +176,8 @@ Purge by hostname works on every Cloudflare plan. With `--on-deploy=on`, `sudo c
 
 With Zero Trust on, the [monitor](/docs/monitor) runs a `tunnel` check every 5 minutes: critical when cloudflared stops or Cloudflare sees the tunnel down or inactive, a warning when it is degraded (fewer connections: a network problem, or a replica down). Trigger `monitor_tunnel`, urgent, with recovery and reminders like every check. With 80/443 closed it is the one outage a server can still report: notifications go out, not through the tunnel. Outbound port 7844 (TCP and UDP) must stay open.
 
+**cloudflared's updates.** Cipi runs cloudflared with its own updater off, and patches it every night instead with [`sudo cipi autoupdate`](/docs/stack-upgrades#security-tools). After an update, cloudflared must register its connections again within a minute. If it doesn't, the version it had is put back, and you get an urgent notification. `sudo cipi autoupdate off cloudflared` leaves it to you, and then `sudo cipi pending` says when an update is waiting.
+
 ## In the web panel {#panel}
 
 The server's **Zero Trust** tab shows what `sudo cipi zt status --json` knows: the tunnel as Cloudflare sees it and every connector — which one is this server, the others its replicas — what is closed, each hostname with its domains, Access paths and people, service tokens, previews and the purge setting, the panel and the API, TCP services, SSH and its certificates, and what is not on the tunnel yet. Cloudflare's card is read-only: every change to the tunnel stays on `sudo cipi zt`. The [API](/docs/api) gives the same as `details` on `GET /api/zt`.

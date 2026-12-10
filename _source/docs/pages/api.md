@@ -321,13 +321,21 @@ What the [panel's Firewall tab](/docs/firewall#panel) uses.
 | `GET` | `/api/firewall/bans/{ip}` (where an address is banned, and until when) | `firewall-view` |
 | `DELETE` | `/api/firewall/bans` (`ip`; `from`: a jail such as `recidive`, or `crowdsec`, for one ban only — without it, every ban of the address) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/crowdsec/allowlist` (`address`) | `firewall-manage` |
-| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`; enable takes `rescue` and `console_access`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/rescue` (`enabled`, `console_access`: the [rescue listener](/docs/crowdsec#no-rescue) on or off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
 | `POST` | `/api/firewall/real-ip/refresh` (Cloudflare's ranges fetched again) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http2` (HTTP/2 for every HTTPS site of the server: on, off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
 `GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+
+**CrowdSec's rescue listener.** It can be [left off](/docs/crowdsec#no-rescue): no port, no token.
+- **At enable:** `POST /api/firewall/crowdsec/enable` takes `rescue: false` (and `console_access: true` when the provider's console is the way back after a ban). `rescue: true` starts it again; left out, the server keeps its choice.
+- **Where CrowdSec runs:** `POST /api/firewall/crowdsec/rescue` with `enabled` turns it on or off, synchronously.
+- **When it is refused:** turning it off is refused with no other way back after a ban — a mesh network, SSH through the Cloudflare Tunnel, or an allowlisted address such as the panel's, which enable allowlists. The CLI's words come back as a `422`, or a failed job for enable.
+- **What `GET /api/firewall` shows:** `crowdsec.rescue_off`, `rescue_console_access` and `recovery` (the ways back, each with `kind` `mesh`, `cloudflare-ssh` or `allowlist` and a `detail`), and `rescue` can be `off`.
+- **What stays on the server:** reading and rotating the token.
 
 **Bans.** Each Fail2ban jail in `GET /api/firewall` has `repeat_offenders` (`true` for `recidive`: [addresses banned three times within a day](/docs/firewall#ban)) and `bans` — one per address, with `since` and `until` (the server's time), `bantime` and `left` in seconds, and `permanent` (`left` is `null` for a ban for good; every time is `null` from a server whose Cipi doesn't report them yet). `GET /api/firewall/bans/{ip}` is `sudo cipi ban check <IP> --json`: `banned`, and `bans`, each with its `source` (`fail2ban` with its `jail`, the same times and `repeat_offenders`; `crowdsec` with `reason`, `duration`, `origin`); an address that isn't valid, or a range, is `422`. `DELETE /api/firewall/bans` is `sudo cipi ban lift`: with `from`, one ban only (`--from=recidive` is `fail2ban-client set recidive unbanip`), and an address not banned there is `422`; without `from`, every ban of the address. A range takes `from: crowdsec` or nothing. Lifting a ban also clears the address's record in that jail, so its next ban there starts at the jail's first length again. A server whose Cipi can't lift one ban yet answers `503` to `from`, with what to update; `check` too.
 

@@ -2,7 +2,7 @@
 
 > Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 
-URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-02 · Section: Security
+URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-10 · Section: Security
 
 Put your server behind Cloudflare: visitors reach apps through a Cloudflare Tunnel (with CDN and WAF), staging sites, admin paths, the panel, the API, databases and SSH sit behind Cloudflare Access, and finally the origin closes its ports — all of them, if you like. Every step that could lock you out is a separate, explicit command. Off until you enable it.
 
@@ -179,6 +179,8 @@ Purge by hostname works on every Cloudflare plan. With `--on-deploy=on`, `sudo c
 ## The tunnel in the monitor
 
 With Zero Trust on, the [monitor](https://cipi.sh/docs/monitor) runs a `tunnel` check every 5 minutes: critical when cloudflared stops or Cloudflare sees the tunnel down or inactive, a warning when it is degraded (fewer connections: a network problem, or a replica down). Trigger `monitor_tunnel`, urgent, with recovery and reminders like every check. With 80/443 closed it is the one outage a server can still report: notifications go out, not through the tunnel. Outbound port 7844 (TCP and UDP) must stay open.
+
+**cloudflared's updates.** Cipi runs cloudflared with its own updater off, and patches it every night instead with [`sudo cipi autoupdate`](https://cipi.sh/docs/stack-upgrades#security-tools). After an update, cloudflared must register its connections again within a minute. If it doesn't, the version it had is put back, and you get an urgent notification. `sudo cipi autoupdate off cloudflared` leaves it to you, and then `sudo cipi pending` says when an update is waiting.
 
 ## In the web panel
 

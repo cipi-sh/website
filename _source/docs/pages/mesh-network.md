@@ -261,6 +261,8 @@ The [server monitor](/docs/monitor) has a `mesh` check, on only while the server
 
 It notifies as `monitor_mesh`, an urgent [trigger](/docs/notifications#triggers). Joining, leaving and every lock are notified too, with the other Zero Trust events.
 
+**The client's updates.** Tailscale and NetBird come from their own apt repositories, which Ubuntu's unattended upgrades don't follow. [`sudo cipi autoupdate`](/docs/stack-upgrades#security-tools) patches the server's client every night, and only while the server is on the network. After an update, the client must be back on its network within a minute. If it isn't, the version it had is put back, and you get an urgent notification: with port 22 closed, a broken client would be a lockout.
+
 ## Questions {#questions}
 
 | Question | Answer |

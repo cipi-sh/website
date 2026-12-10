@@ -99,7 +99,7 @@ The server page of the [web panel](/docs/gui-overview) has a **Firewall** tab (o
 | Blocked addresses | [Blocks](#block): **Block**, **Unblock** |
 | Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once, each of its bans with what is left of it (`recidive`, the repeat offenders, in amber); **×** lifts one ban only, **Lift** or **Lift all** every ban of the address |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
-| CrowdSec | [Enable](/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
+| CrowdSec | [Enable](/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), [with or without the rescue listener](/docs/crowdsec#no-rescue), with the ways back after a ban the server finds; bouncer and rescue listener, **Turn the rescue off / on**; the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
 | HTTP/2 and HTTP/3 | [Each on or off for the whole server](/docs/nginx#protocols-panel), off until turned on. HTTP/3 opens 443/udp here, and the card says where the port stands |
 

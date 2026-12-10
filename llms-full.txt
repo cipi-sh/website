@@ -8833,7 +8833,7 @@ After `uninstall`, `sudo cipi aws uninstall` removes AWS from the server, and th
 
 > Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
 
-URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-12-10 · Section: Server & runtime
 
 Security patches for the whole stack, without surprise restarts. Ubuntu's unattended upgrades would restart Nginx or a database whenever they run; Cipi takes those packages over and patches them at a quiet hour, one at a time, checking each one.
 
@@ -8842,6 +8842,7 @@ Security patches for the whole stack, without surprise restarts. Ubuntu's unatte
 | Ubuntu (kernel, libraries…) | unattended-upgrades | Daily |
 | PHP | [cipi php upgrade](https://cipi.sh/docs/php#security) | Daily, 03:30 |
 | Nginx, MariaDB (or MySQL), PostgreSQL, Valkey, Node.js, Composer, FrankenPHP | `sudo cipi autoupdate` | Nightly, 04:20 |
+| CrowdSec, cloudflared, Tailscale, NetBird (while in use) | `sudo cipi autoupdate` | Nightly, 04:20 |
 | Reboot for a new kernel | `sudo cipi reboot auto` | Off unless you turn it on |
 
 ## Nightly patches: `sudo cipi autoupdate`
@@ -8863,6 +8864,25 @@ $ sudo cipi autoupdate run [name]    # now
 | Each upgrade notified; failures alert and show in `sudo cipi pending` | You always know |
 
 Log: `/var/log/cipi/autoupdate.log`.
+
+### The tools that guard the server and let you in
+
+[CrowdSec](https://cipi.sh/docs/crowdsec), [cloudflared](https://cipi.sh/docs/zero-trust) (the Cloudflare Tunnel) and the [Tailscale or NetBird](https://cipi.sh/docs/mesh-network) client come from their vendors' apt repositories. Ubuntu's unattended upgrades don't follow those repositories, and none of these tools updates itself: Cipi starts cloudflared with its own updater off. So `sudo cipi autoupdate` patches them too, as the components `crowdsec`, `cloudflared`, `tailscale` and `netbird`:
+
+```bash
+$ sudo cipi autoupdate run cloudflared   # now
+$ sudo cipi autoupdate off tailscale     # patch it yourself
+```
+
+| Rule | Why |
+| --- | --- |
+| Only while its feature is on: CrowdSec installed, Zero Trust enabled, the server's mesh network | A cloudflared or Tailscale installed for something else is yours |
+| Only its own packages, from its own repository, `--only-upgrade`, configuration kept | Nothing else moves |
+| Restarted only when the package didn't restart it | Its users notice a few seconds at most |
+| **The way in is checked, not only the service**: cloudflared registers its connections again, the mesh client is back on its network, CrowdSec's engine answers and its bouncer runs | A service can run and still let nobody in |
+| **A tool that doesn't come back within a minute is put back on the version it had**, and you get an urgent notification | With port 22 closed behind a [tunnel or a mesh](https://cipi.sh/docs/mesh-network#lock), a broken update would lock everybody out |
+
+A failed update is retried the next night. Until then, `sudo cipi pending` names it, because the tool still runs without the newer fixes. The same list names an update waiting for a tool whose automatic update you switched off. A server where automatic updates were off for every component keeps these four off after upgrading Cipi.
 
 ## By hand
 
@@ -8888,7 +8908,7 @@ $ sudo cipi pending [--json]
 | Reboot required | New kernel installed, old one running |
 | Below a security release | PHP, Nginx, Composer, Node.js |
 | Old binary still running | Nginx upgraded on disk, workers not yet replaced |
-| Updates waiting | A component with autoupdate off, or whose last run failed |
+| Updates waiting | A component with autoupdate off, or whose last run failed, including CrowdSec, cloudflared, Tailscale and NetBird |
 | Unmanaged code | PHP extensions built by hand or with PECL |
 | App hygiene | Horizon installed but not running; apps on the shared Valkey |
 
@@ -10490,7 +10510,7 @@ The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Fi
 | Blocked addresses | [Blocks](https://cipi.sh/docs/firewall#block): **Block**, **Unblock** |
 | Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once, each of its bans with what is left of it (`recidive`, the repeat offenders, in amber); **×** lifts one ban only, **Lift** or **Lift all** every ban of the address |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
-| CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
+| CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), [with or without the rescue listener](https://cipi.sh/docs/crowdsec#no-rescue), with the ways back after a ban the server finds; bouncer and rescue listener, **Turn the rescue off / on**; the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
 | HTTP/2 and HTTP/3 | [Each on or off for the whole server](https://cipi.sh/docs/nginx#protocols-panel), off until turned on. HTTP/3 opens 443/udp here, and the card says where the port stands |
 
@@ -10624,6 +10644,7 @@ CrowdSec reads your Nginx logs, recognises attack patterns (scanners, credential
 ```bash
 $ sudo cipi crowdsec enable            # engine + firewall bouncer
 $ sudo cipi crowdsec enable --allow=203.0.113.7  # and never ban this address
+$ sudo cipi crowdsec enable --no-rescue  # without the rescue listener (below)
 $ sudo cipi crowdsec status            # engine, bouncer, rescue listener, decisions
 $ sudo cipi crowdsec allow 203.0.113.42  # never ban this address
 $ sudo cipi crowdsec unallow 203.0.113.42
@@ -10638,6 +10659,7 @@ The [web panel](https://cipi.sh/docs/firewall#panel) does the same from a server
 | --- | --- |
 | Banning yourself | Your current SSH session is allowlisted before banning starts |
 | Banning the panel | Enabled from the [panel](https://cipi.sh/docs/firewall#panel), the panel's own address is allowlisted (`--allow`); there is no SSH session to allowlist, and the RAM and real-IP checks always apply (`--force` is ignored from the panel) |
+| Locking yourself out without the rescue | `--no-rescue` and `rescue off` are refused unless there is [another way back](https://cipi.sh/docs/crowdsec#no-rescue) |
 | Banning your CDN | Refused behind a proxy without real-IP config. Behind Cloudflare, [`sudo cipi nginx real-ip cloudflare`](https://cipi.sh/docs/nginx#real-ip) writes it — or the panel's Firewall tab, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel), or `sudo cipi zt enable`, with a tunnel |
 | Banning your Git provider | GitHub and Bitbucket webhook ranges allowlisted (refreshed, fail-open); GitLab ranges included |
 | Breaking renewals | Let's Encrypt validation, localhost and private ranges allowlisted |
@@ -10655,14 +10677,44 @@ $ sudo cipi crowdsec rescue token  # print the curl command (keep it off the ser
 $ sudo cipi crowdsec rescue rotate  # new token, mailed to you
 ```
 
-It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.
+It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The token is break-glass for the server's owner, so reading and rotating it are deliberately **not** in the panel.
+
+## Without the rescue
+
+The rescue is a root service on a public port, with a working token in your mailbox. If you already have another way back after a ban, you can do without it: no extra port, no exception in the bouncer's rules, no token to protect. Fail2ban works this way too.
+
+```bash
+$ sudo cipi crowdsec enable --no-rescue                    # from the start
+$ sudo cipi crowdsec rescue off                            # where CrowdSec already runs
+$ sudo cipi crowdsec rescue off --console-access           # the provider's console is your way back
+$ sudo cipi crowdsec rescue on                             # back, with a new token (mailed)
+```
+
+A CrowdSec ban drops every packet from an address, the panel's included, so Cipi refuses to turn the rescue off unless it finds another way back:
+
+| Way back | Set up with |
+| --- | --- |
+| The devices of your mesh network | [`sudo cipi zt tailscale\|netbird enable`](https://cipi.sh/docs/mesh-network#join) |
+| SSH through the Cloudflare Tunnel | [`sudo cipi zt ssh enable`](https://cipi.sh/docs/zero-trust) |
+| An address CrowdSec never bans: an office, a VPN, the panel's server (which can then lift a ban) | `sudo cipi crowdsec allow <address>` |
+
+The address of the SSH session that `enable` allowlists on its own doesn't count: it is where you happen to be today. When none of these applies, `--console-access` says that your provider's web console is the way back, as it is for a Fail2ban ban.
+
+What it does:
+
+- **Off**: the listener stops, its UFW rule and its hole in the bouncer's chain go (the bouncer restarts to rebuild its table), and the token and certificate are deleted. The rescue link in earlier mails stops working, and a mail says so.
+- **The choice is kept**: a later `enable` without a flag, and `self-update`, leave it off. `rescue token` and `rescue rotate` refuse while it is off. `enable --rescue` or `rescue on` brings it back.
+- **`sudo cipi crowdsec status`** shows `Rescue off (by the operator, since …)` and the ways back, or warns when there is none.
+- **From the [panel](https://cipi.sh/docs/firewall#panel)**: *Without the rescue listener* when enabling, and *Turn the rescue off / on* where CrowdSec runs. The panel's own address is on the allowlist, so from another server the panel is a way back.
+
+The cost: getting back in after a ban takes the other way, not one link. CrowdSec, its bouncer and the rescue helpers are [patched every night](https://cipi.sh/docs/stack-upgrades#security-tools) either way.
 
 
 # Cloudflare Zero Trust
 
 > Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 
-URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-02 · Section: Security
+URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-10 · Section: Security
 
 Put your server behind Cloudflare: visitors reach apps through a Cloudflare Tunnel (with CDN and WAF), staging sites, admin paths, the panel, the API, databases and SSH sit behind Cloudflare Access, and finally the origin closes its ports — all of them, if you like. Every step that could lock you out is a separate, explicit command. Off until you enable it.
 
@@ -10840,6 +10892,8 @@ Purge by hostname works on every Cloudflare plan. With `--on-deploy=on`, `sudo c
 
 With Zero Trust on, the [monitor](https://cipi.sh/docs/monitor) runs a `tunnel` check every 5 minutes: critical when cloudflared stops or Cloudflare sees the tunnel down or inactive, a warning when it is degraded (fewer connections: a network problem, or a replica down). Trigger `monitor_tunnel`, urgent, with recovery and reminders like every check. With 80/443 closed it is the one outage a server can still report: notifications go out, not through the tunnel. Outbound port 7844 (TCP and UDP) must stay open.
 
+**cloudflared's updates.** Cipi runs cloudflared with its own updater off, and patches it every night instead with [`sudo cipi autoupdate`](https://cipi.sh/docs/stack-upgrades#security-tools). After an update, cloudflared must register its connections again within a minute. If it doesn't, the version it had is put back, and you get an urgent notification. `sudo cipi autoupdate off cloudflared` leaves it to you, and then `sudo cipi pending` says when an update is waiting.
+
 ## In the web panel
 
 The server's **Zero Trust** tab shows what `sudo cipi zt status --json` knows: the tunnel as Cloudflare sees it and every connector — which one is this server, the others its replicas — what is closed, each hostname with its domains, Access paths and people, service tokens, previews and the purge setting, the panel and the API, TCP services, SSH and its certificates, and what is not on the tunnel yet. Cloudflare's card is read-only: every change to the tunnel stays on `sudo cipi zt`. The [API](https://cipi.sh/docs/api) gives the same as `details` on `GET /api/zt`.
@@ -10867,7 +10921,7 @@ Apps on the tunnel skip Cipi's HTTP→HTTPS redirect automatically (the tunnel t
 
 > Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 
-URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-11-29 · Section: Security
+URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-10 · Section: Security
 
 Put the server on a private network — **Tailscale** or **NetBird** — and reach SSH, the panel, the API and the sites on an address only your own devices can route to. Then, if you like, close port 22 and 80/443 to the rest of the world. From the CLI, the [web panel](https://cipi.sh/docs/mesh-network#panel), the [API](https://cipi.sh/docs/mesh-network#api), `cipi-cli` and the PHP SDK. Off until you join a network.
 
@@ -11120,6 +11174,8 @@ The [server monitor](https://cipi.sh/docs/monitor) has a `mesh` check, on only w
 | Warning | The Tailscale node key expires within 14 days (`sudo cipi monitor set mesh --days=30`), or the coordination server cannot be reached |
 
 It notifies as `monitor_mesh`, an urgent [trigger](https://cipi.sh/docs/notifications#triggers). Joining, leaving and every lock are notified too, with the other Zero Trust events.
+
+**The client's updates.** Tailscale and NetBird come from their own apt repositories, which Ubuntu's unattended upgrades don't follow. [`sudo cipi autoupdate`](https://cipi.sh/docs/stack-upgrades#security-tools) patches the server's client every night, and only while the server is on the network. After an update, the client must be back on its network within a minute. If it isn't, the version it had is put back, and you get an urgent notification: with port 22 closed, a broken client would be a lockout.
 
 ## Questions
 
@@ -12140,7 +12196,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, the [Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain) of Laravel Rust apps (update, remove unused toolchains, clean an app's build cache), the [Go](https://cipi.sh/docs/laravel-go#toolchain) of Laravel Go apps (update, the Go each app runs on, clean an app's build caches), SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
-| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off — [with or without its rescue listener](https://cipi.sh/docs/crowdsec#no-rescue) — and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
 | AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda, the fourth for RDS, ElastiCache and SQS), and **Set up AWS** runs the set-up. It lists the RDS and ElastiCache instances with the apps on each. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It also moves [the database to RDS](https://cipi.sh/docs/aws#rds), on the server's shared instance or one of the app's own, copied or not, and back. For Laravel and Symfony it does the same for [the cache on ElastiCache](https://cipi.sh/docs/aws#elasticache), with the sessions, and [the jobs on SQS](https://cipi.sh/docs/aws#sqs), showing the jobs waiting on each queue. It never deletes |
 | Lambda | **Server → Lambda** (Stack) shows what the server set up for [Lambda](https://cipi.sh/docs/serverless#panel): the functions' subnet, their way out to the internet, the proxy, the ports open to the functions alone and the apps on Lambda; **Set up Lambda** runs the set-up. **App → Lambda** (Laravel) turns Lambda on, in offload mode (the prefixes nginx sends to the function) or primary mode (the whole app behind CloudFront), and changes its settings, each field checked as the server checks it. It shows the version live, a release that did not reach Lambda, the certificate's DNS records and the CloudFront address to try. **Cutover** and **Failback** give the DNS records to change. It also deploys on Lambda, syncs the environment, runs the doctor's checks, reads the function's logs, shows the `serverless.yml` for plain Bref, and turns Lambda off |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
@@ -12293,7 +12349,7 @@ Every channel of the server and which events reach it. Secrets never come back t
 
 ### Firewall
 
-UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with what is left of each ban, *×* to lift one and *Lift all* for every ban of an address, the SSH login threshold and CrowdSec with its allowlist. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
+UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with what is left of each ban, *×* to lift one and *Lift all* for every ban of an address, the SSH login threshold and CrowdSec with its allowlist, and its rescue listener off or on with the ways back after a ban. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
 
 ### Zero Trust
 
@@ -13636,13 +13692,21 @@ What the [panel's Firewall tab](https://cipi.sh/docs/firewall#panel) uses.
 | `GET` | `/api/firewall/bans/{ip}` (where an address is banned, and until when) | `firewall-view` |
 | `DELETE` | `/api/firewall/bans` (`ip`; `from`: a jail such as `recidive`, or `crowdsec`, for one ban only — without it, every ban of the address) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/crowdsec/allowlist` (`address`) | `firewall-manage` |
-| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`; enable takes `rescue` and `console_access`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/rescue` (`enabled`, `console_access`: the [rescue listener](https://cipi.sh/docs/crowdsec#no-rescue) on or off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
 | `POST` | `/api/firewall/real-ip/refresh` (Cloudflare's ranges fetched again) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http2` (HTTP/2 for every HTTPS site of the server: on, off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
 `GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](https://cipi.sh/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+
+**CrowdSec's rescue listener.** It can be [left off](https://cipi.sh/docs/crowdsec#no-rescue): no port, no token.
+- **At enable:** `POST /api/firewall/crowdsec/enable` takes `rescue: false` (and `console_access: true` when the provider's console is the way back after a ban). `rescue: true` starts it again; left out, the server keeps its choice.
+- **Where CrowdSec runs:** `POST /api/firewall/crowdsec/rescue` with `enabled` turns it on or off, synchronously.
+- **When it is refused:** turning it off is refused with no other way back after a ban — a mesh network, SSH through the Cloudflare Tunnel, or an allowlisted address such as the panel's, which enable allowlists. The CLI's words come back as a `422`, or a failed job for enable.
+- **What `GET /api/firewall` shows:** `crowdsec.rescue_off`, `rescue_console_access` and `recovery` (the ways back, each with `kind` `mesh`, `cloudflare-ssh` or `allowlist` and a `detail`), and `rescue` can be `off`.
+- **What stays on the server:** reading and rotating the token.
 
 **Bans.** Each Fail2ban jail in `GET /api/firewall` has `repeat_offenders` (`true` for `recidive`: [addresses banned three times within a day](https://cipi.sh/docs/firewall#ban)) and `bans` — one per address, with `since` and `until` (the server's time), `bantime` and `left` in seconds, and `permanent` (`left` is `null` for a ban for good; every time is `null` from a server whose Cipi doesn't report them yet). `GET /api/firewall/bans/{ip}` is `sudo cipi ban check <IP> --json`: `banned`, and `bans`, each with its `source` (`fail2ban` with its `jail`, the same times and `repeat_offenders`; `crowdsec` with `reason`, `duration`, `origin`); an address that isn't valid, or a range, is `422`. `DELETE /api/firewall/bans` is `sudo cipi ban lift`: with `from`, one ban only (`--from=recidive` is `fail2ban-client set recidive unbanip`), and an address not banned there is `422`; without `from`, every ban of the address. A range takes `from: crowdsec` or nothing. Lifting a ban also clears the address's record in that jail, so its next ban there starts at the jail's first length again. A server whose Cipi can't lift one ban yet answers `503` to `from`, with what to update; `check` too.
 

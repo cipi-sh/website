@@ -2,7 +2,7 @@
 
 > Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
 
-URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-12-10 · Section: Server & runtime
 
 Security patches for the whole stack, without surprise restarts. Ubuntu's unattended upgrades would restart Nginx or a database whenever they run; Cipi takes those packages over and patches them at a quiet hour, one at a time, checking each one.
 
@@ -11,6 +11,7 @@ Security patches for the whole stack, without surprise restarts. Ubuntu's unatte
 | Ubuntu (kernel, libraries…) | unattended-upgrades | Daily |
 | PHP | [cipi php upgrade](https://cipi.sh/docs/php#security) | Daily, 03:30 |
 | Nginx, MariaDB (or MySQL), PostgreSQL, Valkey, Node.js, Composer, FrankenPHP | `sudo cipi autoupdate` | Nightly, 04:20 |
+| CrowdSec, cloudflared, Tailscale, NetBird (while in use) | `sudo cipi autoupdate` | Nightly, 04:20 |
 | Reboot for a new kernel | `sudo cipi reboot auto` | Off unless you turn it on |
 
 ## Nightly patches: `sudo cipi autoupdate`
@@ -32,6 +33,25 @@ $ sudo cipi autoupdate run [name]    # now
 | Each upgrade notified; failures alert and show in `sudo cipi pending` | You always know |
 
 Log: `/var/log/cipi/autoupdate.log`.
+
+### The tools that guard the server and let you in
+
+[CrowdSec](https://cipi.sh/docs/crowdsec), [cloudflared](https://cipi.sh/docs/zero-trust) (the Cloudflare Tunnel) and the [Tailscale or NetBird](https://cipi.sh/docs/mesh-network) client come from their vendors' apt repositories. Ubuntu's unattended upgrades don't follow those repositories, and none of these tools updates itself: Cipi starts cloudflared with its own updater off. So `sudo cipi autoupdate` patches them too, as the components `crowdsec`, `cloudflared`, `tailscale` and `netbird`:
+
+```bash
+$ sudo cipi autoupdate run cloudflared   # now
+$ sudo cipi autoupdate off tailscale     # patch it yourself
+```
+
+| Rule | Why |
+| --- | --- |
+| Only while its feature is on: CrowdSec installed, Zero Trust enabled, the server's mesh network | A cloudflared or Tailscale installed for something else is yours |
+| Only its own packages, from its own repository, `--only-upgrade`, configuration kept | Nothing else moves |
+| Restarted only when the package didn't restart it | Its users notice a few seconds at most |
+| **The way in is checked, not only the service**: cloudflared registers its connections again, the mesh client is back on its network, CrowdSec's engine answers and its bouncer runs | A service can run and still let nobody in |
+| **A tool that doesn't come back within a minute is put back on the version it had**, and you get an urgent notification | With port 22 closed behind a [tunnel or a mesh](https://cipi.sh/docs/mesh-network#lock), a broken update would lock everybody out |
+
+A failed update is retried the next night. Until then, `sudo cipi pending` names it, because the tool still runs without the newer fixes. The same list names an update waiting for a tool whose automatic update you switched off. A server where automatic updates were off for every component keeps these four off after upgrading Cipi.
 
 ## By hand
 
@@ -57,7 +77,7 @@ $ sudo cipi pending [--json]
 | Reboot required | New kernel installed, old one running |
 | Below a security release | PHP, Nginx, Composer, Node.js |
 | Old binary still running | Nginx upgraded on disk, workers not yet replaced |
-| Updates waiting | A component with autoupdate off, or whose last run failed |
+| Updates waiting | A component with autoupdate off, or whose last run failed, including CrowdSec, cloudflared, Tailscale and NetBird |
 | Unmanaged code | PHP extensions built by hand or with PECL |
 | App hygiene | Horizon installed but not running; apps on the shared Valkey |
 
