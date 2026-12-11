@@ -29,7 +29,6 @@ Cipi deploys and runs your apps. Exception tracking, analytics or object storage
 
 | Tool | What it does | With Cipi |
 | --- | --- | --- |
-| [**init**](https://init.web.ap.it/) | One command for a complete local Laravel + Filament stack on macOS, with Docker, SSL and a real subdomain | Start locally, push to Git, and let Cipi take over: [Git setup](/docs/git), [`cipi.yml`](/docs/yml), zero-downtime deploys |
 | [**Larapilot**](https://larapilot.web.ap.it/) | Spec-driven AI workflow for Laravel via Laravel Boost: from product idea to reviewed code | Larapilot shapes the code; the [agent's MCP server](/docs/mcp) and the [Cipi API](/docs/api) let the same AI see and operate the running app |
 | [**Studio**](https://studio.web.ap.it/) | Self-hosted, browser-based hub for teams building Laravel: each person's Claude Code writes and ships code, admins decide per project who sees and approves what, with previews, Git repositories, connectors, passwords and backups | Runs on its own Ubuntu VPS. Studio is where the team writes and reviews code; Cipi is where it goes live |
 

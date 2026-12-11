@@ -7,7 +7,9 @@
     'use strict';
     if (window.cipiXV) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var SRC = function (id, ext) { return '/video/explainers/' + id + '.' + ext; };
+    // versions of each video, written by scripts/stamp.py: a re-rendered video is a new URL, so no browser plays a stale copy
+    var V = {"agencies":"57579173","ai-mcp":"9da1f607","cipi-yml":"14e54cd5","demo-deploys":"b1352a34","demo-first-app":"cc324301","demo-operations":"e0ef4e4e","demo-panel-apps":"ef1244c2","demo-panel-ops":"55e372d3","demo-panel-team":"d0768190","demo-runtimes":"5c8f80d9","developers":"d22c2386","it-admins":"d33dc3f9","not-only-php":"88082a55","security":"2f90854a","serverless":"e5f5e020","web-hosters":"66d93016","web-panel":"bbfd6e18","what-is-cipi":"6003cf41","zero-downtime":"cb864b3f"};
+    var SRC = function (id, ext) { return '/video/explainers/' + id + '.' + ext + (V[id] ? '?v=' + V[id] : ''); };
 
     function hush(except) {
         document.querySelectorAll('video').forEach(function (v) {

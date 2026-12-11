@@ -29,6 +29,7 @@ the generated pages are committed.
 | `scripts/indexnow.py` | Sends changed URLs to IndexNow (Bing, Yandex…); run by `.github/workflows/indexnow.yml` |
 | `scripts/og.py` | Renders 1200×630 Open Graph images into `img/og/` (Playwright; run when titles change) |
 | `scripts/generate-sitemap.py` | Rewrites `sitemap.xml` (real `lastmod`, screenshots as image entries) |
+| `scripts/stamp.py` | Run last. Adds `?v=<first 8 hex of the SHA-1>` to every `/assets/*.css`, `/assets/*.js` and `/video/*` reference in the built pages and scripts (and the video map of `xv.js`), so a changed file is a new URL despite the long cache in `_headers` |
 
 ## Editing
 
@@ -38,6 +39,7 @@ python3 scripts/build.py              # home + 404 + landings + docs + header/fo
 python3 scripts/content.py            # guides, comparisons, cipi.yml page
 python3 scripts/llms.py               # Markdown copies, llms.txt, llms-full.txt (reads the built pages)
 python3 scripts/generate-sitemap.py   # reads the built pages for lastmod and images
+python3 scripts/stamp.py              # last: ?v=<hash> on every /assets and /video URL (cache-busting)
 node scripts/test-i18n.mjs            # edge routing and Markdown negotiation tests
 python3 -m http.server                # or any static server; docs URLs need .html fallback
 ```
@@ -55,14 +57,15 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, an
 
 ## Navigation
 
-`_source/partials/nav.html` is a mega menu: **Features**, **Solutions**, **Security**, **Docs**, **Help Center** and **About**,
-with a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
+`_source/partials/nav.html` is a mega menu with four menus spaced evenly across the bar: **Features** (with Security),
+**Solutions**, **Resources** (the Help Center, docs, guides, Academy, videos and community) and **About**, plus search, theme, GitHub and a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
 focus leaving or the back button (`pageshow`); hover styles apply only where there is a mouse, so nothing stays lit on
-touch screens. Exactly one item is underlined for the page you are on (`assets/js/site.js`): a plain link whose URL
-matches, else the menu whose `data-mm-section` prefixes contain the URL (`/features /alternatives`, `/solutions`,
-`/help /academy /guides/ /quickstart /docs/community`, `/about /docs/design-decisions /docs/brand /docs/history /game`),
-else a menu that lists the URL, else "Docs" for `/docs/*`. Below 1024px the menus become accordions, with the current
-section open. The footer opens with a call to action and the install command, then five columns.
+touch screens. Exactly one menu is underlined for the page you are on (`assets/js/site.js`): the one whose
+`data-mm-section` prefix matches the URL best (the longest wins: `/features /alternatives /security`, `/solutions`,
+`/help /academy /guides/ /quickstart /docs/`, `/about /docs/design-decisions /docs/brand /docs/history /game`), else a
+menu that lists the URL. Below 1024px the menus become accordions, with the current
+section open. The footer opens with a call to action and the install command, then five columns, and closes with a
+small trademark notice (`.sf-legal`: names and logos belong to their owners, no affiliation, comparisons as of writing).
 
 Corporate pages share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
 Spacing comes from one scale in `base.css` (`--sec-y` between sections, `--sec-head` under a section heading,

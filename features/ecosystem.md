@@ -241,7 +241,7 @@ Integrations
 
 Companion projects by the same author that cover the jobs Cipi deliberately leaves out. Open source, all optional: Cipi depends on none of them.
 
-[**Boogle** Exception tracking and uptime](https://boogle.web.ap.it/) [**Johnny** S3 storage on your own VPS](https://johnny.web.ap.it/) [**Checkpoint** Laravel security audit in CI](https://checkpoint.web.ap.it/) [**Hackly** Attack-surface and code scanning](https://hackly.web.ap.it/) [**IndieStats** Cookie-free web analytics](https://indiestats.web.ap.it/) [**conn** SSH connection manager](https://conn.web.ap.it/) [**init** Local Laravel + Filament stack](https://init.web.ap.it/) [**Larapilot** Spec-driven AI workflow](https://larapilot.web.ap.it/) [**Studio** Claude Code hub for Laravel teams](https://studio.web.ap.it/)
+[**Boogle** Exception tracking and uptime](https://boogle.web.ap.it/) [**Johnny** S3 storage on your own VPS](https://johnny.web.ap.it/) [**Checkpoint** Laravel security audit in CI](https://checkpoint.web.ap.it/) [**Hackly** Attack-surface and code scanning](https://hackly.web.ap.it/) [**IndieStats** Cookie-free web analytics](https://indiestats.web.ap.it/) [**conn** SSH connection manager](https://conn.web.ap.it/) [**Larapilot** Spec-driven AI workflow](https://larapilot.web.ap.it/) [**Studio** Claude Code hub for Laravel teams](https://studio.web.ap.it/)
 
 [How each one works with Cipi](https://cipi.sh/docs/community)
 

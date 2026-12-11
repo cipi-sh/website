@@ -20,9 +20,45 @@ Cipi turns any Ubuntu server into a secure, production-grade platform for Larave
 - No account, no telemetry
 - Any Ubuntu VPS
 
-Runs **Laravel** **WordPress** **Symfony** **Any PHP** **Node** **Laravel Rust** **Laravel Go**
+Runs
 
-On **Hetzner** **DigitalOcean** **AWS** **Vultr** **Linode** **OVHcloud** **any Ubuntu 24.04 / 26.04**
+- Laravel
+- WordPress
+- Symfony
+- Any PHP app
+- Node
+- Laravel Rust New
+- Laravel Go New
+- Octane
+- Horizon & Reverb
+- Laravel
+- WordPress
+- Symfony
+- Any PHP app
+- Node
+- Laravel Rust New
+- Laravel Go New
+- Octane
+- Horizon & Reverb
+
+On
+
+- Hetzner
+- DigitalOcean
+- AWS
+- Vultr
+- Linode
+- OVHcloud
+- Any Ubuntu server
+- Your own rack
+- Hetzner
+- DigitalOcean
+- AWS
+- Vultr
+- Linode
+- OVHcloud
+- Any Ubuntu server
+- Your own rack
 
 One platform
 

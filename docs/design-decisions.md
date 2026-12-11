@@ -48,7 +48,7 @@ Cipi installs Nginx, PHP-FPM, MariaDB or PostgreSQL, Valkey and Supervisor **as 
 
 **What you don't lose.** The things people use Docker for on a server are already there: per-app isolation, one version of PHP per app ([8.3 to 8.6](https://cipi.sh/docs/php) side by side), a database per app, reproducible settings in [`cipi.yml`](https://cipi.sh/docs/yml) committed to the repository, and zero-downtime deploys with rollback.
 
-**When Docker is the better fit.** Many stacks on one host (Go, Python, Rails next to PHP), images built once in CI and shipped unchanged, or a team that already thinks in containers. Then a Docker PaaS such as [Coolify](https://cipi.sh/alternatives/coolify) or [Dokku](https://cipi.sh/alternatives/dokku) suits you better: see the [comparison](https://cipi.sh/docs/vs-alternatives#docker). **Locally**, Docker is great: [Sail](https://laravel.com/docs/sail) or [init](https://init.web.ap.it/) on your laptop, Cipi on the server. Cipi itself doesn't install inside a container: the installer detects Docker, LXC, OpenVZ or WSL and stops.
+**When Docker is the better fit.** Many stacks on one host (Go, Python, Rails next to PHP), images built once in CI and shipped unchanged, or a team that already thinks in containers. Then a Docker PaaS such as [Coolify](https://cipi.sh/alternatives/coolify) or [Dokku](https://cipi.sh/alternatives/dokku) suits you better: see the [comparison](https://cipi.sh/docs/vs-alternatives#docker). **Locally**, Docker is great: [Sail](https://laravel.com/docs/sail) on your laptop, Cipi on the server. Cipi itself doesn't install inside a container: the installer detects Docker, LXC, OpenVZ or WSL and stops.
 
 ## Why a closed package catalog?
 

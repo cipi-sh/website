@@ -14,7 +14,7 @@
             }
         };
         var s = document.createElement('script');
-        s.src = '/assets/js/docs-anchors.js';
+        s.src = '/assets/js/docs-anchors.js?v=67622d5a';
         s.onload = function () {
             var A = window.CIPI_ANCHORS || {};
             go((page && A.pages[page] && A.pages[page][id]) ? A.pages[page] : A.all);
