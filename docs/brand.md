@@ -2,7 +2,7 @@
 
 > Download the Cipi logo, mark, app icons, favicons and social images in SVG and PNG, with the official colours, the typefaces and how to use them.
 
-URL: https://cipi.sh/docs/brand · Last updated: 2026-11-30 · Section: About
+URL: https://cipi.sh/docs/brand · Last updated: 2026-12-11 · Section: About
 
 Everything you need to show Cipi in an article, a talk, a client proposal, an integration or your own project's README: the logo in every version, the official colours, the typefaces, and a few rules that keep it recognisable. Free to use for referring to Cipi.
 
@@ -10,7 +10,7 @@ Everything you need to show Cipi in an article, a talk, a client proposal, an in
 
 **The brand kit**
 
-Logos, marks, app icons, favicons, social images, the badge and the palette as CSS and JSON, in SVG and PNG. One ZIP, about 370 KB.
+Logos, marks, app icons, favicons, social images, the badges and the palette as CSS and JSON, in SVG and PNG. One ZIP, about 600 KB.
 
 [Download the brand kit (.zip)](https://cipi.sh/brand/cipi-brand-kit.zip) [Pick single files](https://cipi.sh/docs/brand#logo)
 
@@ -224,17 +224,15 @@ Also: don't move the lime cell, change the prompt, add a tagline inside the clea
 
 ## "deployed with cipi" badge
 
-Running your project on Cipi? Say so in its README or in your site's footer.
+Running your project on Cipi? Say so in its README or in your site's footer. The badge comes in four styles and five themes, in SVG and PNG, with the code for Markdown, HTML, e-mail and more on [Deployed with Cipi badges](https://cipi.sh/docs/badges).
 
-![deployed with cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)
+![Deployed with Cipi, small](https://cipi.sh/brand/badges/deployed-with-cipi-small-lime.svg)![Deployed with Cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)![Deployed with Cipi, large, dark](https://cipi.sh/brand/badges/deployed-with-cipi-large-dark.svg)![Deployed with Cipi, card, light](https://cipi.sh/brand/badges/deployed-with-cipi-card-light.svg)
 
 ```markdown
-[![deployed with cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)](https://cipi.sh)
+[![Deployed with Cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)](https://cipi.sh)
 ```
 
-```html
-<a href="https://cipi.sh"><img src="https://cipi.sh/brand/badge-deployed-with-cipi.svg" width="166" height="28" alt="deployed with cipi"></a>
-```
+[Every badge and every format](https://cipi.sh/docs/badges)
 
 ## Social images
 

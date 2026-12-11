@@ -2,7 +2,7 @@
 
 > How Cipi grew from a few shell scripts in 2019 into an open-source deploy platform for Laravel and PHP, built by Andrea Pollastri, and where its changelog is.
 
-URL: https://cipi.sh/docs/history · Last updated: 2026-11-27 · Section: About
+URL: https://cipi.sh/docs/history · Last updated: 2026-11-25 · Section: About
 
 Cipi was created by [Andrea Pollastri](https://web.ap.it), a developer since 2005 working on Laravel, system administration and security, with experience at companies like Docebo and Musement. He built it out of a practical need: a fast, scriptable way to put Laravel apps on his own VPS without handing control to a SaaS panel. The private tool became an open-source project with over 1,000 GitHub stars and servers running it around the world.
 

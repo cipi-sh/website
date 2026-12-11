@@ -16,6 +16,7 @@ from __future__ import annotations
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -102,14 +103,128 @@ def favicon_svg() -> str:
             f'{PROMPT.format(c=INK)}</svg>\n')
 
 
+# --------------------------------------------------------------------------- badges
+
+# "deployed with cipi": four styles in five themes (/docs/badges). The words are outlines
+# (_source/brand/badge-text.json, made by scripts/badge_text.py), so a badge needs no font and looks
+# the same everywhere. Sharp corners, like the logo. brand/badge-deployed-with-cipi.svg, the first
+# badge, stays where READMEs link it: it is the regular lime one, 166 x 28.
+BADGE_TEXT = json.load(open(os.path.join(SRC, "badge-text.json"), encoding="utf-8"))
+WM_W, WM_H = WM_X1 - WM_X0, WM_Y1                     # the wordmark: 135.18 x 81.93, baseline at 64
+LIME_SOFT, MUTED_DARK, NIGHT_CARD = C["lime-soft"], "#B7C4BC", C["night-card"]
+
+# pills: height, padding left, mark, gap mark-label, label (outline, size or fixed width), right padding, wordmark scale
+BADGE_STYLES = {
+    "small":   {"h": 20, "pad": 5,  "mark": 12, "gap": 5,  "label": "label-500", "size": 11.0, "mid": 6,  "wm": 0.150, "name": "Small",   "use": "Next to the other badges of a README: the height of shields.io's"},
+    "regular": {"h": 28, "pad": 8,  "mark": 16, "gap": 7,  "label": "label", "width": 78.0, "mid": 9,  "wm": 0.200, "name": "Regular", "use": "The badge on its own: a README's first lines, a docs page"},
+    "large":   {"h": 40, "pad": 12, "mark": 22, "gap": 10, "label": "label", "size": 15.0, "mid": 13, "wm": 0.280, "name": "Large",   "use": "A website's footer, a slide, a case study"},
+    "card":    {"h": 56, "name": "Card", "use": "A footer or an about page: the mark, then DEPLOYED WITH over the wordmark"},
+}
+# themes: left (label) and right (wordmark) backgrounds, words, wordmark, mark variant, border, divider
+BADGE_THEMES = {
+    "lime":          {"left": INK,  "right": LIME,       "text": PAPER,      "wm": INK,   "mark": "dark",  "border": None,      "name": "Lime",
+                      "card": {"bg": LIME, "text": INK, "wm": INK, "mark": "mono", "border": None},
+                      "on": "Any background: the brand's own colours"},
+    "dark":          {"left": TERM, "right": NIGHT_CARD, "text": MUTED_DARK, "wm": LIME,  "mark": "dark",  "border": "#2B3730", "name": "Dark",
+                      "card": {"bg": TERM, "text": MUTED_DARK, "wm": PAPER, "mark": "dark", "border": "#2B3730"},
+                      "on": "Dark pages and dark mode"},
+    "light":         {"left": PAPER, "right": LIME_SOFT, "text": INK,        "wm": INK,   "mark": "light", "border": C["rule"],  "name": "Light",
+                      "card": {"bg": PAPER, "text": C["muted"], "wm": INK, "mark": "light", "border": C["rule"]},
+                      "on": "Light pages, white e-mails and documents"},
+    "outline":       {"left": None, "right": None,       "text": INK,        "wm": INK,   "mark": "mono",  "border": INK,       "name": "Outline",
+                      "card": {"bg": None, "text": INK, "wm": INK, "mark": "mono", "border": INK},
+                      "on": "One colour, ink, on a transparent background: coloured pages, print"},
+    "outline-white": {"left": None, "right": None,       "text": WHITE,      "wm": WHITE, "mark": "white", "border": WHITE,     "name": "Outline white",
+                      "card": {"bg": None, "text": WHITE, "wm": WHITE, "mark": "white", "border": WHITE},
+                      "on": "One colour, white, transparent: photos, dark and coloured backgrounds"},
+}
+BADGE_LABEL = "Deployed with Cipi"
+
+
+def _n(v: float) -> str:
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def _words(key: str, x: float, baseline: float, scale: float, fill: str) -> str:
+    return f'<path d="{BADGE_TEXT[key]["path"]}" fill="{fill}" transform="translate({_n(x)} {_n(baseline)}) scale({scale:.5f})"/>'
+
+
+# The wordmark with two decimals: a badge draws it at a fifth of its size, the full precision is bytes.
+def _dec2(m: re.Match) -> str:
+    v = round(float(m.group()), 2)
+    return _n(0.0 if v == 0 else v)
+
+
+WORDMARK_2 = re.sub(r"-?\d+\.\d+(?:e-?\d+)?", _dec2, WORDMARK)
+
+
+def _wordmark(x: float, top: float, scale: float, fill: str) -> str:
+    return f'<path d="{WORDMARK_2}" fill="{fill}" transform="translate({_n(x)} {_n(top)}) scale({scale:g}) translate({-WM_X0:.2f} 0)"/>'
+
+
+def _mark(variant: str, x: float, y: float, size: float, uid: str) -> str:
+    return f'<g transform="translate({_n(x)} {_n(y)}) scale({size / 64:g})">{mark_g(variant, uid)}</g>'
+
+
+def _frame(w: float, h: float, color: str | None) -> str:
+    return f'<rect x=".5" y=".5" width="{_n(w - 1)}" height="{_n(h - 1)}" fill="none" stroke="{color}"/>' if color else ""
+
+
+def _badge_svg(w: float, h: float, body: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_n(w)} {h}" width="{_n(w)}" height="{h}" role="img" '
+            f'aria-label="{BADGE_LABEL}"><title>{BADGE_LABEL}</title>{body}</svg>\n')
+
+
+def pill_svg(style: str, theme: str) -> tuple[str, float, int]:
+    """[mark] deployed with | cipi"""
+    st, th = BADGE_STYLES[style], BADGE_THEMES[theme]
+    h, lab = st["h"], BADGE_TEXT[st["label"]]
+    size = st["width"] * 1000 / lab["advance"] if "width" in st else st["size"]
+    lw = lab["advance"] * size / 1000
+    split = st["pad"] + st["mark"] + st["gap"] + lw + st["mid"]
+    wmw = WM_W * st["wm"]
+    right = wmw + 2 * (st["mid"] + 1.5)
+    w = round(split + right, 1)
+    body = []
+    if th["left"]:
+        body.append(f'<rect width="{_n(split)}" height="{h}" fill="{th["left"]}"/>')
+    if th["right"]:
+        body.append(f'<rect x="{_n(split)}" width="{_n(w - split)}" height="{h}" fill="{th["right"]}"/>')
+    body.append(_mark(th["mark"], st["pad"], (h - st["mark"]) / 2, st["mark"], f"cipi-{style}-{theme}"))  # ids unique per badge: several can sit inline in one page
+    body.append(_words(st["label"], st["pad"] + st["mark"] + st["gap"], h / 2 + 0.36 * size, size / 1000, th["text"]))
+    body.append(_wordmark(split + (w - split - wmw) / 2, h / 2 - WM_H / 2 * st["wm"], st["wm"], th["wm"]))
+    if th["border"]:
+        body.append(_frame(w, h, th["border"]))
+        if not th["left"] or th["left"] == th["right"] or theme == "dark":
+            body.append(f'<path d="M{_n(split)} 0V{h}" stroke="{th["border"]}"/>')
+    return _badge_svg(w, h, "".join(body)), w, h
+
+
+def card_svg(theme: str) -> tuple[str, float, int]:
+    """[mark]  DEPLOYED WITH
+               cipi"""
+    th = BADGE_THEMES[theme]["card"]
+    h, pad, m = 56, 12, 32
+    cap, cap_size, wm = BADGE_TEXT["caption"], 7.5, 0.30
+    x = pad + m + 12
+    w = round(x + max(cap["advance"] * cap_size / 1000, WM_W * wm) + 14, 1)
+    body = []
+    if th["bg"]:
+        body.append(f'<rect width="{_n(w)}" height="{h}" fill="{th["bg"]}"/>')
+    body.append(_mark(th["mark"], pad, pad, m, f"cipi-card-{theme}"))
+    body.append(_words("caption", x, pad + cap["cap_height"] * cap_size / 1000, cap_size / 1000, th["text"]))
+    body.append(_wordmark(x, pad + m - 64 * wm, wm, th["wm"]))
+    body.append(_frame(w, h, th["border"]))
+    return _badge_svg(w, h, "".join(body)), w, h
+
+
+def badge(style: str, theme: str) -> tuple[str, float, int]:
+    return card_svg(theme) if style == "card" else pill_svg(style, theme)
+
+
 def badge_svg() -> str:
-    """"deployed with cipi", for READMEs and site footers (shields.io proportions, sharp corners)."""
-    s = 16 / 64
-    return svg(166, 28, (
-        f'<rect width="166" height="28" fill="{INK}"/><rect x="118" width="48" height="28" fill="{LIME}"/>'
-        f'<g transform="translate(8 6) scale({s})">{mark_g("dark", "b")}</g>'
-        f'<text x="31" y="18.2" fill="{PAPER}" font-family="Verdana, DejaVu Sans, sans-serif" font-size="10.5" textLength="78" lengthAdjust="spacingAndGlyphs">deployed with</text>'
-        f'<path d="{WORDMARK}" fill="{INK}" transform="translate(128.5 5.6) scale(0.2) translate({-WM_X0:.2f} 0)"/>'), label="Deployed with Cipi")
+    """The first badge, at its old address: regular, lime."""
+    return badge("regular", "lime")[0]
 
 
 def cells_motif(x: float, y: float, cell: int = 120, gap: int = 14) -> str:
@@ -180,7 +295,9 @@ logo/    the horizontal logo (mark + wordmark), and the stacked one, for light a
 mark/    the mark alone: favicons, avatars, small spaces. SVG and PNG from 64 to 1024 px.
 icon/    the mark on a square background: app icons and profile pictures.
 social/  a 1280x640 card (GitHub social preview, link previews) and a 1500x500 banner.
-badge/   "deployed with cipi" for READMEs and site footers.
+badge/   "deployed with cipi": small, regular, large and card, in five themes (lime, dark,
+         light, outline, outline white), SVG and PNG at 1x and 2x. Snippets for Markdown,
+         HTML and more: https://cipi.sh/docs/badges
 colors/  the palette as CSS variables and JSON.
 
 Use the full-colour logo where you can, the one-colour versions on photos or coloured
@@ -246,11 +363,26 @@ def main() -> None:
     for f in ("_source/brand/.favicon-light.svg", "_source/brand/.favicon-dark.svg"):
         os.remove(os.path.join(ROOT, f))
 
-    # badge and social images
+    # badges: every style in every theme, SVG and PNG at 1x and 2x, and a manifest for /docs/badges
     write("brand/badge-deployed-with-cipi.svg", badge_svg())
-    add("badge/badge-deployed-with-cipi.svg", "brand/badge-deployed-with-cipi.svg")
     png("brand/badge-deployed-with-cipi.svg", "brand/badge-deployed-with-cipi.png", 332)
-    add("badge/badge-deployed-with-cipi.png", "brand/badge-deployed-with-cipi.png")
+    manifest = []
+    for style in BADGE_STYLES:
+        for theme in BADGE_THEMES:
+            name = f"deployed-with-cipi-{style}-{theme}"
+            text, w, h = badge(style, theme)
+            write(f"brand/badges/{name}.svg", text)
+            png(f"brand/badges/{name}.svg", f"brand/badges/{name}.png", round(w))
+            png(f"brand/badges/{name}.svg", f"brand/badges/{name}-2x.png", round(w * 2))
+            for ext in (".svg", ".png", "-2x.png"):
+                add(f"badge/{name}{ext}", f"brand/badges/{name}{ext}")
+            manifest.append({"file": name, "style": style, "theme": theme, "width": round(w), "height": h})
+    write("brand/badges/index.json", json.dumps({
+        "alt": BADGE_LABEL, "link": "https://cipi.sh", "base": "https://cipi.sh/brand/badges/",
+        "styles": {k: {"name": v["name"], "height": v["h"], "use": v["use"]} for k, v in BADGE_STYLES.items()},
+        "themes": {k: {"name": v["name"], "on": v["on"]} for k, v in BADGE_THEMES.items()},
+        "badges": manifest}, indent=1) + "\n")
+    add("badge/index.json", "brand/badges/index.json")
     write("brand/cipi-social-1280x640.svg", social_svg())
     png("brand/cipi-social-1280x640.svg", "brand/cipi-social-1280x640.png", 1280)
     write("brand/cipi-banner-1500x500.svg", banner_svg())
