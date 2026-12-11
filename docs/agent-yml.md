@@ -2,7 +2,7 @@
 
 > Cipi Agent ships the server's own cipi.yml parser and validator: the same verdict on your laptop and in CI, plus a generator that writes a first file.
 
-URL: https://cipi.sh/docs/agent-yml · Last updated: 2026-11-27 · Section: Cipi Agent & AI
+URL: https://cipi.sh/docs/agent-yml · Last updated: 2026-11-23 · Section: Cipi Agent & AI
 
 The agent ships **the same parser and validator as the server**, so you get the server's verdict, with the same error messages, on your laptop and in CI, before you push. Plus a generator that writes a first `cipi.yml` from your Laravel code.
 

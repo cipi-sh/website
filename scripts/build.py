@@ -25,6 +25,7 @@ from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import academy  # noqa: E402
+import badges  # noqa: E402
 import docmd  # noqa: E402
 import explainers  # noqa: E402
 import seo  # noqa: E402
@@ -207,6 +208,9 @@ def expand_components(body: str) -> tuple[str, set[str]]:
     body = re.sub(r'<cipi-clips(?: name="([^"]+)")?></cipi-clips>', c, body)
     body = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: palette_html(m.group(1)), body)
     body = body.replace("<cipi-contrast></cipi-contrast>", contrast_html())
+    body, has_badges = badges.expand(body)
+    if has_badges:
+        used.add("badges")
     body, has_video = academy.expand(body)
     if has_video:
         used.add("academy")
@@ -358,6 +362,8 @@ def page_shell(*, slug: str, title: str, desc: str, body: str, foot: str, crumbs
         js.append('<script src="/assets/js/clips.js" defer></script>')
     if "term" in uses:
         js.append('<script src="/assets/js/term.js" defer></script>')
+    if "badges" in uses:
+        js.append('<script src="/assets/js/badges.js" defer></script>')
     lead_html = f'<p class="docs-lead">{esc(lead if lead is not None else desc)}</p>' if (lead is not None or desc) else ""
     if meta and "noindex" not in robots:  # docs pages show when they last changed; hub pages don't
         meta = meta.replace("</div>", f'<span>Updated <time datetime="{modified}">{nice_date(modified)}</time></span></div>', 1)

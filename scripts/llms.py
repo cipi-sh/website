@@ -20,6 +20,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import academy  # noqa: E402
+import badges  # noqa: E402
 import build as B  # noqa: E402
 import content as C  # noqa: E402
 import htmlmd  # noqa: E402
@@ -99,6 +100,8 @@ def html_block(block: str, base: str) -> str:
     block = re.sub(r'<cipi-xv(?:-demo)? name="([\w-]+)"[^>]*></cipi-xv(?:-demo)?>', lambda m: "\x02" + xv_md(m.group(1)) + "\x02", block)
     block = re.sub(r'<cipi-shot name="([\w-]+)" alt="([^"]*)"[^>]*></cipi-shot>', lambda m: "\x02" + f"![{m.group(2)}]({SITE}/img/gui/{m.group(1)}.webp)" + "\x02", block)
     block = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: "\x02" + palette_md(m.group(1)) + "\x02", block)
+    block = block.replace("<cipi-badges></cipi-badges>", "\x02" + badges.picker_md() + "\x02") if "<cipi-badges>" in block else block
+    block = block.replace("<cipi-badge-gallery></cipi-badge-gallery>", "\x02" + badges.gallery_md() + "\x02") if "<cipi-badge-gallery>" in block else block
     if "<cipi-contrast></cipi-contrast>" in block:
         pairs = []
         c = {x["id"]: x for g in json.loads(B.read(B.SRC, "brand", "palette.json")).values() for x in g}

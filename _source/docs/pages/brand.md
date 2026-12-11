@@ -4,7 +4,7 @@ Everything you need to show Cipi in an article, a talk, a client proposal, an in
 
 <div class="bk">
 <div class="bk-prev"><img src="/brand/cipi-logo.svg" width="226" height="82" alt="The Cipi logo: four square cells, the top-right one lime with a >_ prompt, next to the lowercase wordmark cipi" class="bk-light"><img src="/brand/cipi-logo-dark.svg" width="226" height="82" alt="" class="bk-dark"></div>
-<div class="bk-body"><b>The brand kit</b><p>Logos, marks, app icons, favicons, social images, the badge and the palette as CSS and JSON, in SVG and PNG. One ZIP, about 370 KB.</p>
+<div class="bk-body"><b>The brand kit</b><p>Logos, marks, app icons, favicons, social images, the badges and the palette as CSS and JSON, in SVG and PNG. One ZIP, about 600 KB.</p>
 <div class="bk-actions"><a class="btn btn-primary" href="/brand/cipi-brand-kit.zip" download>Download the brand kit (.zip)</a><a class="btn btn-ghost" href="#logo">Pick single files</a></div></div>
 </div>
 
@@ -140,17 +140,15 @@ Also: don't move the lime cell, change the prompt, add a tagline inside the clea
 
 ## "deployed with cipi" badge {#badge}
 
-Running your project on Cipi? Say so in its README or in your site's footer.
+Running your project on Cipi? Say so in its README or in your site's footer. The badge comes in four styles and five themes, in SVG and PNG, with the code for Markdown, HTML, e-mail and more on [Deployed with Cipi badges](/docs/badges).
 
-<div class="bb"><img src="/brand/badge-deployed-with-cipi.svg" width="166" height="28" alt="deployed with cipi"></div>
+<div class="bb bb--row"><img src="/brand/badges/deployed-with-cipi-small-lime.svg" width="136" height="20" alt="Deployed with Cipi, small"><img src="/brand/badge-deployed-with-cipi.svg" width="166" height="28" alt="Deployed with Cipi"><img src="/brand/badges/deployed-with-cipi-large-dark.svg" width="228" height="40" alt="Deployed with Cipi, large, dark"><img src="/brand/badges/deployed-with-cipi-card-light.svg" width="143" height="56" alt="Deployed with Cipi, card, light"></div>
 
 ```markdown
-[![deployed with cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)](https://cipi.sh)
+[![Deployed with Cipi](https://cipi.sh/brand/badge-deployed-with-cipi.svg)](https://cipi.sh)
 ```
 
-```html
-<a href="https://cipi.sh"><img src="https://cipi.sh/brand/badge-deployed-with-cipi.svg" width="166" height="28" alt="deployed with cipi"></a>
-```
+<div class="bk-actions"><a class="btn btn-ghost" href="/docs/badges">Every badge and every format</a></div>
 
 ## Social images {#social}
 
