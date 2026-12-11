@@ -57,13 +57,13 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, an
 
 ## Navigation
 
-`_source/partials/nav.html` is a mega menu: **Features**, **Solutions**, **Security**, **Docs**, **Help Center** and **About**,
-with a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
+`_source/partials/nav.html` is a mega menu with four menus spaced evenly across the bar: **Features** (with Security),
+**Solutions**, **Help Center** (with the docs) and **About**, plus search, theme, GitHub and a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
 focus leaving or the back button (`pageshow`); hover styles apply only where there is a mouse, so nothing stays lit on
-touch screens. Exactly one item is underlined for the page you are on (`assets/js/site.js`): a plain link whose URL
-matches, else the menu whose `data-mm-section` prefixes contain the URL (`/features /alternatives`, `/solutions`,
-`/help /academy /guides/ /quickstart /docs/community`, `/about /docs/design-decisions /docs/brand /docs/history /game`),
-else a menu that lists the URL, else "Docs" for `/docs/*`. Below 1024px the menus become accordions, with the current
+touch screens. Exactly one menu is underlined for the page you are on (`assets/js/site.js`): the one whose
+`data-mm-section` prefix matches the URL best (the longest wins: `/features /alternatives /security`, `/solutions`,
+`/help /academy /guides/ /quickstart /docs/`, `/about /docs/design-decisions /docs/brand /docs/history /game`), else a
+menu that lists the URL. Below 1024px the menus become accordions, with the current
 section open. The footer opens with a call to action and the install command, then five columns, and closes with a
 small trademark notice (`.sf-legal`: names and logos belong to their owners, no affiliation, comparisons as of writing).
 

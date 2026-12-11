@@ -57,7 +57,7 @@ From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other co
 - English captions
 - Free
 
-Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/video/cipi-academy-shell.mp4?v=3141967a)
+Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/video/cipi-academy-shell.mp4)
 
 #### What you'll learn
 
@@ -120,7 +120,7 @@ The optional web panel, screen by screen: the fleet, apps across servers, deploy
 - English captions
 - Free
 
-Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video/cipi-academy-gui.mp4?v=1aa99d47)
+Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video/cipi-academy-gui.mp4)
 
 #### What you'll learn
 
@@ -201,7 +201,7 @@ cipi.yml in 75 seconds: generate it from the app you run, edit it, plan and appl
 - English captions
 - Free
 
-Video: [Cipi Academy: the cipi.yml tour, 1 minutes 15 seconds](https://cipi.sh/video/cipi-academy-yml.mp4?v=9e2c5406)
+Video: [Cipi Academy: the cipi.yml tour, 1 minutes 15 seconds](https://cipi.sh/video/cipi-academy-yml.mp4)
 
 #### What you'll learn
 
@@ -258,7 +258,7 @@ Yes. Each course has a guide with notes for every lesson, and `#t=` with the sec
 
 #### Can I download the videos?
 
-Yes: [the core](https://cipi.sh/video/cipi-academy-shell.mp4?v=3141967a), [the web panel](https://cipi.sh/video/cipi-academy-gui.mp4?v=1aa99d47) and [cipi.yml](https://cipi.sh/video/cipi-academy-yml.mp4?v=9e2c5406), as MP4, with their captions as WebVTT files next to them.
+Yes: [the core](https://cipi.sh/video/cipi-academy-shell.mp4), [the web panel](https://cipi.sh/video/cipi-academy-gui.mp4) and [cipi.yml](https://cipi.sh/video/cipi-academy-yml.mp4), as MP4, with their captions as WebVTT files next to them.
 
 #### Is that a real server in the videos?
 

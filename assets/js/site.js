@@ -98,15 +98,19 @@
         Array.prototype.some.call(document.querySelectorAll('.sn-links > a'), function (a) {
             if (a.getAttribute('href') === path) { mark = a; return true; }
         });
-        if (!mark) mms.some(function (m) {
-            if ((m.getAttribute('data-mm-section') || '').split(' ').some(under)) { mark = m; return true; }
-        });
+        if (!mark) {  // the menu with the longest matching prefix: /docs/brand is About's, the rest of /docs/ is Help Center's
+            var best = 0;
+            mms.forEach(function (m) {
+                (m.getAttribute('data-mm-section') || '').split(' ').forEach(function (pre) {
+                    if (pre && under(pre) && pre.length > best) { best = pre.length; mark = m; }
+                });
+            });
+        }
         if (!mark) mms.some(function (m) {
             return Array.prototype.some.call(m.querySelectorAll('.mm-in a[href^="/"]'), function (a) {
                 if (a.getAttribute('href').split('#')[0] === path && path !== '/') { mark = m; return true; }
             });
         });
-        if (!mark && path.indexOf('/docs/') === 0) mark = document.querySelector('.sn-links > a[href="/docs/"]');
         if (mark && mark.classList.contains('mm')) {
             mark.querySelector('.mm-btn').classList.add('is-current');
             var label = mark.querySelector('.mm-btn').textContent.trim();
