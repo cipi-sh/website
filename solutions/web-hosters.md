@@ -156,7 +156,7 @@ The API, a token for WHMCS, and the module in your billing panel.
 
 #### Install the API
 
-On a Cipi server, on its own domain, with a certificate.
+On a Cipi server, on its own domain.
 
 `sudo cipi api api.yourhost.com`
 

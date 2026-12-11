@@ -14,7 +14,7 @@ Cipi turns any Ubuntu server into a secure, production-grade platform for Larave
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
-[Get started](https://cipi.sh/quickstart) [Watch the tour 0:53](https://cipi.sh/features)
+[Get started](https://cipi.sh/quickstart)
 
 - Free, MIT licensed
 - No account, no telemetry

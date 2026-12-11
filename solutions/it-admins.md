@@ -143,13 +143,13 @@ One server, your identity provider, and an evidence report to show.
 
 #### Install on a pilot server
 
-Ubuntu 24.04 or 26.04, in your cloud or your rack.
+Ubuntu in your cloud or your rack.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
 #### Lock the way in
 
-Join your mesh, sign in over it, then close port 22.
+Join your mesh, sign in over it.
 
 `sudo cipi zt tailscale lock ssh`
 

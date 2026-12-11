@@ -102,10 +102,18 @@ checks every one. The canonical tags, sitemap, `llms.txt` and every internal lin
   `assets/js/clips.js`, with chapter labels and lower-thirds. Drawn by `_source/explainers/demo.js`; a storyboard is
   `bootDemo({title, sub, kicker, chapters: [{term: "qs-install", label, short, notes, speed} | {clip: "create", label, short}]})`.
 
-Every video has its own soundtrack, written by `_source/explainers/audio.py` (numpy and scipy, no samples): a short
-original tune in the style named in `music` (`bright`, `steady`, `airy`, `playful`, `drive`, `warm`, `calm`) with an
-ending on the last scene, and sound effects on the moments the drawing reports (pops, ticks, whooshes, stamps, typing,
-clicks). Mixed to about -14 LUFS, AAC 128k.
+Every video has its own soundtrack, written by `_source/explainers/audio.py` (numpy and scipy, no samples): a simple,
+clean jazz trio (an electric piano, a walking double bass and brushes) in the key, tempo and changes of the style named
+in `music` (`bright`, `steady`, `airy`, `playful`, `drive`, `warm`, `calm`). The bass walks in quarter notes, the piano
+plays on beats 1 and 3, the brushes keep 2 and 4 and a short melody stays on the beat: nothing shrill, nothing pushed
+off the beat. A 6/9 chord ends it on the last scene. Soft sound effects follow what is drawn (pops, two piano notes on a
+check mark, whooshes, typing, clicks). Mixed to -14 LUFS, AAC 128k.
+
+The narrated Academy courses get the same trio, without melody, as a bed under the voice:
+`python3 _source/explainers/academy_music.py [shell|gui|yml]` takes the voice-only original from the Git history
+(the blobs listed in `VOICE`), puts the music about 14 LU under it, ducks it further while someone speaks, and copies
+the picture. Run it again after changing the music; to replace a course's narration, commit the new voice-only file
+first and put its blob (`git rev-parse HEAD:video/cipi-academy-<id>.mp4`) in `VOICE`.
 
 ```bash
 python3 _source/explainers/render.py security                 # one video, its poster and soundtrack; all of them without an id
