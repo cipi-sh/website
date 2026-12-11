@@ -29,6 +29,7 @@ the generated pages are committed.
 | `scripts/indexnow.py` | Sends changed URLs to IndexNow (Bing, Yandex…); run by `.github/workflows/indexnow.yml` |
 | `scripts/og.py` | Renders 1200×630 Open Graph images into `img/og/` (Playwright; run when titles change) |
 | `scripts/generate-sitemap.py` | Rewrites `sitemap.xml` (real `lastmod`, screenshots as image entries) |
+| `scripts/stamp.py` | Run last. Adds `?v=<first 8 hex of the SHA-1>` to every `/assets/*.css`, `/assets/*.js` and `/video/*` reference in the built pages and scripts (and the video map of `xv.js`), so a changed file is a new URL despite the long cache in `_headers` |
 
 ## Editing
 
@@ -38,6 +39,7 @@ python3 scripts/build.py              # home + 404 + landings + docs + header/fo
 python3 scripts/content.py            # guides, comparisons, cipi.yml page
 python3 scripts/llms.py               # Markdown copies, llms.txt, llms-full.txt (reads the built pages)
 python3 scripts/generate-sitemap.py   # reads the built pages for lastmod and images
+python3 scripts/stamp.py              # last: ?v=<hash> on every /assets and /video URL (cache-busting)
 node scripts/test-i18n.mjs            # edge routing and Markdown negotiation tests
 python3 -m http.server                # or any static server; docs URLs need .html fallback
 ```

@@ -13,8 +13,8 @@
     var scopeBtns = modal.querySelectorAll('[data-scope]');
     var PLACEHOLDER = { all: 'Search the docs and the guides…', docs: 'Search the docs: commands, options…' };
 
-    if (!document.querySelector('link[href="/assets/css/search.css"]')) {
-        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/search.css'; document.head.appendChild(l);
+    if (!document.querySelector('link[href="/assets/css/search.css?v=86250233"]')) {
+        var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/assets/css/search.css?v=86250233'; document.head.appendChild(l);
     }
 
     function fetchIndex(name) {

@@ -122,7 +122,7 @@
     (function () {
         if (!document.querySelector('[data-xv], [data-xv-open]')) return;
         var s = document.createElement('script');
-        s.src = '/assets/js/xv.js';
+        s.src = '/assets/js/xv.js?v=d6a2d134';
         s.async = true;
         document.head.appendChild(s);
         document.addEventListener('click', function (e) {
@@ -196,7 +196,7 @@
     (function () {
         if (window.cipiAcademy) return;
         var s = document.createElement('script');
-        s.src = '/assets/js/academy.js';
+        s.src = '/assets/js/academy.js?v=f4ab0399';
         s.async = true;
         document.head.appendChild(s);
         document.addEventListener('click', function (e) {
