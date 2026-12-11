@@ -134,7 +134,7 @@ $ sudo cipi db upgrade pgsql
 
 Minor releases (security and bug fixes) install with a brief restart. Plan it outside peak hours, or schedule it with [stack upgrades](https://cipi.sh/docs/stack-upgrades).
 
-The same databases, backups and password rotation in the [web panel](https://cipi.sh/web-panel):
+The same databases, backups and password rotation in the [web panel](https://cipi.sh/features/web-panel):
 
 ## MySQL habits that change
 

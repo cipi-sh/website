@@ -36,6 +36,104 @@
         window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) { if (e.matches) close(); });
     }
 
+    // Mega menu: hover on devices that can hover, click everywhere; Esc, a click outside or focus leaving closes it
+    (function () {
+        var mms = Array.prototype.slice.call(document.querySelectorAll('[data-mm]'));
+        if (!mms.length) return;
+        var scrim = document.createElement('div');
+        scrim.className = 'mm-scrim';
+        document.body.appendChild(scrim);
+        var current = null, timer = null, openedAt = 0;
+        var hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        function open(m) {
+            if (current === m) return;
+            shut();
+            current = m;
+            openedAt = Date.now();
+            m.classList.add('open');
+            m.querySelector('.mm-btn').setAttribute('aria-expanded', 'true');
+            scrim.classList.add('on');
+        }
+        function shut() {
+            if (!current) return;
+            current.classList.remove('open');
+            current.querySelector('.mm-btn').setAttribute('aria-expanded', 'false');
+            current = null;
+            scrim.classList.remove('on');
+        }
+        mms.forEach(function (m) {
+            var b = m.querySelector('.mm-btn');
+            b.addEventListener('click', function () {
+                clearTimeout(timer);
+                if (current !== m) open(m);
+                else if (Date.now() - openedAt > 450) shut();  // a hover just opened it: the click confirms, it doesn't close
+            });
+            b.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowDown') { e.preventDefault(); open(m); var f = m.querySelector('.mm-panel a'); if (f) f.focus(); }
+            });
+            m.addEventListener('mouseenter', function () { if (!hover) return; clearTimeout(timer); timer = setTimeout(function () { open(m); }, current ? 0 : 110); });
+            m.addEventListener('mouseleave', function () { if (!hover) return; clearTimeout(timer); timer = setTimeout(shut, 200); });
+            m.querySelectorAll('.mm-panel a').forEach(function (a) { a.addEventListener('click', function () { shut(); }); });
+        });
+        scrim.addEventListener('click', shut);
+        scrim.addEventListener('mouseenter', function () { if (hover) { clearTimeout(timer); timer = setTimeout(shut, 120); } });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && current) { var b = current.querySelector('.mm-btn'); shut(); b.focus(); }
+        });
+        document.addEventListener('click', function (e) { if (current && !e.target.closest('[data-mm]')) shut(); });
+        document.addEventListener('focusin', function (e) { if (current && !current.contains(e.target)) shut(); });
+        // Leaving with the back button and coming back (bfcache) must not bring back an open panel or a stuck focus ring
+        window.addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            clearTimeout(timer); shut();
+            var f = document.activeElement;
+            if (f && f.closest && f.closest('.site-nav, .sn-mobile')) f.blur();
+        });
+        window.addEventListener('pagehide', function () { clearTimeout(timer); shut(); });
+        // The section you are in gets the lime underline: one item only, a plain link or a menu button.
+        // Each menu owns URL prefixes (data-mm-section); docs pages that belong to no menu fall to "Docs".
+        var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+        var under = function (pre) { return path === pre || path.indexOf(pre.replace(/\/$/, '') + '/') === 0; };
+        var mark = null;
+        Array.prototype.some.call(document.querySelectorAll('.sn-links > a'), function (a) {
+            if (a.getAttribute('href') === path) { mark = a; return true; }
+        });
+        if (!mark) mms.some(function (m) {
+            if ((m.getAttribute('data-mm-section') || '').split(' ').some(under)) { mark = m; return true; }
+        });
+        if (!mark) mms.some(function (m) {
+            return Array.prototype.some.call(m.querySelectorAll('.mm-in a[href^="/"]'), function (a) {
+                if (a.getAttribute('href').split('#')[0] === path && path !== '/') { mark = m; return true; }
+            });
+        });
+        if (!mark && path.indexOf('/docs/') === 0) mark = document.querySelector('.sn-links > a[href="/docs/"]');
+        if (mark && mark.classList.contains('mm')) {
+            mark.querySelector('.mm-btn').classList.add('is-current');
+            var label = mark.querySelector('.mm-btn').textContent.trim();
+            document.querySelectorAll('.sn-mobile details.snm-g').forEach(function (d) {
+                d.open = d.querySelector('summary').textContent.trim() === label;
+            });
+        } else if (mark) {
+            mark.setAttribute('aria-current', 'page');
+        }
+    })();
+
+    // Explainer videos (hand-drawn tours): xv.js holds the players and the modal; it loads only where they are
+    (function () {
+        if (!document.querySelector('[data-xv], [data-xv-open]')) return;
+        var s = document.createElement('script');
+        s.src = '/assets/js/xv.js';
+        s.async = true;
+        document.head.appendChild(s);
+        document.addEventListener('click', function (e) {
+            if (window.cipiXV || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            var a = e.target.closest('[data-xv-open]');
+            if (!a) return;
+            e.preventDefault();
+            window.__xvPending = a.getAttribute('data-xv-open');
+        });
+    })();
+
     // Copy buttons: .cmd blocks and docs code blocks
     function copy(text, btn) {
         if (window.cipiCopy) return window.cipiCopy(text, btn);

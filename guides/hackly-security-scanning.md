@@ -173,7 +173,7 @@ Export a scan as **PDF or Markdown**, copy a finding as Markdown or as an AI pro
    PHP and services patched by Cipi; Hackly covers what's yours: code, config, dependencies.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](https://cipi.sh/docs/gui-connectors#hackly).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](https://cipi.sh/docs/gui-connectors#hackly).
 
 ## Troubleshooting
 

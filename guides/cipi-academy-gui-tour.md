@@ -127,7 +127,7 @@ The panel runs on one of your Cipi servers, on its own subdomain, and manages th
 $ sudo cipi gui panel.example.com
 ```
 
-[Install the panel](https://cipi.sh/docs/gui-install) covers DNS, the first admin and adding more servers; the [web panel page](https://cipi.sh/web-panel) has the screens side by side. And if you'd rather see the commands underneath, the [shell tour](https://cipi.sh/guides/cipi-academy-shell-tour) does the same job from SSH.
+[Install the panel](https://cipi.sh/docs/gui-install) covers DNS, the first admin and adding more servers; the [web panel page](https://cipi.sh/features/web-panel) has the screens side by side. And if you'd rather see the commands underneath, the [shell tour](https://cipi.sh/guides/cipi-academy-shell-tour) does the same job from SSH.
 
 ## Reference docs
 

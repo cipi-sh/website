@@ -2,9 +2,11 @@
 
 > From a fresh Ubuntu 24.04 or 26.04 VPS to a Laravel app on HTTPS in about fifteen minutes: install Cipi, create the app, connect Git and deploy. Real commands.
 
-URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-08 · Section: Start here
+URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-11 · Section: Start here
 
 From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. Every step shows the real command and what it prints; click a terminal to jump to the end.
+
+[Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
 
 1. **Install** — one command on the server
 2. **Log in** — as cipi, with your SSH key

@@ -102,30 +102,29 @@ export const SLUGS_IT = {
   '/': '/',
   '/404': '/404',
   '/whats-new': '/novita',
-  '/cipi-yml': '/cipi-yml',
   '/discovery': '/discovery',
   '/alternatives': '/alternative',
-  '/alternative-to-20i': '/alternativa-a-20i',
-  '/alternative-to-cleavr': '/alternativa-a-cleavr',
-  '/alternative-to-cloudpanel': '/alternativa-a-cloudpanel',
-  '/alternative-to-coolify': '/alternativa-a-coolify',
-  '/alternative-to-cpanel': '/alternativa-a-cpanel',
-  '/alternative-to-directadmin': '/alternativa-a-directadmin',
-  '/alternative-to-dokku': '/alternativa-a-dokku',
-  '/alternative-to-easypanel': '/alternativa-a-easypanel',
-  '/alternative-to-fortrabbit': '/alternativa-a-fortrabbit',
-  '/alternative-to-kamal': '/alternativa-a-kamal',
-  '/alternative-to-laravel-cloud': '/alternativa-a-laravel-cloud',
-  '/alternative-to-laravel-forge': '/alternativa-a-laravel-forge',
-  '/alternative-to-moss': '/alternativa-a-moss',
-  '/alternative-to-plesk': '/alternativa-a-plesk',
-  '/alternative-to-ploi': '/alternativa-a-ploi',
-  '/alternative-to-ploi-cloud': '/alternativa-a-ploi-cloud',
-  '/alternative-to-render': '/alternativa-a-render',
-  '/alternative-to-runcloud': '/alternativa-a-runcloud',
-  '/alternative-to-serverpilot': '/alternativa-a-serverpilot',
-  '/alternative-to-sevalla': '/alternativa-a-sevalla',
-  '/alternative-to-vito-deploy': '/alternativa-a-vito-deploy',
+  '/alternatives/20i': '/alternativa-a-20i',
+  '/alternatives/cleavr': '/alternativa-a-cleavr',
+  '/alternatives/cloudpanel': '/alternativa-a-cloudpanel',
+  '/alternatives/coolify': '/alternativa-a-coolify',
+  '/alternatives/cpanel': '/alternativa-a-cpanel',
+  '/alternatives/directadmin': '/alternativa-a-directadmin',
+  '/alternatives/dokku': '/alternativa-a-dokku',
+  '/alternatives/easypanel': '/alternativa-a-easypanel',
+  '/alternatives/fortrabbit': '/alternativa-a-fortrabbit',
+  '/alternatives/kamal': '/alternativa-a-kamal',
+  '/alternatives/laravel-cloud': '/alternativa-a-laravel-cloud',
+  '/alternatives/laravel-forge': '/alternativa-a-laravel-forge',
+  '/alternatives/moss': '/alternativa-a-moss',
+  '/alternatives/plesk': '/alternativa-a-plesk',
+  '/alternatives/ploi': '/alternativa-a-ploi',
+  '/alternatives/ploi-cloud': '/alternativa-a-ploi-cloud',
+  '/alternatives/render': '/alternativa-a-render',
+  '/alternatives/runcloud': '/alternativa-a-runcloud',
+  '/alternatives/serverpilot': '/alternativa-a-serverpilot',
+  '/alternatives/sevalla': '/alternativa-a-sevalla',
+  '/alternatives/vito-deploy': '/alternativa-a-vito-deploy',
   '/docs/': '/docs/',
   '/docs/getting-started': '/docs/primi-passi',
   '/docs/agent': '/docs/agent',
@@ -186,6 +185,19 @@ export const RETIRED = {
   '/docs/advanced': '/docs/api',
 };
 
+// The December 2026 reorganization: product pages live under /features/…, comparisons under /alternatives/….
+export const MOVED_TO_FEATURES = ['web-panel', 'api', 'mcp', 'ecosystem', 'cipi-yml', 'deploys', 'runtimes', 'serverless', 'operations'];
+for (const page of MOVED_TO_FEATURES) RETIRED['/' + page] = '/features/' + page;
+
+/** Where a retired or moved page lives now (one hop), or null. */
+export function retiredTarget(bare) {
+  if (RETIRED[bare]) return RETIRED[bare];
+  if (bare.startsWith('/alternative-to-') && bare.length > '/alternative-to-'.length) {
+    return '/alternatives/' + bare.slice('/alternative-to-'.length);
+  }
+  return null;
+}
+
 export function normalizeBarePath(pathname) {
   let p = pathname || '/';
   if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
@@ -207,7 +219,7 @@ export function toEnglishCanon(bare) {
   if (p === '/novita') return '/whats-new';
   if (p === '/migliori-alternative-a-laravel-forge') return '/alternatives';
   if (p.startsWith('/alternativa-a-')) {
-    return '/alternative-to-' + p.slice('/alternativa-a-'.length);
+    return '/alternatives/' + p.slice('/alternativa-a-'.length);
   }
 
   if (p === '/guide/') return '/guides/';
@@ -225,8 +237,8 @@ export function localizeCanon(bare, lang) {
   if (lang === 'en') return en;
   const table = SLUGS_BY_LANG[lang];
   if (table && table[en]) return table[en];
-  if (lang === 'it' && en.startsWith('/alternative-to-')) {
-    return '/alternativa-a-' + en.slice('/alternative-to-'.length);
+  if (lang === 'it' && en.startsWith('/alternatives/')) {
+    return '/alternativa-a-' + en.slice('/alternatives/'.length);
   }
   return en;
 }
@@ -289,7 +301,7 @@ function decidePath(path) {
   if (LANG_PREFIX_RE.test(path)) {
     const rest = path.replace(/^\/(en|de|fr|it|es|pt)/, '') || '/';
     let expected = langHref('en', toEnglishCanon(normalizeBarePath(rest)));
-    if (RETIRED[expected]) expected = RETIRED[expected];
+    expected = retiredTarget(expected) || expected;
     if (path !== expected) {
       return { redirect: expected, status: 301 };
     }
@@ -301,8 +313,9 @@ function decidePath(path) {
   }
 
   const expected = langHref('en', toEnglishCanon(normalizeBarePath(path)));
-  if (RETIRED[expected]) {
-    return { redirect: RETIRED[expected], status: 301 };
+  const moved = retiredTarget(expected);
+  if (moved) {
+    return { redirect: moved, status: 301 };
   }
   if (path !== expected && (isTranslatedSlug(path) || isUglyPath(path, expected))) {
     return { redirect: expected, status: 301 };

@@ -204,7 +204,7 @@ Every night | Cipi patches the server
 > PHP and services patched by Cipi; Hackly covers what's yours: code, config, dependencies.
 ```
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](/docs/gui-connectors#hackly).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **Hackly** connector shows the posture score, adds targets and publishes their ownership TXT on Cloudflare, starts scans, and triages findings — acknowledged, fixed or false positive, as Markdown or a prompt for an AI. See [Connectors](/docs/gui-connectors#hackly).
 
 ## Troubleshooting {#troubleshooting}
 

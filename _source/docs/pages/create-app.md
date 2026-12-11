@@ -2,6 +2,8 @@
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
+<cipi-xv name="not-only-php"></cipi-xv>
+
 <cipi-term name="create-app"></cipi-term>
 
 ## Pick the app type {#types}

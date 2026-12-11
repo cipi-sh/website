@@ -2,6 +2,8 @@
 
 Talk to production from Claude, Cursor or VS Code: *"is the app healthy, what failed last night, deploy main"*. The agent's MCP server exposes **one app** to your assistant over HTTPS, with a token, guardrails and secret redaction. No SSH access needed.
 
+<cipi-xv name="ai-mcp"></cipi-xv>
+
 ```bash
 $ php artisan cipi:service mcp --enable
 $ php artisan cipi:generate-token mcp

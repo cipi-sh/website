@@ -169,7 +169,7 @@ Keyboard shortcuts move through the list; bulk actions handle noisy days. Share 
 Use all three: they answer different questions. Cipi's alerts go to Telegram, Slack and more ([notifications](https://cipi.sh/guides/notifications-alerts)); Boogle's go by e-mail.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Boogle** connector lists your projects with the client's `.env`, turns uptime checks on and off, and lets you read, fix and close exceptions next to the apps that throw them. See [Connectors](https://cipi.sh/docs/gui-connectors#boogle).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **Boogle** connector lists your projects with the client's `.env`, turns uptime checks on and off, and lets you read, fix and close exceptions next to the apps that throw them. See [Connectors](https://cipi.sh/docs/gui-connectors#boogle).
 
 ## Troubleshooting
 

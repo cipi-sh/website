@@ -19,7 +19,7 @@ faq:
   - Do I need a registry? | No. Cipi builds from Git on the server.
   - Is Cipi really free? | Yes. Cipi is MIT licensed with no subscription, no per-server and no per-site fees. You pay only for the VPS, to the provider you choose.
   - What do I need to run Cipi? | A VPS (full virtual machine) with Ubuntu 24.04 or 26.04, a public IPv4 and ports 22, 80 and 443. 2 GB of RAM is comfortable for a few apps. See [Installation](/docs/installation).
-  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/api).
+  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/features/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/features/api).
   - Where do I get help? | The [docs](/docs/), the [guides](/guides/), GitHub issues, and the [Telegram channel](https://t.me/cipicloud) for releases and security notes. There's no paid support desk.
   - Can Cipi host WordPress or non-Laravel PHP? | Yes, as [custom apps](/docs/custom-apps), each isolated with its own user, PHP pool and database. [WordPress guide](/guides/deploy-wordpress-custom-app).
   - What if I stop using Cipi later? | Your apps are standard Laravel on a standard Ubuntu stack (Nginx, PHP-FPM, MariaDB or PostgreSQL). Move them with a database dump and a Git checkout to any host; nothing is proprietary.
@@ -97,7 +97,7 @@ Every Kamal feature you use today, and its place in Cipi. Use it as your migrati
 
 | In Kamal | In Cipi | Docs |
 | --- | --- | --- |
-| `deploy.yml` service | `sudo cipi app create` + [cipi.yml](/cipi-yml) | [Create an app](/docs/create-app) |
+| `deploy.yml` service | `sudo cipi app create` + [cipi.yml](/features/cipi-yml) | [Create an app](/docs/create-app) |
 | `env` / secrets | `sudo cipi app env` | [Environment](/docs/environment) |
 | Accessories (db, redis) | `sudo cipi db`, Valkey per app | [Databases](/docs/databases) |
 | Roles (job workers) | `sudo cipi worker add`, Horizon | [Workers](/docs/workers) |
@@ -138,7 +138,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
     --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
-What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](/cipi-yml). Node front ends become [Node apps](/docs/node-apps).
+What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](/features/cipi-yml). Node front ends become [Node apps](/docs/node-apps).
 
 ### 4. Copy the environment {#env}
 

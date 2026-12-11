@@ -63,7 +63,7 @@ Point an `A` record at the static IP (Lightsail DNS zones work), then create and
 > Lightsail's own snapshots copy the whole disk. Keep Cipi's [S3 backups](https://cipi.sh/guides/backup-vps-s3) too: they're per app, encrypted and restorable on any server.
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **AWS** connector covers every kind of Lightsail resource — instances with each Cipi server named, static IPs, firewall ports, snapshots, disks, DNS zones — next to EC2, S3, Route 53, SES and CloudWatch. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **AWS** connector covers every kind of Lightsail resource — instances with each Cipi server named, static IPs, firewall ports, snapshots, disks, DNS zones — next to EC2, S3, Route 53, SES and CloudWatch. See [Connectors](https://cipi.sh/docs/gui-connectors#aws).
 
 ## Troubleshooting
 
@@ -111,7 +111,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Do I need the web panel for this?
 
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/features/web-panel) shows the same things in a browser.
 
 ---
 

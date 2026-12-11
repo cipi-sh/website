@@ -2,6 +2,8 @@
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
+<cipi-xv name="zero-downtime"></cipi-xv>
+
 > [!note] **Releases are for every app type but custom.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)), a [WordPress](/docs/wordpress-apps) or [Symfony](/docs/symfony-apps) app, a [Node app](/docs/node-apps), a [Laravel Rust app](/docs/laravel-rust) and a [Laravel Go app](/docs/laravel-go). For a [custom app](/docs/custom-apps#deploys) — plain PHP, a site uploaded over SFTP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](/guides/zero-downtime-php-deploys).
 
 What changes from one setup to another is only **who says "deploy now"**. There are two main ways to say it, plus a few manual ones:

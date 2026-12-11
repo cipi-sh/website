@@ -148,7 +148,7 @@ $ sudo cipi backup verify --deep
 
 ## 5. Let the app declare its exclusions in cipi.yml {#in-cipi-yml}
 
-An app can own its backup profiles in [`cipi.yml`](/cipi-yml), next to its workers and schedule. `exclude_paths` is a list:
+An app can own its backup profiles in [`cipi.yml`](/features/cipi-yml), next to its workers and schedule. `exclude_paths` is a list:
 
 ```yaml
 # cipi.yml (app "shop")

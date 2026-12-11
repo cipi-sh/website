@@ -1,0 +1,145 @@
+<!--META {"path": "/security", "crumb": "Security & compliance", "app_name": "Cipi security", "seo_title": "Security & compliance: ISO 27001, SOC 2, NIS2 | Cipi", "og_title": "Security is the default, not an add-on", "description": "How Cipi secures Laravel and PHP servers: a three-port firewall, isolation per app, an AES-256 vault, nightly patches, Zero Trust with Cloudflare, Tailscale or NetBird, hash-chained audit trails and evidence for ISO 27001, SOC 2 and NIS2.", "keywords": "laravel server security, secure php hosting, iso 27001 hosting evidence, soc 2 server controls, nis2 hosting compliance, zero trust laravel, php app isolation", "css": ["/assets/css/corp.css"], "js": ["/assets/js/corp.js"], "faq": [["Is Cipi ISO 27001 or SOC 2 certified?", "No, and no software can be: certification applies to an organisation and its processes. Cipi is software you run. It gives you the technical controls and collects the evidence your own ISO 27001, SOC 2 or NIS2 process needs, with `sudo cipi compliance`."], ["Does Cipi send any data to you?", "No. There is no telemetry, no account and no control plane: Cipi runs on your server and talks to nobody but you. The only outbound connections are the ones you configure, such as backups or alerts, and its nightly update check on GitHub."], ["What happens if one app is compromised?", "The attacker gets that app's Linux user, and nothing else: they can't read other apps' files or data, become root, read Cipi's secrets, change the web server or reuse the deploy key elsewhere. See [the security model](/docs/security-model#isolation)."], ["Can I close SSH to the internet?", "Yes. With [Tailscale or NetBird](/docs/mesh-network), SSH, the panel and the API are reachable only from your own devices; with [Cloudflare Zero Trust](/docs/zero-trust), visitors arrive through a tunnel and the origin can close its ports. Every step that could lock you out is a separate, explicit command."], ["How are vulnerabilities in Cipi handled?", "Report them privately through [GitHub security advisories](https://github.com/cipi-sh/cipi/security/advisories/new), as described in the [security policy](https://github.com/cipi-sh/cipi/blob/master/SECURITY.md) and in [security.txt](/.well-known/security.txt). Fixes are announced on the Telegram channel first."], ["Are Cipi updates safe?", "Cipi updates itself nightly from GitHub and backs up first. You can add a delay before a new release is installed, so a taken-over account can't reach every server overnight. Releases signed by a trusted key are planned and not available yet."]]}-->
+<section class="lp-hero cp-hero" aria-labelledby="lp-title">
+    <div class="page-w lp-hero-grid">
+        <div class="lp-copy">
+            <span class="lp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Security &amp; compliance</span>
+            <h1 id="lp-title">Security is the default, <span>not an add-on.</span></h1>
+            <p class="lp-lead">Every Cipi server starts hardened: three open ports, no admin panel exposed, every app walled off from the others and every secret encrypted. Then it keeps itself patched, and keeps the receipts your auditor will ask for.</p>
+            <div class="lp-ctas"><a class="btn btn-primary" href="/docs/security-model">Read the security model</a><a class="btn btn-ghost" href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Report a vulnerability</a></div>
+            <ul class="lp-facts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Open source, auditable</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No telemetry</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Same security on every server</li></ul>
+        </div>
+        <div class="cp-hero-media"><cipi-xv name="security" auto></cipi-xv></div>
+    </div>
+</section>
+
+<section class="lp-band" aria-label="At a glance">
+    <div class="page-w"><ul>
+        <li><b>3</b><span>Open ports on a fresh server: 22, 80 and 443</span></li>
+        <li><b>1 cell</b><span>Per app: user, PHP pool, database, Valkey</span></li>
+        <li><b>23</b><span>Compliance controls checked by one command</span></li>
+        <li><b>Nightly</b><span>Patches for PHP and the stack, one at a time</span></li>
+    </ul></div>
+</section>
+
+<section class="lp-sec" aria-labelledby="std-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Protocols &amp; standards</span><h2 id="std-title">Built on standards your security team knows</h2><p>No proprietary crypto and no black boxes: standard protocols, standard Ubuntu components, and controls mapped to the frameworks auditors use.</p></div>
+        <div class="cp-badges"><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></g></svg><div><b>TLS 1.2 / 1.3</b><span>Modern ciphers; Let's Encrypt renewed automatically</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><circle cx="8" cy="12" r="3.5"/><path d="M11.5 12H20M17 12v3M19.5 12v2"/></g></svg><div><b>AES-256 at rest</b><span>Configs, tokens and keys in an encrypted vault</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/></g></svg><div><b>SSH keys only</b><span>Root login off, key-only admin, alerts on every login</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M4 17c3-6 5-9 7-9s0 8 2 8 3-4 5-4"/><path d="M4 20h16"/></g></svg><div><b>Signed webhooks</b><span>HMAC or secret token checked before any deploy</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M8 11a4 4 0 018 0v3M12 11v6M8 15v2M16 17v1"/><path d="M5 10a7 7 0 0114 0"/></g></svg><div><b>Passkeys &amp; TOTP</b><span>WebAuthn and 2FA in the panel, required if you like</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.2 2.3 3.3 5 3.3 8s-1.1 5.7-3.3 8c-2.2-2.3-3.3-5-3.3-8S9.8 6.3 12 4z"/></g></svg><div><b>OpenID Connect SSO</b><span>Entra ID, Google Workspace, Okta, Keycloak…</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M12 3l7 2.6v5c0 4.4-3 7.6-7 8.4-4-.8-7-4-7-8.4v-5z"/><path d="M9 11.5l2.2 2.2L15.5 9"/></g></svg><div><b>ISO 27001:2022</b><span>Controls mapped to Annex A, evidence on demand</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M12 3l7 2.6v5c0 4.4-3 7.6-7 8.4-4-.8-7-4-7-8.4v-5z"/><path d="M9 11.5l2.2 2.2L15.5 9"/></g></svg><div><b>SOC 2</b><span>Trust services criteria mapped, evidence bundle</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M7 3h7l4 4v14H7z"/><path d="M10 11h5M10 14.5h5M10 18h3"/></g></svg><div><b>NIS2 Article 21</b><span>And Implementing Regulation (EU) 2024/2690</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></g></svg><div><b>CycloneDX &amp; SPDX</b><span>An SBOM of every app, from what is deployed</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M5 12a7 7 0 0112-5l2 2M19 12a7 7 0 01-12 5l-2-2"/><path d="M19 5v4h-4M5 19v-4h4"/></g></svg><div><b>CVE patched nightly</b><span>PHP and the stack, with a patch-level report</span></div></div><div class="cp-badge"><svg viewBox="0 0 40 40" aria-hidden="true"><path class="bd-edge" d="M20 2l4 3 5-.4 1.9 4.6 4.6 1.9-.4 5 3 4-3 4 .4 5-4.6 1.9-1.9 4.6-5-.4-4 3-4-3-5 .4-1.9-4.6-4.6-1.9.4-5-3-4 3-4-.4-5 4.6-1.9L11 4.6l5 .4z"/><g class="bd-ic" transform="translate(8 8)"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></g></svg><div><b>No telemetry · GDPR</b><span>Nothing leaves your server; you are the controller</span></div></div></div>
+        <p class="lp-cap" style="margin-top:18px">Cipi is software you run, not a certified service: it gives you the controls and the evidence your own GDPR, NIS2, ISO 27001 or SOC 2 process needs.</p>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="depth-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Defense in depth</span><h2 id="depth-title">Eight layers, on by default</h2><p>Each layer works on its own, so one mistake never opens the whole server.</p></div>
+        <div class="cp-layers"><div class="cp-layer"><span class="n">01</span><b>Network</b><p>UFW allows only 22, 80 and 443. Fail2ban bans after three attempts, doubling up to seven days; CrowdSec adds community blocklists. Unknown hostnames get an empty reply.</p><a href="/docs/firewall">Firewall &amp; bans →</a></div><div class="cp-layer"><span class="n">02</span><b>Access</b><p>Root login is off and the admin user is key-only. No admin panel is exposed by default; the optional panel adds 2FA, passkeys and SSO.</p><a href="/docs/ssh-keys">SSH keys →</a></div><div class="cp-layer"><span class="n">03</span><b>Isolation</b><p>One Linux user per app with a home of its own, its own PHP-FPM pool confined by open_basedir, its own database user and Valkey instance.</p><a href="/docs/how-cipi-works#what-every-app-gets">How apps are isolated →</a></div><div class="cp-layer"><span class="n">04</span><b>Privilege</b><p>App users can’t su. The API calls an allowlist of cipi commands through sudo; abilities that reach as far as SSH are granted one by one.</p><a href="/docs/gui-architecture">Panel architecture →</a></div><div class="cp-layer"><span class="n">05</span><b>Secrets</b><p>Configs, tokens and passwords encrypted at rest with AES-256; backups and sync archives encrypted before they leave the server.</p><a href="/docs/vault">Vault &amp; encryption →</a></div><div class="cp-layer"><span class="n">06</span><b>Patching</b><p>Ubuntu security updates daily; PHP, Nginx, databases, Valkey, Node and FrankenPHP patched nightly, one at a time, with a report.</p><a href="/docs/stack-upgrades">Stack upgrades →</a></div><div class="cp-layer"><span class="n">07</span><b>Detection</b><p>Alerts on SSH logins, sudo and key changes; a nightly malware scan of app files; 5xx and service monitoring.</p><a href="/docs/malware-scan">Malware scan →</a></div><div class="cp-layer"><span class="n">08</span><b>Audit</b><p>Hash-chained ledgers of every deploy and every change made through cipi, logs sealed every night, and evidence for ISO 27001, SOC 2 and NIS2.</p><a href="/docs/compliance">Compliance evidence →</a></div></div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="iso-title">
+    <div class="page-w">
+        <div class="lp-split">
+            <div>
+                <span class="cp-kick">Isolation</span>
+                <h3 id="iso-title">One app hacked is one app, not your whole server</h3>
+                <p>A vulnerable plugin or a leaked <code>.env</code> gives an attacker that app's user, and nothing more. Agencies and hosts put many clients on one server because of exactly this.</p>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/security-model#isolation">What isolation protects</a></div>
+            </div>
+            <table class="lp-table">
+                <tr><th>Other apps' files</th><td>Homes are <code>750</code> and <code>open_basedir</code> confines PHP; OPcache serves a cached script only to a pool allowed to read the file.</td></tr>
+                <tr><th>Other apps' data</th><td>Each database and Valkey instance has its own credentials.</td></tr>
+                <tr><th>Root, or the admin</th><td><code>su</code> is restricted; an app's sudo is a few helpers bound to its own app.</td></tr>
+                <tr><th>Cipi's secrets</th><td>Encrypted, and readable by root only.</td></tr>
+                <tr><th>The web server</th><td>Virtual hosts and pools are owned by root.</td></tr>
+                <tr><th>The deploy key</th><td>One read-only key per repository.</td></tr>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="cp-dark" aria-labelledby="zt-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Zero Trust</span><h2 id="zt-title">Close every inbound port, if you like</h2><p>Two halves, use either or both. Cloudflare Tunnel publishes your sites to visitors with Access in front of what is private. Tailscale or NetBird give your team a private way in to SSH, the panel and the API. Every step that could lock you out is a separate, explicit command.</p></div>
+        <div class="lp-shots" style="margin-top:0">
+            <div><cipi-shot name="server-zero-trust-lp" alt="Cloudflare Zero Trust settings of a server in the Cipi panel" cap="Cloudflare: tunnel, Access and locks, from the panel."></cipi-shot></div>
+            <div><cipi-shot name="mesh-joined" alt="A Cipi server joined to a Tailscale mesh network" cap="Tailscale or NetBird: the way in for the people who run the server."></cipi-shot></div>
+        </div>
+        <div class="lp-ctas" style="margin-top:28px"><a class="btn btn-lime" href="/docs/zero-trust">Cloudflare Zero Trust</a><a class="btn btn-ghost" href="/docs/mesh-network">Tailscale &amp; NetBird</a><a class="btn btn-ghost" href="/guides/cloudflare-zero-trust-vs-tailscale-netbird">Which one?</a></div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="access-title" style="border-top:0">
+    <div class="page-w">
+        <div class="lp-split lp-split--rev">
+            <div>
+                <span class="cp-kick">Identity &amp; access</span>
+                <h3 id="access-title">The right people, with the right abilities</h3>
+                <p>The panel signs people in with passkeys, TOTP or your identity provider over OpenID Connect, and gives each person a level per server and abilities per app. API tokens carry only the abilities they need, an expiry and an IP allowlist.</p>
+                <ul class="lp-checks"><li>Two-factor login, required for everyone if you like</li><li>SSO with Entra ID, Google Workspace, Okta, Keycloak, Authentik</li><li>A break-glass on the server if the provider breaks</li><li>Every API request, and every read of a secret, in the audit trail</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/gui-sso">Single sign-on</a><a class="btn btn-ghost" href="/docs/api#tokens">API tokens</a></div>
+            </div>
+            <cipi-shot name="passkeys" alt="Passkeys in the settings of the Cipi web panel"></cipi-shot>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="comp-title">
+    <div class="page-w">
+        <div class="lp-split">
+            <div>
+                <span class="cp-kick">Compliance</span>
+                <h3 id="comp-title">Evidence, in one command</h3>
+                <p><code>sudo cipi compliance</code> checks 23 controls on the server, read-only, and maps each to ISO 27001:2022 Annex A, SOC 2, NIS2 Article 21(2) and Implementing Regulation (EU) 2024/2690. Its JSON output can gate CI or cron; its report bundles the evidence, an SBOM of every app and a timeline for incidents.</p>
+                <ul class="lp-checks"><li>SSH, firewall, TLS, patching, backups, secrets</li><li>Admin audit and deploy chains verified record by record</li><li>Log retention and nightly log seal</li><li>Data residency: EU, EEA or outside, as you declare</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/compliance">Compliance evidence</a><a class="btn btn-ghost" href="/guides/nis2-cada-gdpr-hosting-compliance">NIS2, CADA and GDPR</a></div>
+            </div>
+            <div class="lp-code"><div class="lp-code-h"><span class="term-dots"><i></i><i></i><i></i></span>cipi@prod-eu</div><pre><span class="p">$</span> sudo cipi compliance
+  <span class="k">pass</span>  ssh            key-only, root login off
+  <span class="k">pass</span>  firewall       default deny, 22/80/443
+  <span class="k">pass</span>  tls            TLS 1.2+, certificates valid
+  <span class="k">pass</span>  patching       no pending security updates
+  <span class="k">pass</span>  secrets        encrypted, root-only
+  <span class="k">pass</span>  admin_audit    chain intact, matches API trail
+  <span class="k">pass</span>  deploys        chain intact, no gaps
+  <span class="k">pass</span>  backups        fresh, off-site, encrypted
+  <span class="s">warn</span>  gui_2fa        required; 1 account to enrol
+  …
+<span class="c">23 controls · 22 pass · 1 warn · 0 fail</span>
+
+<span class="p">$</span> sudo cipi compliance report --days=365
+<span class="c">evidence bundle written: compliance-prod-eu.zip</span></pre></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="disc-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Responsible disclosure</span><h2 id="disc-title">Found a vulnerability?</h2><p>Report it privately. Fixes ship as soon as they are ready, and security notes go out on the Telegram channel first.</p></div>
+        <div class="cp-pillars">
+            <a class="cp-pillar" href="https://github.com/cipi-sh/cipi/security/advisories/new"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M12 8v5M12 16h.01"/></svg></span><h3>Report privately</h3><p>Open a private security advisory on GitHub. Please don't open a public issue.</p><span class="cp-more">GitHub advisory</span></a>
+            <a class="cp-pillar" href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><h3>Security policy</h3><p>Supported versions, what to include and how reports are handled.</p><span class="cp-more">SECURITY.md</span></a>
+            <a class="cp-pillar" href="https://t.me/cipicloud"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 20.5a2 2 0 004 0"/></svg></span><h3>Security notes</h3><p>Releases and security notes, first, on the Telegram channel. The contacts are also in /.well-known/security.txt.</p><span class="cp-more">Telegram</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="docs-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Docs &amp; guides</span><h2 id="docs-title">Go deeper</h2></div>
+        <div class="lp-docs">
+            <a href="/docs/security-model"><small>Docs</small><b>Security model</b><span>Every layer, and what isolation protects.</span></a>
+            <a href="/docs/vault"><small>Docs</small><b>Vault &amp; encryption</b><span>What is encrypted, with which cipher, where the key lives.</span></a>
+            <a href="/docs/sbom"><small>Docs</small><b>SBOM</b><span>CycloneDX and SPDX from what is actually deployed.</span></a>
+            <a href="/guides/laravel-security-checklist"><small>Guide</small><b>Laravel security checklist</b><span>What to check before going live.</span></a>
+            <a href="/guides/php-nginx-cve-patching"><small>Guide</small><b>PHP and Nginx CVE patching</b><span>How nightly patching works, and how to read the report.</span></a>
+            <a href="/guides/ssh-security-best-practices"><small>Guide</small><b>SSH best practices</b><span>Keys, alerts and the way in.</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="faq-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">FAQ</span><h2 id="faq-title">Questions about security</h2></div>
+        {{FAQ}}
+    </div>
+</section>

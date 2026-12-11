@@ -22,7 +22,7 @@ faq:
   - Is Cipi really free? | Yes. Cipi is MIT licensed with no subscription, no per-server and no per-site fees. You pay only for the VPS, to the provider you choose.
   - What do I need to run Cipi? | A VPS (full virtual machine) with Ubuntu 24.04 or 26.04, a public IPv4 and ports 22, 80 and 443. 2 GB of RAM is comfortable for a few apps. See [Installation](/docs/installation).
   - Can I try Cipi without moving anything? | Yes. Install it on a new, cheap VPS, deploy a copy of one app and compare. Your current setup stays untouched until you change DNS.
-  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/api).
+  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/features/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/features/api).
   - Where do I get help? | The [docs](/docs/), the [guides](/guides/), GitHub issues, and the [Telegram channel](https://t.me/cipicloud) for releases and security notes. There's no paid support desk.
 ---
 ## In 30 seconds {#summary}
@@ -209,7 +209,7 @@ $ sudo cipi worker horizon enable shop     # if you used Horizon
 $ sudo cipi schedule status shop
 ```
 
-Or put it all in [`cipi.yml`](/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
+Or put it all in [`cipi.yml`](/features/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
 
 ### Test before anyone sees it {#test}
 
@@ -244,4 +244,4 @@ Also stop the old server's background processes and cron jobs, so jobs don't run
 
 | Thing | What to do instead |
 | --- | --- |
-| ServerPilot's hosted dashboard | Cipi's CLI or its self-hosted [web panel](/web-panel). |
+| ServerPilot's hosted dashboard | Cipi's CLI or its self-hosted [web panel](/features/web-panel). |

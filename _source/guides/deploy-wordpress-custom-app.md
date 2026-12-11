@@ -22,7 +22,7 @@ faq:
   - Which caching? | OPcache is on by default; add Cipi's own page cache with `sudo cipi cache blog on`: Nginx answers public pages without running PHP. The Cipi Cache plugin purges the pages each change touches, so pages can be kept for hours. For the pages that still reach PHP — the admin, signed-in users, a shop's cart — `sudo cipi cache blog object on` gives WordPress an object cache on a Valkey of its own. Every layer: [caching WordPress with Cipi](/guides/wordpress-cache).
   - Do I need a cache plugin like WP Rocket or W3 Total Cache? | Not for page caching: Nginx does it before PHP starts. The only plugin worth adding is Cipi Cache, which tells Nginx which pages to drop when you edit something.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/web-panel) shows the same things in a browser.
+  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/features/web-panel) shows the same things in a browser.
 docs:
   - custom-apps
   - page-cache

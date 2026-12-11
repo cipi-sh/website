@@ -2,9 +2,11 @@
 
 > cipi.yml keeps an app's server settings in its repository: PHP version, workers, Horizon, Reverb, crons, health check and deploy steps, with plan and apply.
 
-URL: https://cipi.sh/docs/yml · Last updated: 2026-12-10 · Section: Deploy
+URL: https://cipi.sh/docs/yml · Last updated: 2026-12-11 · Section: Deploy
 
 `cipi.yml` describes, in your repository, how the server should run the app: aliases, PHP settings, databases, workers, scheduler, health check, backups, routes, deploy options, crons. Server configuration gets reviewed, versioned and deployed like code.
+
+[Video: Server settings in your repository (0:36)](https://cipi.sh/video/explainers/cipi-yml.mp4). Server settings, in your repository: cipi.yml ships with each release. PHP, workers, the scheduler, the health check and backups are all in one file, reviewed in pull requests like the rest of your code. The server shows the plan first, then applies every change or none of them, and a file can't touch other apps. Infrastructure, reviewed like code: cipi.yml for production, cipi-staging.yml for staging, one repository for every environment.
 
 cipi.yml:
 

@@ -35,23 +35,23 @@ Prices from each product's public pages; check them before deciding, they change
 
 ### Laravel Forge {#vs-forge}
 
-The benchmark: built by the Laravel team, polished and battle-tested at huge scale, with multi-cloud provisioning, teams and monitoring. **Choose Forge** if you want the most mature hosted dashboard and provider integrations. **Choose Cipi** to stop paying per server, keep management on the server itself (no SaaS to be reachable), version server settings in `cipi.yml`, script everything from the CLI and drive it from AI assistants. [Cipi vs Forge](/alternative-to-laravel-forge).
+The benchmark: built by the Laravel team, polished and battle-tested at huge scale, with multi-cloud provisioning, teams and monitoring. **Choose Forge** if you want the most mature hosted dashboard and provider integrations. **Choose Cipi** to stop paying per server, keep management on the server itself (no SaaS to be reachable), version server settings in `cipi.yml`, script everything from the CLI and drive it from AI assistants. [Cipi vs Forge](/alternatives/laravel-forge).
 
 ### Ploi {#vs-ploi}
 
-A Forge-like SaaS panel from the Netherlands, natively GDPR-friendly, with a clean UI and built-in backups and monitoring. **Choose Ploi** for a cheaper hosted GUI with EU data handling. **Choose Cipi** when you want no third party at all, no plan limits, and the CLI, API and MCP surface. Not to be confused with [Ploi Cloud](#vs-ploi-cloud). [Cipi vs Ploi](/alternative-to-ploi).
+A Forge-like SaaS panel from the Netherlands, natively GDPR-friendly, with a clean UI and built-in backups and monitoring. **Choose Ploi** for a cheaper hosted GUI with EU data handling. **Choose Cipi** when you want no third party at all, no plan limits, and the CLI, API and MCP surface. Not to be confused with [Ploi Cloud](#vs-ploi-cloud). [Cipi vs Ploi](/alternatives/ploi).
 
 ### Vito Deploy {#vs-vito}
 
-The closest in spirit: free, open source, self-hosted, a GUI built with Laravel, teams and plugins. Vito runs as its own Laravel app with a database, usually on a dedicated VPS; Cipi lives on the server it manages and adds the panel only if you want it. Cipi adds `cipi.yml`, MCP, an encrypted vault, server sync, a deploy audit trail and automatic security patching. [Cipi vs Vito Deploy](/alternative-to-vito-deploy).
+The closest in spirit: free, open source, self-hosted, a GUI built with Laravel, teams and plugins. Vito runs as its own Laravel app with a database, usually on a dedicated VPS; Cipi lives on the server it manages and adds the panel only if you want it. Cipi adds `cipi.yml`, MCP, an encrypted vault, server sync, a deploy audit trail and automatic security patching. [Cipi vs Vito Deploy](/alternatives/vito-deploy).
 
 ### RunCloud, Cleavr, ServerPilot, moss.sh {#vs-saas-panels}
 
-Hosted panels from roughly $8 to $49 per server per month. RunCloud and ServerPilot lean towards WordPress and generic PHP; Cleavr and moss.sh support Laravel through a hosted GUI (moss.sh caps deploys on its free tier). Cipi gives you Laravel-aware automation (Deployer releases, workers, scheduler, Horizon, Reverb, Octane) for nothing. [RunCloud](/alternative-to-runcloud) · [Cleavr](/alternative-to-cleavr) · [ServerPilot](/alternative-to-serverpilot) · [moss.sh](/alternative-to-moss).
+Hosted panels from roughly $8 to $49 per server per month. RunCloud and ServerPilot lean towards WordPress and generic PHP; Cleavr and moss.sh support Laravel through a hosted GUI (moss.sh caps deploys on its free tier). Cipi gives you Laravel-aware automation (Deployer releases, workers, scheduler, Horizon, Reverb, Octane) for nothing. [RunCloud](/alternatives/runcloud) · [Cleavr](/alternatives/cleavr) · [ServerPilot](/alternatives/serverpilot) · [moss.sh](/alternatives/moss).
 
 ### CloudPanel {#vs-cloudpanel}
 
-Free and polished, for PHP, Node, Python and static sites. A generic multi-stack panel with no Laravel release or worker management. Pick it if Python sites matter to you; pick Cipi for Laravel depth. [Cipi vs CloudPanel](/alternative-to-cloudpanel).
+Free and polished, for PHP, Node, Python and static sites. A generic multi-stack panel with no Laravel release or worker management. Pick it if Python sites matter to you; pick Cipi for Laravel depth. [Cipi vs CloudPanel](/alternatives/cloudpanel).
 
 ## Managed PaaS {#paas}
 
@@ -59,31 +59,31 @@ You don't touch a server; you pay for resources and accept the platform's limits
 
 | Platform | Strength | Choose Cipi when |
 | --- | --- | --- |
-| [Laravel Cloud](/alternative-to-laravel-cloud) | Autoscaling, scale-to-zero, managed databases and edge, from the Laravel team | You want a fixed bill, root and a portable stack |
-| [Ploi Cloud](/alternative-to-ploi-cloud) | EU PaaS for Laravel, PHP and Node, memory-based pricing | You'd rather own the VPS and pay the provider only |
-| [Render](/alternative-to-render) | Multi-language, previews, private networking, compliance options | Your apps are Laravel/PHP and you want no usage invoice |
-| [Sevalla](/alternative-to-sevalla) | Apps, databases and storage under one managed bill | You want native Laravel on your own Ubuntu |
-| [fortrabbit](/alternative-to-fortrabbit) | PHP-specialised managed hosting with a long track record | You want root, Octane, Horizon and Reverb under your control |
+| [Laravel Cloud](/alternatives/laravel-cloud) | Autoscaling, scale-to-zero, managed databases and edge, from the Laravel team | You want a fixed bill, root and a portable stack |
+| [Ploi Cloud](/alternatives/ploi-cloud) | EU PaaS for Laravel, PHP and Node, memory-based pricing | You'd rather own the VPS and pay the provider only |
+| [Render](/alternatives/render) | Multi-language, previews, private networking, compliance options | Your apps are Laravel/PHP and you want no usage invoice |
+| [Sevalla](/alternatives/sevalla) | Apps, databases and storage under one managed bill | You want native Laravel on your own Ubuntu |
+| [fortrabbit](/alternatives/fortrabbit) | PHP-specialised managed hosting with a long track record | You want root, Octane, Horizon and Reverb under your control |
 
 <span id="vs-laravel-cloud"></span><span id="vs-ploi-cloud"></span><span id="vs-render"></span><span id="vs-sevalla"></span><span id="vs-fortrabbit"></span>
 
 ## Self-hosted Docker PaaS {#docker}
 
-[Coolify](/alternative-to-coolify), [Dokku](/alternative-to-dokku) and [Easypanel](/alternative-to-easypanel) deploy containers on your server, free. Great when you host many stacks and already think in Docker. Cipi runs a **native** Nginx + PHP-FPM/Octane + MariaDB/PostgreSQL stack with no container layer: less overhead, simpler debugging, and Laravel's lifecycle (releases, workers, scheduler, Horizon, Reverb) built in.
+[Coolify](/alternatives/coolify), [Dokku](/alternatives/dokku) and [Easypanel](/alternatives/easypanel) deploy containers on your server, free. Great when you host many stacks and already think in Docker. Cipi runs a **native** Nginx + PHP-FPM/Octane + MariaDB/PostgreSQL stack with no container layer: less overhead, simpler debugging, and Laravel's lifecycle (releases, workers, scheduler, Horizon, Reverb) built in.
 
 ## Deploy tools {#deploy-tools}
 
-[Kamal](/alternative-to-kamal) ships containers over SSH to servers you've already prepared. It doesn't install the web server, PHP, databases, firewall, certificates, backups or workers. Cipi does all of that, and deploys. Choose Kamal if you have Docker infrastructure and need only the deploy step.
+[Kamal](/alternatives/kamal) ships containers over SSH to servers you've already prepared. It doesn't install the web server, PHP, databases, firewall, certificates, backups or workers. Cipi does all of that, and deploys. Choose Kamal if you have Docker infrastructure and need only the deploy step.
 
 ## Hosting panels {#hosting-panels}
 
-[cPanel](/alternative-to-cpanel), [Plesk](/alternative-to-plesk) and [DirectAdmin](/alternative-to-directadmin) are built for selling shared hosting: e-mail, FTP, DNS and many customer sites, under a licence. Right for hosting resellers, heavy for a team deploying its own apps. Hosting companies that want to add Laravel-native products next to them: [Cipi and WHMCS for hosting providers](/guides/hosting-providers-laravel-whmcs).
+[cPanel](/alternatives/cpanel), [Plesk](/alternatives/plesk) and [DirectAdmin](/alternatives/directadmin) are built for selling shared hosting: e-mail, FTP, DNS and many customer sites, under a licence. Right for hosting resellers, heavy for a team deploying its own apps. Hosting companies that want to add Laravel-native products next to them: [Cipi and WHMCS for hosting providers](/guides/hosting-providers-laravel-whmcs).
 
 <p id="vs-hestiacp"><strong>HestiaCP</strong> (the maintained fork of the abandoned VestaCP) is a free, lighter alternative for e-mail, DNS and many websites, with no Laravel tooling. <span id="vs-aapanel"></span><strong>aaPanel</strong> is a free, plugin-based multi-stack panel popular in Asia-Pacific, GUI-centric, also without Laravel automation.</p>
 
 <p id="vs-gridpane"><strong>GridPane, xCloud and ServerAvatar</strong> focus on WordPress and WooCommerce: staging clones, multisite, WordPress caching. For WordPress fleets, evaluate them on their merits. Cipi runs WordPress as a <a href="/docs/custom-apps">custom app</a> when it sits next to your Laravel apps.</p>
 
-<p id="vs-20i"><strong>20i</strong> is a hosting company (reseller, WordPress, VPS, domains, e-mail, 24×7 support). It covers a full hosting catalogue; Cipi replaces it only for "deploy my apps on a VPS I own". <a href="/alternative-to-20i">Cipi vs 20i</a>.</p>
+<p id="vs-20i"><strong>20i</strong> is a hosting company (reseller, WordPress, VPS, domains, e-mail, 24×7 support). It covers a full hosting catalogue; Cipi replaces it only for "deploy my apps on a VPS I own". <a href="/alternatives/20i">Cipi vs 20i</a>.</p>
 
 ## How to choose {#choose}
 

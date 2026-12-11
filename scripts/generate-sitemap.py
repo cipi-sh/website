@@ -56,7 +56,7 @@ def priority_for(canon: str) -> tuple[str, str]:
         return "0.9", "weekly"
     if canon.startswith("/docs/") or canon.startswith("/guides/"):
         return "0.8", "weekly"
-    if canon.startswith("/alternative-to-") or canon == "/discovery":
+    if canon.startswith("/alternatives/") or canon == "/discovery":
         return "0.8", "monthly"
     return "0.8", "monthly"
 

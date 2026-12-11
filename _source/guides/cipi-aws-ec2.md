@@ -123,7 +123,7 @@ Step by step: [SES and S3 for your apps on EC2](/guides/aws-ses-s3-ec2-setup). O
 
 > [!tip] Outbound port 25 is restricted on EC2 by default. Send app mail through SES ([above](#aws)). Cipi's own [notifications](/docs/notifications) need an SMTP provider on port 587.
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](/docs/gui-connectors#aws), and [how it differs from `sudo cipi aws`](/guides/aws-ses-s3-ec2-setup#connector).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **AWS** connector covers EC2 by region (each Cipi server named), Lightsail, RDS, S3 with keys an app can use on one bucket only, Route 53, CloudFront, SES and CloudWatch, with the IAM permissions it needs spelled out. See [Connectors](/docs/gui-connectors#aws), and [how it differs from `sudo cipi aws`](/guides/aws-ses-s3-ec2-setup#connector).
 
 ## Troubleshooting {#troubleshooting}
 

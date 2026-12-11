@@ -6,7 +6,8 @@ lead: "One file next to your code describes how the server runs the app. Change 
 eyebrow: Configuration as code
 eyebrow_href: /docs/yml
 crumb: cipi.yml
-path: /cipi-yml
+path: /features/cipi-yml
+parent: Features | /features
 updated: 2026-11-23
 keywords: cipi.yml, laravel infrastructure as code, laravel server configuration git, laravel forge alternative config as code
 faq:
@@ -23,6 +24,8 @@ faq:
 ## What it is, in one minute {#intro}
 
 Without `cipi.yml`, an app's server settings (PHP version, queue workers, domains, backups…) live only on the server: you change them with commands, and nobody else sees what changed or why. With `cipi.yml`, they live in a file **at the root of your repository**, next to `composer.json`. You change the file, a teammate reviews it, you deploy, and Cipi makes the server match it.
+
+<cipi-xv name="cipi-yml"></cipi-xv>
 
 | Without cipi.yml | With cipi.yml |
 | --- | --- |

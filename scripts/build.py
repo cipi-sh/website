@@ -26,6 +26,7 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import academy  # noqa: E402
 import docmd  # noqa: E402
+import explainers  # noqa: E402
 import seo  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -153,6 +154,39 @@ def contrast_html() -> str:
             '<th>WCAG 2</th></tr></thead><tbody>' + "".join(rows) + "</tbody></table></div>")
 
 
+def webp_size(path: str) -> tuple[int, int] | None:
+    """Width and height of a WebP file, from its header (VP8X, VP8 or VP8L)."""
+    try:
+        b = open(path, "rb").read(40)
+    except OSError:
+        return None
+    if b[:4] != b"RIFF" or b[8:12] != b"WEBP":
+        return None
+    kind = b[12:16]
+    if kind == b"VP8X":
+        return 1 + int.from_bytes(b[24:27], "little"), 1 + int.from_bytes(b[27:30], "little")
+    if kind == b"VP8 ":
+        return int.from_bytes(b[26:28], "little") & 0x3FFF, int.from_bytes(b[28:30], "little") & 0x3FFF
+    if kind == b"VP8L":
+        v = int.from_bytes(b[21:25], "little")
+        return 1 + (v & 0x3FFF), 1 + ((v >> 14) & 0x3FFF)
+    return None
+
+
+def shot_html(name: str, alt: str, cap: str = "") -> str:
+    """A screenshot of the panel, in its light and dark versions when both exist."""
+    light, dark = f"/img/gui/{name}-light.webp", f"/img/gui/{name}.webp"
+    has_light = os.path.exists(ROOT + light)
+    if not os.path.exists(ROOT + dark):
+        sys.exit(f"cipi-shot: no {dark}")
+    def img(src: str, cls: str) -> str:
+        wh = webp_size(ROOT + src)
+        size = f' width="{wh[0]}" height="{wh[1]}"' if wh else ""
+        return f'<img class="{cls}" src="{src}" alt="{esc(alt)}" loading="lazy" decoding="async"{size}>'
+    imgs = (img(light, "shot-light") + img(dark, "shot-dark")) if has_light else img(dark, "shot-only")
+    return f'<figure class="lp-shot cp-shot">{imgs}</figure>' + (f'<p class="lp-cap">{cap}</p>' if cap else "")
+
+
 def expand_components(body: str) -> tuple[str, set[str]]:
     used: set[str] = set()
 
@@ -176,7 +210,15 @@ def expand_components(body: str) -> tuple[str, set[str]]:
     body, has_video = academy.expand(body)
     if has_video:
         used.add("academy")
+    body = re.sub(r'<cipi-shot name="([\w-]+)" alt="([^"]*)"(?: cap="([^"]*)")?></cipi-shot>', lambda m: shot_html(m.group(1), m.group(2), m.group(3) or ""), body)
+    body, xv = explainers.expand(body)
+    for vid in xv:
+        used.add("xv:" + vid)
     return body, used
+
+
+def xv_ids(used: set[str]) -> list[str]:
+    return [u[3:] for u in sorted(used) if u.startswith("xv:")]
 
 
 # --------------------------------------------------------------------------- docs model
@@ -531,21 +573,23 @@ def build_docs() -> list[dict]:
 
 # --------------------------------------------------------------------------- home + chrome sync
 
-def home_jsonld() -> str:
+def home_jsonld(videos: list[str] | None = None) -> str:
     """The home page's graph: the full software node, its FAQ and install HowTo, plus the shared entities."""
     src = os.path.join(SRC, "pages", "home.jsonld.json")
     modified = seo.modified(os.path.join(SRC, "pages", "index.html"), src)
     raw = read(src).replace("{{MODIFIED}}", modified).replace("{{OG}}", og_url("home"))
     nodes = json.loads(raw)
     nodes = [{**seo.SOFTWARE, **n} if n.get("@id") == seo.SOFTWARE_ID else n for n in nodes]
+    if videos:
+        nodes += explainers.ld(videos, seo.published(os.path.join(SRC, "pages", "index.html")))
     return seo.jsonld(nodes)
 
 
 def build_home() -> None:
     tpl = read(SRC, "pages", "index.html")
-    body, _ = expand_components(tpl)
+    body, used = expand_components(tpl)
     out = (body.replace("{{HEAD}}", PARTIALS["head"].rstrip())
-           .replace("{{JSONLD}}", home_jsonld())
+           .replace("{{JSONLD}}", home_jsonld(xv_ids(used)))
            .replace("{{NAV}}", "<!-- site:nav -->\n" + chrome("nav") + "<!-- /site:nav -->")
            .replace("{{FOOTER}}", "<!-- site:footer -->\n" + chrome("footer") + "<!-- /site:footer -->")
            .replace("{{SEARCH}}", PARTIALS["search"].rstrip())
@@ -556,10 +600,10 @@ def build_home() -> None:
 
 
 SIBLINGS = [
-    ("/web-panel", "Web panel", "A browser view of your whole fleet, with roles and SSO."),
-    ("/api", "REST API", "Every server, scriptable: tokens, abilities, jobs."),
-    ("/mcp", "MCP for AI", "Claude, Cursor and VS Code on your apps, with guardrails."),
-    ("/ecosystem", "Ecosystem", "Every piece of Cipi, from the core to WHMCS, and how they fit."),
+    ("/features/web-panel", "Web panel", "A browser view of your whole fleet, with roles and SSO."),
+    ("/features/api", "REST API", "Every server, scriptable: tokens, abilities, jobs."),
+    ("/features/mcp", "MCP for AI", "Claude, Cursor and VS Code on your apps, with guardrails."),
+    ("/features/ecosystem", "Ecosystem", "Every piece of Cipi, from the core to WHMCS, and how they fit."),
 ]
 
 
@@ -580,14 +624,15 @@ def build_landings() -> None:
             f'<a href="{h}"{" aria-current=\"page\"" if h == path else ""}><small>Cipi</small><b>{esc(t)}</b><span>{esc(x)}</span></a>'
             for h, t, x in SIBLINGS) + "</div>"
         body = body.replace("{{SIBLINGS}}", sib)
-        crumbs = (f'<div class="page-w lp-crumbs"><ol class="crumbs"><li><a href="/">Home</a></li>'
+        trail = [("Home", "/")] + [tuple(c) for c in meta.get("parents", [])]
+        crumbs = (f'<div class="page-w lp-crumbs"><ol class="crumbs">' + "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for t, h in trail) +
                   f'<li aria-current="page">{esc(meta["crumb"])}</li></ol></div>')
         body, n = re.subn(r'(<section class="lp-hero[^"]*"[^>]*>\n?)', lambda h: h.group(1) + "    " + crumbs + "\n", body, count=1)
         if not n:
             sys.exit(f"landing {f}: no .lp-hero section to put the breadcrumb in")
         body, uses = expand_components(body)
         key = path.strip("/")
-        og = og_url(key)
+        og = og_url(key.replace("/", "-"))
         modified = seo.modified(os.path.join(d, f))
         if meta.get("kind") == "academy":  # a collection of video courses, not a product
             ld = academy.page_ld(url) + [seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)])]
@@ -617,8 +662,10 @@ def build_landings() -> None:
              "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
              "license": "https://opensource.org/licenses/MIT", "isPartOf": {"@id": seo.SOFTWARE_ID},
              "author": {"@id": seo.PERSON_ID}, "publisher": {"@id": seo.ORG_ID}},
-            seo.breadcrumb(url, [("Home", "/"), (meta["crumb"], path)]),
+            seo.breadcrumb(url, [("Home", "/")] + [tuple(c) for c in meta.get("parents", [])] + [(meta["crumb"], path)]),
         ]
+        if xv_ids(uses):
+            ld += explainers.ld(xv_ids(uses), seo.published(os.path.join(d, f)))
         if meta.get("faq"):
             ld.append({"@type": "FAQPage", "@id": f"{url}#faq", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", a).replace("`", "")}} for q, a in meta["faq"]]})
@@ -832,7 +879,7 @@ def build_quickstart() -> None:
         {"@type": "ItemList", "@id": f"{url}#paths", "name": "Cipi quickstart paths", "numberOfItems": n_paths,
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": h} for i, h in enumerate(howtos)]},
         seo.breadcrumb(url, [("Home", "/"), ("Quickstart", path)]),
-    ])
+    ] + explainers.ld(["demo-first-app"], seo.published(src)))
     page = f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-follow-system>
 <head>
@@ -895,6 +942,7 @@ def build_quickstart() -> None:
         <ol class="qd-list">{dum}</ol>
         <div class="qd-flow" role="img" aria-label="How it fits: your laptop connects over SSH to your VPS running Cipi, which hosts your isolated apps for your visitors over HTTPS">{flow_html}</div>
         <div class="qj"><h3>Your first hour with Cipi</h3><ol class="qj-list">{journey}</ol></div>
+        <div class="qs-demo">{explainers.demo("demo-first-app")}</div>
     </div>
 </section>
 <div class="qp-list">

@@ -27,7 +27,7 @@ faq:
   - Can I install Cipi on my existing Forge server? | No. Cipi needs a fresh Ubuntu server. A new server is also your rollback plan: the old one keeps running until DNS moves.
   - What about the database password and Redis? | Cipi creates new ones on the new server and writes them to `.env`. Only your own keys and `APP_KEY` come from Forge.
   - How long is the downtime? | Only the final database copy: usually a minute or two. Lower the DNS TTL a day before and use maintenance mode during the last dump.
-  - Is there a web dashboard like Forge's? | Yes, optional and self-hosted: [Web panel](/web-panel). It manages many Cipi servers, with roles and SSO.
+  - Is there a web dashboard like Forge's? | Yes, optional and self-hosted: [Web panel](/features/web-panel). It manages many Cipi servers, with roles and SSO.
   - What if I need help? | Docs, guides, GitHub issues and the [Telegram channel](https://t.me/cipicloud). There's no paid support desk.
 ---
 ## In 30 seconds {#summary}
@@ -103,11 +103,11 @@ Laravel Forge is the Laravel team's hosted server-management service. You connec
 
 **Stop paying for the control plane.** Cipi does deploys, workers, SSL, databases, backups and monitoring for free; you keep paying only the VPS.
 
-**Review infrastructure like code.** A pull request that changes PHP, adds a worker or a backup profile shows the exact plan before anything is applied ([cipi.yml](/cipi-yml)).
+**Review infrastructure like code.** A pull request that changes PHP, adds a worker or a backup profile shows the exact plan before anything is applied ([cipi.yml](/features/cipi-yml)).
 
 **Safer by default.** Per-app users, nightly PHP patches, malware integrity scans, health-check rollback and a hash-chained deploy ledger come out of the box.
 
-**Ready for AI.** Let Claude, Cursor or VS Code read logs, check migrations and deploy, through [MCP](/mcp) servers with guards and redaction.
+**Ready for AI.** Let Claude, Cursor or VS Code read logs, check migrations and deploy, through [MCP](/features/mcp) servers with guards and redaction.
 
 **Your data stays with you.** Nothing about your servers leaves them: helpful for GDPR and client contracts.
 
@@ -139,8 +139,8 @@ Every Laravel Forge feature you use today, and its place in Cipi. Use it as your
 | Let's Encrypt | `sudo cipi ssl install` (wildcards via Cloudflare) | [SSL](/docs/ssl) |
 | Backups | `sudo cipi backup` profiles to S3, encrypted | [Backups](/docs/backups) |
 | Monitoring | `sudo cipi monitor`, health checks, alerts | [Monitor](/docs/monitor) |
-| Team / circles | Panel users and roles, scoped API tokens | [Web panel](/web-panel) |
-| Forge API | Cipi REST API + MCP | [API](/api) |
+| Team / circles | Panel users and roles, scoped API tokens | [Web panel](/features/web-panel) |
+| Forge API | Cipi REST API + MCP | [API](/features/api) |
 
 ## Moving to Cipi, step by step {#move}
 
@@ -245,7 +245,7 @@ $ sudo cipi worker horizon enable shop     # if you used Horizon
 $ sudo cipi schedule status shop
 ```
 
-Or put it all in [`cipi.yml`](/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
+Or put it all in [`cipi.yml`](/features/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
 
 ### Test before anyone sees it {#test}
 
@@ -281,5 +281,5 @@ Also stop the old server's daemons and scheduled jobs, so jobs don't run twice a
 | Thing | What to do instead |
 | --- | --- |
 | Server creation on cloud accounts | Create the VPS in your provider's console (two minutes), then install Cipi. |
-| Forge's hosted dashboard | Use the CLI, or install Cipi's [self-hosted web panel](/web-panel). |
+| Forge's hosted dashboard | Use the CLI, or install Cipi's [self-hosted web panel](/features/web-panel). |
 | Forge circles and billing | Panel users with roles; API tokens with scoped abilities. |

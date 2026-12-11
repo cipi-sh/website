@@ -2,6 +2,8 @@
 
 On a Cipi server that runs on **Amazon EC2**, a Laravel app can run on **AWS Lambda** too, with [Bref](https://bref.sh). It works in two modes. In **offload** mode, a few URL prefixes (a PDF, an export, an import) go to a function, and the rest of the app stays on the server, under nginx. In **primary** mode, the whole app runs behind CloudFront and API Gateway, and the server stays as the fallback the DNS can go back to. Either way the app is deployed once, on the server, and every deploy and rollback moves Lambda with it. Its database, Valkey and mail stay on the server.
 
+<cipi-xv name="serverless"></cipi-xv>
+
 ```bash
 $ sudo cipi serverless setup                                  # once per server
 $ sudo cipi serverless doctor shop                            # what the app still needs

@@ -160,7 +160,7 @@ Kubernetes is an excellent platform for running **many services, owned by many t
 
 What you build yourself for Laravel on Kubernetes: images per release, web and worker Deployments, the scheduler (a CronJob or one replica of `schedule:work`), migrations as a Job before the rollout, sessions and cache in Valkey or Redis, uploads on object storage, Horizon and Reverb processes, ingress and certificates. And what you pay: the control plane where it's billed, at least two or three nodes for availability, load balancers, NAT gateways and traffic on the big clouds, plus regular cluster upgrades to stay on supported versions (Kubernetes ships about three minor versions a year; on EKS a version leaves standard support after 14 months and the cluster fee rises sixfold).
 
-Cipi deliberately doesn't use containers on the server ([why](https://cipi.sh/docs/design-decisions#docker)). If containers are your standard, a self-hosted Docker platform such as [Coolify](https://cipi.sh/alternative-to-coolify) or [Dokku](https://cipi.sh/alternative-to-dokku) is a lighter step than Kubernetes.
+Cipi deliberately doesn't use containers on the server ([why](https://cipi.sh/docs/design-decisions#docker)). If containers are your standard, a self-hosted Docker platform such as [Coolify](https://cipi.sh/alternatives/coolify) or [Dokku](https://cipi.sh/alternatives/dokku) is a lighter step than Kubernetes.
 
 ## Choose: signals and sensible mixes
 
@@ -192,7 +192,7 @@ Mixes that work well:
 | **Nothing between you and your server** | No external control plane: nothing stops working if a vendor changes plans or goes down |
 | **Laravel built in** | Zero-downtime releases, rollback, queues, Horizon, scheduler, Reverb, Octane, Meilisearch, health checks with auto-rollback |
 | **Isolation by default** | Each app has its own Linux user, PHP pool, database user and Valkey instance |
-| **Configuration as code** | [`cipi.yml`](https://cipi.sh/cipi-yml) keeps workers, cron, domains and backups in the repository, planned and applied all or nothing |
+| **Configuration as code** | [`cipi.yml`](https://cipi.sh/features/cipi-yml) keeps workers, cron, domains and backups in the repository, planned and applied all or nothing |
 | **Security on autopilot** | Nightly PHP and stack patches, firewall, Fail2ban, optional CrowdSec and malware scans, encrypted secrets |
 | **Operations included** | Encrypted, verified backups; monitor, health checks and [metrics](https://cipi.sh/guides/cipi-metrics-server-app-uptime); alerts on Slack, Telegram, e-mail and more |
 | **Evidence for audits** | A hash-chained deploy ledger and [`sudo cipi compliance`](https://cipi.sh/docs/compliance) mapped to ISO 27001, SOC 2 and NIS2 |

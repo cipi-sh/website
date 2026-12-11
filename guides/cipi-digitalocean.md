@@ -77,7 +77,7 @@ $ sudo cipi backup destination test
 [Full backup guide](https://cipi.sh/guides/backup-vps-s3).
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](https://cipi.sh/docs/gui-connectors#digitalocean).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](https://cipi.sh/docs/gui-connectors#digitalocean).
 
 ## Troubleshooting
 
@@ -125,7 +125,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Do I need the web panel for this?
 
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/features/web-panel) shows the same things in a browser.
 
 ---
 

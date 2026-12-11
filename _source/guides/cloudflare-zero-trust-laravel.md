@@ -176,7 +176,7 @@ $ sudo cipi zt status
 | A second server on the same tunnel, or a move without touching DNS | `sudo cipi zt replica export`, then `replica join` on the other |
 | Cloudflare's cache purged after every deploy | `sudo cipi zt purge shop --on-deploy=on` |
 
-The monitor checks the tunnel every five minutes (`monitor_tunnel`), and the [web panel](/web-panel)'s Zero Trust tab shows all of it, read-only. Every command is in the [Zero Trust docs](/docs/zero-trust).
+The monitor checks the tunnel every five minutes (`monitor_tunnel`), and the [web panel](/features/web-panel)'s Zero Trust tab shows all of it, read-only. Every command is in the [Zero Trust docs](/docs/zero-trust).
 
 ## Undo any step {#undo}
 

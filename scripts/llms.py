@@ -89,8 +89,15 @@ def palette_md(group: str | None = None) -> str:
     return "| Colour | Hex | CSS variable | Use |\n| --- | --- | --- | --- |\n" + "\n".join(rows)
 
 
+def xv_md(vid: str) -> str:
+    v = B.explainers.VIDEOS[vid]
+    return f"[Video: {v['title']} ({B.explainers.dur(v.get('seconds', 0))})]({SITE}/video/explainers/{vid}.mp4). {v['transcript']}"
+
+
 def html_block(block: str, base: str) -> str:
     block = academy.md_components(block, base)
+    block = re.sub(r'<cipi-xv(?:-demo)? name="([\w-]+)"[^>]*></cipi-xv(?:-demo)?>', lambda m: "\x02" + xv_md(m.group(1)) + "\x02", block)
+    block = re.sub(r'<cipi-shot name="([\w-]+)" alt="([^"]*)"[^>]*></cipi-shot>', lambda m: "\x02" + f"![{m.group(2)}]({SITE}/img/gui/{m.group(1)}.webp)" + "\x02", block)
     block = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: "\x02" + palette_md(m.group(1)) + "\x02", block)
     if "<cipi-contrast></cipi-contrast>" in block:
         pairs = []
@@ -369,6 +376,7 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         parts = [f"## {d['title']}\n\n{d['intro']}\n\n" + "\n".join(f"{i + 1}. **{it['title']}.** {it['text']}" for i, it in enumerate(d["items"])),
                  "How it fits: " + " → ".join(f"{n['label']} ({n['sub']})" for n in d["flow"]) + ".",
                  "Your first hour: " + " → ".join(f"[{j['label']}]({url}#{j['path']})" for j in d["journey"]) + ".",
+                 (lambda v: f"[Video: {v['title']} ({B.explainers.dur(v.get('seconds', 0))})]({SITE}/video/explainers/demo-first-app.mp4). {v['transcript']}")(B.explainers.VIDEOS["demo-first-app"]),
                  "## Paths\n\n" + "\n".join(f"- [{p['title']}]({url}#{p['id']}): {p['summary']} ({p['time']}, {p['level'].lower()})" for p in q["paths"])]
         for p in q["paths"]:
             out = [f"## {p['title']}", p["summary"], f"Time: {p['time']} · Level: {p['level']}",
@@ -397,7 +405,7 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         path = meta["path"]
         url = SITE + path
         page = B.read(ROOT, path.strip("/") + ".html")
-        body = demote(htmlmd.convert(htmlmd.main_of(page), site=SITE, base=url))
+        body = demote(htmlmd.convert(B.explainers.md(htmlmd.main_of(page)), site=SITE, base=url))
         text = twin(meta["og_title"], meta["description"], url, body, seo.modified(os.path.join(ld, f)))
         w.put(path, text)
         if meta.get("kind") == "game":  # /game has its Markdown copy, but it is not part of the product summary
@@ -407,7 +415,7 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
     if os.path.exists(qs_src):
         product.insert(0, qs_entry)
     page = B.read(ROOT, "index.html")
-    body = demote(htmlmd.convert(htmlmd.main_of(page), site=SITE, base=SITE + "/"))
+    body = demote(htmlmd.convert(B.explainers.md(htmlmd.main_of(page)), site=SITE, base=SITE + "/"))
     w.put("/", twin("Cipi — Laravel & PHP? Consider it deployed.", SUMMARY, SITE + "/", body,
                     seo.modified(os.path.join(B.SRC, "pages", "index.html"), os.path.join(B.SRC, "pages", "home.jsonld.json"))))
     product.insert(0, ("Home", seo.md_url("/"), "What Cipi is, who it is for, and how it compares, in one page."))

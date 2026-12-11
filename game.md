@@ -2,13 +2,15 @@
 
 > Zero Downtime, a free browser game by Cipi: deploy every push to your Laravel and PHP apps, drop SQL injections, bots and botnets, and keep the error budget up.
 
-URL: https://cipi.sh/game · Last updated: 2026-12-10
+URL: https://cipi.sh/game · Last updated: 2026-12-11
 
 Game · free, in your browser
 
 ## Zero Downtime
 
 It's 03:00 and you're on call. Pushes land on your apps, attacks pour in from the internet, and the error budget only goes one way. Deploy fast, drop every payload, and see how many waves your server lasts.
+
+Rules
 
 ### How to play
 
@@ -32,6 +34,8 @@ Breaches, stale pushes and downtime (a pwned app, or one down under a flood) bur
 
 Along the way: Friday at 17:00, the front page of Hacker News, a `.env` leaked on GitHub, Dependabot, `composer update`, and a botnet every fifth wave. Power-ups drop now and then: coffee, a certificate renewal, Octane.
 
+Real attacks
+
 ### Every attack in the game is one your server sees
 
 The payloads come from any server's access log. The defenses are real Cipi commands, and on a real server most of them run without anyone clicking.
@@ -45,6 +49,8 @@ The payloads come from any server's access log. The defenses are real Cipi comma
 | Zero-day | `CVE-2026-…`, fast, two hits | PHP and the rest of the stack are patched every night, one component at a time. [Stack upgrades](https://cipi.sh/docs/stack-upgrades) |
 | DoS and DDoS | `SYN` floods, `GET /` floods, Slowloris and a botnet: they push an app's load to 503. Zero Trust clears them | A Cloudflare Tunnel puts CDN, WAF and rate limits in front and the origin closes its ports, so floods hit Cloudflare, not your VPS; the page cache answers repeat visits without running PHP, and per-app limits keep a busy app from starving the others. [Zero Trust](https://cipi.sh/docs/zero-trust), [Page cache](https://cipi.sh/docs/page-cache), [Limits](https://cipi.sh/docs/limits) |
 | A pwned app | Click it, or rollback | `sudo cipi deploy shop --rollback` switches back to the previous release; backups to S3 or SFTP cover the database and the files. [Deploying](https://cipi.sh/docs/deploying#commands), [Backups](https://cipi.sh/docs/backups) |
+
+FAQ
 
 ### Questions about the game
 
@@ -75,6 +81,8 @@ A code from the eighties might get you some coffee. We didn't say which.
 #### Can I read the source?
 
 Yes: it's one file with no dependencies, `assets/js/game.js`, in the [website repository](https://github.com/cipi-sh/website) on GitHub, next to the rest of cipi.sh.
+
+Get started
 
 ### SLA breached? Your real server is one command away.
 

@@ -2,9 +2,11 @@
 
 > What Cipi isolates, hardens and encrypts on a VPS, and why: per-app Linux users, SSH keys only, a firewall, encrypted secrets and a trace of privileged actions.
 
-URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-10 · Section: Security
+URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-11 · Section: Security
 
 Security on Cipi is the default, not an add-on: apps are isolated from each other, the server is hardened at install, secrets are encrypted, and every privileged action leaves a trace. This page is the map; each layer links to its details.
+
+[Video: Secure by default (1:01)](https://cipi.sh/video/explainers/security.mp4). Security on Cipi is the default, not an add-on or a paid tier. Only ports 22, 80 and 443 are open, and Fail2ban bans attackers after three attempts. If one app is hacked, a vulnerable plugin for example, it can't read the app next door: each app has its own Linux user, PHP-FPM pool, database user and Valkey. Secrets are encrypted at rest with AES-256, and backups are encrypted before they leave the server for S3 or SFTP. PHP and the whole stack are patched every night, with a CVE report. With Zero Trust no inbound port is left open: visitors come through a Cloudflare Tunnel, your team through a Tailscale or NetBird mesh. Every change is on the record, in hash-chained ledgers, and sudo cipi compliance collects evidence for ISO 27001, SOC 2 and NIS2.
 
 - **Network** — UFW 22/80/443, Fail2ban, CrowdSec, Zero Trust (Cloudflare Tunnel, Tailscale, NetBird)
 - **Access** — key-only admin, no root login, alerts

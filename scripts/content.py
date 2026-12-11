@@ -3,8 +3,8 @@
 
 Sources
   _source/guides/<slug>.md     -> /guides/<slug>.html, /guides/index.html, /guides/feed.xml
-  _source/compare/<slug>.md    -> /<path or alternative-to-slug>.html, /alternatives.html
-  _source/pages/cipi-yml.md    -> /cipi-yml.html
+  _source/compare/<slug>.md    -> /alternatives/<slug>.html (or path:), /alternatives.html
+  _source/pages/cipi-yml.md    -> /features/cipi-yml.html (path: and parent: "Name | /url" in the front matter)
 
 Front matter (between --- lines): `key: value`, or `key:` followed by `  - item` lines.
   title, description, category, published, updated, related (list), faq (list "Question? | Answer"),
@@ -443,7 +443,7 @@ def load_compare() -> list[dict]:
         meta, md = parse(os.path.join(d, f))
         meta["slug"] = f[:-3]
         meta["md"] = md
-        meta["path"] = meta.get("path") or f"/alternative-to-{meta['slug']}"
+        meta["path"] = meta.get("path") or f"/alternatives/{meta['slug']}"
         meta.setdefault("updated", seo.modified(os.path.join(d, f)))
         items.append(meta)
     return items
@@ -572,7 +572,7 @@ def build_pages() -> list[str]:
                      lead=meta.get("lead") or meta["description"], meta_line=meta.get("meta_line", ""), body=body, toc=toc, ld=ld,
                      after=TG_CARD + CTA, uses=uses, og_key=f[:-3], keywords=meta.get("keywords", ""),
                      published=published, modified=modified, meta_description=meta.get("seo_description"),
-                     crumbs=[("Home", "/"), (meta.get("crumb") or meta["title"], path)],
+                     crumbs=[("Home", "/")] + ([tuple(meta["parent"].split(" | ", 1))] if meta.get("parent") else []) + [(meta.get("crumb") or meta["title"], path)],
                      hero_extra=share_bar(url, meta["title"]))
         B.write(out_path(path), page)
         written.append(path)

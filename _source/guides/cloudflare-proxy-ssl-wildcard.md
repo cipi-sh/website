@@ -171,7 +171,7 @@ After a deploy, Vite's hashed file names make purging unnecessary.
 
 Git webhooks hit `/cipi/webhook` on your domain: don't challenge that path.
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](/docs/gui-connectors#cloudflare).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **Cloudflare** connector manages zones and DNS records — a record's value can be the name of a Cipi server, saved as its IP — proxy, cache purge, SSL/TLS and security settings, IP access rules, Workers, Pages, R2 and tunnels, with a token saved in the panel. See [Connectors](/docs/gui-connectors#cloudflare).
 
 ## Troubleshooting {#troubleshooting}
 

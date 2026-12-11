@@ -61,7 +61,7 @@ Or from PHP with the [SDK](https://cipi.sh/docs/php-sdk), from WHMCS with the [m
 | Small tokens | One per client, only the abilities it needs, with an expiry |
 | Keep it current | `sudo cipi gui update`, `sudo cipi api update` (the API also updates nightly) |
 
-See [Web panel](https://cipi.sh/web-panel), [API](https://cipi.sh/api) and [MCP](https://cipi.sh/mcp) for the full picture.
+See [Web panel](https://cipi.sh/features/web-panel), [API](https://cipi.sh/features/api) and [MCP](https://cipi.sh/features/mcp) for the full picture.
 
 ## Troubleshooting
 
@@ -99,7 +99,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Can I run these commands from my laptop?
 
-Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/features/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
 
 ### Will this affect other apps on the server?
 

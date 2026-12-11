@@ -2,6 +2,8 @@
 
 From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. Every step shows the real command and what it prints; click a terminal to jump to the end.
 
+<cipi-xv name="what-is-cipi"></cipi-xv>
+
 ```flow
 Install | one command on the server | #qs-install
 Log in | as cipi, with your SSH key | #qs-login

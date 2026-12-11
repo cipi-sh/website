@@ -54,8 +54,31 @@ assertPass('/guides/');
 assertPass('/guides/cipi-gui-and-api');
 assertPass('/guides/manage-apps-with-cipi-yml');
 assertPass('/guides/cipi-agent-laravel-mcp');
-assertPass('/alternative-to-ploi');
-assertPass('/cipi-yml');
+assertPass('/alternatives/ploi');
+assertPass('/features/cipi-yml');
+
+// December 2026 reorganization: one 301 hop from every old URL, with or without .html, slash or language prefix
+for (const page of ['web-panel', 'api', 'mcp', 'ecosystem', 'cipi-yml', 'deploys', 'runtimes', 'serverless', 'operations']) {
+  assertPass(`/features/${page}`);
+  assertRedirect(`/${page}`, `/features/${page}`, 'moved under /features');
+  assertRedirect(`/${page}.html`, `/features/${page}`);
+  assertRedirect(`/${page}/`, `/features/${page}`);
+  assertRedirect(`/it/${page}`, `/features/${page}`);
+}
+for (const slug of ['laravel-forge', 'ploi', 'vito-deploy', 'coolify', 'laravel-cloud']) {
+  assertPass(`/alternatives/${slug}`);
+  assertRedirect(`/alternative-to-${slug}`, `/alternatives/${slug}`, 'comparisons moved under /alternatives');
+  assertRedirect(`/alternative-to-${slug}.html`, `/alternatives/${slug}`);
+  assertRedirect(`/alternativa-a-${slug}`, `/alternatives/${slug}`, 'Italian slug, one hop');
+  assertRedirect(`/en/alternative-to-${slug}`, `/alternatives/${slug}`);
+}
+assertRedirect('/it/alternative-to-sevalla', '/alternatives/sevalla');
+assertRedirect('/features/', '/features');
+assertRedirect('/alternatives/', '/alternatives');
+assertPass('/features');
+assertPass('/solutions/agencies');
+assertPass('/security');
+assertPass('/help');
 assertRedirect('/discovery', '/', 'retired in the 2026 redesign');
 
 assertRedirect('/en/docs/', '/docs/');
@@ -66,7 +89,7 @@ assertRedirect('/en/guides/cipi-gui-and-api', '/guides/cipi-gui-and-api');
 assertRedirect('/en/docs', '/docs/');
 assertRedirect('/en/novita', '/docs/history');
 assertRedirect('/en/docs/primi-passi', '/docs/getting-started');
-assertRedirect('/en/alternativa-a-sevalla', '/alternative-to-sevalla');
+assertRedirect('/en/alternativa-a-sevalla', '/alternatives/sevalla');
 assertRedirect('/en/guide/backup-vps-s3-con-cipi', '/guides/backup-vps-s3');
 assertRedirect('/en/this-page-does-not-exist', '/this-page-does-not-exist');
 
@@ -91,8 +114,8 @@ assertRedirect('/it/novita', '/docs/history');
 assertRedirect('/it/whats-new', '/docs/history');
 assertRedirect('/it/alternative', '/alternatives');
 assertRedirect('/it/alternatives', '/alternatives');
-assertRedirect('/it/alternativa-a-sevalla', '/alternative-to-sevalla');
-assertRedirect('/it/alternative-to-sevalla', '/alternative-to-sevalla');
+assertRedirect('/it/alternativa-a-sevalla', '/alternatives/sevalla');
+assertRedirect('/it/alternatives/sevalla', '/alternatives/sevalla');
 assertRedirect('/it/migliori-alternative-a-laravel-forge', '/alternatives');
 assertRedirect('/de/docs/getting-started', '/docs/getting-started');
 assertRedirect('/fr/alternatives', '/alternatives');
@@ -105,7 +128,7 @@ assertRedirect('/it/guide/gestire-app-con-cipi-yml', '/guides/manage-apps-with-c
 
 assertRedirect('/novita', '/docs/history');
 assertRedirect('/alternative', '/alternatives');
-assertRedirect('/alternativa-a-ploi', '/alternative-to-ploi');
+assertRedirect('/alternativa-a-ploi', '/alternatives/ploi');
 assertRedirect('/guide/', '/guides/');
 assertRedirect('/guide/deploy-laravel-su-ubuntu-vps', '/guides/deploy-laravel-ubuntu-vps');
 assertRedirect('/docs/primi-passi', '/docs/getting-started');

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zero-downtime deploys for Laravel and PHP | Cipi</title>
+    <meta name="description" content="Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step.">
+    <meta name="keywords" content="zero downtime deploy laravel, laravel push to deploy, atomic deploy php, laravel rollback, preview environments laravel, deployer laravel vps">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/features/deploys">
+    <link rel="alternate" type="text/markdown" href="/features/deploys.md" title="This page as Markdown">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/features/deploys">
+    <meta property="og:title" content="Deploys nobody notices">
+    <meta property="og:description" content="Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step, checks its health and rolls it back on its own. Laravel, WordPress, Symfony, Node, Laravel Rust and Go.">
+    <meta property="og:image" content="https://cipi.sh/img/og/features-deploys.jpg?v=243e1a71">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Deploys nobody notices">
+    <meta property="og:updated_time" content="2026-12-11">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Deploys nobody notices">
+    <meta name="twitter:description" content="Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step, checks its health and rolls it back on its own. Laravel, WordPress, Symfony, Node, Laravel Rust and Go.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/features-deploys.jpg?v=243e1a71">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
+    <link rel="stylesheet" href="/assets/css/landing.css">
+    <link rel="stylesheet" href="/assets/css/corp.css">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://cipi.sh/features/deploys#webpage", "url": "https://cipi.sh/features/deploys", "name": "Zero-downtime deploys for Laravel and PHP | Cipi", "description": "Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step, checks its health and rolls it back on its own. Laravel, WordPress, Symfony, Node, Laravel Rust and Go.", "inLanguage": "en", "isPartOf": {"@id": "https://cipi.sh/#website"}, "about": {"@id": "https://cipi.sh/features/deploys#software"}, "breadcrumb": {"@id": "https://cipi.sh/features/deploys#breadcrumb"}, "datePublished": "2026-12-11", "dateModified": "2026-12-11", "primaryImageOfPage": {"@type": "ImageObject", "url": "https://cipi.sh/img/og/features-deploys.jpg?v=243e1a71", "width": 1200, "height": 630}}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/features/deploys#software", "name": "Cipi deploys", "applicationCategory": "DeveloperApplication", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "description": "Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step, checks its health and rolls it back on its own. Laravel, WordPress, Symfony, Node, Laravel Rust and Go.", "url": "https://cipi.sh/features/deploys", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "isPartOf": {"@id": "https://cipi.sh/#software"}, "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/features/deploys#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Features", "item": "https://cipi.sh/features"}, {"@type": "ListItem", "position": 3, "name": "Zero-downtime deploys", "item": "https://cipi.sh/features/deploys"}]}, {"@type": "VideoObject", "@id": "https://cipi.sh/video/explainers/demo-deploys#video", "name": "Deploy, roll back, preview", "description": "Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.", "thumbnailUrl": "https://cipi.sh/video/explainers/demo-deploys.jpg", "contentUrl": "https://cipi.sh/video/explainers/demo-deploys.mp4", "uploadDate": "2026-12-11", "duration": "PT0M41S", "inLanguage": "en", "transcript": "Deploying an app and listing its releases; rolling back to the previous one instantly; a push to the branch deploying through a signed webhook; opening a preview environment for a branch, with its own URL and database; and the health check that rolls back a release that does not answer.", "isFamilyFriendly": true}, {"@type": "VideoObject", "@id": "https://cipi.sh/video/explainers/zero-downtime#video", "name": "Deploys nobody notices", "description": "Push to deploy with a signed webhook, atomic releases, health-checked rollbacks and a live preview for every branch.", "thumbnailUrl": "https://cipi.sh/video/explainers/zero-downtime.jpg", "contentUrl": "https://cipi.sh/video/explainers/zero-downtime.mp4", "uploadDate": "2026-12-11", "duration": "PT0M46S", "inLanguage": "en", "transcript": "Deploys nobody notices. git push sends a signed webhook to the server, which checks the signature and deploys: GitHub, GitLab, Bitbucket, Gitea, Forgejo and Azure DevOps. The new release is built beside the live one, cloned, installed, migrated and built, while visitors stay on the old one; then it is switched in one step, and no request is dropped. If the health check of a new release fails, Cipi rolls it back automatically, in under a second. Every branch can get its own live preview URL. Zero downtime for Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go.", "isFamilyFriendly": true}, {"@type": "FAQPage", "@id": "https://cipi.sh/features/deploys#faq", "mainEntity": [{"@type": "Question", "name": "Which apps get zero-downtime releases?", "acceptedAnswer": {"@type": "Answer", "text": "Laravel, WordPress (from Git), Symfony and Node apps have them built in; Laravel Rust and Laravel Go switch blue/green between two binaries. A custom PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with a recipe of a few lines."}}, {"@type": "Question", "name": "Do I have to install anything in my app?", "acceptedAnswer": {"@type": "Answer", "text": "No. The signed webhook works without a package. The optional Cipi Agent adds a health endpoint, the App MCP server and cipi.yml tooling to a Laravel app."}}, {"@type": "Question", "name": "How fast is a rollback?", "acceptedAnswer": {"@type": "Answer", "text": "Instant: the previous release is still on disk, so a rollback moves a pointer back. With a health check configured, a release that doesn't answer is rolled back automatically."}}, {"@type": "Question", "name": "Can I deploy from GitHub Actions or GitLab CI?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Ready-made recipes call Cipi over SSH or the REST API with a token that can only deploy. Your CI runs the tests; the server pulls and builds the release."}}, {"@type": "Question", "name": "What about database migrations?", "acceptedAnswer": {"@type": "Answer", "text": "They run as a step of the release, before the switch. Safe deploy can back up the database or take a snapshot first, and you can turn migrations off for an app and run them yourself."}}, {"@type": "Question", "name": "Can every branch get its own URL?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: a preview environment is a live copy of the app for a branch, with its own database, opened by one command or by your pipeline for every pull request."}}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="home landing">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <div class="mm" data-mm data-mm-section="/features /alternatives">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-features">Features<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-features">
+                    <div class="mm-in mm-in--features">
+                        <div class="mm-col">
+                            <p class="mm-h">Deploy &amp; run</p>
+                            <a class="mm-item" href="/features/deploys"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg></span><span><b>Zero-downtime deploys</b><small>Push to deploy, rollback, previews per branch</small></span></a>
+                            <a class="mm-item" href="/features/runtimes"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><span><b>Runtimes: PHP, Rust &amp; Go</b><small>Laravel, WordPress, Symfony, Node, Laravel Rust and Go</small></span></a>
+                            <a class="mm-item" href="/features/serverless"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/><path d="M10 9.5l3.5 7M12.2 12.2L9.8 16.5"/></svg></span><span><b>Serverless on AWS <em class="mm-new">New</em></b><small>Lambda, RDS, SQS, SES and S3, driven by Cipi</small></span></a>
+                            <a class="mm-item" href="/features/cipi-yml"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13l2 2-2 2M13 17h3"/></svg></span><span><b>Configuration as code</b><small>cipi.yml: server settings reviewed in pull requests</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Secure &amp; operate</p>
+                            <a class="mm-item" href="/security"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span><b>Security &amp; compliance</b><small>Isolation, encryption, Zero Trust, audit evidence</small></span></a>
+                            <a class="mm-item" href="/features/operations"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><span><b>Backups &amp; monitoring</b><small>S3 and SFTP backups, metrics, uptime, alerts</small></span></a>
+                            <a class="mm-item" href="/features/web-panel"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span><span><b>Web panel</b><small>Your whole fleet in the browser, with roles and SSO</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Automate &amp; integrate</p>
+                            <a class="mm-item" href="/features/mcp"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg></span><span><b>MCP for AI assistants</b><small>Claude, Cursor and VS Code on production, with guardrails</small></span></a>
+                            <a class="mm-item" href="/features/api"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/></svg></span><span><b>REST API &amp; SDK</b><small>Every server, scriptable: tokens, PHP SDK, cipi-cli</small></span></a>
+                            <a class="mm-item" href="/features/ecosystem"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></span><span><b>Ecosystem &amp; integrations</b><small>28 connectors, WHMCS, agent, every piece of Cipi</small></span></a>
+                        </div>
+                        <a class="mm-feature" href="/features" data-xv-open="what-is-cipi">
+                            <span class="mm-feature-media"><img src="/video/explainers/what-is-cipi.jpg" alt="" loading="lazy" width="640" height="360"><i class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span>
+                            <b>What is Cipi?</b>
+                            <small>A one-minute tour, in drawings.</small>
+                        </a>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/features">All features</a><a href="/alternatives">Compare with Forge, Ploi, Coolify and more</a><a href="/docs/history">What's new</a></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/solutions">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-solutions">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-solutions">
+                    <div class="mm-in mm-in--solutions">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">By team</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/solutions/developers"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M8 9l2 2-2 2M12.5 13H16"/></svg></span><span><b>Developers &amp; freelancers</b><small>From a fresh VPS to production in 15 minutes, for $0</small></span></a>
+                                <a class="mm-item" href="/solutions/agencies"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M13 15c.9-.4 1.9-.5 3-.5 3 0 5.5 2.2 5.5 5.5"/></svg></span><span><b>Agencies</b><small>Many clients per server, walled off, with roles and SSO</small></span></a>
+                                <a class="mm-item" href="/solutions/it-admins"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></span><span><b>IT admins &amp; DevOps</b><small>A fleet behind your IdP, with audit trails and evidence</small></span></a>
+                                <a class="mm-item" href="/solutions/web-hosters"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span><b>Web hosters</b><small>Sell Laravel and PHP hosting: WHMCS, API, no fees</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">By goal</p>
+                            <ul class="mm-list">
+                                <li><a href="/guides/migrate-from-laravel-forge">Move from Laravel Forge</a></li>
+                                <li><a href="/guides/move-wordpress-from-shared-hosting">Leave shared hosting</a></li>
+                                <li><a href="/guides/nis2-cada-gdpr-hosting-compliance">NIS2, GDPR and data residency</a></li>
+                                <li><a href="/guides/laravel-lambda-offload-routes">Offload heavy routes to Lambda</a></li>
+                                <li><a href="/guides/white-label-laravel-hosting-cipi-api">White-label hosting on the API</a></li>
+                                <li><a href="/alternatives">Compare alternatives</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/solutions">All solutions</a><a href="/guides/vps-providers-free-hosting-panel">Pick a VPS provider</a><a href="/guides/cipi-enterprise">Cipi in the enterprise</a></div></div>
+                </div>
+            </div>
+            <a class="sn-link" href="/security">Security</a>
+            <a class="sn-link" href="/docs/">Docs</a>
+            <div class="mm" data-mm data-mm-section="/help /academy /guides/ /quickstart /docs/community">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-help">Help Center<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-help">
+                    <div class="mm-in mm-in--help">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">Learn</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/quickstart"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Quickstart</b><small>Guided paths, from a fresh VPS to production</small></span></a>
+                                <a class="mm-item" href="/docs/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M4 20a2 2 0 002 1h13v-3"/></svg></span><span><b>Documentation</b><small>Every command, flag and screen, with search</small></span></a>
+                                <a class="mm-item" href="/guides/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></span><span><b>Guides</b><small>Step by step: providers, Octane, WordPress, AWS</small></span></a>
+                                <a class="mm-item" href="/academy"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span><b>Cipi Academy</b><small>Free narrated courses: shell, panel, cipi.yml</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Get help</p>
+                            <ul class="mm-list">
+                                <li><a href="/help">Help Center home</a></li>
+                                <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                                <li><a href="/help#faq">Frequently asked questions</a></li>
+                                <li><a href="/docs/community">Community &amp; Telegram</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/issues" target="_blank" rel="noopener">Report a bug on GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><button type="button" class="mm-search" data-search-open="all">Search the docs and guides <kbd>/</kbd></button></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/about /docs/design-decisions /docs/brand /docs/history /game">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-about">About<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-about">
+                    <div class="mm-in mm-in--about">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">The project</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/about"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14.5 5l3 2.5-3 2.5"/></svg></span><span><b>About Cipi</b><small>Why it exists, how it is built and who runs it</small></span></a>
+                                <a class="mm-item" href="/docs/history"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>History &amp; releases</b><small>From shell scripts in 2019 to Cipi 5</small></span></a>
+                                <a class="mm-item" href="/docs/design-decisions"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg></span><span><b>Design decisions</b><small>Why no Docker, why Valkey, why CLI-first</small></span></a>
+                                <a class="mm-item" href="/docs/brand"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21c-1.5 0-2-1-2-2s1-1.5 2-1.5h1.5a3 3 0 003-3"/></svg></span><span><b>Brand &amp; logo</b><small>Logos, colours and the brand kit</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Follow</p>
+                            <ul class="mm-list">
+                                <li><a href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener">GitHub</a></li>
+                                <li><a href="https://t.me/cipicloud" target="_blank" rel="noopener">Telegram channel</a></li>
+                                <li><a href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener">YouTube</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md" target="_blank" rel="noopener">Security policy</a></li>
+                                <li><a href="/game">Zero Downtime, the game</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-stars">1.2k</span>
+            </a>
+            <a class="btn btn-lime sn-cta" href="/quickstart">Get started</a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <details class="snm-g" open><summary>Features</summary>
+        <a href="/features">All features</a><a href="/features/deploys">Zero-downtime deploys</a><a href="/features/runtimes">Runtimes: PHP, Rust &amp; Go</a><a href="/features/serverless">Serverless on AWS</a><a href="/features/cipi-yml">Configuration as code</a><a href="/security">Security &amp; compliance</a><a href="/features/operations">Backups &amp; monitoring</a><a href="/features/web-panel">Web panel</a><a href="/features/mcp">MCP for AI</a><a href="/features/api">REST API &amp; SDK</a><a href="/features/ecosystem">Ecosystem &amp; integrations</a>
+    </details>
+    <details class="snm-g"><summary>Solutions</summary>
+        <a href="/solutions">All solutions</a><a href="/solutions/developers">Developers &amp; freelancers</a><a href="/solutions/agencies">Agencies</a><a href="/solutions/it-admins">IT admins &amp; DevOps</a><a href="/solutions/web-hosters">Web hosters</a><a href="/alternatives">Compare alternatives</a>
+    </details>
+    <a class="snm-top" href="/security">Security</a>
+    <a class="snm-top" href="/docs/">Docs</a>
+    <details class="snm-g"><summary>Help Center</summary>
+        <a href="/help">Help Center home</a><a href="/quickstart">Quickstart</a><a href="/guides/">Guides</a><a href="/academy">Cipi Academy</a><a href="/help#videos">Demos &amp; explainer videos</a><a href="/docs/community">Community &amp; Telegram</a>
+    </details>
+    <details class="snm-g"><summary>About</summary>
+        <a href="/about">About Cipi</a><a href="/docs/history">History &amp; releases</a><a href="/docs/brand">Brand &amp; logo</a><a href="https://github.com/cipi-sh/cipi">GitHub</a><a href="https://t.me/cipicloud">Telegram channel</a>
+    </details>
+    <div class="snm-actions"><a class="btn btn-lime" href="/quickstart">Get started</a><button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button></div>
+</div>
+<!-- /site:nav -->
+<main id="main">
+<section class="lp-hero cp-hero" aria-labelledby="lp-title">
+    <div class="page-w lp-crumbs"><ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/features">Features</a></li><li aria-current="page">Zero-downtime deploys</li></ol></div>
+    <div class="page-w lp-hero-grid">
+        <div class="lp-copy">
+            <span class="lp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg>Zero-downtime deploys</span>
+            <h1 id="lp-title">Deploys <span>nobody notices.</span></h1>
+            <p class="lp-lead">Push to your branch, or let your CI decide. The server builds the new release next to the live one, migrates, switches in one step and checks that it answers. If it doesn't, it goes back on its own.</p>
+            <div class="cmd"><code>sudo cipi deploy shop</code><button class="copy-btn" type="button" data-copy="sudo cipi deploy shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+            <div class="lp-ctas"><a class="btn btn-primary" href="/docs/how-deploys-work">How deploys work</a><a class="btn btn-ghost" href="/guides/cipi-agent-webhook-deploy">Set up push to deploy</a></div>
+            <ul class="lp-facts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Zero dropped requests</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Instant rollback</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every deploy audited</li></ul>
+        </div>
+        <div class="cp-hero-media"><figure class="xv" data-xv="zero-downtime" data-xv-auto><div class="xv-frame"><img src="/video/explainers/zero-downtime.jpg" alt="Deploys nobody notices: Push to deploy with a signed webhook, atomic releases, health-checked rollbacks and a live preview for every branch." loading="lazy" width="1280" height="720"><video data-src="/video/explainers/zero-downtime.mp4" poster="/video/explainers/zero-downtime.jpg" playsinline muted preload="none" aria-label="Deploys nobody notices"></video><button class="xv-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Watch with sound</span></button></div><figcaption><b>Deploys nobody notices</b> Push to deploy with a signed webhook, atomic releases, health-checked rollbacks and a live preview for every branch.</figcaption></figure></div>
+    </div>
+</section>
+
+<section class="lp-band" aria-label="At a glance">
+    <div class="page-w"><ul>
+        <li><b>0</b><span>Requests dropped while a release goes live</span></li>
+        <li><b>&lt;1 s</b><span>To roll back: the previous release is still on disk</span></li>
+        <li><b>6</b><span>Git providers with deploy keys and webhooks set up for you</span></li>
+        <li><b>9</b><span>Ready-made CI/CD recipes, from GitHub Actions to Jenkins</span></li>
+    </ul></div>
+</section>
+
+<section class="lp-sec" id="demo" aria-labelledby="demo-title">
+    <div class="page-w">
+        <div class="cp-head-row"><div class="lp-head"><span class="cp-kick">Product demo</span><h2 id="demo-title">Watch a deploy, a rollback and a preview</h2><p>A real session, start to finish: deploy and roll back, a push that deploys, the preview of a branch and the health check.</p></div><a class="btn btn-ghost" href="/help#videos">All videos</a></div>
+        <div class="cp-demo"><div class="cp-demo-copy"><span class="cp-kick">Demo · Terminal · 0:41</span><h3>Deploy, roll back, preview</h3><p>Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.</p><ol class="cp-demo-ch"><li>Deploy, list releases, roll back</li><li>A push deploys</li><li>The preview of a branch</li><li>Health checks</li></ol></div><figure class="xv" data-xv="demo-deploys"><div class="xv-frame"><img src="/video/explainers/demo-deploys.jpg" alt="Deploy, roll back, preview: Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell." loading="lazy" width="1280" height="720"><video data-src="/video/explainers/demo-deploys.mp4" poster="/video/explainers/demo-deploys.jpg" playsinline muted preload="none" aria-label="Deploy, roll back, preview"></video><button class="xv-play" type="button"><span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i>Play · 0:41</span></button></div></figure></div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="how-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">How a release goes live</span><h2 id="how-title">Built beside the live one. Switched in one step.</h2><p>The same pipeline for every deploy, whoever starts it: a push, your CI, the panel, the API or an AI assistant.</p></div>
+        <div class="lp-split">
+            <div>
+                <div class="lp-steps" style="grid-template-columns:minmax(0,1fr)">
+                    <div><h3>Trigger</h3><p>A push sends a signed webhook, or your pipeline calls the server with a token that can only deploy.</p></div>
+                    <div><h3>Build next to the live release</h3><p>Clone the commit, install dependencies, build assets, run migrations. Visitors keep using the current release.</p></div>
+                    <div><h3>Switch and check</h3><p>One atomic switch, then the health check. A release that doesn't answer is rolled back automatically.</p></div>
+                </div>
+            </div>
+            <div class="cp-term"><div class="term" data-term data-autoplay="view" style="--term-min:calc(16 * 1.65em + 36px)" data-prompt="cipi@vps:~$"><div class="term-bar"><span class="term-dots"><i></i><i></i><i></i></span><span class="term-title">Deploy, list releases, roll back</span><button class="term-btn" type="button" data-term-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button><button class="term-btn" type="button" data-term-replay aria-label="Replay"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2.5 8a5.5 5.5 0 109.4-3.9M12 1.5v3h-3"/></svg>Replay</button></div><pre class="term-body" aria-label="Terminal demo: Deploy, list releases, roll back">$ sudo cipi deploy shop
+$ sudo cipi deploy shop --releases
+$ sudo cipi deploy shop --rollback</pre><script type="application/json" class="term-script">[{"c": "sudo cipi deploy shop"}, {"o": [["task ", "dim"], ["deploy:prepare", ""]], "d": 300}, {"o": [["task ", "dim"], ["deploy:update_code", ""], ["    main @ 9d1f3a5", "dim"]], "d": 500}, {"o": [["task ", "dim"], ["deploy:vendors", ""]], "d": 900}, {"o": [["task ", "dim"], ["artisan:migrate", ""]], "d": 500}, {"o": [["task ", "dim"], ["artisan:optimize", ""]], "d": 300}, {"o": [["task ", "dim"], ["deploy:symlink", ""], ["        current → releases/133", "dim"]], "d": 300}, {"o": [["task ", "dim"], ["artisan:queue:restart", ""]], "d": 300}, {"o": [["✓ ", "ok"], ["Deploy completed  (release 133, 1m43s)", ""]], "d": 400}, {"c": "sudo cipi deploy shop --releases", "wait": 500}, {"o": [["Releases for 'shop'", "hl"]], "d": 200}, {"o": "  133  2026-10-27 05:30  1m43s  9d1f3a5  hotfix: checkout tax rounding   (current)"}, {"o": "  132  2026-10-26 08:30    45s  e4a8b1c  orders: export to CSV"}, {"c": "sudo cipi deploy shop --rollback", "wait": 500}, {"o": [["✓ ", "ok"], ["Rollback done  (now on release 132)", ""]], "d": 500}]</script></div></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" id="modes" aria-labelledby="dm-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Two ways to ship</span><h2 id="dm-title">You choose who says "go".</h2><p>For Laravel, WordPress, Symfony and Node apps the server always does the work: it pulls your branch, builds, migrates and switches.</p></div>
+            <div class="dm-grid">
+                <article class="dm-card">
+                    <div class="dm-top"><h3>Push to deploy</h3><span class="dm-tag">webhook mode</span></div>
+                    <p class="dm-why">Every push to your branch is live about a minute later. Nobody gets a key to the server, and nothing is installed in the app.</p>
+                    <ol class="dm-flow">
+                        <li><code>git push</code></li>
+                        <li>Signed webhook to the server</li>
+                        <li>Cipi checks it</li>
+                        <li>Server deploys</li>
+                    </ol>
+                    <div class="dm-cmd"><code>sudo cipi server domain set '*.example.com'</code></div>
+                    <p class="dm-meta">GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps. Webhook created for you; any other branch gets a live preview.</p>
+                    <a class="dm-link" href="/guides/cipi-agent-webhook-deploy">Set up push to deploy</a>
+                </article>
+                <article class="dm-card">
+                    <div class="dm-top"><h3>From your pipeline</h3><span class="dm-tag">pipeline mode</span></div>
+                    <p class="dm-why">Your CI runs the tests and deploys only when they pass, then checks the app and rolls back if it doesn't answer.</p>
+                    <ol class="dm-flow">
+                        <li>Tests pass</li>
+                        <li>CI calls SSH or the API</li>
+                        <li>Server deploys</li>
+                        <li>Health check</li>
+                    </ol>
+                    <div class="dm-cmd"><code>cipi-cli prod deploy shop</code></div>
+                    <p class="dm-meta">A token that can only deploy. No build artifacts to upload.</p>
+                    <a class="dm-link" href="/docs/ci-pipelines">Set up a pipeline</a>
+                </article>
+            </div>
+            <div class="dm-tools">
+                <span class="dm-tools-label">Ready-made recipes</span>
+                <ul>
+                    <li><a href="/docs/ci-pipelines#github">GitHub Actions</a></li>
+                    <li><a href="/docs/ci-pipelines#gitlab">GitLab CI/CD</a></li>
+                    <li><a href="/docs/ci-pipelines#bitbucket">Bitbucket Pipelines</a></li>
+                    <li><a href="/docs/ci-pipelines#azure">Azure Pipelines</a></li>
+                    <li><a href="/docs/jenkins">Jenkins</a></li>
+                    <li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+                    <li><a href="/docs/ci-pipelines#gitea">Gitea &amp; Forgejo Actions</a></li>
+                    <li><a href="/docs/ci-pipelines#circleci">CircleCI</a></li>
+                    <li><a href="/docs/ci-pipelines#envoy">Laravel Envoy</a></li>
+                </ul>
+            </div>
+        <p class="lp-cap">Or deploy by hand from the server, your laptop (<code>cipi-cli</code>), the web panel, the REST API or an AI assistant. <a href="/guides/agent-vs-pipeline-deploys">Webhook or pipeline: which one?</a></p>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="types-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Every app type</span><h2 id="types-title">Zero downtime, whatever you run</h2><p>Each app type gets the release mechanism that fits it.</p></div>
+        <table class="lp-table">
+            <tr><th>Laravel</th><td>Atomic releases with Deployer: composer, migrations, optimize, queue restart, then one switch. Octane apps reload their workers.</td></tr>
+            <tr><th>WordPress</th><td>From Git, classic, Bedrock or Radicle, with uploads shared between releases. Or by SFTP, with updates from the dashboard as usual.</td></tr>
+            <tr><th>Symfony</th><td>Composer, AssetMapper, a warm cache and Doctrine migrations before the switch; Messenger workers restarted after it.</td></tr>
+            <tr><th>Node</th><td>SPA and static builds served by Nginx; Next.js, Nuxt, SvelteKit and Remix restarted blue/green.</td></tr>
+            <tr><th>Laravel Rust &amp; Laravel Go</th><td>Compiled on the server at every deploy; the new binary starts beside the old one and Nginx moves only once it answers.</td></tr>
+            <tr><th>Any other PHP</th><td>From Git or SFTP into its folder, with build steps from <code>cipi.yml</code>; atomic releases with <a href="/guides/zero-downtime-php-deploys">a recipe of a few lines</a>.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="prev-title">
+    <div class="page-w">
+        <div class="lp-split">
+            <div>
+                <span class="cp-kick">Preview environments</span>
+                <h3 id="prev-title">A live URL for every branch</h3>
+                <p>Open a preview of a branch with one command, or let your pipeline open one for every pull request. Each preview is a live copy of the app with its own URL, HTTPS, database and workers, grouped under its app in the panel.</p>
+                <ul class="lp-checks"><li>Built in, or driven by your CI</li><li>Its own database: empty, or a copy of the app's</li><li>Removed when the branch is deleted</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/preview-environments">Preview environments</a><a class="btn btn-ghost" href="/guides/preview-branches">Guide</a></div>
+            </div>
+            <figure class="lp-shot cp-shot"><img class="shot-light" src="/img/gui/app-previews-light.webp" alt="Preview environments of an app in the Cipi web panel" loading="lazy" decoding="async" width="2880" height="1800"><img class="shot-dark" src="/img/gui/app-previews.webp" alt="Preview environments of an app in the Cipi web panel" loading="lazy" decoding="async" width="2880" height="1800"></figure>
+        </div>
+        <div class="lp-split lp-split--rev" style="margin-top:96px">
+            <div>
+                <span class="cp-kick">Rollback &amp; audit</span>
+                <h3>Every release on the record</h3>
+                <p>Every deploy, rollback and failure is written to a hash-chained ledger, whoever started it: a push, your CI, the panel, an AI agent or someone typing on the server. An auditor can verify that no record was changed.</p>
+                <ul class="lp-checks"><li>Health check after every deploy, rollback if it fails</li><li>Commit, author, trigger and duration of each release</li><li><code>sudo cipi compliance deploys</code> verifies the chain</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/deploy-audit">Deploy audit</a><a class="btn btn-ghost" href="/docs/health-checks">Health checks</a></div>
+            </div>
+            <figure class="lp-shot cp-shot"><img class="shot-light" src="/img/gui/app-deploy-light.webp" alt="The deploy page of an app in the Cipi web panel, with the audit ledger" loading="lazy" decoding="async" width="2880" height="3248"><img class="shot-dark" src="/img/gui/app-deploy.webp" alt="The deploy page of an app in the Cipi web panel, with the audit ledger" loading="lazy" decoding="async" width="2880" height="3248"></figure>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="docs-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Docs &amp; guides</span><h2 id="docs-title">Go deeper</h2></div>
+        <div class="lp-docs">
+            <a href="/docs/how-deploys-work"><small>Docs</small><b>How deploys work</b><span>Agent or pipeline: how each works and which to pick.</span></a>
+            <a href="/docs/ci-pipelines"><small>Docs</small><b>CI/CD pipelines</b><span>GitHub Actions, GitLab, Bitbucket, Azure, Forgejo, CircleCI, Envoy.</span></a>
+            <a href="/docs/git"><small>Docs</small><b>Git providers &amp; deploy keys</b><span>Keys and webhooks set up for you, per app.</span></a>
+            <a href="/guides/zero-downtime-php-deploys"><small>Guide</small><b>Zero downtime for any PHP app</b><span>Craft, Drupal, plain PHP: atomic releases.</span></a>
+            <a href="/guides/laravel-zero-downtime-migrations"><small>Guide</small><b>Zero-downtime migrations</b><span>Schema changes that don't break the live release.</span></a>
+            <a href="/guides/laravel-ci-cd-git-workflow"><small>Guide</small><b>A Git workflow for Laravel</b><span>Branches, previews, staging and production.</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="faq-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">FAQ</span><h2 id="faq-title">Questions about deploys</h2></div>
+        <div class="faq faq--wide"><details><summary>Which apps get zero-downtime releases?</summary><p>Laravel, WordPress (from Git), Symfony and Node apps have them built in; Laravel Rust and Laravel Go switch blue/green between two binaries. A custom PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with <a href="/guides/zero-downtime-php-deploys">a recipe of a few lines</a>.</p></details><details><summary>Do I have to install anything in my app?</summary><p>No. The signed webhook works without a package. The optional <a href="/docs/agent-install">Cipi Agent</a> adds a health endpoint, the App MCP server and cipi.yml tooling to a Laravel app.</p></details><details><summary>How fast is a rollback?</summary><p>Instant: the previous release is still on disk, so a rollback moves a pointer back. With a health check configured, a release that doesn't answer is rolled back automatically.</p></details><details><summary>Can I deploy from GitHub Actions or GitLab CI?</summary><p>Yes. <a href="/docs/ci-pipelines">Ready-made recipes</a> call Cipi over SSH or the REST API with a token that can only deploy. Your CI runs the tests; the server pulls and builds the release.</p></details><details><summary>What about database migrations?</summary><p>They run as a step of the release, before the switch. <a href="/docs/safe-deploy">Safe deploy</a> can back up the database or take a snapshot first, and you can turn migrations off for an app and run them yourself.</p></details><details><summary>Can every branch get its own URL?</summary><p>Yes: a <a href="/docs/preview-environments">preview environment</a> is a live copy of the app for a branch, with its own database, opened by one command or by your pipeline for every pull request.</p></details></div>
+    </div>
+</section>
+
+</main>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-cta">
+            <div>
+                <strong>Laravel &amp; PHP? <span>Consider it deployed.</span></strong>
+                <p>One command turns a fresh Ubuntu server into a secure host for every app you run: about fifteen minutes from a fresh VPS to your first app on HTTPS. Free and open source.</p>
+            </div>
+            <div class="sf-cta-actions">
+                <div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+                <div><a class="btn btn-lime" href="/quickstart">Get started</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></div>
+            </div>
+        </div>
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>The self-hosted deploy platform for Laravel and PHP. Free and open source under the MIT license, built in Italy since 2019.</p>
+                <ul class="sf-trust" aria-label="At a glance"><li>MIT</li><li>No telemetry</li><li>Self-hosted</li><li>EU-built</li></ul>
+                <div class="sf-social">
+                    <a class="sf-social-gh" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub" title="GitHub: source code and releases">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                    <a class="sf-social-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener" aria-label="Cipi on Telegram" title="Telegram: releases and security notes">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    </a>
+                    <a class="sf-social-yt" href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener" aria-label="Cipi on YouTube" title="YouTube: Cipi Academy videos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <nav class="sf-col" aria-label="Features">
+                <h2>Features</h2>
+                <ul>
+                    <li><a href="/features/deploys">Zero-downtime deploy</a></li>
+                    <li><a href="/features/serverless">Serverless on AWS</a></li>
+                    <li><a href="/security">Security &amp; compliance</a></li>
+                    <li><a href="/features/operations">Backups &amp; monitoring</a></li>
+                    <li><a href="/features/mcp">MCP for AI</a></li>
+                    <li><a href="/features/cipi-yml">cipi.yml</a></li>
+                    <li><a href="/features">All features</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Solutions">
+                <h2>Solutions</h2>
+                <ul>
+                    <li><a href="/solutions/developers">Developers &amp; freelancers</a></li>
+                    <li><a href="/solutions/agencies">Agencies</a></li>
+                    <li><a href="/solutions/it-admins">IT admins &amp; DevOps</a></li>
+                    <li><a href="/solutions/web-hosters">Web hosters</a></li>
+                    <li><a href="/features/ecosystem">Ecosystem</a></li>
+                    <li><a href="/solutions">All solutions</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Help Center">
+                <h2>Help Center</h2>
+                <ul>
+                    <li><a href="/help">Help Center</a></li>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/guides/">Guides</a></li>
+                    <li><a href="/academy">Cipi Academy</a></li>
+                    <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                    <li><a href="/docs/community">Community</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternatives/laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternatives/ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternatives/laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternatives/coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternatives/cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="About">
+                <h2>About</h2>
+                <ul>
+                    <li><a href="/about">About Cipi</a></li>
+                    <li><a href="/docs/history">History &amp; releases</a></li>
+                    <li><a href="/docs/design-decisions">Design decisions</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/game">Zero Downtime (game)</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>© 2019–2026 Cipi · MIT licensed · Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span>
+            <span><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Report a vulnerability</a> &nbsp; <a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js" defer></script>
+<script src="/assets/js/search.js" defer></script>
+<script src="/assets/js/landing.js" defer></script>
+<script src="/assets/js/corp.js" defer></script>
+<script src="/assets/js/term.js" defer></script>
+
+</body>
+</html>

@@ -2,9 +2,11 @@
 
 > A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 
-URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-04 · Section: Deploy
+URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-11 · Section: Deploy
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
+
+[Video: Deploys nobody notices (0:46)](https://cipi.sh/video/explainers/zero-downtime.mp4). Deploys nobody notices. git push sends a signed webhook to the server, which checks the signature and deploys: GitHub, GitLab, Bitbucket, Gitea, Forgejo and Azure DevOps. The new release is built beside the live one, cloned, installed, migrated and built, while visitors stay on the old one; then it is switched in one step, and no request is dropped. If the health check of a new release fails, Cipi rolls it back automatically, in under a second. Every branch can get its own live preview URL. Zero downtime for Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go.
 
 > [!NOTE]
 > **Releases are for every app type but custom.** The new release next to the live one, the switch in one step and the rollback are what Cipi does for a Laravel app (with [Deployer](https://deployer.org)), a [WordPress](https://cipi.sh/docs/wordpress-apps) or [Symfony](https://cipi.sh/docs/symfony-apps) app, a [Node app](https://cipi.sh/docs/node-apps), a [Laravel Rust app](https://cipi.sh/docs/laravel-rust) and a [Laravel Go app](https://cipi.sh/docs/laravel-go). For a [custom app](https://cipi.sh/docs/custom-apps#deploys) — plain PHP, a site uploaded over SFTP — the same commands and the same pipelines pull the branch into `~/htdocs`, in place. Atomic releases for those: [the guide](https://cipi.sh/guides/zero-downtime-php-deploys).
