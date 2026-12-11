@@ -10,6 +10,8 @@ The self-hosted deploy platform for PHP
 
 Cipi turns any Ubuntu server into a secure, production-grade platform for Laravel, WordPress, Symfony and any PHP app, with Laravel Rust and Laravel Go beside them. Zero-downtime deploys, isolation per app, backups, monitoring, a web panel, an API and AI assistants. On servers you own, free and open source.
 
+[Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
+
 `wget -O - https://cipi.sh/setup.sh | bash`
 
 [Get started](https://cipi.sh/quickstart) [Watch the tour 0:53](https://cipi.sh/features)
@@ -17,8 +19,6 @@ Cipi turns any Ubuntu server into a secure, production-grade platform for Larave
 - Free, MIT licensed
 - No account, no telemetry
 - Any Ubuntu VPS
-
-[Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
 
 Runs **Laravel** **WordPress** **Symfony** **Any PHP** **Node** **Laravel Rust** **Laravel Go**
 
