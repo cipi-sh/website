@@ -58,6 +58,19 @@ def jobs() -> list[tuple[str, str]]:
     out.append(("academy", tpl("Cipi Academy", "Learn Cipi by\nwatching it run.", "Three free video courses: the core on the command line, the web panel and cipi.yml. 83 lessons, English captions.", "cipi.sh/academy")))
     out.append(("game", tpl("Game", "Zero Downtime:\ndeploy & defend", "A free browser game: deploy every push, drop every attack, keep the error budget above zero.", "cipi.sh/game")))
     out.append(("cipi-yml", tpl("Configuration as code", "cipi.yml: server settings in your repository", "Planned, reviewed in pull requests, applied all or nothing.", "cipi.sh/cipi-yml")))
+    out.append(("features", tpl("Features", "One platform for every\nPHP app you run", "Deploys, runtimes, serverless, security, backups, the panel, the API and MCP. Every feature, free.", "cipi.sh/features")))
+    out.append(("deploys", tpl("Zero-downtime deploys", "Deploys nobody notices.", "Push to deploy, atomic releases, health-checked rollbacks and previews per branch.", "cipi.sh/deploys")))
+    out.append(("runtimes", tpl("Runtimes", "Laravel first.\nNot only PHP.", "Laravel, WordPress, Symfony, any PHP, Node, Laravel Rust and Laravel Go on one server.", "cipi.sh/runtimes")))
+    out.append(("serverless", tpl("Serverless on AWS", "Serverless,\nwhen it pays off.", "Laravel on AWS Lambda with Bref: offload a few routes, or run the whole app behind CloudFront.", "cipi.sh/serverless")))
+    out.append(("security", tpl("Security & compliance", "Security is the default,\nnot an add-on.", "Isolation, encryption, nightly patches, Zero Trust and evidence for ISO 27001, SOC 2 and NIS2.", "cipi.sh/security")))
+    out.append(("operations", tpl("Backups & monitoring", "Backups you can restore.\nAlerts that reach someone.", "Encrypted backups to S3 and SFTP, metrics, uptime, health checks and alerts.", "cipi.sh/operations")))
+    out.append(("solutions", tpl("Solutions", "Built for the people who\nship PHP for a living", "Developers, agencies, IT and DevOps teams, and web hosters.", "cipi.sh/solutions")))
+    out.append(("solutions-developers", tpl("Developers & freelancers", "Write code.\nShip it. Done.", "From a fresh VPS to production in fifteen minutes, without a panel subscription.", "cipi.sh/solutions/developers")))
+    out.append(("solutions-agencies", tpl("Agencies", "More clients.\nSame calm.", "Every client walled off, roles per server and app, SSO, previews and alerts.", "cipi.sh/solutions/agencies")))
+    out.append(("solutions-it-admins", tpl("IT admins & DevOps", "Standard Ubuntu.\nFull control.", "Your identity provider, Zero Trust, configuration as code and compliance evidence.", "cipi.sh/solutions/it-admins")))
+    out.append(("solutions-web-hosters", tpl("Web hosters", "Your brand. Your servers.\nOur engine.", "WHMCS orders become isolated apps with SSL. No license fee per account.", "cipi.sh/solutions/web-hosters")))
+    out.append(("about", tpl("About", "Your server. Your apps.\nNo bill for the tool.", "A free, open-source deploy platform for Laravel and PHP, built in Italy since 2019.", "cipi.sh/about")))
+    out.append(("help", tpl("Help Center", "How can we help?", "Docs, guides, the Academy, explainer videos, FAQ and the community.", "cipi.sh/help")))
     return out
 
 

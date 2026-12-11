@@ -2,9 +2,11 @@
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-08 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-11 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
+
+[Video: Laravel first. Not only PHP. (0:45)](https://cipi.sh/video/explainers/not-only-php.mp4). Laravel first, not only PHP. Laravel gets the full treatment, ready before the first deploy: queues, Horizon, the scheduler, Reverb, Octane on FrankenPHP, zero-downtime deploys and cipi.yml. WordPress, Symfony and any PHP app run beside it, each in its own cell, on PHP versions side by side. And not only PHP: Laravel for Rust and Laravel for Go are compiled on every deploy; the new binary starts beside the old one and Nginx moves only once it answers. Node frontends such as Next.js, Nuxt and Astro too. Every app gets a database and a Valkey of its own, on MariaDB or PostgreSQL.
 
 The app wizard:
 

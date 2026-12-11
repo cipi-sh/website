@@ -2,9 +2,11 @@
 
 > Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.
 
-URL: https://cipi.sh/docs/serverless · Last updated: 2026-12-10 · Section: Server & runtime
+URL: https://cipi.sh/docs/serverless · Last updated: 2026-12-11 · Section: Server & runtime
 
 On a Cipi server that runs on **Amazon EC2**, a Laravel app can run on **AWS Lambda** too, with [Bref](https://bref.sh). It works in two modes. In **offload** mode, a few URL prefixes (a PDF, an export, an import) go to a function, and the rest of the app stays on the server, under nginx. In **primary** mode, the whole app runs behind CloudFront and API Gateway, and the server stays as the fallback the DNS can go back to. Either way the app is deployed once, on the server, and every deploy and rollback moves Lambda with it. Its database, Valkey and mail stay on the server.
+
+[Video: Serverless, when it pays off (0:46)](https://cipi.sh/video/explainers/serverless.mp4). Serverless, when it pays off: AWS Lambda for your Laravel app, driven by Cipi. A burst of PDFs and exports no longer slows the server down. In offload mode, heavy routes such as /pdf/ and /exports/ run on Lambda, one function per request, and the rest of the app stays on the server. In primary mode the whole app runs on Lambda behind CloudFront, static files come from S3, and the server stays as the fallback: failback is one command. It is all in cipi.yml, and one deploy moves the server and Lambda together; a rollback moves both too. Per app, you can also turn on RDS for the database, ElastiCache, SQS for queues, SES for e-mail and S3 for files.
 
 ```bash
 $ sudo cipi serverless setup                                  # once per server

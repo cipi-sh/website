@@ -2,7 +2,7 @@
 
 > Two self-hosted MCP servers for Laravel: one inside each app (health, logs, schema, queries, Artisan, deploy, cipi.yml) and one per server (apps, SSL, databases, backups). Tokens, SQL and Artisan guards, secret redaction and an audit trail.
 
-URL: https://cipi.sh/mcp · Last updated: 2026-11-30
+URL: https://cipi.sh/mcp · Last updated: 2026-12-11
 
 MCP · AI on your real apps
 
@@ -39,6 +39,16 @@ Queued, zero downtime. It's recorded in the audit trail with Jane as the request
 - **70+** Server tools, plus a dozen in each app
 - **0** Secrets in answers: redacted before they leave
 - **$0** Free, MIT, on your own servers
+
+Explainer
+
+#### MCP in under a minute
+
+How your assistant reads production, which guardrails stop it, and where every action is recorded.
+
+[Every explainer video](https://cipi.sh/help#videos)
+
+[Video: AI on production, with guardrails (0:45)](https://cipi.sh/video/explainers/ai-mcp.mp4). Ask production, get real answers. Your AI assistant reads the real logs, schema and deploy state through MCP: why did checkout break? A migration is pending. The guardrails run on your server, not in the prompt: destructive SQL and dangerous Artisan commands are blocked, and secrets are redacted before they leave the server. When you ask for a deploy, it lands in the audit ledger with who asked and who approved. Two MCP servers, the App MCP inside a Laravel app and the Server MCP for the whole server, on your own servers, for Claude Code, Cursor, VS Code or any MCP client.
 
 ### What you can ask
 

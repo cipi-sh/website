@@ -8,6 +8,8 @@ URL: https://cipi.sh/cipi-yml · Last updated: 2026-11-23
 
 Without `cipi.yml`, an app's server settings (PHP version, queue workers, domains, backups…) live only on the server: you change them with commands, and nobody else sees what changed or why. With `cipi.yml`, they live in a file **at the root of your repository**, next to `composer.json`. You change the file, a teammate reviews it, you deploy, and Cipi makes the server match it.
 
+[Video: Server settings in your repository (0:36)](https://cipi.sh/video/explainers/cipi-yml.mp4). Server settings, in your repository: cipi.yml ships with each release. PHP, workers, the scheduler, the health check and backups are all in one file, reviewed in pull requests like the rest of your code. The server shows the plan first, then applies every change or none of them, and a file can't touch other apps. Infrastructure, reviewed like code: cipi.yml for production, cipi-staging.yml for staging, one repository for every environment.
+
 | Without cipi.yml | With cipi.yml |
 | --- | --- |
 | Settings scattered across commands you ran months ago | One readable file that describes the whole app |

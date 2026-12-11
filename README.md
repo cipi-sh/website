@@ -16,6 +16,8 @@ the generated pages are committed.
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
 | `_source/academy/videos.json` | Cipi Academy: the two video tours (title, files, chapters). Rendered by `scripts/academy.py` |
+| `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features`, `/deploys`, `/runtimes`, `/serverless`, `/security`, `/operations`, `/solutions` and `/solutions/*`, `/about`, `/help`, plus `/web-panel`, `/api`, `/mcp`, `/ecosystem`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
+| `_source/explainers/` | The hand-drawn explainer videos: `videos.json` (title, page, summary, transcript, poster time, length), `engine.js`, one storyboard per video in `storyboards/`, and `render.py` |
 | `_source/landings/game.html` | `/game`: Zero Downtime, a deploy-and-defend browser game. The game is `assets/js/game.js` + `assets/css/game.css` (canvas, no dependencies, no scores kept: only the sound setting, in localStorage). `#zd-debug` exposes `window.__zd` for automated tests |
 | `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and English captions (`.vtt`) |
 | `assets/` | CSS and JS for the whole site |
@@ -50,6 +52,37 @@ In a docs fragment:
 - `h2` / `h3` get ids and anchors automatically and feed search. Docs pages have no "On this page" column: the layout uses the same box as the rest of the site, and "Edit this page" / "Report a problem" sit at the bottom of each page.
 
 To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, and run the build.
+
+## Navigation
+
+`_source/partials/nav.html` is a mega menu: **Features**, **Solutions**, **Security**, **Docs**, **Help Center** and **About**,
+with a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside or
+focus leaving; the section you are in is underlined (`assets/js/site.js`). Below 1024px the same items become accordions
+in the mobile menu. The footer opens with a call to action and the install command, then five columns. Corporate pages
+share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
+
+In a landing or docs fragment, `<cipi-shot name="server-firewall" alt="…" cap="…"></cipi-shot>` inserts a screenshot of
+the panel from `img/gui/` in its light and dark versions (`<name>-light.webp`, `<name>.webp`), cropped to 16:10 from the top.
+
+## Explainer videos
+
+Twelve short, silent, hand-drawn videos (ink on paper, the brand's lime, the captions drawn in) explain Cipi, its
+features and each solution: `video/explainers/<id>.mp4` and their posters. They are drawn frame by frame on a canvas
+by `_source/explainers/engine.js` (strokes that draw on and "boil", offset fills, doodle characters, real panel
+screenshots and terminals inside sketched frames), from one storyboard per video, and filmed with Playwright:
+
+```bash
+python3 _source/explainers/render.py security            # one video (and its poster); all of them without an id
+python3 _source/explainers/render.py security --stills 3,12,20   # a few frames in /tmp, to check a change
+python3 scripts/build.py                                  # the length comes from videos.json
+```
+
+- `<cipi-xv name="security"></cipi-xv>`: an inline player with caption, MP4 link and transcript; add `auto` to play it
+  muted in a loop while it is on screen (heroes), `bare` to drop the caption.
+- `<cipi-xv-lib></cipi-xv-lib>`: every video as cards that open the modal player (`/help#videos`, `/features`).
+- Any element with `data-xv-open="<id>"` opens the modal (`assets/js/xv.js`, loaded by `site.js` only where needed).
+- Pages that show a video get a `VideoObject` with its transcript in their JSON-LD, and the Markdown copies link the MP4
+  and include the transcript.
 
 ## Cipi Academy (video tours)
 

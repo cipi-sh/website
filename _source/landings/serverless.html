@@ -1,0 +1,115 @@
+<!--META {"path": "/serverless", "crumb": "Serverless on AWS", "parents": [["Features", "/features"]], "app_name": "Cipi Serverless", "seo_title": "Laravel on AWS Lambda, from your own server | Cipi", "og_title": "Serverless, when it pays off", "description": "Run a Laravel app on AWS Lambda with Bref, driven by Cipi: offload heavy routes such as PDFs and exports, or put the whole app behind CloudFront with your server as the fallback. One deploy moves both. RDS, ElastiCache, SQS, SES and S3 per app.", "keywords": "laravel aws lambda, laravel bref, laravel serverless, laravel cloudfront lambda, offload routes lambda laravel, laravel rds sqs ses", "css": ["/assets/css/corp.css"], "js": ["/assets/js/corp.js"], "faq": [["Which apps can run on Lambda?", "Laravel apps (Laravel 10 or later) with Bref 3, `bref/laravel-bridge` and `bref/secrets-loader`. Symfony, WordPress and the other app types stay on the server, though Symfony and WordPress can still use RDS and the other AWS services."], ["Do I need my server to be on AWS?", "Yes: serverless works on a Cipi server running on Amazon EC2, with the IAM policies Cipi documents attached to its role. Only AWS is supported."], ["What happens to my database?", "It stays where it is: the functions run in a private subnet of the server's VPC and reach its MariaDB or PostgreSQL, Valkey and mail on its private address. You can move the database to RDS when you want."], ["How do I go back?", "In offload mode, `sudo cipi serverless disable`. In primary mode, `sudo cipi serverless failback`, then point the DNS back at the server. `sudo cipi serverless eject` writes the plain Bref `serverless.yml` of what Cipi made, so there is no lock-in."], ["Where do secrets go?", "Every value of the app's `.env` goes to SSM Parameter Store as an encrypted parameter. The function's settings hold only the parameter names, and `bref/secrets-loader` reads the values when an instance starts."], ["What does it cost?", "Cipi is free. AWS bills Lambda, CloudFront, API Gateway and any RDS or ElastiCache instance you create; RDS and ElastiCache are billed by the hour as long as they exist."]]}-->
+<section class="lp-hero cp-hero" aria-labelledby="lp-title">
+    <div class="page-w lp-hero-grid">
+        <div class="lp-copy">
+            <span class="lp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/></svg>Serverless on AWS · New</span>
+            <h1 id="lp-title">Serverless, <span>when it pays off.</span></h1>
+            <p class="lp-lead">Keep your server, and let AWS Lambda take what it does best: bursts of PDFs, exports and webhooks, or a whole app behind CloudFront on launch day. Cipi deploys both with every release, and brings everything back with one command.</p>
+            <div class="cmd"><code>sudo cipi serverless enable shop --mode=offload</code><button class="copy-btn" type="button" data-copy="sudo cipi serverless enable shop --mode=offload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+            <div class="lp-ctas"><a class="btn btn-primary" href="/docs/serverless">Read the docs</a><a class="btn btn-ghost" href="/guides/laravel-lambda-offload-routes">Offload your first route</a></div>
+            <ul class="lp-facts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Laravel + Bref</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>One deploy, both sides</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>No lock-in: eject anytime</li></ul>
+        </div>
+        <div class="cp-hero-media"><cipi-xv name="serverless" auto></cipi-xv></div>
+    </div>
+</section>
+
+<section class="lp-band" aria-label="At a glance">
+    <div class="page-w"><ul>
+        <li><b>2</b><span>Modes: offload a few routes, or run the whole app</span></li>
+        <li><b>1</b><span>Deploy and one rollback move the server and Lambda together</span></li>
+        <li><b>5</b><span>AWS services per app: RDS, ElastiCache, SQS, SES, S3</span></li>
+        <li><b>0</b><span>Lock-in: <code>eject</code> writes a plain Bref config</span></li>
+    </ul></div>
+</section>
+
+<section class="lp-sec" aria-labelledby="modes-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Two modes</span><h2 id="modes-title">A few routes, or the whole app</h2><p>Start with one route, check it with real traffic, then move the whole app if it pays off. Each step goes back with one command.</p></div>
+        <div class="lp-duo">
+            <article class="lp-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><path d="M14 17h7M17.5 13.5L21 17l-3.5 3.5"/><path d="M3 17h7"/></svg>Offload mode</h3><p>Nginx sends a few URL prefixes to a function; the rest of the app stays on the server. Ideal for work that takes seconds of CPU per request.</p>
+                <dl><dt>Requests</dt><dd>Nginx, on the server</dd><dt>On Lambda</dt><dd>The prefixes you list, such as <code>/pdf/</code> and <code>/exports/</code></dd><dt>Time limit</dt><dd>Up to 15 minutes</dd><dt>Basic auth</dt><dd>Kept: Nginx checks it first</dd><dt>DNS</dt><dd>Unchanged</dd><dt>Going back</dt><dd><code>sudo cipi serverless disable</code></dd></dl></article>
+            <article class="lp-card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/></svg>Primary mode</h3><p>The whole app runs behind CloudFront and API Gateway, static files come from S3, and the server stays ready as the fallback.</p>
+                <dl><dt>Requests</dt><dd>CloudFront, then API Gateway</dd><dt>On Lambda</dt><dd>Everything except the prefixes you keep on the server</dd><dt>Time limit</dt><dd>28 seconds</dd><dt>Certificate</dt><dd>From ACM, for the app's domains</dd><dt>DNS</dt><dd>Moved to CloudFront by you, at cutover</dd><dt>Going back</dt><dd><code>sudo cipi serverless failback</code></dd></dl></article>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="use-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">When to use it</span><h2 id="use-title">The right tool, for the right work</h2><p>Lambda shines on spiky, CPU-heavy, short requests. Cipi tells you plainly when it doesn't.</p></div>
+        <table class="lp-table">
+            <tr><th>PDF invoices, reports, thumbnails</th><td><b>Offload.</b> Each request gets its own function instance; a burst of exports doesn't slow down everyone else's pages.</td></tr>
+            <tr><th>Imports and webhook storms</th><td><b>Offload.</b> Lambda scales to the concurrency you allow, then answers <code>503</code> with <code>Retry-After</code>. Your PHP-FPM pool is never filled by them.</td></tr>
+            <tr><th>A launch, a TV spot, a newsletter</th><td><b>Primary.</b> CloudFront and Lambda take the peak; the server serves only what you keep on it.</td></tr>
+            <tr><th>Trying Lambda without leaving your server</th><td><b>Offload, then primary.</b> One route with real traffic first, then the whole app.</td></tr>
+            <tr><th>Not for</th><td>Long work (queue it for the server's workers), WebSockets and streamed responses, large uploads, apps that write to their own disk, and app types other than Laravel.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="on-title">
+    <div class="page-w">
+        <div class="lp-split">
+            <div>
+                <span class="cp-kick">Turn it on</span>
+                <h3 id="on-title">In your repository, like everything else</h3>
+                <p>Set up AWS once per server, add Bref to the app, then turn Lambda on from the shell, the panel, the API or <code>cipi.yml</code>. The doctor tells you what the app still needs, with what to do for each check.</p>
+                <div class="lp-steps" style="grid-template-columns:minmax(0,1fr);margin-top:22px">
+                    <div><h3>Set up AWS and Lambda</h3><p><code>sudo cipi aws install</code>, then <code>sudo cipi serverless setup</code>: a private subnet, a way out and a bucket.</p></div>
+                    <div><h3>Prepare the app</h3><p><code>composer require bref/bref bref/laravel-bridge bref/secrets-loader</code>, then <code>sudo cipi serverless doctor shop</code>.</p></div>
+                    <div><h3>Deploy as usual</h3><p>Every deploy puts the release on Lambda too; every rollback moves Lambda back with it.</p></div>
+                </div>
+            </div>
+            <div class="lp-code"><div class="lp-code-h"><span class="term-dots"><i></i><i></i><i></i></span>cipi.yml</div><pre><span class="k">serverless:</span>
+  <span class="k">mode:</span> offload
+  <span class="k">web:</span>
+    <span class="k">memory:</span> 1024
+    <span class="k">timeout:</span> 60
+    <span class="k">concurrency:</span> 20
+  <span class="k">offload:</span>
+    <span class="k">routes:</span> [<span class="s">/pdf/</span>, <span class="s">/exports/</span>]
+
+<span class="c"># the whole app behind CloudFront instead:</span>
+<span class="c"># serverless:</span>
+<span class="c">#   mode: primary</span>
+<span class="c">#   primary:</span>
+<span class="c">#     routes_vps: [/exports/]</span></pre></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="aws-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">AWS services, per app</span><h2 id="aws-title">Turn on what an app needs</h2><p>On a server in EC2, an app's database, cache, jobs, mail and files can move to AWS one by one, with its own user and password on a shared instance, or an instance of its own.</p></div>
+        <div class="cp-pillars">
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></svg></span><h3>RDS</h3><p>MariaDB, MySQL or PostgreSQL on RDS, for Laravel, Symfony and WordPress.</p></div>
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></span><h3>ElastiCache</h3><p>Cache and sessions for Laravel and Symfony apps.</p></div>
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="4" rx="1"/><rect x="3" y="11" width="18" height="4" rx="1"/><rect x="3" y="17" width="12" height="3" rx="1"/></svg></span><h3>SQS</h3><p>Laravel queues and Symfony Messenger on SQS.</p></div>
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><h3>SES</h3><p>An app's mail through Amazon SES, with its own identity.</p></div>
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/></svg></span><h3>S3</h3><p>The app's files on a bucket of its own, shared by the server and Lambda.</p></div>
+            <div class="cp-pillar"><span class="cp-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h3>Least privilege</h3><p>IAM policies Cipi documents, an app boundary, functions in a private subnet, secrets in SSM Parameter Store.</p></div>
+        </div>
+        <p class="lp-cap" style="margin-top:18px">RDS and ElastiCache instances are billed by AWS by the hour while they exist. <a href="/docs/aws#data">Database, cache and jobs on AWS</a></p>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="docs-title">
+    <div class="page-w">
+        <div class="lp-head"><h2 id="docs-title">Go deeper</h2></div>
+        <div class="lp-docs">
+            <a href="/docs/serverless"><small>Docs</small><b>Lambda (serverless)</b><span>Both modes, requirements, deploys, logs, cutover.</span></a>
+            <a href="/docs/aws"><small>Docs</small><b>AWS: SES, S3, RDS, SQS</b><span>Setup, policies and every service per app.</span></a>
+            <a href="/guides/laravel-lambda-offload-routes"><small>Guide</small><b>Offload PDF and export routes</b><span>The first route, checked with real traffic.</span></a>
+            <a href="/guides/laravel-lambda-primary-cloudfront"><small>Guide</small><b>The whole app behind CloudFront</b><span>Primary mode, cutover and failback.</span></a>
+            <a href="/guides/laravel-app-ready-for-lambda"><small>Guide</small><b>Make a Laravel app ready for Lambda</b><span>Sessions, cache, files, logs and queues.</span></a>
+            <a href="/guides/laravel-rds-elasticache-sqs"><small>Guide</small><b>RDS, ElastiCache and SQS</b><span>Move an app's data to AWS.</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="faq-title">
+    <div class="page-w">
+        <div class="lp-head"><h2 id="faq-title">Questions about serverless</h2></div>
+        {{FAQ}}
+    </div>
+</section>

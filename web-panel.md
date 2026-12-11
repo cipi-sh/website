@@ -2,7 +2,7 @@
 
 > A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 28 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/web-panel · Last updated: 2026-12-08
+URL: https://cipi.sh/web-panel · Last updated: 2026-12-11
 
 Web panel · free and self-hosted
 
@@ -24,6 +24,16 @@ Apps, deploys, databases, backups, metrics and notifications for every Cipi serv
 - **1 → many** Servers in one fleet view
 - **28** Connectors: clouds, DNS, storage, email, monitoring
 - **0** Agents or daemons added to your servers
+
+Explainer
+
+#### The panel in under a minute
+
+A drawn tour of the real screens: the dashboard, apps, deploys, metrics, the firewall and alerts.
+
+[Every explainer video](https://cipi.sh/help#videos)
+
+[Video: A tour of the web panel (0:39)](https://cipi.sh/video/explainers/web-panel.mp4). Prefer a browser? Add the panel: optional, self-hosted and free, many servers with one login. Every server at a glance on the dashboard; every app of every server in one list; deploy, roll back and read the log of each deploy; metrics and uptime per app; the firewall, bans and CrowdSec; alerts on Slack, Telegram and e-mail. One command adds it: sudo cipi gui panel.example.com, with roles and SSO, passkeys and two-factor login and 28 connectors.
 
 ### Everything you do on a server, one click away
 

@@ -2,17 +2,152 @@
 
 > Cipi is a free, open-source (MIT) deploy platform that turns a fresh Ubuntu 24.04 or 26.04 VPS into a hardened hosting server for PHP. Laravel first — zero-downtime Git deploys, queues, Horizon, Reverb, Octane — and not Laravel only: WordPress, Symfony, any PHP app, Node frontends and static sites run beside it, each isolated. With an optional self-hosted web panel, a REST API and MCP servers for AI assistants. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy: no subscription, nothing leaves your server.
 
-URL: https://cipi.sh/ · Last updated: 2026-12-09
+URL: https://cipi.sh/ · Last updated: 2026-12-11
 
 The self-hosted deploy platform for PHP
 
 ## Laravel & PHP? Consider it deployed.
 
-Cipi turns a fresh Ubuntu VPS into a hosting platform you own. Laravel gets the full treatment: zero-downtime deploys, queues, Horizon, Octane, and the same for Laravel Rust and Laravel Go, compiled on every deploy. WordPress, Symfony and any PHP app run right beside it, each in its own isolated cell. One CLI, an optional web panel, no subscription.
+Cipi turns any Ubuntu server into a secure, production-grade platform for Laravel, WordPress, Symfony and any PHP app, with Laravel Rust and Laravel Go beside them. Zero-downtime deploys, isolation per app, backups, monitoring, a web panel, an API and AI assistants. On servers you own, free and open source.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
-[Quickstart](https://cipi.sh/quickstart) [Read the docs](https://cipi.sh/docs/)
+[Get started](https://cipi.sh/quickstart) [Watch the tour 0:53](https://cipi.sh/features)
+
+- Free, MIT licensed
+- No account, no telemetry
+- Any Ubuntu VPS
+
+[Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
+
+Runs **Laravel** **WordPress** **Symfony** **Any PHP** **Node** **Laravel Rust** **Laravel Go**
+
+On **Hetzner** **DigitalOcean** **AWS** **Vultr** **Linode** **OVHcloud** **any Ubuntu 24.04 / 26.04**
+
+One platform
+
+### Four ways in. The same engine underneath.
+
+Every action goes through the same code path, whoever asks: you on the command line, your team in the browser, your CI through the API, or an AI assistant through MCP.
+
+[How the pieces fit](https://cipi.sh/ecosystem)
+
+#### A whole platform in one CLI
+
+Install the stack, create apps, deploy, issue certificates, back up and restore over SSH. Each command does one thing, checks it, and tells you what happened.
+
+- Hardened Ubuntu with Nginx, PHP 8.6, MariaDB or PostgreSQL, Valkey
+- Seven app types, each in its own isolated cell
+- Shell completion, JSON output, scriptable
+
+[Five-command quickstart](https://cipi.sh/docs/quickstart) [Watch the shell course](https://cipi.sh/academy)
+
+Features
+
+### Everything a production server needs
+
+Installed, wired together and kept up to date by Cipi, on your server. No add-ons to buy, no tier to unlock.
+
+[All features](https://cipi.sh/features)
+
+- [Zero-downtime deploys](https://cipi.sh/deploys): Push to deploy through a signed webhook, or deploy from CI. Atomic releases, health checks, automatic rollback, a preview per branch. Deploys
+
+- [Laravel first. Not only PHP.](https://cipi.sh/runtimes): Laravel with queues, Horizon, Reverb and Octane; WordPress, Symfony and any PHP; Node frontends; Laravel Rust and Laravel Go. Runtimes
+
+- [New](https://cipi.sh/serverless): Serverless on AWS Send heavy routes of a Laravel app to Lambda, or run all of it behind CloudFront with your server as the fallback. RDS, SQS, SES and S3 on demand. Serverless
+
+- [Security & compliance](https://cipi.sh/security): Isolation per app, an AES-256 vault, nightly patches, Zero Trust, hash-chained audit trails and evidence for ISO 27001, SOC 2 and NIS2. Security
+
+- [Backups & monitoring](https://cipi.sh/operations): Encrypted backups to S3 or SFTP, server-to-server sync, metrics and uptime history, health checks and alerts where your team lives. Operations
+
+- [Configuration as code](https://cipi.sh/cipi-yml): PHP, workers, domains, health checks and backups in a `cipi.yml` next to your code: reviewed in pull requests, applied all or nothing. cipi.yml
+
+Security
+
+### Secure by default. Not an add-on.
+
+A fresh Cipi server has no admin panel exposed, three open ports and every app walled off from the others. Then it keeps itself patched, and keeps the receipts.
+
+- Firewall on 22, 80 and 443 only; Fail2ban and optional CrowdSec
+- One Linux user, PHP pool, database and Valkey per app
+- Configs, tokens and keys encrypted at rest with AES-256
+- PHP and the stack patched every night, with a CVE report
+- Zero Trust: Cloudflare Tunnel, Tailscale or NetBird
+- Hash-chained ledgers of every deploy and every change
+
+[Security & compliance](https://cipi.sh/security) [Read the security model](https://cipi.sh/docs/security-model)
+
+[Video: Secure by default (1:01)](https://cipi.sh/video/explainers/security.mp4). Security on Cipi is the default, not an add-on or a paid tier. Only ports 22, 80 and 443 are open, and Fail2ban bans attackers after three attempts. If one app is hacked, a vulnerable plugin for example, it can't read the app next door: each app has its own Linux user, PHP-FPM pool, database user and Valkey. Secrets are encrypted at rest with AES-256, and backups are encrypted before they leave the server for S3 or SFTP. PHP and the whole stack are patched every night, with a CVE report. With Zero Trust no inbound port is left open: visitors come through a Cloudflare Tunnel, your team through a Tailscale or NetBird mesh. Every change is on the record, in hash-chained ledgers, and sudo cipi compliance collects evidence for ISO 27001, SOC 2 and NIS2.
+
+**TLS 1.2 / 1.3** Modern ciphers, auto-renewed Let's Encrypt certificates
+
+**AES-256 vault** Secrets, backups and sync archives encrypted
+
+**ISO 27001 · SOC 2** Evidence reports with sudo cipi compliance
+
+**NIS2 · GDPR** Controls mapped; data stays in your region
+
+**Hash-chained audit** Deploys and admin actions, tamper-evident
+
+**CVE patched nightly** PHP, Nginx, databases, one at a time
+
+**SBOM** CycloneDX and SPDX for every app
+
+**No telemetry** Nothing is sent anywhere, ever
+
+Runtimes
+
+#### Laravel first. Not only PHP.
+
+Laravel gets the full treatment: queues, Horizon, Reverb, the scheduler and Octane on FrankenPHP, ready before the first deploy. WordPress, Symfony and any PHP app run beside it on their own PHP version. And Laravel for Rust and for Go are compiled on every deploy and switched blue/green, with zero downtime too.
+
+- PHP 8.3 to 8.6, side by side
+- MariaDB or PostgreSQL per app, Valkey per app
+- Next.js, Nuxt, Astro and SPAs, built on deploy
+
+[Explore runtimes](https://cipi.sh/runtimes) [Laravel Go docs](https://cipi.sh/docs/laravel-go)
+
+[Video: Laravel first. Not only PHP. (0:45)](https://cipi.sh/video/explainers/not-only-php.mp4). Laravel first, not only PHP. Laravel gets the full treatment, ready before the first deploy: queues, Horizon, the scheduler, Reverb, Octane on FrankenPHP, zero-downtime deploys and cipi.yml. WordPress, Symfony and any PHP app run beside it, each in its own cell, on PHP versions side by side. And not only PHP: Laravel for Rust and Laravel for Go are compiled on every deploy; the new binary starts beside the old one and Nginx moves only once it answers. Node frontends such as Next.js, Nuxt and Astro too. Every app gets a database and a Valkey of its own, on MariaDB or PostgreSQL.
+
+Serverless · new
+
+#### Your server, plus the cloud when it pays off.
+
+On a server in AWS, a Laravel app can run on Lambda too. Offload PDFs, exports and webhook storms to functions, or put the whole app behind CloudFront with your server as the fallback. One deploy moves both; one command goes back.
+
+- Offload or primary mode, from the CLI, the panel or `cipi.yml`
+- RDS, ElastiCache, SQS, SES and S3 per app
+- `sudo cipi serverless eject` writes a plain Bref config: no lock-in
+
+[Serverless on AWS](https://cipi.sh/serverless) [Offload your first route](https://cipi.sh/guides/laravel-lambda-offload-routes)
+
+[Video: Serverless, when it pays off (0:46)](https://cipi.sh/video/explainers/serverless.mp4). Serverless, when it pays off: AWS Lambda for your Laravel app, driven by Cipi. A burst of PDFs and exports no longer slows the server down. In offload mode, heavy routes such as /pdf/ and /exports/ run on Lambda, one function per request, and the rest of the app stays on the server. In primary mode the whole app runs on Lambda behind CloudFront, static files come from S3, and the server stays as the fallback: failback is one command. It is all in cipi.yml, and one deploy moves the server and Lambda together; a rollback moves both too. Per app, you can also turn on RDS for the database, ElastiCache, SQS for queues, SES for e-mail and S3 for files.
+
+### From a fresh VPS to HTTPS in five steps
+
+Pick a step to watch it run. These are the real commands; the full walkthrough is in the [quickstart guide](https://cipi.sh/docs/quickstart).
+
+Click the terminal to skip to the end of a step.
+
+**New to servers, or after something else?** The Quickstart has guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.
+
+[Open the Quickstart](https://cipi.sh/quickstart)
+
+Solutions
+
+### Built for the people who ship PHP for a living
+
+One platform, four ways of working. Each starts from a different problem.
+
+[All solutions](https://cipi.sh/solutions)
+
+- [Developers **Developers & freelancers** From a fresh VPS to a live app on HTTPS in about fifteen minutes, without a panel subscription.For developers](https://cipi.sh/solutions/developers)
+
+- [Agencies **Many clients, one platform** Clients walled off from each other, team roles per server and per app, SSO and alerts.For agencies](https://cipi.sh/solutions/agencies)
+
+- [IT & DevOps **A fleet you control** Your identity provider, Zero Trust, audit trails and compliance evidence in one command.For IT admins](https://cipi.sh/solutions/it-admins)
+
+- [Hosting **Sell Laravel & PHP hosting** WHMCS orders become isolated apps with SSL. No fee per server or per account.For web hosters](https://cipi.sh/solutions/web-hosters)
 
 **The same job as a server panel, without the panel bill.**
 
@@ -38,16 +173,6 @@ Runs on your VPS. MIT licensed.
 
 [See all comparisons](https://cipi.sh/alternatives) Forge, Ploi, Vito Deploy, Laravel Cloud, Coolify and 15 more, feature by feature.
 
-### From a fresh VPS to HTTPS in five steps
-
-Pick a step to watch it run. These are the real commands; the full walkthrough is in the [quickstart guide](https://cipi.sh/docs/quickstart).
-
-Click the terminal to skip to the end of a step.
-
-**New to servers, or after something else?** The Quickstart has guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more.
-
-[Open the Quickstart](https://cipi.sh/quickstart)
-
 ### Learn Cipi by watching it run.
 
 Three free, narrated video courses on the real thing: the core on a fresh server, the web panel, and server settings in Git. Short lessons, English captions, and your progress kept in your browser.
@@ -60,277 +185,10 @@ Three free, narrated video courses on the real thing: the core on a fresh server
 
 [Course 01 · 10:51 **The core**](https://cipi.sh/academy#shell) [Course 02 · 29:53 **The web panel**](https://cipi.sh/academy#gui) [Course 03 · 1:15 **Server settings in Git**](https://cipi.sh/academy#yml)
 
-### One server. Every PHP app you run.
-
-Laravel is where Cipi goes deepest. WordPress, Symfony, plain PHP and the frontends around them get the same isolation, the same HTTPS and the same backups, on the same server.
-
-#### Laravel
-
-The full treatment. Cipi knows the framework, so the release, the `.env`, the queue and the scheduler are ready before your first deploy.
-
-- Zero-downtime releases, instant and automatic rollback
-- Queues, Horizon, Reverb and the scheduler
-- Octane on FrankenPHP, next to PHP-FPM apps
-- Push to deploy, previews per branch, `cipi.yml`
-
-[Laravel on a VPS in 15 minutes](https://cipi.sh/guides/deploy-laravel-ubuntu-vps)
-
-#### WordPress & WooCommerce
-
-Fast, and walled off. A plugin that gets hacked can't read the app next door: its own Linux user, PHP pool and database.
-
-- Nginx page cache: public pages answered without PHP
-- From Git with zero-downtime releases (Bedrock and Radicle too), or by SFTP with updates from the dashboard as usual
-- A database with the app, backups as often as every 30 minutes
-- Nightly malware scans, PHP patched overnight
-
-[WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) [WordPress by SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app) [WooCommerce](https://cipi.sh/guides/woocommerce-vps)
-
-#### Symfony & any PHP
-
-Your framework, your rules. Pick the PHP version and the document root: Cipi serves it and stays out of the way.
-
-- Symfony, Drupal, Joomla, PrestaShop, plain PHP
-- Symfony with zero-downtime releases: Composer, cache, Doctrine migrations
-- Any other PHP app: build steps from `cipi.yml`, releases with a recipe of a few lines
-- Cron, PHP settings and limits per app
-
-[Symfony](https://cipi.sh/guides/deploy-symfony) [Zero-downtime for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys)
-
-#### Node & static sites
-
-The frontend lives here too: built on the server at every deploy, served by Nginx, switched without a dropped request.
-
-- React, Vue, Svelte, Astro: SPA and static builds
-- Next.js, Nuxt, SvelteKit, Remix: SSR with blue/green restarts
-- Laravel Rust and Laravel Go (beta): compiled on deploy, switched blue/green
-- Its own Node version per app; plain HTML over SFTP works too
-
-[Node apps](https://cipi.sh/docs/node-apps) [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) [Laravel Go](https://cipi.sh/docs/laravel-go) [Static sites and CMSs](https://cipi.sh/guides/custom-apps-php-static-cms)
-
-Zero-downtime releases are built in for Laravel, WordPress, Symfony and Node apps. Any other PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with [a recipe of a few lines](https://cipi.sh/guides/zero-downtime-php-deploys).
-
-Configuration as code
-
-### Your server settings live in your repository
-
-Put a `cipi.yml` next to your code: PHP version, workers, scheduler, domains, health check, backups, deploy steps. It ships with each release, gets reviewed in pull requests, and the server shows the plan before applying anything.
-
-- **Plan, then apply.** Every change is listed first and applied all or nothing.
-- **Safe to accept from Git.** A file can't create apps, touch other apps or run a shell.
-- **No secrets in Git.** Required variables are names; credentials stay on the server.
-- **One repo, every environment.** `cipi-staging.yml` for staging, `cipi.yml` for production.
-
-[How cipi.yml works](https://cipi.sh/cipi-yml) [Copy a recipe](https://cipi.sh/guides/cipi-yml-recipes)
-
-cipi.yml
-
-```
-version: 1
-app:
-  php: "8.6"
-  aliases: ["www.shop.example.com"]
-workers:
-  horizon: true
-  reverb: true
-schedule: true
-health:
-  url: "https://shop.example.com/up"
-  rollback_on_unhealthy: true
-backup:
-  profiles:
-    - { name: shop-nightly, every: 1d, destinations: [s3] }
-```
-
-```
-$ sudo cipi yml plan shop
-$ sudo cipi yml apply shop
-$ sudo cipi yml auto shop on
-```
-
-### Prefer a browser? Add the panel.
-
-The web panel is optional and self-hosted. It manages one or many Cipi servers: apps, deploys and their audit trail, domains, environment, logs, databases and your team, with two-factor login and SSO.
-
-`sudo cipi gui panel.example.com`
-
-Real screens of the panel against its demo servers. [Discover the web panel](https://cipi.sh/web-panel) · [the REST API](https://cipi.sh/api) · [MCP for AI assistants](https://cipi.sh/mcp)
-
-### Two ways to ship. The same zero-downtime deploy.
-
-For Laravel, WordPress, Symfony and Node apps the server always does the work: it pulls your branch from Git, builds a new release, migrates and switches in one step. You only choose who says “go”.
-
-#### Push to deploy
-
-webhook mode
-
-Every push to your branch is live about a minute later. Nobody gets a key to the server, and nothing is installed in the app.
-
-1. `git push`
-2. Signed webhook to the server
-3. Cipi checks it
-4. Server deploys
-
-`sudo cipi server domain set '*.example.com'`
-
-GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps. Webhook created for you; any other branch gets a live preview.
-
-[Set up push to deploy](https://cipi.sh/guides/cipi-agent-webhook-deploy)
-
-#### From your pipeline
-
-pipeline mode
-
-Your CI runs the tests and deploys only when they pass, then checks the app and rolls back if it doesn't answer.
-
-1. Tests pass
-2. CI calls SSH or the API
-3. Server deploys
-4. Health check
-
-`cipi-cli prod deploy shop`
-
-A token that can only deploy. No build artifacts to upload.
-
-[Set up a pipeline](https://cipi.sh/docs/ci-pipelines)
-
-Ready-made recipes
-
-- [GitHub Actions](https://cipi.sh/docs/ci-pipelines#github)
-- [GitLab CI/CD](https://cipi.sh/docs/ci-pipelines#gitlab)
-- [Bitbucket Pipelines](https://cipi.sh/docs/ci-pipelines#bitbucket)
-- [Azure Pipelines](https://cipi.sh/docs/ci-pipelines#azure)
-- [Jenkins](https://cipi.sh/docs/jenkins)
-- [AWS CodeDeploy](https://cipi.sh/docs/aws-codedeploy)
-- [Gitea & Forgejo Actions](https://cipi.sh/docs/ci-pipelines#gitea)
-- [CircleCI](https://cipi.sh/docs/ci-pipelines#circleci)
-- [Laravel Envoy](https://cipi.sh/docs/ci-pipelines#envoy)
-
-Or deploy by hand from the server, your laptop (`cipi-cli`), the web panel, the REST API or an AI assistant. [How deploys work](https://cipi.sh/docs/how-deploys-work) · [Webhook or pipeline: which one?](https://cipi.sh/guides/agent-vs-pipeline-deploys) · [A live URL for every branch](https://cipi.sh/guides/preview-branches) · [Craft, Drupal, plain PHP: zero-downtime too](https://cipi.sh/guides/zero-downtime-php-deploys)
-
-### Everything a production server needs
-
-Installed, wired together and kept up to date by one CLI on your server.
-
-#### [Provision](https://cipi.sh/docs/installation)
-
-- One-command install
-- Several PHP versions
-- MariaDB or PostgreSQL
-- Valkey, Supervisor, Node
-- Nightly patches
-
-#### [Apps](https://cipi.sh/docs/create-app)
-
-- Isolated user, pool and DB
-- Laravel, Octane, Node, WordPress
-- Horizon, Reverb, scheduler
-- Wildcard domains and SSL
-
-#### [Deploy](https://cipi.sh/docs/deploying)
-
-- Zero-downtime from Git
-- Instant and automatic rollback
-- Previews per branch
-- `cipi.yml` and audit trail
-
-#### [Operate](https://cipi.sh/docs/backups)
-
-- Encrypted S3 backups
-- Server-to-server sync
-- Metrics, uptime, health checks
-- Alerts on Slack, Telegram, e-mail
-
-#### [Secure](https://cipi.sh/docs/security-model)
-
-- Firewall, Fail2ban, CrowdSec
-- Cloudflare Zero Trust
-- Malware scans
-- Compliance reports
-
-#### [Automate](https://cipi.sh/api)
-
-- REST API and PHP SDK
-- `cipi-cli` for your laptop
-- MCP for AI assistants
-- WHMCS module
-
-- **GDPR** *ready* Data never leaves your server
-- **ISO 27001** *evidence* Audit reports with cipi compliance
-- **SOC 2** *evidence* Controls, deploys, TLS, access
-- **AES-256** *at rest* Configs, tokens and keys encrypted
-- **CVE** *patched nightly* PHP and nginx, with alerts
-- **MIT** *open source* Read, audit and fork every line
-
-Cipi is software you run, not a certified service: it gives you the controls and the evidence your own GDPR, NIS2, ISO 27001 or SOC 2 process needs. [How compliance reports work](https://cipi.sh/docs/compliance)
-
-### Built for the people who ship PHP for a living
-
-One tool, four ways of working. Each one starts from a different problem.
-
-#### Developers
-
-You want to write code, not babysit a server. Deploying should be one command, and a bad release should never take the site down.
-
-- From fresh VPS to live app with HTTPS in about 15 minutes
-- Zero-downtime deploys, automatic rollback, deploy on `git push`
-- Workers, cron, Horizon, Reverb and Octane in one `cipi.yml`
-- Ask your AI assistant about logs and deploys through MCP
-
-[Laravel on a VPS in 15 minutes](https://cipi.sh/guides/deploy-laravel-ubuntu-vps)
-
-#### Software houses
-
-You run products for years, with several people touching production. What matters is repeatability, review and being able to prove what changed.
-
-- Server settings in Git: `cipi.yml` is reviewed in pull requests and applied all or nothing
-- Preview environments per branch, deploys from CI
-- Hash-chained deploy audit, an SBOM of every app, and ISO 27001 / SOC 2 / NIS2 evidence with `sudo cipi compliance`
-- PHP and Nginx security fixes applied overnight
-
-[Configuration as code](https://cipi.sh/cipi-yml)
-
-#### Agencies
-
-You host many client projects and many people work on them. Each client must be walled off from the others, and each person should see only their own work.
-
-- Many isolated client apps per server: own Linux user, PHP pool, database and Valkey
-- A free web panel for every server, with team accounts, a level per server and abilities per app
-- Invite links, two-factor login (required for everyone if you like) and single sign-on with Google Workspace, Entra ID or Okta
-- Per-app resource limits, encrypted backups, alerts on Slack or Telegram
-
-[See the web panel](https://cipi.sh/web-panel)
-
-#### Hosting providers
-
-You sell Laravel and PHP hosting. Provisioning, suspension and billing have to run on their own, on servers you control.
-
-- WHMCS module: orders create apps, suspensions take them offline, terminations remove them
-- REST API with scoped tokens, a PHP SDK and a CLI client for automation
-- Auto-SSL with Let's Encrypt once the customer's DNS points at you
-- MIT licensed: no per-server or per-account fee to pass on to customers
-
-[WHMCS module](https://cipi.sh/docs/whmcs) [REST API](https://cipi.sh/api)
-
-### No account, no control plane, no one else holding your keys
-
-Cipi is not a service. It is software on your server that talks to nobody but you.
-
-#### No telemetry
-
-Nothing about your apps, domains or credentials is sent anywhere.
-
-#### Open source
-
-MIT licensed. Audit it, fork it, run it in an air-gapped network.
-
-#### GDPR-friendly
-
-Pick an EU region and your data stays there. You are the only data controller.
-
-#### Since 2019
-
-Built and maintained in Italy, now in its fifth major version.
+- **2019** In production since, now in its fifth major version
+- **1.2k** Stars on GitHub, servers around the world
+- **$0** MIT licensed: no subscription, no per-server fee
+- **0** Telemetry: no account, no control plane, no phone-home
 
 ### Questions people ask before installing
 
@@ -393,14 +251,6 @@ No. Your apps run on a standard Ubuntu stack (Nginx, PHP-FPM, MariaDB or Postgre
 #### Where do I hear about new releases?
 
 On the [Telegram channel](https://t.me/cipicloud): releases and security notes first. Every release is also on GitHub and in the [history](https://cipi.sh/docs/history).
-
-### Your first app can be live in about fifteen minutes.
-
-Ten for the installer, five for the app: Laravel, WordPress or any PHP. Bring a fresh Ubuntu VPS and a domain.
-
-`wget -O - https://cipi.sh/setup.sh | bash`
-
-[Open the quickstart](https://cipi.sh/docs/quickstart) [Star on GitHub](https://github.com/cipi-sh/cipi)
 
 ---
 
