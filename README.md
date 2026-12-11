@@ -58,7 +58,7 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, an
 ## Navigation
 
 `_source/partials/nav.html` is a mega menu with four menus spaced evenly across the bar: **Features** (with Security),
-**Solutions**, **Help Center** (with the docs) and **About**, plus search, theme, GitHub and a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
+**Solutions**, **Resources** (the Help Center, docs, guides, Academy, videos and community) and **About**, plus search, theme, GitHub and a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
 focus leaving or the back button (`pageshow`); hover styles apply only where there is a mouse, so nothing stays lit on
 touch screens. Exactly one menu is underlined for the page you are on (`assets/js/site.js`): the one whose
 `data-mm-section` prefix matches the URL best (the longest wins: `/features /alternatives /security`, `/solutions`,
