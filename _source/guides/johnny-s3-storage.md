@@ -170,7 +170,7 @@ Every night at 03:00 Johnny copies every bucket to the SFTP targets in `/etc/joh
 | An SFTP backup target in another place | Disk or server failure |
 | Expiring share links | Links to private files expire in an hour, a day or a week |
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](/docs/gui-connectors#johnny).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](/docs/gui-connectors#johnny).
 
 ## Troubleshooting {#troubleshooting}
 

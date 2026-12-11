@@ -96,7 +96,7 @@ def xv_md(vid: str) -> str:
 
 def html_block(block: str, base: str) -> str:
     block = academy.md_components(block, base)
-    block = re.sub(r'<cipi-xv name="([\w-]+)"[^>]*></cipi-xv>', lambda m: "\x02" + xv_md(m.group(1)) + "\x02", block)
+    block = re.sub(r'<cipi-xv(?:-demo)? name="([\w-]+)"[^>]*></cipi-xv(?:-demo)?>', lambda m: "\x02" + xv_md(m.group(1)) + "\x02", block)
     block = re.sub(r'<cipi-shot name="([\w-]+)" alt="([^"]*)"[^>]*></cipi-shot>', lambda m: "\x02" + f"![{m.group(2)}]({SITE}/img/gui/{m.group(1)}.webp)" + "\x02", block)
     block = re.sub(r'<cipi-palette group="(\w+)"></cipi-palette>', lambda m: "\x02" + palette_md(m.group(1)) + "\x02", block)
     if "<cipi-contrast></cipi-contrast>" in block:
@@ -376,6 +376,7 @@ def build_twins() -> dict[str, list[tuple[str, str, str]]]:
         parts = [f"## {d['title']}\n\n{d['intro']}\n\n" + "\n".join(f"{i + 1}. **{it['title']}.** {it['text']}" for i, it in enumerate(d["items"])),
                  "How it fits: " + " → ".join(f"{n['label']} ({n['sub']})" for n in d["flow"]) + ".",
                  "Your first hour: " + " → ".join(f"[{j['label']}]({url}#{j['path']})" for j in d["journey"]) + ".",
+                 (lambda v: f"[Video: {v['title']} ({B.explainers.dur(v.get('seconds', 0))})]({SITE}/video/explainers/demo-first-app.mp4). {v['transcript']}")(B.explainers.VIDEOS["demo-first-app"]),
                  "## Paths\n\n" + "\n".join(f"- [{p['title']}]({url}#{p['id']}): {p['summary']} ({p['time']}, {p['level'].lower()})" for p in q["paths"])]
         for p in q["paths"]:
             out = [f"## {p['title']}", p["summary"], f"Time: {p['time']} · Level: {p['level']}",

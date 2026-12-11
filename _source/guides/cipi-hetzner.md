@@ -23,7 +23,7 @@ faq:
   - Does Cipi need root? | Only to install. The installer runs as root (or with `sudo -i`), then disables root login; you work as `cipi` with `sudo cipi …`.
   - Can I resize the server later? | Yes. Resizing at the provider keeps the disk; Cipi adapts. To change provider or region, move apps with `sudo cipi sync`.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/web-panel) shows the same things in a browser.
+  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/features/web-panel) shows the same things in a browser.
 ---
 Hetzner Cloud is a popular choice for Laravel in Europe: KVM servers at low prices, with data centres in Germany and Finland as well as the US and Singapore. Data stays in the region you pick, which helps with GDPR.
 
@@ -95,7 +95,7 @@ $ sudo cipi backup destination test
 
 Full setup: [backups to S3](/guides/backup-vps-s3).
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](/docs/gui-connectors#hetzner).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](/docs/gui-connectors#hetzner).
 
 ## Troubleshooting {#troubleshooting}
 

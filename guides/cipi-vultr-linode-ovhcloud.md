@@ -49,7 +49,7 @@ Then log in as `cipi` and follow [the main guide](https://cipi.sh/guides/deploy-
 | A second region or provider for backups | Point `sudo cipi backup` at an S3-compatible bucket elsewhere |
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Vultr**, **Akamai (Linode)** and **OVHcloud** connectors (and Scaleway, Contabo, UpCloud) list your servers with each Cipi server named, with their power actions, firewalls, snapshots, IPs and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#vultr).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **Vultr**, **Akamai (Linode)** and **OVHcloud** connectors (and Scaleway, Contabo, UpCloud) list your servers with each Cipi server named, with their power actions, firewalls, snapshots, IPs and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#vultr).
 
 ## Troubleshooting
 
@@ -92,11 +92,11 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Do I need the web panel for this?
 
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/features/web-panel) shows the same things in a browser.
 
 ### Can I run these commands from my laptop?
 
-Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/features/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
 
 ---
 

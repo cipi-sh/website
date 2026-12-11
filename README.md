@@ -16,13 +16,13 @@ the generated pages are committed.
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
 | `_source/academy/videos.json` | Cipi Academy: the two video tours (title, files, chapters). Rendered by `scripts/academy.py` |
-| `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features`, `/deploys`, `/runtimes`, `/serverless`, `/security`, `/operations`, `/solutions` and `/solutions/*`, `/about`, `/help`, plus `/web-panel`, `/api`, `/mcp`, `/ecosystem`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
+| `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features` and `/features/*` (`deploys`, `runtimes`, `serverless`, `operations`, `web-panel`, `api`, `mcp`, `ecosystem`; sources `features-*.html`), `/security`, `/solutions` and `/solutions/*`, `/about`, `/help`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
 | `_source/explainers/` | The hand-drawn explainer videos: `videos.json` (title, page, summary, transcript, poster time, length), `engine.js`, one storyboard per video in `storyboards/`, and `render.py` |
 | `_source/landings/game.html` | `/game`: Zero Downtime, a deploy-and-defend browser game. The game is `assets/js/game.js` + `assets/css/game.css` (canvas, no dependencies, no scores kept: only the sound setting, in localStorage). `#zd-debug` exposes `window.__zd` for automated tests |
 | `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and English captions (`.vtt`) |
 | `assets/` | CSS and JS for the whole site |
 | `scripts/build.py` | Builds `index.html`, `quickstart.html`, `docs/*.html`, the docs search index, and syncs header/footer on every other page |
-| `scripts/content.py` | Builds guides (`_source/guides/*.md` → `guides/`, index, RSS), comparisons (`_source/compare/*.md` → `alternative-to-*.html`, `alternatives.html`) and `_source/pages/*.md` (e.g. `/cipi-yml`) |
+| `scripts/content.py` | Builds guides (`_source/guides/*.md` → `guides/`, index, RSS), comparisons (`_source/compare/*.md` → `alternatives/<slug>.html`, `alternatives.html`) and `_source/pages/*.md` (e.g. `/features/cipi-yml`) |
 | `scripts/llms.py` | Writes a Markdown copy of every page (`/docs/quickstart.md`, `/index.html.md`…), `llms.txt` and `llms-full.txt` |
 | `scripts/seo.py` | Shared by the builders: page dates from Git, the schema.org entity graph, meta descriptions, Markdown URLs |
 | `scripts/htmlmd.py` | HTML → Markdown for the hand-built pages (home, landings) |
@@ -56,33 +56,74 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, an
 ## Navigation
 
 `_source/partials/nav.html` is a mega menu: **Features**, **Solutions**, **Security**, **Docs**, **Help Center** and **About**,
-with a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside or
-focus leaving; the section you are in is underlined (`assets/js/site.js`). Below 1024px the same items become accordions
-in the mobile menu. The footer opens with a call to action and the install command, then five columns. Corporate pages
-share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
+with a "Get started" button. Panels open on hover (on devices that hover) or click, close with Esc, a click outside,
+focus leaving or the back button (`pageshow`); hover styles apply only where there is a mouse, so nothing stays lit on
+touch screens. Exactly one item is underlined for the page you are on (`assets/js/site.js`): a plain link whose URL
+matches, else the menu whose `data-mm-section` prefixes contain the URL (`/features /alternatives`, `/solutions`,
+`/help /academy /guides/ /quickstart /docs/community`, `/about /docs/design-decisions /docs/brand /docs/history /game`),
+else a menu that lists the URL, else "Docs" for `/docs/*`. Below 1024px the menus become accordions, with the current
+section open. The footer opens with a call to action and the install command, then five columns.
+
+Corporate pages share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
+Spacing comes from one scale in `base.css` (`--sec-y` between sections, `--sec-head` under a section heading,
+`--gap`/`--gap-lg` in grids, `--card-pad`/`--card-r` for cards), used by the home page, landings and corp pages alike.
+Every section heading is `<div class="lp-head"><span class="cp-kick">Label</span><h2>…</h2><p>…</p></div>`.
 
 In a landing or docs fragment, `<cipi-shot name="server-firewall" alt="…" cap="…"></cipi-shot>` inserts a screenshot of
 the panel from `img/gui/` in its light and dark versions (`<name>-light.webp`, `<name>.webp`), cropped to 16:10 from the top.
 
-## Explainer videos
+## URLs
 
-Twelve short, silent, hand-drawn videos (ink on paper, the brand's lime, the captions drawn in) explain Cipi, its
-features and each solution: `video/explainers/<id>.mp4` and their posters. They are drawn frame by frame on a canvas
-by `_source/explainers/engine.js` (strokes that draw on and "boil", offset fills, doodle characters, real panel
-screenshots and terminals inside sketched frames), from one storyboard per video, and filmed with Playwright:
+| Section | URLs |
+| --- | --- |
+| Features | `/features` and `/features/{deploys,runtimes,serverless,operations,web-panel,api,mcp,ecosystem,cipi-yml}` |
+| Compare | `/alternatives` and `/alternatives/<slug>` (`_source/compare/<slug>.md`) |
+| Solutions | `/solutions` and `/solutions/{developers,agencies,it-admins,web-hosters}` |
+| Top level | `/security`, `/about`, `/help`, `/quickstart`, `/academy`, `/game`, `/docs/`, `/guides/` |
+
+Pages moved in December 2026 answer with one 301 to their new URL: `/web-panel` → `/features/web-panel` (likewise
+`api`, `mcp`, `ecosystem`, `cipi-yml`, `deploys`, `runtimes`, `serverless`, `operations`) and
+`/alternative-to-<slug>` → `/alternatives/<slug>`, with or without `.html`, a trailing slash or an old language
+prefix, and the Italian `/alternativa-a-<slug>` straight to the new URL. The edge function
+(`RETIRED`, `MOVED_TO_FEATURES`, `retiredTarget()` in `netlify/edge-functions/i18n.js`) answers first; `_redirects`
+repeats the rules and covers the Markdown twins (`/web-panel.md` → `/features/web-panel.md`). `scripts/test-i18n.mjs`
+checks every one. The canonical tags, sitemap, `llms.txt` and every internal link use the new URLs.
+
+## Videos: explainers and product demos
+
+`video/explainers/<id>.mp4` (and a `.jpg` poster) holds two kinds of video, both listed in
+`_source/explainers/videos.json` (title, page, summary, transcript, seconds, poster, `kind`, `music`):
+
+- **Explainers** (`"kind": "explainer"`, 12): hand-drawn tours, ink on paper with the brand's lime and the captions drawn
+  in, drawn frame by frame by `_source/explainers/engine.js` (strokes that draw on and "boil", offset fills, doodle
+  characters, real panel screenshots and terminals in sketched frames) from `storyboards/<id>.js`.
+- **Product demos** (`"kind": "demo"`, ids `demo-*`, 7): the real terminal sessions of `_source/docs/terms.json` typed out
+  (long lines wrap, ✓ lines flash) and the real panel screenshots with the camera, cursor and clicks of
+  `assets/js/clips.js`, with chapter labels and lower-thirds. Drawn by `_source/explainers/demo.js`; a storyboard is
+  `bootDemo({title, sub, kicker, chapters: [{term: "qs-install", label, short, notes, speed} | {clip: "create", label, short}]})`.
+
+Every video has its own soundtrack, written by `_source/explainers/audio.py` (numpy and scipy, no samples): a short
+original tune in the style named in `music` (`bright`, `steady`, `airy`, `playful`, `drive`, `warm`, `calm`) with an
+ending on the last scene, and sound effects on the moments the drawing reports (pops, ticks, whooshes, stamps, typing,
+clicks). Mixed to about -14 LUFS, AAC 128k.
 
 ```bash
-python3 _source/explainers/render.py security            # one video (and its poster); all of them without an id
-python3 _source/explainers/render.py security --stills 3,12,20   # a few frames in /tmp, to check a change
-python3 scripts/build.py                                  # the length comes from videos.json
+python3 _source/explainers/render.py security                 # one video, its poster and soundtrack; all of them without an id
+python3 _source/explainers/render.py demo-deploys --stills 6,20  # a few frames in /tmp, to check a change
+python3 _source/explainers/render.py security --audio-only       # a new soundtrack on the existing video
+python3 scripts/build.py                                         # the length comes from videos.json
 ```
 
-- `<cipi-xv name="security"></cipi-xv>`: an inline player with caption, MP4 link and transcript; add `auto` to play it
-  muted in a loop while it is on screen (heroes), `bare` to drop the caption.
-- `<cipi-xv-lib></cipi-xv-lib>`: every video as cards that open the modal player (`/help#videos`, `/features`).
-- Any element with `data-xv-open="<id>"` opens the modal (`assets/js/xv.js`, loaded by `site.js` only where needed).
-- Pages that show a video get a `VideoObject` with its transcript in their JSON-LD, and the Markdown copies link the MP4
-  and include the transcript.
+- `<cipi-xv name="security"></cipi-xv>`: an inline player with a one-line caption; play starts it with sound and
+  controls. `auto` plays it muted, in a loop, while it is on screen (its button restarts it with sound); `bare` drops the caption.
+- `<cipi-xv-demo name="demo-deploys"></cipi-xv-demo>`: a demo with its title, summary and chapters beside the player
+  (`flip` puts the player first). Used on the home page, the feature and solution pages and `/quickstart`.
+- `<cipi-xv-lib></cipi-xv-lib>`: every video as cards that open the modal player, demos first, then explainers
+  (`/help#videos`, `/features`); `kind="demo"` or `kind="explainer"` for one group.
+- Any element with `data-xv-open="<id>"` opens the modal, with sound (`assets/js/xv.js`, loaded by `site.js` only where
+  needed). One video plays with sound at a time.
+- Transcripts are not on the page: pages that show a video get a `VideoObject` with its transcript in their JSON-LD,
+  and the Markdown copies link the MP4 and include the transcript.
 
 ## Cipi Academy (video tours)
 
@@ -122,7 +163,8 @@ and captions (`ffmpeg -i tour.srt video/cipi-academy-shell.vtt`), then run the b
 `/docs/apps`, `/docs/deploy`, `/docs/infrastructure`, `/docs/getting-started`, `/docs/agent`, `/docs/gui`
 and `/docs/about` are now group pages. Links such as `/docs/apps#cli-app-reverb` are sent to the new
 page (`/docs/reverb#cli-app-reverb`) by `assets/js/docs.js` using `assets/js/docs-anchors.js`.
-`/docs/advanced` is a `noindex` page that does the same and otherwise goes to `/docs/api`.
+`/docs/advanced` is a `noindex` page that does the same and otherwise goes to `/docs/api`. For the December 2026
+moves, see [URLs](#urls).
 
 ## SEO and AI
 

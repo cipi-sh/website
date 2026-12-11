@@ -201,9 +201,13 @@ Report it privately. Fixes ship as soon as they are ready, and security notes go
 
 - [Security notes](https://t.me/cipicloud): Releases and security notes, first, on the Telegram channel. The contacts are also in /.well-known/security.txt. Telegram
 
+Docs & guides
+
 ### Go deeper
 
 [Docs **Security model** Every layer, and what isolation protects.](https://cipi.sh/docs/security-model) [Docs **Vault & encryption** What is encrypted, with which cipher, where the key lives.](https://cipi.sh/docs/vault) [Docs **SBOM** CycloneDX and SPDX from what is actually deployed.](https://cipi.sh/docs/sbom) [Guide **Laravel security checklist** What to check before going live.](https://cipi.sh/guides/laravel-security-checklist) [Guide **PHP and Nginx CVE patching** How nightly patching works, and how to read the report.](https://cipi.sh/guides/php-nginx-cve-patching) [Guide **SSH best practices** Keys, alerts and the way in.](https://cipi.sh/guides/ssh-security-best-practices)
+
+FAQ
 
 ### Questions about security
 

@@ -600,10 +600,10 @@ def build_home() -> None:
 
 
 SIBLINGS = [
-    ("/web-panel", "Web panel", "A browser view of your whole fleet, with roles and SSO."),
-    ("/api", "REST API", "Every server, scriptable: tokens, abilities, jobs."),
-    ("/mcp", "MCP for AI", "Claude, Cursor and VS Code on your apps, with guardrails."),
-    ("/ecosystem", "Ecosystem", "Every piece of Cipi, from the core to WHMCS, and how they fit."),
+    ("/features/web-panel", "Web panel", "A browser view of your whole fleet, with roles and SSO."),
+    ("/features/api", "REST API", "Every server, scriptable: tokens, abilities, jobs."),
+    ("/features/mcp", "MCP for AI", "Claude, Cursor and VS Code on your apps, with guardrails."),
+    ("/features/ecosystem", "Ecosystem", "Every piece of Cipi, from the core to WHMCS, and how they fit."),
 ]
 
 
@@ -879,7 +879,7 @@ def build_quickstart() -> None:
         {"@type": "ItemList", "@id": f"{url}#paths", "name": "Cipi quickstart paths", "numberOfItems": n_paths,
          "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": h} for i, h in enumerate(howtos)]},
         seo.breadcrumb(url, [("Home", "/"), ("Quickstart", path)]),
-    ])
+    ] + explainers.ld(["demo-first-app"], seo.published(src)))
     page = f"""<!DOCTYPE html>
 <html lang="en" data-theme="light" data-follow-system>
 <head>
@@ -942,6 +942,7 @@ def build_quickstart() -> None:
         <ol class="qd-list">{dum}</ol>
         <div class="qd-flow" role="img" aria-label="How it fits: your laptop connects over SSH to your VPS running Cipi, which hosts your isolated apps for your visitors over HTTPS">{flow_html}</div>
         <div class="qj"><h3>Your first hour with Cipi</h3><ol class="qj-list">{journey}</ol></div>
+        <div class="qs-demo">{explainers.demo("demo-first-app")}</div>
     </div>
 </section>
 <div class="qp-list">

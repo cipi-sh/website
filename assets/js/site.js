@@ -82,19 +82,40 @@
         });
         document.addEventListener('click', function (e) { if (current && !e.target.closest('[data-mm]')) shut(); });
         document.addEventListener('focusin', function (e) { if (current && !current.contains(e.target)) shut(); });
-        // the section you are in: its menu button, or its plain link, gets the lime underline
+        // Leaving with the back button and coming back (bfcache) must not bring back an open panel or a stuck focus ring
+        window.addEventListener('pageshow', function (e) {
+            if (!e.persisted) return;
+            clearTimeout(timer); shut();
+            var f = document.activeElement;
+            if (f && f.closest && f.closest('.site-nav, .sn-mobile')) f.blur();
+        });
+        window.addEventListener('pagehide', function () { clearTimeout(timer); shut(); });
+        // The section you are in gets the lime underline: one item only, a plain link or a menu button.
+        // Each menu owns URL prefixes (data-mm-section); docs pages that belong to no menu fall to "Docs".
         var path = location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
-        var top = Array.prototype.some.call(document.querySelectorAll('.sn-links > a'), function (a) { return a.getAttribute('href') === path; });
-        if (!top) mms.forEach(function (m) {
-            m.querySelectorAll('.mm-panel a[href^="/"]').forEach(function (a) {
-                var h = a.getAttribute('href').split('#')[0];
-                if (h === path && h !== '/') m.querySelector('.mm-btn').classList.add('is-current');
+        var under = function (pre) { return path === pre || path.indexOf(pre.replace(/\/$/, '') + '/') === 0; };
+        var mark = null;
+        Array.prototype.some.call(document.querySelectorAll('.sn-links > a'), function (a) {
+            if (a.getAttribute('href') === path) { mark = a; return true; }
+        });
+        if (!mark) mms.some(function (m) {
+            if ((m.getAttribute('data-mm-section') || '').split(' ').some(under)) { mark = m; return true; }
+        });
+        if (!mark) mms.some(function (m) {
+            return Array.prototype.some.call(m.querySelectorAll('.mm-in a[href^="/"]'), function (a) {
+                if (a.getAttribute('href').split('#')[0] === path && path !== '/') { mark = m; return true; }
             });
         });
-        document.querySelectorAll('.sn-links > a').forEach(function (a) {
-            var h = a.getAttribute('href');
-            if (path === h || (h === '/docs/' && path.indexOf('/docs/') === 0)) a.setAttribute('aria-current', 'page');
-        });
+        if (!mark && path.indexOf('/docs/') === 0) mark = document.querySelector('.sn-links > a[href="/docs/"]');
+        if (mark && mark.classList.contains('mm')) {
+            mark.querySelector('.mm-btn').classList.add('is-current');
+            var label = mark.querySelector('.mm-btn').textContent.trim();
+            document.querySelectorAll('.sn-mobile details.snm-g').forEach(function (d) {
+                d.open = d.querySelector('summary').textContent.trim() === label;
+            });
+        } else if (mark) {
+            mark.setAttribute('aria-current', 'page');
+        }
     })();
 
     // Explainer videos (hand-drawn tours): xv.js holds the players and the modal; it loads only where they are

@@ -201,7 +201,7 @@ For one-off changes, staff can use the CLI (`sudo cipi app limits shop --disk=20
 | Shell, Composer, Artisan, SFTP | [`ssh shop@node1.host.example`](https://cipi.sh/docs/app-ssh): the app's own user, kept out of other apps' files by permissions, with SFTP for their IDE |
 | Deploys from Git | The app's deploy key added to their repository, then `git push` with the webhook ([auto-deploy](https://cipi.sh/docs/auto-deploy)) |
 | Database access | TablePlus or DBeaver over SSH with the `mariadb+ssh://` URL; no database port is ever open |
-| Server settings | A [`cipi.yml`](https://cipi.sh/cipi-yml) in their repository: workers, schedule, PHP settings, backups. You decide whether it's applied automatically |
+| Server settings | A [`cipi.yml`](https://cipi.sh/features/cipi-yml) in their repository: workers, schedule, PHP settings, backups. You decide whether it's applied automatically |
 | A dashboard | Invite them to the [web panel](https://cipi.sh/docs/gui-overview) with access to **their app only** (view, deploy, logs, environment…): a client area without building one |
 | Help | Your support, with the same commands you use |
 

@@ -15,12 +15,12 @@ choose_cipi:
 choose_them:
   - You want a GUI over Docker for many stacks
 faq:
-  - Can I keep using a GUI? | Yes: Cipi's [web panel](/web-panel) is optional and self-hosted.
+  - Can I keep using a GUI? | Yes: Cipi's [web panel](/features/web-panel) is optional and self-hosted.
   - How do I export a database from a container? | `docker exec CONTAINER pg_dump …` (or `mariadb-dump`), then `sudo cipi db restore`.
   - Is Cipi really free? | Yes. Cipi is MIT licensed with no subscription, no per-server and no per-site fees. You pay only for the VPS, to the provider you choose.
   - What do I need to run Cipi? | A VPS (full virtual machine) with Ubuntu 24.04 or 26.04, a public IPv4 and ports 22, 80 and 443. 2 GB of RAM is comfortable for a few apps. See [Installation](/docs/installation).
   - Can I try Cipi without moving anything? | Yes. Install it on a new, cheap VPS, deploy a copy of one app and compare. Your current setup stays untouched until you change DNS.
-  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/api).
+  - Is there a web dashboard? | Optional and self-hosted: the [Cipi web panel](/features/web-panel) manages several servers, with roles and SSO. Everything also works from the CLI and the [API](/features/api).
   - Where do I get help? | The [docs](/docs/), the [guides](/guides/), GitHub issues, and the [Telegram channel](https://t.me/cipicloud) for releases and security notes. There's no paid support desk.
   - Can Cipi host WordPress or non-Laravel PHP? | Yes, as [custom apps](/docs/custom-apps), each isolated with its own user, PHP pool and database. [WordPress guide](/guides/deploy-wordpress-custom-app).
 ---
@@ -139,7 +139,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
     --repository=git@github.com:you/shop.git --branch=main --php=8.6
 ```
 
-What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](/cipi-yml). Node front ends become [Node apps](/docs/node-apps).
+What the Dockerfile did, Cipi already does: PHP extensions, Composer, `npm run build` (`--node-build`), migrations. Commands specific to your image go in `deploy.post` of [cipi.yml](/features/cipi-yml). Node front ends become [Node apps](/docs/node-apps).
 
 ### 4. Copy the environment {#env}
 

@@ -137,7 +137,7 @@ Every night at 03:00 Johnny copies every bucket to the SFTP targets in `/etc/joh
 | Expiring share links | Links to private files expire in an hour, a day or a week |
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](https://cipi.sh/docs/gui-connectors#johnny).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **Johnny** connector drives your Johnny panel's API: buckets with quotas, CORS and expiry rules, scoped keys, a bucket and its key for an app in one call with the `.env` Laravel reads, connections, imports, exports and scheduled syncs. See [Connectors](https://cipi.sh/docs/gui-connectors#johnny).
 
 ## Troubleshooting
 

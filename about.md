@@ -103,11 +103,13 @@ The project
 
 Cipi is a family of open-source repositories around one CLI.
 
-- [The ecosystem](https://cipi.sh/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
+- [The ecosystem](https://cipi.sh/features/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
 
 - [Design decisions](https://cipi.sh/docs/design-decisions): Why no Docker, why a closed package catalog, why Valkey and why CLI-first. Read
 
 - [Brand & logo](https://cipi.sh/docs/brand): The "isolation" mark, one cell per app, in every version, with the brand kit. Brand
+
+FAQ
 
 ### Questions about the project
 

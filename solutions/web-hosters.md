@@ -10,7 +10,7 @@ Solutions · Web hosters
 
 Offer real Laravel and PHP hosting, with workers, queues, SSH and zero-downtime deploys, from your own billing panel. Orders become isolated apps with SSL; suspensions and terminations follow. And there is no license to pay per server or per account.
 
-[WHMCS module](https://cipi.sh/docs/whmcs) [Explore the API](https://cipi.sh/api)
+[WHMCS module](https://cipi.sh/docs/whmcs) [Explore the API](https://cipi.sh/features/api)
 
 - WHMCS module
 - Auto-SSL
@@ -61,6 +61,26 @@ With Cipi **Walled off by default**
 
 A Linux user, a PHP pool, a database user and a Valkey per app, nightly malware scans and suspension per app.
 
+Product demo
+
+### What your team sees in the panel
+
+Create an app, deploy it with its audit trail, and manage its domains and certificates.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Web panel · 0:52
+
+#### Create and ship an app in the panel
+
+The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.
+
+1. Create an app
+2. Deploy and audit
+3. Domains and HTTPS
+
+[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+
 How it works
 
 ### How hosts run on Cipi
@@ -97,7 +117,7 @@ Prefer your own customer area? The REST API covers apps, deploys, domains, certi
 - An audit trail of every request
 - cipi-cli for your operations team
 
-[REST API](https://cipi.sh/api) [White-label hosting](https://cipi.sh/guides/white-label-laravel-hosting-cipi-api)
+[REST API](https://cipi.sh/features/api) [White-label hosting](https://cipi.sh/guides/white-label-laravel-hosting-cipi-api)
 
 provision.php
 
@@ -124,7 +144,7 @@ Every server in one panel with 28 connectors for your providers, DNS and monitor
 - Per-app CPU, memory and disk limits
 - Server sync to move customers between servers
 
-[Web panel](https://cipi.sh/web-panel) [Connectors](https://cipi.sh/docs/gui-connectors)
+[Web panel](https://cipi.sh/features/web-panel) [Connectors](https://cipi.sh/docs/gui-connectors)
 
 ![Connectors to clouds, DNS, storage and monitoring in the Cipi web panel](https://cipi.sh/img/gui/infra-connectors-light.webp)
 
@@ -156,13 +176,17 @@ Also for you
 
 - [Security & isolation](https://cipi.sh/security): Walls between customers, on by default. Security
 
-- [Runtimes](https://cipi.sh/runtimes): Laravel, WordPress, Symfony, any PHP. Runtimes
+- [Runtimes](https://cipi.sh/features/runtimes): Laravel, WordPress, Symfony, any PHP. Runtimes
 
-- [Backups & monitoring](https://cipi.sh/operations): Per app, on your own storage. Operations
+- [Backups & monitoring](https://cipi.sh/features/operations): Per app, on your own storage. Operations
+
+Docs & guides
 
 ### Go deeper
 
-[Docs **WHMCS module** Requirements, abilities, configuration.](https://cipi.sh/docs/whmcs) [Docs **REST API** Every endpoint, tokens and jobs.](https://cipi.sh/docs/api) [Guide **Laravel hosting with WHMCS** For hosting providers, step by step.](https://cipi.sh/guides/hosting-providers-laravel-whmcs) [Docs **Limits & suspension** CPU, memory and disk per app.](https://cipi.sh/docs/limits) [Compare **Cipi vs cPanel** For PHP and Laravel hosting.](https://cipi.sh/alternative-to-cpanel) [Compare **Cipi vs Plesk** Price, isolation, Laravel support.](https://cipi.sh/alternative-to-plesk)
+[Docs **WHMCS module** Requirements, abilities, configuration.](https://cipi.sh/docs/whmcs) [Docs **REST API** Every endpoint, tokens and jobs.](https://cipi.sh/docs/api) [Guide **Laravel hosting with WHMCS** For hosting providers, step by step.](https://cipi.sh/guides/hosting-providers-laravel-whmcs) [Docs **Limits & suspension** CPU, memory and disk per app.](https://cipi.sh/docs/limits) [Compare **Cipi vs cPanel** For PHP and Laravel hosting.](https://cipi.sh/alternatives/cpanel) [Compare **Cipi vs Plesk** Price, isolation, Laravel support.](https://cipi.sh/alternatives/plesk)
+
+FAQ
 
 ### Questions from hosting providers
 

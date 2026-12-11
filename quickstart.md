@@ -20,6 +20,8 @@ How it fits: Your laptop (ssh cipi@server) → Your VPS (Cipi: Nginx, PHP, datab
 
 Your first hour: [Set up a VPS](https://cipi.sh/quickstart#vps) → [Deploy your app](https://cipi.sh/quickstart#laravel) → [Turn on backups](https://cipi.sh/quickstart#backups) → [Get alerts](https://cipi.sh/quickstart#notifications).
 
+[Video: From a fresh VPS to production (0:36)](https://cipi.sh/video/explainers/demo-first-app.mp4). The terminal on a fresh Ubuntu server. First the installer: one command, an SSH key pasted in, the stack installed. Then the app wizard: type, domain and repository, with the deploy key added to the Git provider. Then the first deploy, built beside the live release and switched in one step. Last, a Let’s Encrypt certificate, renewed automatically.
+
 ## Paths
 
 - [Set up a VPS from zero](https://cipi.sh/quickstart#vps): From a provider account to a hardened server you can log in to, in about twenty minutes. (20 min, beginner)

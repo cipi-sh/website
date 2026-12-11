@@ -30,7 +30,7 @@ One platform
 
 Every action goes through the same code path, whoever asks: you on the command line, your team in the browser, your CI through the API, or an AI assistant through MCP.
 
-[How the pieces fit](https://cipi.sh/ecosystem)
+[How the pieces fit](https://cipi.sh/features/ecosystem)
 
 #### A whole platform in one CLI
 
@@ -42,6 +42,39 @@ Install the stack, create apps, deploy, issue certificates, back up and restore 
 
 [Five-command quickstart](https://cipi.sh/docs/quickstart) [Watch the shell course](https://cipi.sh/academy)
 
+See it run
+
+### The terminal and the panel, exactly as they are.
+
+No mock-ups: real sessions, filmed step by step. Press play, with the sound on.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Terminal · 0:36
+
+#### From a fresh VPS to production
+
+A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.
+
+1. Install on a fresh Ubuntu server
+2. Create the app
+3. Deploy
+4. Turn on HTTPS
+
+[Video: From a fresh VPS to production (0:36)](https://cipi.sh/video/explainers/demo-first-app.mp4). The terminal on a fresh Ubuntu server. First the installer: one command, an SSH key pasted in, the stack installed. Then the app wizard: type, domain and repository, with the deploy key added to the Git provider. Then the first deploy, built beside the live release and switched in one step. Last, a Let’s Encrypt certificate, renewed automatically.
+
+Demo · Web panel · 0:52
+
+#### Create and ship an app in the panel
+
+The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.
+
+1. Create an app
+2. Deploy and audit
+3. Domains and HTTPS
+
+[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+
 Features
 
 ### Everything a production server needs
@@ -50,17 +83,17 @@ Installed, wired together and kept up to date by Cipi, on your server. No add-on
 
 [All features](https://cipi.sh/features)
 
-- [Zero-downtime deploys](https://cipi.sh/deploys): Push to deploy through a signed webhook, or deploy from CI. Atomic releases, health checks, automatic rollback, a preview per branch. Deploys
+- [Zero-downtime deploys](https://cipi.sh/features/deploys): Push to deploy through a signed webhook, or deploy from CI. Atomic releases, health checks, automatic rollback, a preview per branch. Deploys
 
-- [Laravel first. Not only PHP.](https://cipi.sh/runtimes): Laravel with queues, Horizon, Reverb and Octane; WordPress, Symfony and any PHP; Node frontends; Laravel Rust and Laravel Go. Runtimes
+- [Laravel first. Not only PHP.](https://cipi.sh/features/runtimes): Laravel with queues, Horizon, Reverb and Octane; WordPress, Symfony and any PHP; Node frontends; Laravel Rust and Laravel Go. Runtimes
 
-- [New](https://cipi.sh/serverless): Serverless on AWS Send heavy routes of a Laravel app to Lambda, or run all of it behind CloudFront with your server as the fallback. RDS, SQS, SES and S3 on demand. Serverless
+- [New](https://cipi.sh/features/serverless): Serverless on AWS Send heavy routes of a Laravel app to Lambda, or run all of it behind CloudFront with your server as the fallback. RDS, SQS, SES and S3 on demand. Serverless
 
 - [Security & compliance](https://cipi.sh/security): Isolation per app, an AES-256 vault, nightly patches, Zero Trust, hash-chained audit trails and evidence for ISO 27001, SOC 2 and NIS2. Security
 
-- [Backups & monitoring](https://cipi.sh/operations): Encrypted backups to S3 or SFTP, server-to-server sync, metrics and uptime history, health checks and alerts where your team lives. Operations
+- [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 or SFTP, server-to-server sync, metrics and uptime history, health checks and alerts where your team lives. Operations
 
-- [Configuration as code](https://cipi.sh/cipi-yml): PHP, workers, domains, health checks and backups in a `cipi.yml` next to your code: reviewed in pull requests, applied all or nothing. cipi.yml
+- [Configuration as code](https://cipi.sh/features/cipi-yml): PHP, workers, domains, health checks and backups in a `cipi.yml` next to your code: reviewed in pull requests, applied all or nothing. cipi.yml
 
 Security
 
@@ -105,7 +138,7 @@ Laravel gets the full treatment: queues, Horizon, Reverb, the scheduler and Octa
 - MariaDB or PostgreSQL per app, Valkey per app
 - Next.js, Nuxt, Astro and SPAs, built on deploy
 
-[Explore runtimes](https://cipi.sh/runtimes) [Laravel Go docs](https://cipi.sh/docs/laravel-go)
+[Explore runtimes](https://cipi.sh/features/runtimes) [Laravel Go docs](https://cipi.sh/docs/laravel-go)
 
 [Video: Laravel first. Not only PHP. (0:45)](https://cipi.sh/video/explainers/not-only-php.mp4). Laravel first, not only PHP. Laravel gets the full treatment, ready before the first deploy: queues, Horizon, the scheduler, Reverb, Octane on FrankenPHP, zero-downtime deploys and cipi.yml. WordPress, Symfony and any PHP app run beside it, each in its own cell, on PHP versions side by side. And not only PHP: Laravel for Rust and Laravel for Go are compiled on every deploy; the new binary starts beside the old one and Nginx moves only once it answers. Node frontends such as Next.js, Nuxt and Astro too. Every app gets a database and a Valkey of its own, on MariaDB or PostgreSQL.
 
@@ -119,7 +152,7 @@ On a server in AWS, a Laravel app can run on Lambda too. Offload PDFs, exports a
 - RDS, ElastiCache, SQS, SES and S3 per app
 - `sudo cipi serverless eject` writes a plain Bref config: no lock-in
 
-[Serverless on AWS](https://cipi.sh/serverless) [Offload your first route](https://cipi.sh/guides/laravel-lambda-offload-routes)
+[Serverless on AWS](https://cipi.sh/features/serverless) [Offload your first route](https://cipi.sh/guides/laravel-lambda-offload-routes)
 
 [Video: Serverless, when it pays off (0:46)](https://cipi.sh/video/explainers/serverless.mp4). Serverless, when it pays off: AWS Lambda for your Laravel app, driven by Cipi. A burst of PDFs and exports no longer slows the server down. In offload mode, heavy routes such as /pdf/ and /exports/ run on Lambda, one function per request, and the rest of the app stays on the server. In primary mode the whole app runs on Lambda behind CloudFront, static files come from S3, and the server stays as the fallback: failback is one command. It is all in cipi.yml, and one deploy moves the server and Lambda together; a rollback moves both too. Per app, you can also turn on RDS for the database, ElastiCache, SQS for queues, SES for e-mail and S3 for files.
 
@@ -210,7 +243,7 @@ Run a single command on a fresh Ubuntu VPS: `wget -O - https://cipi.sh/setup.sh 
 
 #### Is Cipi an alternative to Laravel Forge?
 
-Yes. Cipi is a free, self-hosted, open-source alternative to Laravel Forge and similar deployment tools, giving you full control over your servers with zero recurring cost. See the [Laravel Forge comparison](https://cipi.sh/alternative-to-laravel-forge).
+Yes. Cipi is a free, self-hosted, open-source alternative to Laravel Forge and similar deployment tools, giving you full control over your servers with zero recurring cost. See the [Laravel Forge comparison](https://cipi.sh/alternatives/laravel-forge).
 
 #### Which servers does Cipi support?
 
@@ -242,7 +275,7 @@ Yes. Each app is isolated (own Linux user, PHP pool, database user and Valkey), 
 
 #### Can I keep server settings in Git?
 
-Yes, with [cipi.yml](https://cipi.sh/cipi-yml): PHP version, workers, domains, backups and deploy steps live next to your code, are reviewed in pull requests and applied all or nothing.
+Yes, with [cipi.yml](https://cipi.sh/features/cipi-yml): PHP version, workers, domains, backups and deploy steps live next to your code, are reviewed in pull requests and applied all or nothing.
 
 #### Is there a lock-in?
 

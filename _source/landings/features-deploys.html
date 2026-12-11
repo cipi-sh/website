@@ -1,0 +1,155 @@
+<!--META {"path": "/features/deploys", "crumb": "Zero-downtime deploys", "parents": [["Features", "/features"]], "app_name": "Cipi deploys", "seo_title": "Zero-downtime deploys for Laravel and PHP | Cipi", "og_title": "Deploys nobody notices", "description": "Push to deploy with signed webhooks or from your CI. Cipi builds each release next to the live one, switches it in one step, checks its health and rolls it back on its own. Laravel, WordPress, Symfony, Node, Laravel Rust and Go.", "keywords": "zero downtime deploy laravel, laravel push to deploy, atomic deploy php, laravel rollback, preview environments laravel, deployer laravel vps", "css": ["/assets/css/corp.css"], "js": ["/assets/js/corp.js"], "faq": [["Which apps get zero-downtime releases?", "Laravel, WordPress (from Git), Symfony and Node apps have them built in; Laravel Rust and Laravel Go switch blue/green between two binaries. A custom PHP app deploys from Git or SFTP into its folder, and gets atomic releases too with [a recipe of a few lines](/guides/zero-downtime-php-deploys)."], ["Do I have to install anything in my app?", "No. The signed webhook works without a package. The optional [Cipi Agent](/docs/agent-install) adds a health endpoint, the App MCP server and cipi.yml tooling to a Laravel app."], ["How fast is a rollback?", "Instant: the previous release is still on disk, so a rollback moves a pointer back. With a health check configured, a release that doesn't answer is rolled back automatically."], ["Can I deploy from GitHub Actions or GitLab CI?", "Yes. [Ready-made recipes](/docs/ci-pipelines) call Cipi over SSH or the REST API with a token that can only deploy. Your CI runs the tests; the server pulls and builds the release."], ["What about database migrations?", "They run as a step of the release, before the switch. [Safe deploy](/docs/safe-deploy) can back up the database or take a snapshot first, and you can turn migrations off for an app and run them yourself."], ["Can every branch get its own URL?", "Yes: a [preview environment](/docs/preview-environments) is a live copy of the app for a branch, with its own database, opened by one command or by your pipeline for every pull request."]]}-->
+<section class="lp-hero cp-hero" aria-labelledby="lp-title">
+    <div class="page-w lp-hero-grid">
+        <div class="lp-copy">
+            <span class="lp-kicker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg>Zero-downtime deploys</span>
+            <h1 id="lp-title">Deploys <span>nobody notices.</span></h1>
+            <p class="lp-lead">Push to your branch, or let your CI decide. The server builds the new release next to the live one, migrates, switches in one step and checks that it answers. If it doesn't, it goes back on its own.</p>
+            <div class="cmd"><code>sudo cipi deploy shop</code><button class="copy-btn" type="button" data-copy="sudo cipi deploy shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+            <div class="lp-ctas"><a class="btn btn-primary" href="/docs/how-deploys-work">How deploys work</a><a class="btn btn-ghost" href="/guides/cipi-agent-webhook-deploy">Set up push to deploy</a></div>
+            <ul class="lp-facts"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Zero dropped requests</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Instant rollback</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Every deploy audited</li></ul>
+        </div>
+        <div class="cp-hero-media"><cipi-xv name="zero-downtime" auto></cipi-xv></div>
+    </div>
+</section>
+
+<section class="lp-band" aria-label="At a glance">
+    <div class="page-w"><ul>
+        <li><b>0</b><span>Requests dropped while a release goes live</span></li>
+        <li><b>&lt;1 s</b><span>To roll back: the previous release is still on disk</span></li>
+        <li><b>6</b><span>Git providers with deploy keys and webhooks set up for you</span></li>
+        <li><b>9</b><span>Ready-made CI/CD recipes, from GitHub Actions to Jenkins</span></li>
+    </ul></div>
+</section>
+
+<section class="lp-sec" id="demo" aria-labelledby="demo-title">
+    <div class="page-w">
+        <div class="cp-head-row"><div class="lp-head"><span class="cp-kick">Product demo</span><h2 id="demo-title">Watch a deploy, a rollback and a preview</h2><p>A real session, start to finish: deploy and roll back, a push that deploys, the preview of a branch and the health check.</p></div><a class="btn btn-ghost" href="/help#videos">All videos</a></div>
+        <cipi-xv-demo name="demo-deploys"></cipi-xv-demo>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="how-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">How a release goes live</span><h2 id="how-title">Built beside the live one. Switched in one step.</h2><p>The same pipeline for every deploy, whoever starts it: a push, your CI, the panel, the API or an AI assistant.</p></div>
+        <div class="lp-split">
+            <div>
+                <div class="lp-steps" style="grid-template-columns:minmax(0,1fr)">
+                    <div><h3>Trigger</h3><p>A push sends a signed webhook, or your pipeline calls the server with a token that can only deploy.</p></div>
+                    <div><h3>Build next to the live release</h3><p>Clone the commit, install dependencies, build assets, run migrations. Visitors keep using the current release.</p></div>
+                    <div><h3>Switch and check</h3><p>One atomic switch, then the health check. A release that doesn't answer is rolled back automatically.</p></div>
+                </div>
+            </div>
+            <div class="cp-term"><cipi-term name="deploy"></cipi-term></div>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" id="modes" aria-labelledby="dm-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Two ways to ship</span><h2 id="dm-title">You choose who says "go".</h2><p>For Laravel, WordPress, Symfony and Node apps the server always does the work: it pulls your branch, builds, migrates and switches.</p></div>
+            <div class="dm-grid">
+                <article class="dm-card">
+                    <div class="dm-top"><h3>Push to deploy</h3><span class="dm-tag">webhook mode</span></div>
+                    <p class="dm-why">Every push to your branch is live about a minute later. Nobody gets a key to the server, and nothing is installed in the app.</p>
+                    <ol class="dm-flow">
+                        <li><code>git push</code></li>
+                        <li>Signed webhook to the server</li>
+                        <li>Cipi checks it</li>
+                        <li>Server deploys</li>
+                    </ol>
+                    <div class="dm-cmd"><code>sudo cipi server domain set '*.example.com'</code></div>
+                    <p class="dm-meta">GitHub, GitLab, Bitbucket, Gitea, Forgejo, Azure DevOps. Webhook created for you; any other branch gets a live preview.</p>
+                    <a class="dm-link" href="/guides/cipi-agent-webhook-deploy">Set up push to deploy</a>
+                </article>
+                <article class="dm-card">
+                    <div class="dm-top"><h3>From your pipeline</h3><span class="dm-tag">pipeline mode</span></div>
+                    <p class="dm-why">Your CI runs the tests and deploys only when they pass, then checks the app and rolls back if it doesn't answer.</p>
+                    <ol class="dm-flow">
+                        <li>Tests pass</li>
+                        <li>CI calls SSH or the API</li>
+                        <li>Server deploys</li>
+                        <li>Health check</li>
+                    </ol>
+                    <div class="dm-cmd"><code>cipi-cli prod deploy shop</code></div>
+                    <p class="dm-meta">A token that can only deploy. No build artifacts to upload.</p>
+                    <a class="dm-link" href="/docs/ci-pipelines">Set up a pipeline</a>
+                </article>
+            </div>
+            <div class="dm-tools">
+                <span class="dm-tools-label">Ready-made recipes</span>
+                <ul>
+                    <li><a href="/docs/ci-pipelines#github">GitHub Actions</a></li>
+                    <li><a href="/docs/ci-pipelines#gitlab">GitLab CI/CD</a></li>
+                    <li><a href="/docs/ci-pipelines#bitbucket">Bitbucket Pipelines</a></li>
+                    <li><a href="/docs/ci-pipelines#azure">Azure Pipelines</a></li>
+                    <li><a href="/docs/jenkins">Jenkins</a></li>
+                    <li><a href="/docs/aws-codedeploy">AWS CodeDeploy</a></li>
+                    <li><a href="/docs/ci-pipelines#gitea">Gitea &amp; Forgejo Actions</a></li>
+                    <li><a href="/docs/ci-pipelines#circleci">CircleCI</a></li>
+                    <li><a href="/docs/ci-pipelines#envoy">Laravel Envoy</a></li>
+                </ul>
+            </div>
+        <p class="lp-cap">Or deploy by hand from the server, your laptop (<code>cipi-cli</code>), the web panel, the REST API or an AI assistant. <a href="/guides/agent-vs-pipeline-deploys">Webhook or pipeline: which one?</a></p>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="types-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Every app type</span><h2 id="types-title">Zero downtime, whatever you run</h2><p>Each app type gets the release mechanism that fits it.</p></div>
+        <table class="lp-table">
+            <tr><th>Laravel</th><td>Atomic releases with Deployer: composer, migrations, optimize, queue restart, then one switch. Octane apps reload their workers.</td></tr>
+            <tr><th>WordPress</th><td>From Git, classic, Bedrock or Radicle, with uploads shared between releases. Or by SFTP, with updates from the dashboard as usual.</td></tr>
+            <tr><th>Symfony</th><td>Composer, AssetMapper, a warm cache and Doctrine migrations before the switch; Messenger workers restarted after it.</td></tr>
+            <tr><th>Node</th><td>SPA and static builds served by Nginx; Next.js, Nuxt, SvelteKit and Remix restarted blue/green.</td></tr>
+            <tr><th>Laravel Rust &amp; Laravel Go</th><td>Compiled on the server at every deploy; the new binary starts beside the old one and Nginx moves only once it answers.</td></tr>
+            <tr><th>Any other PHP</th><td>From Git or SFTP into its folder, with build steps from <code>cipi.yml</code>; atomic releases with <a href="/guides/zero-downtime-php-deploys">a recipe of a few lines</a>.</td></tr>
+        </table>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="prev-title">
+    <div class="page-w">
+        <div class="lp-split">
+            <div>
+                <span class="cp-kick">Preview environments</span>
+                <h3 id="prev-title">A live URL for every branch</h3>
+                <p>Open a preview of a branch with one command, or let your pipeline open one for every pull request. Each preview is a live copy of the app with its own URL, HTTPS, database and workers, grouped under its app in the panel.</p>
+                <ul class="lp-checks"><li>Built in, or driven by your CI</li><li>Its own database: empty, or a copy of the app's</li><li>Removed when the branch is deleted</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/preview-environments">Preview environments</a><a class="btn btn-ghost" href="/guides/preview-branches">Guide</a></div>
+            </div>
+            <cipi-shot name="app-previews" alt="Preview environments of an app in the Cipi web panel"></cipi-shot>
+        </div>
+        <div class="lp-split lp-split--rev" style="margin-top:96px">
+            <div>
+                <span class="cp-kick">Rollback &amp; audit</span>
+                <h3>Every release on the record</h3>
+                <p>Every deploy, rollback and failure is written to a hash-chained ledger, whoever started it: a push, your CI, the panel, an AI agent or someone typing on the server. An auditor can verify that no record was changed.</p>
+                <ul class="lp-checks"><li>Health check after every deploy, rollback if it fails</li><li>Commit, author, trigger and duration of each release</li><li><code>sudo cipi compliance deploys</code> verifies the chain</li></ul>
+                <div class="lp-ctas" style="margin-top:22px"><a class="btn btn-primary" href="/docs/deploy-audit">Deploy audit</a><a class="btn btn-ghost" href="/docs/health-checks">Health checks</a></div>
+            </div>
+            <cipi-shot name="app-deploy" alt="The deploy page of an app in the Cipi web panel, with the audit ledger"></cipi-shot>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="docs-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">Docs &amp; guides</span><h2 id="docs-title">Go deeper</h2></div>
+        <div class="lp-docs">
+            <a href="/docs/how-deploys-work"><small>Docs</small><b>How deploys work</b><span>Agent or pipeline: how each works and which to pick.</span></a>
+            <a href="/docs/ci-pipelines"><small>Docs</small><b>CI/CD pipelines</b><span>GitHub Actions, GitLab, Bitbucket, Azure, Forgejo, CircleCI, Envoy.</span></a>
+            <a href="/docs/git"><small>Docs</small><b>Git providers &amp; deploy keys</b><span>Keys and webhooks set up for you, per app.</span></a>
+            <a href="/guides/zero-downtime-php-deploys"><small>Guide</small><b>Zero downtime for any PHP app</b><span>Craft, Drupal, plain PHP: atomic releases.</span></a>
+            <a href="/guides/laravel-zero-downtime-migrations"><small>Guide</small><b>Zero-downtime migrations</b><span>Schema changes that don't break the live release.</span></a>
+            <a href="/guides/laravel-ci-cd-git-workflow"><small>Guide</small><b>A Git workflow for Laravel</b><span>Branches, previews, staging and production.</span></a>
+        </div>
+    </div>
+</section>
+
+<section class="lp-sec" aria-labelledby="faq-title">
+    <div class="page-w">
+        <div class="lp-head"><span class="cp-kick">FAQ</span><h2 id="faq-title">Questions about deploys</h2></div>
+        {{FAQ}}
+    </div>
+</section>

@@ -6,7 +6,8 @@ lead: "One file next to your code describes how the server runs the app. Change 
 eyebrow: Configuration as code
 eyebrow_href: /docs/yml
 crumb: cipi.yml
-path: /cipi-yml
+path: /features/cipi-yml
+parent: Features | /features
 updated: 2026-11-23
 keywords: cipi.yml, laravel infrastructure as code, laravel server configuration git, laravel forge alternative config as code
 faq:

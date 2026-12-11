@@ -10,7 +10,7 @@ Solutions · Agencies
 
 Host every client on servers you control, each walled off from the others. Give each person on your team exactly the access they need, show clients a preview of every branch, and hear about problems before they do.
 
-[Get started](https://cipi.sh/quickstart) [See the web panel](https://cipi.sh/web-panel)
+[Get started](https://cipi.sh/quickstart) [See the web panel](https://cipi.sh/features/web-panel)
 
 - Isolation per client
 - Roles, 2FA and SSO
@@ -60,6 +60,26 @@ A fee per server or per site, multiplied by every client.
 With Cipi **MIT licensed, $0**
 
 No fee per server, site or seat, on any number of servers.
+
+Product demo
+
+### Access for a teammate, without sharing a password
+
+Secrets masked in the panel, databases across every client server, invites with abilities per server and per app.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Web panel · 0:40
+
+#### Environment, data and team in the panel
+
+Masked secrets in .env, databases across servers, and invites with per-app abilities.
+
+1. Edit the environment
+2. Databases
+3. Invite a teammate
+
+[Video: Environment, data and team in the panel (0:40)](https://cipi.sh/video/explainers/demo-panel-team.mp4). Editing the .env of an app with secrets masked and unsaved changes tracked; the databases of every server with backup, restore and password rotation; and inviting a teammate with a role, abilities per server or per app, and a link that works once.
 
 How it works
 
@@ -133,15 +153,19 @@ Also for you
 
 ### The features you'll use most
 
-- [WordPress, done right](https://cipi.sh/runtimes): Page cache, object cache, WP-CLI, from Git or SFTP. Runtimes
+- [WordPress, done right](https://cipi.sh/features/runtimes): Page cache, object cache, WP-CLI, from Git or SFTP. Runtimes
 
-- [Backups & alerts](https://cipi.sh/operations): Encrypted backups and alerts on Slack or Telegram. Operations
+- [Backups & alerts](https://cipi.sh/features/operations): Encrypted backups and alerts on Slack or Telegram. Operations
 
-- [28 connectors](https://cipi.sh/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+- [28 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+
+Docs & guides
 
 ### Go deeper
 
-[Docs **Panel overview** A tour of every screen.](https://cipi.sh/docs/gui-overview) [Docs **Single sign-on** Entra ID, Google, any OIDC provider.](https://cipi.sh/docs/gui-sso) [Guide **Leave shared hosting** Move WordPress sites to your own server.](https://cipi.sh/guides/move-wordpress-from-shared-hosting) [Guide **Preview environments for teams** Client review on every branch.](https://cipi.sh/guides/preview-environments-for-teams) [Guide **WooCommerce on a VPS** Fast checkout, isolated store.](https://cipi.sh/guides/woocommerce-vps) [Compare **Cipi vs RunCloud** For agencies hosting WordPress.](https://cipi.sh/alternative-to-runcloud)
+[Docs **Panel overview** A tour of every screen.](https://cipi.sh/docs/gui-overview) [Docs **Single sign-on** Entra ID, Google, any OIDC provider.](https://cipi.sh/docs/gui-sso) [Guide **Leave shared hosting** Move WordPress sites to your own server.](https://cipi.sh/guides/move-wordpress-from-shared-hosting) [Guide **Preview environments for teams** Client review on every branch.](https://cipi.sh/guides/preview-environments-for-teams) [Guide **WooCommerce on a VPS** Fast checkout, isolated store.](https://cipi.sh/guides/woocommerce-vps) [Compare **Cipi vs RunCloud** For agencies hosting WordPress.](https://cipi.sh/alternatives/runcloud)
+
+FAQ
 
 ### Questions from agencies
 
@@ -163,7 +187,7 @@ Nothing. Cipi is MIT licensed; you pay only for your servers.
 
 #### Can I white-label the panel?
 
-The panel is MIT licensed, and the [REST API and PHP SDK](https://cipi.sh/api) let you build a panel of your own on top of Cipi.
+The panel is MIT licensed, and the [REST API and PHP SDK](https://cipi.sh/features/api) let you build a panel of your own on top of Cipi.
 
 ---
 

@@ -61,6 +61,27 @@ With Cipi **It is all in cipi.yml**
 
 PHP, workers, scheduler, domains, health check and backups in a file next to your code.
 
+Product demo
+
+### From a fresh VPS to production, in real time
+
+Install, create the app, deploy, HTTPS: the whole first session, as your terminal will show it.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Terminal · 0:36
+
+#### From a fresh VPS to production
+
+A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.
+
+1. Install on a fresh Ubuntu server
+2. Create the app
+3. Deploy
+4. Turn on HTTPS
+
+[Video: From a fresh VPS to production (0:36)](https://cipi.sh/video/explainers/demo-first-app.mp4). The terminal on a fresh Ubuntu server. First the installer: one command, an SSH key pasted in, the stack installed. Then the app wizard: type, domain and repository, with the deploy key added to the Git provider. Then the first deploy, built beside the live release and switched in one step. Last, a Let’s Encrypt certificate, renewed automatically.
+
 How it works
 
 ### Your day with Cipi
@@ -91,7 +112,7 @@ A push to your branch sends a signed webhook; the server builds and switches the
 - Previews per branch
 - Deploy from your laptop with cipi-cli
 
-[Push to deploy](https://cipi.sh/deploys) [cipi-cli](https://cipi.sh/docs/cli-client)
+[Push to deploy](https://cipi.sh/features/deploys) [cipi-cli](https://cipi.sh/docs/cli-client)
 
 ```
 $ git commit -am "checkout: round tax per line" && git push
@@ -108,7 +129,7 @@ Connect Claude Code, Cursor or VS Code to your app through MCP. Your assistant r
 - cipi.yml validated before you commit
 - Every action audited
 
-[MCP for AI](https://cipi.sh/mcp) [Guide](https://cipi.sh/guides/cipi-mcp-ai-agents)
+[MCP for AI](https://cipi.sh/features/mcp) [Guide](https://cipi.sh/guides/cipi-mcp-ai-agents)
 
 AI Agent · cipi-shop
 
@@ -150,15 +171,19 @@ Also for you
 
 ### The features you'll use most
 
-- [Zero-downtime deploys](https://cipi.sh/deploys): Atomic releases, rollback, previews. Deploys
+- [Zero-downtime deploys](https://cipi.sh/features/deploys): Atomic releases, rollback, previews. Deploys
 
-- [Runtimes](https://cipi.sh/runtimes): Octane, Horizon, Reverb, Rust and Go. Runtimes
+- [Runtimes](https://cipi.sh/features/runtimes): Octane, Horizon, Reverb, Rust and Go. Runtimes
 
-- [Backups](https://cipi.sh/operations): Encrypted, to S3 or a Storage Box. Operations
+- [Backups](https://cipi.sh/features/operations): Encrypted, to S3 or a Storage Box. Operations
+
+Docs & guides
 
 ### Go deeper
 
-[Guide **Laravel on a VPS in 15 minutes** The whole path, step by step.](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) [Guide **Pick a VPS provider** Hetzner, DigitalOcean, AWS and more.](https://cipi.sh/guides/vps-providers-free-hosting-panel) [Guide **Move from Laravel Forge** Your Forge servers, on Cipi.](https://cipi.sh/guides/migrate-from-laravel-forge) [Compare **Cipi vs Laravel Forge** Feature by feature, honestly.](https://cipi.sh/alternative-to-laravel-forge) [Compare **Cipi vs Ploi** Price, features, where it runs.](https://cipi.sh/alternative-to-ploi) [Docs **cipi.yml** Configuration that travels with your code.](https://cipi.sh/docs/yml)
+[Guide **Laravel on a VPS in 15 minutes** The whole path, step by step.](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) [Guide **Pick a VPS provider** Hetzner, DigitalOcean, AWS and more.](https://cipi.sh/guides/vps-providers-free-hosting-panel) [Guide **Move from Laravel Forge** Your Forge servers, on Cipi.](https://cipi.sh/guides/migrate-from-laravel-forge) [Compare **Cipi vs Laravel Forge** Feature by feature, honestly.](https://cipi.sh/alternatives/laravel-forge) [Compare **Cipi vs Ploi** Price, features, where it runs.](https://cipi.sh/alternatives/ploi) [Docs **cipi.yml** Configuration that travels with your code.](https://cipi.sh/docs/yml)
+
+FAQ
 
 ### Questions from developers
 
@@ -176,7 +201,7 @@ No. Cipi runs a standard Ubuntu stack (Nginx, PHP-FPM, MariaDB or PostgreSQL), s
 
 #### What if I want a dashboard?
 
-Install the optional [web panel](https://cipi.sh/web-panel) with one command. It manages one server or many, and it is free too.
+Install the optional [web panel](https://cipi.sh/features/web-panel) with one command. It manages one server or many, and it is free too.
 
 #### Is there a lock-in?
 

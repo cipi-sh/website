@@ -126,9 +126,9 @@ The CLI on the server is the core. Everything else calls it, with the same check
 
 | | What it is |
 | --- | --- |
-| **[Web panel](https://cipi.sh/web-panel)** | Self-hosted, for any number of servers: apps grouped with their previews, deploys followed live, databases, backups, firewall, Zero Trust, metrics; team roles per server and per app, passkeys, 2FA, single sign-on; integrations with Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([guide](https://cipi.sh/guides/cipi-gui-and-api)) |
-| **[REST API](https://cipi.sh/api)** | Every action, with tokens limited to the abilities they need |
-| **[MCP](https://cipi.sh/mcp)** | Claude, Cursor and VS Code on your servers and apps, with guardrails ([guide](https://cipi.sh/guides/cipi-mcp-ai-agents)) |
+| **[Web panel](https://cipi.sh/features/web-panel)** | Self-hosted, for any number of servers: apps grouped with their previews, deploys followed live, databases, backups, firewall, Zero Trust, metrics; team roles per server and per app, passkeys, 2FA, single sign-on; integrations with Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([guide](https://cipi.sh/guides/cipi-gui-and-api)) |
+| **[REST API](https://cipi.sh/features/api)** | Every action, with tokens limited to the abilities they need |
+| **[MCP](https://cipi.sh/features/mcp)** | Claude, Cursor and VS Code on your servers and apps, with guardrails ([guide](https://cipi.sh/guides/cipi-mcp-ai-agents)) |
 | **cipi-cli and the PHP SDK** | The API from your laptop, CI or your own Laravel app |
 | **Cipi Agent** | A package for Laravel apps: health endpoint, an MCP server inside the app, GDPR-safe database dumps, and the deploy webhook ([guide](https://cipi.sh/guides/cipi-agent-laravel-mcp)) |
 | **WHMCS module** | Sell Laravel and PHP hosting on Cipi servers ([guide](https://cipi.sh/guides/hosting-providers-laravel-whmcs)) |

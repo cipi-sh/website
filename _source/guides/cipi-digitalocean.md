@@ -23,7 +23,7 @@ faq:
   - Does Cipi need root? | Only to install. The installer runs as root (or with `sudo -i`), then disables root login; you work as `cipi` with `sudo cipi …`.
   - Can I resize the server later? | Yes. Resizing at the provider keeps the disk; Cipi adapts. To change provider or region, move apps with `sudo cipi sync`.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/web-panel) shows the same things in a browser.
+  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/features/web-panel) shows the same things in a browser.
 ---
 A Droplet is a full KVM virtual machine: exactly what Cipi needs.
 
@@ -97,7 +97,7 @@ $ sudo cipi backup destination test
 
 [Full backup guide](/guides/backup-vps-s3).
 
-> [!tip] **From the web panel.** With the optional [web panel](/web-panel) , the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](/docs/gui-connectors#digitalocean).
+> [!tip] **From the web panel.** With the optional [web panel](/features/web-panel) , the **DigitalOcean** connector lists your Droplets with each Cipi server named (`203.0.113.24 → production`), creates, resizes, snapshots and powers them, and manages domains, firewalls, reserved IPs, Spaces and Spaces keys scoped to a bucket, with the app's `.env`. See [Connectors](/docs/gui-connectors#digitalocean).
 
 ## Troubleshooting {#troubleshooting}
 

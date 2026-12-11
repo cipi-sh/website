@@ -124,11 +124,11 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Do I need the web panel for this?
 
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) does the same from its Transfer tab, as a wizard, with no passphrase to type.
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/features/web-panel) does the same from its Transfer tab, as a wizard, with no passphrase to type.
 
 ### Can I run these commands from my laptop?
 
-Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+Many of them, through [cipi-cli](https://cipi.sh/docs/cli-client) and the [API](https://cipi.sh/features/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
 
 ### Will this affect other apps on the server?
 

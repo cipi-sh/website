@@ -148,9 +148,9 @@ The CLI on the server is the core. Everything else calls it, with the same check
 
 | | What it is |
 | --- | --- |
-| **[Web panel](/web-panel)** | Self-hosted, for any number of servers: apps grouped with their previews, deploys followed live, databases, backups, firewall, Zero Trust, metrics; team roles per server and per app, passkeys, 2FA, single sign-on; integrations with Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([guide](/guides/cipi-gui-and-api)) |
-| **[REST API](/api)** | Every action, with tokens limited to the abilities they need |
-| **[MCP](/mcp)** | Claude, Cursor and VS Code on your servers and apps, with guardrails ([guide](/guides/cipi-mcp-ai-agents)) |
+| **[Web panel](/features/web-panel)** | Self-hosted, for any number of servers: apps grouped with their previews, deploys followed live, databases, backups, firewall, Zero Trust, metrics; team roles per server and per app, passkeys, 2FA, single sign-on; integrations with Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([guide](/guides/cipi-gui-and-api)) |
+| **[REST API](/features/api)** | Every action, with tokens limited to the abilities they need |
+| **[MCP](/features/mcp)** | Claude, Cursor and VS Code on your servers and apps, with guardrails ([guide](/guides/cipi-mcp-ai-agents)) |
 | **cipi-cli and the PHP SDK** | The API from your laptop, CI or your own Laravel app |
 | **Cipi Agent** | A package for Laravel apps: health endpoint, an MCP server inside the app, GDPR-safe database dumps, and the deploy webhook ([guide](/guides/cipi-agent-laravel-mcp)) |
 | **WHMCS module** | Sell Laravel and PHP hosting on Cipi servers ([guide](/guides/hosting-providers-laravel-whmcs)) |

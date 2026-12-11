@@ -1,35 +1,46 @@
-/* Cipi explainer videos: short, silent, hand-drawn tours with the captions drawn in.
-   <figure class="xv" data-xv="security">  an inline player: poster + play; data-xv-auto plays it muted, in a loop, while it is on screen
-   [data-xv-open="security"]               opens the video in a modal (the link goes to the page that hosts it, without JavaScript) */
+/* Cipi videos: hand-drawn explainers and product demos, with music and sound effects, the captions drawn in.
+   <figure class="xv" data-xv="security">  an inline player: poster + play (with sound); data-xv-auto plays it muted, in a loop,
+                                           while it is on screen, and its button starts it again from the top with sound
+   [data-xv-open="security"]               opens the video in a modal, with sound (the link goes to the page that hosts it, without JavaScript)
+   One video plays with sound at a time. */
 (function () {
     'use strict';
     if (window.cipiXV) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var SRC = function (id, ext) { return '/video/explainers/' + id + '.' + ext; };
 
+    function hush(except) {
+        document.querySelectorAll('video').forEach(function (v) {
+            if (v !== except && !v.muted && !v.paused) v.pause();
+        });
+    }
+    function play(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+
     function inline(fig) {
         var v = fig.querySelector('video');
         var btn = fig.querySelector('.xv-play');
         if (!v) return;
         var auto = fig.hasAttribute('data-xv-auto') && !reduce;
-        function start(withControls) {
-            if (!v.getAttribute('src')) v.src = v.getAttribute('data-src');
-            if (withControls) { v.controls = true; v.loop = false; fig.classList.add('is-playing'); }
-            var p = v.play();
-            if (p && p.catch) p.catch(function () {});
-        }
+        function load() { if (!v.getAttribute('src')) v.src = v.getAttribute('data-src'); }
+        v.addEventListener('play', function () { if (!v.muted) hush(v); });
+        v.addEventListener('volumechange', function () { if (!v.muted && !v.paused) hush(v); });
         if (btn) btn.addEventListener('click', function () {
-            v.muted = true; v.currentTime = auto ? 0 : v.currentTime;
-            start(true);
+            load();
+            if (auto) v.currentTime = 0;
+            v.loop = false; v.muted = false; v.controls = true;
+            fig.classList.add('is-playing');
+            hush(v); play(v);
         });
         if (auto && 'IntersectionObserver' in window) {
             v.muted = true; v.loop = true;
             new IntersectionObserver(function (es) {
                 es.forEach(function (e) {
-                    if (fig.classList.contains('is-playing')) return;
-                    if (e.isIntersecting) { start(false); fig.classList.add('is-auto'); } else { v.pause(); }
+                    if (fig.classList.contains('is-playing')) { if (!e.isIntersecting) v.pause(); return; }
+                    if (e.isIntersecting) { load(); play(v); fig.classList.add('is-auto'); } else { v.pause(); }
                 });
             }, { threshold: .35 }).observe(fig);
+        } else if (auto) {
+            fig.removeAttribute('data-xv-auto');
         }
     }
 
@@ -42,7 +53,7 @@
         modal.setAttribute('aria-label', 'Video');
         modal.innerHTML = '<div class="xv-modal-in"><div class="xv-modal-h"><b></b><button type="button" class="xv-close" aria-label="Close the video">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
-            '<video controls playsinline muted preload="metadata"></video></div>';
+            '<video controls playsinline preload="metadata"></video></div>';
         document.body.appendChild(modal);
         mv = modal.querySelector('video');
         mt = modal.querySelector('b');
@@ -56,15 +67,24 @@
         mt.textContent = title || '';
         mv.poster = SRC(id, 'jpg');
         mv.src = SRC(id, 'mp4');
+        mv.muted = false;
         modal.classList.add('open');
         document.body.style.overflow = 'hidden';
-        var p = mv.play(); if (p && p.catch) p.catch(function () {});
+        hush(mv);
+        document.querySelectorAll('figure[data-xv] video').forEach(function (v) { if (!v.paused) v.pause(); });
+        var p = mv.play();
+        // a browser that refuses sound without a gesture (a deep link) still gets the video, muted, with its controls
+        if (p && p.catch) p.catch(function () { mv.muted = true; play(mv); });
         modal.querySelector('.xv-close').focus();
     }
     function close() {
         mv.pause(); mv.removeAttribute('src'); mv.load();
         modal.classList.remove('open');
         document.body.style.overflow = '';
+        document.querySelectorAll('figure.is-auto:not(.is-playing) video').forEach(function (v) {
+            var r = v.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < innerHeight) play(v);
+        });
         if (last && last.focus) last.focus();
     }
     document.addEventListener('click', function (e) {

@@ -52,7 +52,7 @@ shopstg (staging) | branch develop → reads cipi-staging.yml
 | **App** | One running copy of your code on the server: its own user, folder, PHP pool, database and domain |
 | **Environment** | A label on an app (`production`, `staging`…). Laravel sees it as `APP_ENV`, Cipi uses it to pick a settings file |
 | **Branch** | The Git branch an app deploys. Push to it and that app updates |
-| **`cipi.yml`** | A file in your repository that describes how the server should run the app: PHP version, workers, backups… ([what it is](/cipi-yml)) |
+| **`cipi.yml`** | A file in your repository that describes how the server should run the app: PHP version, workers, backups… ([what it is](/features/cipi-yml)) |
 | **Plan / apply** | Cipi first shows what the file would change (plan), then does it (apply) |
 
 ## Before you start {#before}

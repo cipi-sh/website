@@ -17,7 +17,7 @@ choose_them:
   - You want a hosted GUI for agency workflows across many stacks
 faq:
   - Is Cipi only for Laravel? | Laravel first, but it also hosts plain PHP, WordPress, static sites and Node front ends.
-  - Is there a dashboard? | Optional and self-hosted: [Web panel](/web-panel).
+  - Is there a dashboard? | Optional and self-hosted: [Web panel](/features/web-panel).
   - Is Cipi really free? | Yes. Cipi is MIT licensed with no subscription, no per-server and no per-site fees. You pay only for the VPS, to the provider you choose.
   - What do I need to run Cipi? | A VPS (full virtual machine) with Ubuntu 24.04 or 26.04, a public IPv4 and ports 22, 80 and 443. 2 GB of RAM is comfortable for a few apps. See [Installation](/docs/installation).
   - Can I try Cipi without moving anything? | Yes. Install it on a new, cheap VPS, deploy a copy of one app and compare. Your current setup stays untouched until you change DNS.
@@ -205,7 +205,7 @@ $ sudo cipi worker horizon enable shop     # if you used Horizon
 $ sudo cipi schedule status shop
 ```
 
-Or put it all in [`cipi.yml`](/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
+Or put it all in [`cipi.yml`](/features/cipi-yml) so it lives with your code. Extra commands from the old deploy script go in `sudo cipi app deploy-config shop --extra-artisan=…` or in `deploy.post`.
 
 ### Test before anyone sees it {#test}
 
@@ -240,4 +240,4 @@ Also stop the old server's background workers and scheduled tasks, so jobs don't
 
 | Thing | What to do instead |
 | --- | --- |
-| Hosted dashboard | Cipi CLI or the self-hosted [web panel](/web-panel). |
+| Hosted dashboard | Cipi CLI or the self-hosted [web panel](/features/web-panel). |

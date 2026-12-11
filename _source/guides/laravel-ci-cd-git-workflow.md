@@ -19,7 +19,7 @@ faq:
   - Why not roll back whenever the deploy command fails? | Because a deploy that fails while building publishes nothing: the previous release is still serving. Rolling back then would go one release further back. Roll back only when the new release is live and the health check fails.
   - How do I run migrations in CI? | You don't: the deploy runs them on the server, inside the new release, before it goes live.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/web-panel) shows the same things in a browser.
+  - Do I need the web panel for this? | No. Every step works from the CLI. The optional [web panel](/features/web-panel) shows the same things in a browser.
 docs:
   - ci-pipelines
   - auto-deploy

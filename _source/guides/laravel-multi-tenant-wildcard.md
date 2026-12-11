@@ -88,7 +88,7 @@ HTTP/2 200
 
 Takes about a minute. Renewals reuse the same token automatically. If the records are **proxied** (orange cloud), set Cloudflare SSL/TLS to **Full (strict)**.
 
-Aliases and certificates are also visible in the [web panel](/web-panel):
+Aliases and certificates are also visible in the [web panel](/features/web-panel):
 
 <cipi-clips name="domains"></cipi-clips>
 

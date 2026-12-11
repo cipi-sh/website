@@ -16,6 +16,13 @@ const F = {
   mono: (s, w = 400) => `${w} ${s}px "JetBrains Mono"`,
 };
 let cv, ctx, FRAME = 0, SEED = 0, T = 0;
+/* sound events: what starts in each frame (pops, ticks, typing…), read by render.py to score the video */
+const EV = { prev: new Set(), cur: new Set(), out: [], draw: 0, keys: 0, typed: {} };
+function ev(type, key, x) {
+  const k = type + ':' + key;
+  EV.cur.add(k);
+  if (!EV.prev.has(k)) EV.out.push([type, Math.round(x ?? 640)]);
+}
 const IMG = {};
 
 /* ------------------------------------------------------------------ math */
@@ -106,6 +113,7 @@ const SH = {
 function stroke(pts, o = {}) {
   const p = o.p ?? 1;
   if (p <= 0) return;
+  if (p < 1 && (o.w ?? 3.4) >= 2.4 && ctx === EV.ctx) EV.draw++;
   const w = o.w ?? 3.4, amp = o.amp ?? 1.6, col = o.c ?? C.ink;
   const key = keyOf(pts) + (o.k || 0);
   const passes = o.double ? 2 : 1;
@@ -177,7 +185,7 @@ function text(s, x, y, o = {}) {
   const w = m.width;
   let left = x; if (ctx.textAlign === 'center') left = x - w / 2; if (ctx.textAlign === 'right') left = x - w;
   if (o.mode === 'fade') { ctx.globalAlpha *= p; ctx.translate(0, (1 - p) * 12); ctx.fillText(s, x, y); }
-  else if (p < 1) { ctx.beginPath(); ctx.rect(left - 4, y - 400, (w + 8) * p, 800); ctx.clip(); ctx.fillText(s, x, y); }
+  else if (p < 1) { ctx.beginPath(); ctx.rect(left - 4, y - 400, (w + 8) * p, 800); ctx.clip(); ctx.fillText(s, x, y); if (/Caveat|Kalam/.test(ctx.font) && ctx === EV.ctx) EV.draw++; }
   else ctx.fillText(s, x, y);
   ctx.restore();
   return w;
@@ -199,6 +207,7 @@ function underline(x, y, w, o = {}) {
 /* transforms */
 function pop(cx, cy, k, fn, rot = 0) {
   if (k <= 0) return;
+  if (k < .999 && ctx === EV.ctx) ev('pop', Math.round(cx / 80) + ',' + Math.round(cy / 80), cx);
   ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k); if (rot) ctx.rotate(rot); ctx.translate(-cx, -cy);
   if (k < 1) ctx.globalAlpha *= clamp(k * 1.5);
   fn(); ctx.restore();
@@ -221,8 +230,8 @@ function arrow(x1, y1, x2, y2, o = {}) {
     stroke([[x2 - Math.cos(a - .5) * L * k, y2 - Math.sin(a - .5) * L * k], [x2, y2], [x2 - Math.cos(a + .5) * L * k, y2 - Math.sin(a + .5) * L * k]], { w: o.w ?? 3.4, c: o.c });
   }
 }
-function check(x, y, s = 1, o = {}) { stroke([[x - 14 * s, y], [x - 4 * s, y + 11 * s], [x + 16 * s, y - 13 * s]], { p: o.p ?? 1, w: (o.w ?? 5) * Math.min(1.2, s), c: o.c || C.limeInk }); }
-function cross(x, y, s = 1, o = {}) { const p = o.p ?? 1; stroke([[x - 12 * s, y - 12 * s], [x + 12 * s, y + 12 * s]], { p: clamp(p * 2), w: 5 * s, c: o.c || C.red }); stroke([[x + 12 * s, y - 12 * s], [x - 12 * s, y + 12 * s]], { p: clamp(p * 2 - 1), w: 5 * s, c: o.c || C.red }); }
+function check(x, y, s = 1, o = {}) { if ((o.p ?? 1) > 0 && (o.p ?? 1) < .5 && ctx === EV.ctx) ev('tick', Math.round(x) + ',' + Math.round(y), x); stroke([[x - 14 * s, y], [x - 4 * s, y + 11 * s], [x + 16 * s, y - 13 * s]], { p: o.p ?? 1, w: (o.w ?? 5) * Math.min(1.2, s), c: o.c || C.limeInk }); }
+function cross(x, y, s = 1, o = {}) { const p = o.p ?? 1; if (p > 0 && p < .5 && ctx === EV.ctx) ev('error', Math.round(x) + ',' + Math.round(y), x); stroke([[x - 12 * s, y - 12 * s], [x + 12 * s, y + 12 * s]], { p: clamp(p * 2), w: 5 * s, c: o.c || C.red }); stroke([[x + 12 * s, y - 12 * s], [x - 12 * s, y + 12 * s]], { p: clamp(p * 2 - 1), w: 5 * s, c: o.c || C.red }); }
 function sparkle(x, y, s = 1, o = {}) {
   const p = o.p ?? 1; if (p <= 0) return;
   const r = 14 * s * E.back(clamp(p));
@@ -230,6 +239,7 @@ function sparkle(x, y, s = 1, o = {}) {
 }
 function burst(x, y, r, p, col = C.ink, n = 8) {
   if (p <= 0 || p >= 1) return;
+  if (p < .3 && ctx === EV.ctx) ev('sparkle', Math.round(x) + ',' + Math.round(y), x);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2 + .3;
     const r0 = r + p * 18, r1 = r + 12 + p * 26;
@@ -237,6 +247,7 @@ function burst(x, y, r, p, col = C.ink, n = 8) {
   }
 }
 function chip(x, y, label, o = {}) {
+  if ((o.p ?? 1) > 0 && (o.p ?? 1) < .3 && ctx === EV.ctx) ev('pop', 'chip' + label, x);
   const font = o.font || F.title(o.size || 20, 700);
   const w = measure(label, font) + (o.padX ?? 18) * 2 + (o.icon ? 22 : 0), h = o.h ?? (o.size ? o.size * 1.8 : 36);
   const x0 = o.align === 'center' ? x - w / 2 : x, y0 = y - h / 2;
@@ -498,6 +509,7 @@ function terminal(x, y, w, h, o = {}) {
       if (i < off) return;
       let xx = x + 22;
       if (ln.c != null) {
+        if (ctx === EV.ctx) { const tk = Math.round(x) + ',' + Math.round(y) + ':' + i; EV.keys += Math.max(0, n - (EV.typed[tk] || 0)); EV.typed[tk] = n; }
         const pr = (ln.p ?? 'cipi@vps:~$') + ' ';
         text(pr, xx, yy, { font: F.mono(fs, 700), c: C.limeB });
         xx += measure(pr, F.mono(fs, 700));
@@ -643,6 +655,7 @@ function bell(x, y, s = 1, o = {}) {
     fill(pts, o.fill || C.amber); stroke(pts, { w: 3.2 });
     dot(x, y + 32 * s, 8 * s); stroke([[x, y - 36 * s], [x, y - 46 * s]], { w: 3 });
     ctx.restore();
+    if (o.ring && ctx === EV.ctx) ev('ring', Math.round(x), x);
     if (o.ring) { stroke(SH.arc(x, y - 6 * s, 60 * s, -2.6, -2.1, 8), { w: 3 }); stroke(SH.arc(x, y - 6 * s, 60 * s, -1.0, -.5, 8), { w: 3 }); }
   });
 }
@@ -666,6 +679,7 @@ function key(x, y, s = 1, o = {}) {
 }
 function stamp(x, y, label, o = {}) {
   const p = o.p ?? 1; if (p <= 0) return;
+  if (p < .35 && ctx === EV.ctx) ev('stamp', label, x);
   const k = p < 1 ? lerp(2.2, 1, E.out(p)) : 1;
   ctx.save(); ctx.globalAlpha *= clamp(p * 3); ctx.translate(x, y); ctx.rotate(o.rot ?? -.14); ctx.scale(k, k); ctx.translate(-x, -y);
   const font = o.font || F.title(o.size || 26, 800), w = measure(label, font) + 40, h = (o.size || 26) * 2;
@@ -863,6 +877,7 @@ function branch(x, y, s = 1, o = {}) {
 function caption(s, t, a, b, o = {}) {
   const k = ON(t, a, b, .35);
   if (k <= 0) return;
+  if (t - a < .3 && ctx === EV.ctx) ev('whoosh', s.slice(0, 12), o.x ?? 640);
   const font = o.font || F.title(o.size || 34, 800);
   const w = measure(s, font) + 56, h = (o.size || 34) * 1.85;
   const x = o.x ?? W / 2, y = o.y ?? H - 74;
@@ -928,6 +943,7 @@ function drawScene(target, s, lt) {
 const XF = .45;  // crossfade between scenes, seconds
 function renderFrame(n) {
   FRAME = n; SEED = Math.floor(n / BOIL);
+  EV.ctx = cv.getContext('2d'); EV.prev = EV.cur; EV.cur = new Set();
   const gt = n / FPS, sc = VIDEO.scenes;
   let i = sc.findIndex((s) => gt < s.t0 + s.d); if (i < 0) i = sc.length - 1;
   const s = sc[i], lt = gt - s.t0;
@@ -948,6 +964,17 @@ async function boot(video, images = []) {
   window.READY = { frames: Math.round(video.duration * FPS), duration: video.duration };
 }
 window.frameJPEG = (n, q = .92) => { renderFrame(n); return cv.toDataURL('image/jpeg', q); };
+/* every frame's sound events, without encoding: [{f, ev:[[type,x]…], draw, keys}] */
+window.soundEvents = () => {
+  const out = [];
+  EV.prev = new Set(); EV.cur = new Set(); EV.typed = {};
+  for (let n = 0; n < Math.round(VIDEO.duration * FPS); n++) {
+    EV.out = []; EV.draw = 0; EV.keys = 0;
+    renderFrame(n);
+    if (EV.out.length || EV.draw || EV.keys) out.push({ f: n, ev: EV.out, draw: EV.draw, keys: EV.keys });
+  }
+  return { frames: Math.round(VIDEO.duration * FPS), scenes: VIDEO.scenes.map((s) => s.t0), events: out };
+};
 
 /* the closing card shared by every video */
 function endCard(t, title, sub, o = {}) {

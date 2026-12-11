@@ -22,7 +22,7 @@ faq:
   - Is the panel safe to expose? | It's on its own subdomain with HTTPS, users with roles and optional SSO. Put it behind Zero Trust for an extra layer.
   - Can the API delete servers or drop databases? | Destructive host operations stay CLI-only by design.
   - What if a step fails? | Read the troubleshooting table above first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
-  - Can I run these commands from my laptop? | Many of them, through [cipi-cli](/docs/cli-client) and the [API](/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
+  - Can I run these commands from my laptop? | Many of them, through [cipi-cli](/docs/cli-client) and the [API](/features/api), with a scoped token. Otherwise `ssh cipi@your-server` and use `sudo cipi …`.
   - Will this affect other apps on the server? | No, unless the step says it's server-wide (installing a PHP version, firewall, Cloudflare tunnel). Each app has its own user, PHP pool, database and Valkey.
   - Why do commands start with `sudo cipi`? | You log in as the `cipi` admin user, which may run `cipi` with `sudo` without a password. Root login is disabled for safety.
 ---
@@ -92,7 +92,7 @@ Or from PHP with the [SDK](/docs/php-sdk), from WHMCS with the [module](/docs/wh
 | Small tokens | One per client, only the abilities it needs, with an expiry |
 | Keep it current | `sudo cipi gui update`, `sudo cipi api update` (the API also updates nightly) |
 
-See [Web panel](/web-panel), [API](/api) and [MCP](/mcp) for the full picture.
+See [Web panel](/features/web-panel), [API](/features/api) and [MCP](/features/mcp) for the full picture.
 
 ## Troubleshooting {#troubleshooting}
 

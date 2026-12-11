@@ -40,7 +40,7 @@ A VPS with Cipi is a multi-app hosting platform, not a blank Ubuntu. Laravel get
 | HTTPS | Let's Encrypt per domain, [wildcard certificates](https://cipi.sh/docs/wildcard-domains) through DNS-01 |
 | Performance | Nginx [page cache](https://cipi.sh/docs/page-cache) per app, on disk or in memory, and an object cache for WordPress |
 | Backups and alerts | Encrypted [backups](https://cipi.sh/docs/backups) to S3 or SFTP, alerts on Slack, Telegram, email, Discord and more |
-| Operations | Per-app [metrics](https://cipi.sh/docs/metrics), health checks, [`cipi.yml`](https://cipi.sh/cipi-yml) settings in Git, server-to-server moves with [`sudo cipi sync`](https://cipi.sh/docs/sync) |
+| Operations | Per-app [metrics](https://cipi.sh/docs/metrics), health checks, [`cipi.yml`](https://cipi.sh/features/cipi-yml) settings in Git, server-to-server moves with [`sudo cipi sync`](https://cipi.sh/docs/sync) |
 | Interfaces | The `cipi` CLI, an optional [web GUI](https://cipi.sh/docs/gui-overview) for many servers, a [REST API](https://cipi.sh/docs/api), a [PHP SDK](https://cipi.sh/docs/php-sdk) and an [MCP server](https://cipi.sh/docs/mcp) for AI agents |
 
 The customer keeps root and the server stays theirs. Cipi runs from the server itself: there is no external service that can go down, change its prices or lock them in.

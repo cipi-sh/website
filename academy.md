@@ -2,7 +2,7 @@
 
 > Three free, narrated video courses on Cipi: the core, its command line on a fresh Ubuntu server, the self-hosted web panel, and server settings in Git with cipi.yml. 83 lessons, English captions, and your progress kept in your browser.
 
-URL: https://cipi.sh/academy · Last updated: 2026-12-08
+URL: https://cipi.sh/academy · Last updated: 2026-12-11
 
 ## Learn Cipi by watching it run.
 
@@ -232,7 +232,7 @@ After the courses
 
 Everything the courses show has a page that explains each option.
 
-[**Quickstart** Guided paths, step by step: a VPS from zero, Laravel, WordPress, backups, alerts, Cloudflare.](https://cipi.sh/quickstart) [**Cipi for dummies** Never ran a server? The words and the three skills you need, in five minutes.](https://cipi.sh/quickstart#dummies) [**Documentation** Every command and every option, grouped by topic.](https://cipi.sh/docs/) [**Guides** Octane, previews, cipi.yml, WordPress, security and more, with real commands.](https://cipi.sh/guides/) [**The web panel** What the panel does, the providers it connects to, and how to install it.](https://cipi.sh/web-panel) [**New lessons on Telegram** Releases, security notes and new Academy lessons, first.](https://t.me/cipicloud)
+[**Quickstart** Guided paths, step by step: a VPS from zero, Laravel, WordPress, backups, alerts, Cloudflare.](https://cipi.sh/quickstart) [**Cipi for dummies** Never ran a server? The words and the three skills you need, in five minutes.](https://cipi.sh/quickstart#dummies) [**Documentation** Every command and every option, grouped by topic.](https://cipi.sh/docs/) [**Guides** Octane, previews, cipi.yml, WordPress, security and more, with real commands.](https://cipi.sh/guides/) [**The web panel** What the panel does, the providers it connects to, and how to install it.](https://cipi.sh/features/web-panel) [**New lessons on Telegram** Releases, security notes and new Academy lessons, first.](https://t.me/cipicloud)
 
 ### Questions about the Academy
 

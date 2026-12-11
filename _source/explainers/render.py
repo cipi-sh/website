@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Render the explainer videos: hand-drawn, silent, captions drawn in.
+"""Render the videos: hand-drawn explainers and product demos (demo-*), each with its own music and sound effects.
 
     python3 _source/explainers/render.py                  # every video in videos.json
     python3 _source/explainers/render.py security serverless
     python3 _source/explainers/render.py security --stills 3,12,20   # a few frames to look at, in /tmp
+    python3 _source/explainers/render.py security --audio-only        # new soundtrack, same picture
 
-Each storyboard (storyboards/<id>.js) draws frame by frame on a canvas with engine.js. The page is filmed by
+Each storyboard (storyboards/<id>.js) draws frame by frame on a canvas: explainers with engine.js (video.html),
+demos with demo.js (demo.html), which types out the sessions of _source/docs/terms.json and films the panel clips of
+assets/js/clips.js. The soundtrack is made by
+audio.py: original music in the style named in videos.json ("music"), plus sound effects at the moments the engine
+reports (something appears, a check mark, a caption, typing…). It is muxed in without encoding the picture again. The page is filmed by
 stepping its clock and taking JPEG frames, piped to ffmpeg: video/explainers/<id>.mp4 (H.264, 1280x720, 30 fps)
 and its poster video/explainers/<id>.jpg (the frame at "poster" seconds in videos.json). Needs Playwright with
 Chrome (CHROME=/path/to/chrome) and ffmpeg. Then run scripts/build.py: it reads "seconds" from videos.json,
@@ -29,10 +34,41 @@ def serve() -> int:
     return srv.server_address[1]
 
 
-async def render(pg, vid: str, meta: dict, stills: list[float] | None) -> None:
-    await pg.goto(f"{BASE}/_source/explainers/video.html?v={vid}")
+def page_of(vid: str) -> str:
+    """Explainers are drawn by engine.js (video.html); product demos by demo.js (demo.html)."""
+    page = "demo.html" if vid.startswith("demo-") else "video.html"
+    return f"{BASE}/_source/explainers/{page}?v={vid}"
+
+
+async def soundtrack(pg, vid: str, meta: dict) -> None:
+    """Score the video from its sound events and mux the audio into the existing MP4."""
+    sys.path.insert(0, HERE)
+    import audio
+    sound = await pg.evaluate("soundEvents()")
+    duration = sound["frames"] / 30
+    music = meta[vid].get("music", {"style": "bright", "seed": 1})
+    end_at = sound["scenes"][-1] if len(sound["scenes"]) > 1 else duration - 4
+    if sound.get("demo"):
+        end_at = sound["scenes"][-1] + .3
+    x = audio.score(duration, sound, music["style"], music["seed"], end_at)
+    wav = f"/tmp/{vid}.wav"
+    audio.write_wav(wav, x)
+    src = os.path.join(OUT, f"{vid}.mp4")
+    tmp = os.path.join(OUT, f"{vid}.tmp.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-i", wav, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, src)
+    os.remove(wav)
+    print(f"{vid}: soundtrack ({music['style']}), {len(sound['events'])} frames with events")
+
+
+async def render(pg, vid: str, meta: dict, stills: list[float] | None, audio_only: bool = False) -> None:
+    await pg.goto(page_of(vid))
     await pg.wait_for_function("window.READY", timeout=60000)
     info = await pg.evaluate("window.READY")
+    if audio_only:
+        await soundtrack(pg, vid, meta)
+        return
     frame = lambda n, q=.92: pg.evaluate(f"frameJPEG({n}, {q})")
     if stills:
         for t in stills:
@@ -57,6 +93,9 @@ async def render(pg, vid: str, meta: dict, stills: list[float] | None) -> None:
     open(os.path.join(OUT, f"{vid}.jpg"), "wb").write(base64.b64decode(d.split(",", 1)[1]))
     meta[vid]["seconds"] = round(info["frames"] / 30, 1)
     print(f"{vid}: {info['frames']} frames in {time.time() - t0:.0f}s")
+    await pg.goto(page_of(vid))
+    await pg.wait_for_function("window.READY", timeout=60000)
+    await soundtrack(pg, vid, meta)
 
 
 async def main() -> None:
@@ -75,10 +114,15 @@ async def main() -> None:
         pg = await b.new_page(viewport={"width": 1280, "height": 720})
         pg.on("pageerror", lambda e: print("page error:", e))
         for vid in ids:
-            await render(pg, vid, meta, stills)
+            await render(pg, vid, meta, stills, "--audio-only" in sys.argv)
         await b.close()
     if not stills:
-        json.dump(meta, open(META, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+        # only the measured lengths go back, into the file as it is now (it may have been edited during the render)
+        fresh = json.load(open(META, encoding="utf-8"))
+        for vid in ids:
+            if vid in fresh and "seconds" in meta.get(vid, {}):
+                fresh[vid]["seconds"] = meta[vid]["seconds"]
+        json.dump(fresh, open(META, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
         open(META, "a").write("\n")
 
 

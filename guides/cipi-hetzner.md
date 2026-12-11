@@ -75,7 +75,7 @@ $ sudo cipi backup destination test
 Full setup: [backups to S3](https://cipi.sh/guides/backup-vps-s3).
 
 > [!TIP]
-> **From the web panel.** With the optional [web panel](https://cipi.sh/web-panel) , the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#hetzner).
+> **From the web panel.** With the optional [web panel](https://cipi.sh/features/web-panel) , the **Hetzner** connector lists your servers with each Cipi server named, creates them with your SSH key and cloud-init, and manages firewalls, volumes, floating and primary IPs, snapshots and DNS. See [Connectors](https://cipi.sh/docs/gui-connectors#hetzner).
 
 ## Troubleshooting
 
@@ -123,7 +123,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 ### Do I need the web panel for this?
 
-No. Every step works from the CLI. The optional [web panel](https://cipi.sh/web-panel) shows the same things in a browser.
+No. Every step works from the CLI. The optional [web panel](https://cipi.sh/features/web-panel) shows the same things in a browser.
 
 ---
 

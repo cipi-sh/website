@@ -72,6 +72,8 @@ Runs on your VPS. MIT licensed.
 
 [See all comparisons](https://cipi.sh/alternatives) Forge, Ploi, Vito Deploy, Laravel Cloud, Coolify and 15 more, feature by feature.
 
+FAQ
+
 ### Questions about solutions
 
 #### Is there a different edition for teams or enterprises?

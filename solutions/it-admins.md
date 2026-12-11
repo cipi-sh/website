@@ -61,6 +61,27 @@ With Cipi **Nothing leaves your servers**
 
 No telemetry, no account, EU-built; it even runs air-gapped.
 
+Product demo
+
+### Operate it from the shell you already use
+
+Backups to S3, per-minute metrics, alert channels and the firewall, with plain commands you can script.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Terminal · 0:50
+
+#### Operate and secure
+
+Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.
+
+1. Backups to S3
+2. Metrics
+3. Notifications
+4. Firewall
+
+[Video: Operate and secure (0:50)](https://cipi.sh/video/explainers/demo-operations.mp4). Setting up an encrypted backup to S3 and running it; reading the per-minute metrics of the server and its apps; adding a notification channel and testing it; and checking the firewall with its open ports and banned addresses.
+
 How it works
 
 ### How IT teams run Cipi
@@ -106,7 +127,7 @@ Deploy from GitHub Actions, GitLab, Azure Pipelines, Jenkins or AWS CodeDeploy w
 - REST API, PHP SDK and cipi-cli
 - Encrypted backups and server sync
 
-[CI/CD pipelines](https://cipi.sh/docs/ci-pipelines) [REST API](https://cipi.sh/api)
+[CI/CD pipelines](https://cipi.sh/docs/ci-pipelines) [REST API](https://cipi.sh/features/api)
 
 ```
 $ cipi-cli api token add prod
@@ -144,13 +165,17 @@ Also for you
 
 - [Security & compliance](https://cipi.sh/security): Eight layers, on by default. Security
 
-- [Configuration as code](https://cipi.sh/cipi-yml): cipi.yml, reviewed in pull requests. cipi.yml
+- [Configuration as code](https://cipi.sh/features/cipi-yml): cipi.yml, reviewed in pull requests. cipi.yml
 
-- [Serverless on AWS](https://cipi.sh/serverless): Lambda, RDS and SQS, from the same platform. Serverless
+- [Serverless on AWS](https://cipi.sh/features/serverless): Lambda, RDS and SQS, from the same platform. Serverless
+
+Docs & guides
 
 ### Go deeper
 
 [Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update) [Docs **Design decisions** Why no Docker, and other choices.](https://cipi.sh/docs/design-decisions)
+
+FAQ
 
 ### Questions from IT teams
 

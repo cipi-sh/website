@@ -29,17 +29,17 @@ Highlights
 
 Each area has its own page, with the explainer video, real screens and the commands behind it.
 
-- [Zero-downtime deploys](https://cipi.sh/deploys): Signed push-to-deploy webhooks or your CI, atomic releases, health-checked rollbacks and previews per branch. Deploys
+- [Zero-downtime deploys](https://cipi.sh/features/deploys): Signed push-to-deploy webhooks or your CI, atomic releases, health-checked rollbacks and previews per branch. Deploys
 
-- [Runtimes: PHP, Rust & Go](https://cipi.sh/runtimes): Laravel first, then WordPress, Symfony, any PHP and Node, plus Laravel Rust and Laravel Go, compiled on deploy. Runtimes
+- [Runtimes: PHP, Rust & Go](https://cipi.sh/features/runtimes): Laravel first, then WordPress, Symfony, any PHP and Node, plus Laravel Rust and Laravel Go, compiled on deploy. Runtimes
 
-- [New](https://cipi.sh/serverless): Serverless on AWS Lambda for a few routes or for the whole app, and RDS, ElastiCache, SQS, SES and S3 when an app needs them. Serverless
+- [New](https://cipi.sh/features/serverless): Serverless on AWS Lambda for a few routes or for the whole app, and RDS, ElastiCache, SQS, SES and S3 when an app needs them. Serverless
 
 - [Security & compliance](https://cipi.sh/security): Isolation, encryption, patching, Zero Trust, tamper-evident audit trails and compliance evidence. Security
 
-- [Backups & monitoring](https://cipi.sh/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
+- [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
 
-- [Panel, API, MCP & more](https://cipi.sh/ecosystem): The web panel, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
+- [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
 
 Feature index
 
@@ -53,7 +53,7 @@ Every item links to its documentation.
 
 Releases built next to the live one, switched in one step, rolled back in one.
 
-[Deploys overview →](https://cipi.sh/deploys)
+[Deploys overview →](https://cipi.sh/features/deploys)
 
 - [**Push to deploy** Signed webhooks from six Git providers](https://cipi.sh/docs/auto-deploy)
 - [**CI/CD recipes** GitHub Actions, GitLab, Bitbucket, Azure, CircleCI](https://cipi.sh/docs/ci-pipelines)
@@ -69,7 +69,7 @@ Releases built next to the live one, switched in one step, rolled back in one.
 
 Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 
-[Runtimes overview →](https://cipi.sh/runtimes)
+[Runtimes overview →](https://cipi.sh/features/runtimes)
 
 - [**Laravel** Queues, scheduler, the full treatment](https://cipi.sh/docs/create-app)
 - [**Octane on FrankenPHP** Next to PHP-FPM apps, pinned builds](https://cipi.sh/docs/octane)
@@ -117,7 +117,7 @@ A database and a cache of their own for every app, on the server or on AWS.
 
 Backups you can restore, numbers you can trust, alerts that reach someone.
 
-[Operations overview →](https://cipi.sh/operations)
+[Operations overview →](https://cipi.sh/features/operations)
 
 - [**Backups to S3 & SFTP** Scheduled, encrypted, verified](https://cipi.sh/docs/backups)
 - [**Server sync & migration** Move or replicate apps between servers](https://cipi.sh/docs/sync)
@@ -149,27 +149,35 @@ Secure by default, with the receipts to prove it.
 
 One engine, many ways in. Use the ones you like.
 
-[Ecosystem →](https://cipi.sh/ecosystem)
+[Ecosystem →](https://cipi.sh/features/ecosystem)
 
 - [**The CLI** Every feature over SSH](https://cipi.sh/docs/quickstart)
-- [**Web panel** Many servers, roles, SSO, passkeys](https://cipi.sh/web-panel)
-- [**REST API** Scoped tokens, jobs, audit trail](https://cipi.sh/api)
+- [**Web panel** Many servers, roles, SSO, passkeys](https://cipi.sh/features/web-panel)
+- [**REST API** Scoped tokens, jobs, audit trail](https://cipi.sh/features/api)
 - [**PHP SDK** cipi/sdk for Laravel and any PHP](https://cipi.sh/docs/php-sdk)
 - [**cipi-cli** Your servers from your own terminal](https://cipi.sh/docs/cli-client)
-- [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/mcp)
+- [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
-- [**cipi.yml** Configuration as code, per environment](https://cipi.sh/cipi-yml)
+- [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
 - [**28 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
-Explainers
+Videos
 
-### See it in drawings, a minute at a time
+### See it run, or see it drawn
 
-Short, silent tours with the captions drawn in. Click one to watch.
+Demos of the real terminal and panel, and hand-drawn explainers a minute at a time. Click one to watch, with the sound on.
 
 [Narrated courses in the Academy](https://cipi.sh/academy)
 
-[*0:53* **What is Cipi?** The whole platform in under a minute: one command, isolated apps, zero-downtime deploys and everything around them.](https://cipi.sh/features) [*1:01* **Secure by default** Firewall and bans, isolated apps, an encrypted vault, nightly patches, Zero Trust and an audit trail your auditor accepts.](https://cipi.sh/security) [*0:46* **Serverless, when it pays off** Offload heavy routes of a Laravel app to AWS Lambda, or run the whole app behind CloudFront with your server as the fallback.](https://cipi.sh/serverless) [*0:45* **AI on production, with guardrails** Claude, Cursor or VS Code read your real logs, schema and deploys through two MCP servers that run on your own machines.](https://cipi.sh/mcp) [*0:46* **Deploys nobody notices** Push to deploy with a signed webhook, atomic releases, health-checked rollbacks and a live preview for every branch.](https://cipi.sh/deploys) [*0:45* **Laravel first. Not only PHP.** Laravel with queues, Horizon, Reverb and Octane; WordPress, Symfony and any PHP; Laravel Rust and Laravel Go, compiled and switched blue/green.](https://cipi.sh/runtimes) [*0:36* **For developers and freelancers** From a fresh VPS to a live app on HTTPS in about fifteen minutes, with no panel subscription.](https://cipi.sh/solutions/developers) [*0:38* **For agencies** Many clients on one server, each walled off; team roles, two-factor login, SSO and alerts where your team lives.](https://cipi.sh/solutions/agencies) [*0:37* **For IT admins and DevOps teams** A fleet behind your identity provider, compliance evidence in one command and no telemetry.](https://cipi.sh/solutions/it-admins) [*0:38* **For web hosters** WHMCS orders become isolated apps with SSL; suspend, upgrade and terminate from billing, with no per-account fees.](https://cipi.sh/solutions/web-hosters) [*0:39* **A tour of the web panel** Real screens of the optional, self-hosted panel: dashboard, apps, deploys, metrics, firewall and alerts.](https://cipi.sh/web-panel) [*0:36* **Server settings in your repository** cipi.yml ships with each release, is reviewed in pull requests and is applied all or nothing.](https://cipi.sh/cipi-yml)
+#### Product demos The real terminal and the real panel, step by step
+
+[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:52* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel)
+
+#### Explainers What Cipi does, drawn in a minute
+
+[*0:53* Explainer **What is Cipi?** The whole platform in under a minute: one command, isolated apps, zero-downtime deploys and everything around them.](https://cipi.sh/features) [*1:01* Explainer **Secure by default** Firewall and bans, isolated apps, an encrypted vault, nightly patches, Zero Trust and an audit trail your auditor accepts.](https://cipi.sh/security) [*0:46* Explainer **Serverless, when it pays off** Offload heavy routes of a Laravel app to AWS Lambda, or run the whole app behind CloudFront with your server as the fallback.](https://cipi.sh/features/serverless) [*0:45* Explainer **AI on production, with guardrails** Claude, Cursor or VS Code read your real logs, schema and deploys through two MCP servers that run on your own machines.](https://cipi.sh/features/mcp) [*0:46* Explainer **Deploys nobody notices** Push to deploy with a signed webhook, atomic releases, health-checked rollbacks and a live preview for every branch.](https://cipi.sh/features/deploys) [*0:45* Explainer **Laravel first. Not only PHP.** Laravel with queues, Horizon, Reverb and Octane; WordPress, Symfony and any PHP; Laravel Rust and Laravel Go, compiled and switched blue/green.](https://cipi.sh/features/runtimes) [*0:36* Explainer **For developers and freelancers** From a fresh VPS to a live app on HTTPS in about fifteen minutes, with no panel subscription.](https://cipi.sh/solutions/developers) [*0:38* Explainer **For agencies** Many clients on one server, each walled off; team roles, two-factor login, SSO and alerts where your team lives.](https://cipi.sh/solutions/agencies) [*0:37* Explainer **For IT admins and DevOps teams** A fleet behind your identity provider, compliance evidence in one command and no telemetry.](https://cipi.sh/solutions/it-admins) [*0:38* Explainer **For web hosters** WHMCS orders become isolated apps with SSL; suspend, upgrade and terminate from billing, with no per-account fees.](https://cipi.sh/solutions/web-hosters) [*0:39* Explainer **A tour of the web panel** Real screens of the optional, self-hosted panel: dashboard, apps, deploys, metrics, firewall and alerts.](https://cipi.sh/features/web-panel) [*0:36* Explainer **Server settings in your repository** cipi.yml ships with each release, is reviewed in pull requests and is applied all or nothing.](https://cipi.sh/features/cipi-yml)
+
+FAQ
 
 ### Questions about features
 
@@ -179,7 +187,7 @@ No. Every feature on this page is in the same MIT-licensed project, on every ser
 
 #### Do I need the web panel to use these features?
 
-No. Cipi is CLI-first: every feature works over SSH. The [web panel](https://cipi.sh/web-panel), the [REST API](https://cipi.sh/api) and [MCP](https://cipi.sh/mcp) are optional ways into the same features.
+No. Cipi is CLI-first: every feature works over SSH. The [web panel](https://cipi.sh/features/web-panel), the [REST API](https://cipi.sh/features/api) and [MCP](https://cipi.sh/features/mcp) are optional ways into the same features.
 
 #### Which operating systems are supported?
 
