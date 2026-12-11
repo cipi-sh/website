@@ -64,7 +64,8 @@ touch screens. Exactly one item is underlined for the page you are on (`assets/j
 matches, else the menu whose `data-mm-section` prefixes contain the URL (`/features /alternatives`, `/solutions`,
 `/help /academy /guides/ /quickstart /docs/community`, `/about /docs/design-decisions /docs/brand /docs/history /game`),
 else a menu that lists the URL, else "Docs" for `/docs/*`. Below 1024px the menus become accordions, with the current
-section open. The footer opens with a call to action and the install command, then five columns.
+section open. The footer opens with a call to action and the install command, then five columns, and closes with a
+small trademark notice (`.sf-legal`: names and logos belong to their owners, no affiliation, comparisons as of writing).
 
 Corporate pages share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
 Spacing comes from one scale in `base.css` (`--sec-y` between sections, `--sec-head` under a section heading,
