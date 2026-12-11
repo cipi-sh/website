@@ -679,7 +679,7 @@ Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `
 
 ## `aws`
 
-[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
+[SES mail, S3 storage, the database on RDS, the cache on ElastiCache and the jobs on SQS for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
 
 ```bash
 $ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
@@ -692,20 +692,32 @@ $ cipi-cli aws storage shop sync --from=storage/app/public --to=avatars/
 $ cipi-cli aws doctor shop                      # exits 1 when the code still needs something
 $ cipi-cli aws keys shop rotate
 $ cipi-cli aws mail shop off                    # the earlier settings back; the identity stays
+$ cipi-cli aws database shop on                 # copied to RDS, Laravel in maintenance meanwhile
+$ cipi-cli aws cache shop on --sessions
+$ cipi-cli aws queues shop on --names=default,pdf
+$ cipi-cli aws instances                        # the RDS and ElastiCache instances, the apps on each
+$ cipi-cli aws database shop off --yes          # back to the server's database
 ```
 
 | Command | Does |
 | --- | --- |
 | `aws [status [app]]` | The server, or an app's SES identity and bucket |
-| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless) |
+| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless), the fourth for RDS, ElastiCache and SQS |
 | `aws install` | Checks the role and lets only root use it |
 | `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
 | `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
 | `aws storage <app> sync [--from=<folder>] [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket; nothing is deleted. Followed for up to two hours |
 | `aws doctor <app>` | What the app's code still needs |
 | `aws keys <app> rotate` | A new access key, the old one deleted |
+| `aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--no-copy\|--replace] [--force]` | The app's database copied to [RDS](https://cipi.sh/docs/aws#rds) and used there |
+| `aws database <app> off --yes` | Back to the database on the server, as it was; the one on RDS stays |
+| `aws cache <app> on [--dedicated] [--class=cache.t4g.micro] [--sessions\|--no-sessions]` / `off` | The cache on [ElastiCache](https://cipi.sh/docs/aws#elasticache), or back to Valkey on the server |
+| `aws queues <app> on --names=default,pdf` / `off` | The jobs on [SQS](https://cipi.sh/docs/aws#sqs), or back to the app's own queue connection |
+| `aws instances` | The RDS and ElastiCache instances, the apps on each, the network |
 
-The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+`aws status <app>` also shows where the database and the cache are and the jobs waiting on each queue. Turning a database or a cache on is followed for up to two hours: an instance takes 5 to 15 minutes to create, and AWS bills it by the hour.
+
+The domain, the prefixes, the folder, the classes and the queue names are checked before anything is sent. Deleting an identity, a bucket, a database, a cache, queues or an instance is the server's shell: `sudo cipi aws mail|storage|database|cache|queues <app> destroy --confirm=<app>`, `sudo cipi aws instances destroy <id> --confirm=<id>`.
 
 ## `serverless`
 

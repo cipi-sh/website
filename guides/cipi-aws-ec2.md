@@ -129,7 +129,7 @@ Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM bef
 
 ### Can I use S3, SES, Lambda or RDS?
 
-Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. `sudo cipi aws database`, `cache` and `queues` move an app's database to RDS, its cache to ElastiCache and its jobs to SQS ([database, cache and jobs on AWS](https://cipi.sh/docs/aws#data)).
 
 ### Why can't I send e-mail from the instance?
 

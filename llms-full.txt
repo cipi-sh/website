@@ -5416,7 +5416,7 @@ backup:
 | `env.required` | | A missing variable blocks the plan |
 | `crons` | | Allowlisted runners only; your other cron lines are untouched |
 | `backup.profiles` | [cipi backup](https://cipi.sh/docs/backups) | The file owns the profiles it created; [`exclude_paths`](https://cipi.sh/docs/backups#exclude-paths) is validated like `--exclude-paths` |
-| `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES and S3 on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
+| `aws` | [cipi aws](https://cipi.sh/docs/aws) | SES, S3, RDS, ElastiCache and SQS on a server on EC2; [below](https://cipi.sh/docs/yml#cli-yml-aws) |
 | `serverless` | [cipi serverless](https://cipi.sh/docs/serverless) | A Laravel app on AWS Lambda, offload or primary; [below](https://cipi.sh/docs/yml#cli-yml-serverless) |
 
 ## Routes: www, basic auth, redirects, proxies
@@ -5493,7 +5493,7 @@ Order of a deploy: build → swap → `sudo cipi yml apply` (if auto) → `deplo
 
 ## AWS: `aws:`
 
-On a server that runs on EC2 and where [`sudo cipi aws install`](https://cipi.sh/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own. It works for Laravel, Symfony and WordPress apps.
+On a server that runs on EC2 and where [`sudo cipi aws install`](https://cipi.sh/docs/aws#setup) has run, the file turns on an app's mail through Amazon SES and its files on an S3 bucket of its own, for Laravel, Symfony and WordPress apps. With the `cipi-server-data` policy on the server's role, it also moves the app's database to RDS (Laravel, Symfony, WordPress), its cache to ElastiCache and its jobs to SQS (Laravel, Symfony).
 
 ```yaml
 aws:
@@ -5501,15 +5501,29 @@ aws:
     domain: example.com          # one of the app's domains, or a parent of one
   storage:
     public: [avatars/, media/]   # prefixes anyone may read; storage: true for a private bucket
+  database: true                 # the server's shared RDS instance
+  cache:
+    dedicated: true              # an ElastiCache instance of the app's own
+    class: cache.t4g.small       # for an instance created now
+    sessions: true               # Laravel's sessions too
+  queues: [default, pdf]         # SQS queues of the app's own; the first is the default
 ```
 
-- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files.
+| Key | Takes |
+| --- | --- |
+| `database` | `true` (the server's shared instance), or `dedicated` (`true` for an instance of the app's own) and `class` (`db.t4g.micro` by default) |
+| `cache` | `true`, or `dedicated`, `class` (`cache.t4g.micro` by default) and `sessions` |
+| `queues` | 1 to 10 names: lower case letters, digits, `-` and `_` |
+
+- **Without an `aws:` key nothing changes.** With one, the file decides: what it declares is turned on, and what it leaves out is turned off. Turning off detaches; it never deletes the identity, the bucket or its files, the database, the cache or the queues.
 - Changing `public` updates the bucket's public prefixes. Changing `mail.domain` blocks the plan while the app has an identity for another domain: delete it first with `sudo cipi aws mail <app> destroy --confirm=<app>`.
-- The plan blocks when AWS is not set up on the server, or when the app is not Laravel, Symfony or WordPress.
-- `database`, `queues` and `cache` under `aws:` are refused for now.
+- **A database is moved only by you.** The database is copied with Laravel in maintenance, so `database` is applied by `sudo cipi yml apply <app>`. The apply after a deploy blocks on it, and on any instance that is not there yet, since one takes minutes to create. A database left out of the file while the app uses RDS blocks the plan: going back would leave behind what the app wrote on RDS. Turn it off yourself, with `sudo cipi aws database <app> off --yes`.
+- Changing `dedicated` blocks the plan while the app has its database or cache on the other kind of instance: delete it on AWS first (`sudo cipi aws database|cache <app> destroy --confirm=<app>`).
+- The plan blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress (Laravel or Symfony for `cache` and `queues`), and for `queues` on an app that runs Horizon.
+- A Symfony or WordPress app has no maintenance mode for the copy: move its database with `sudo cipi aws database <app> on --force` when the site is quiet, and the file then keeps it there.
 - `php artisan cipi:yml validate` (Cipi Agent) doesn't know the `aws` key yet: check it with `sudo cipi yml plan` on the server.
 
-What is written into the app, the DNS records to add and the SES sandbox are on the [AWS page](https://cipi.sh/docs/aws).
+What is written into the app, the DNS records to add, the SES sandbox and the instances are on the [AWS page](https://cipi.sh/docs/aws).
 
 ## Lambda: `serverless:`
 
@@ -8131,24 +8145,27 @@ Changing needs **Manage** on the server, and the token the `packages-manage` abi
 
 URL: https://cipi.sh/docs/aws · Last updated: 2026-12-10 · Section: Server & runtime
 
-On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. `sudo cipi aws` sets both up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity and its own bucket.
+On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. It can also move its database to **Amazon RDS**, its cache to **Amazon ElastiCache** (Valkey) and its jobs to **Amazon SQS**. `sudo cipi aws` sets these up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity, its own bucket and its own queues.
 
 ```bash
 $ sudo cipi aws policy                                   # once: the IAM policies to create
 $ sudo cipi aws install                                  # once: after attaching the role to the instance
 $ sudo cipi aws mail shop on --domain=example.com        # mail through SES
 $ sudo cipi aws storage shop on --public=avatars/        # files on a bucket of its own
+$ sudo cipi aws database shop on                         # the database on RDS, copied
+$ sudo cipi aws cache shop on --sessions                 # cache and sessions on ElastiCache
+$ sudo cipi aws queues shop on --names=default,pdf       # jobs on SQS
 $ sudo cipi aws doctor shop                              # what the app's code still needs
 ```
 
-1. **Create two policies** — once per AWS account
-   `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2. A third one is for [Lambda](/docs/serverless) only.
+1. **Create the policies** — once per AWS account
+   `sudo cipi aws policy` prints them with your account filled in. You create them in the IAM console, plus a role for EC2. A third one is for [Lambda](/docs/serverless) only, a fourth for [RDS, ElastiCache and SQS](#data) only.
 2. **Attach the role** — to the instance
    EC2 → the instance → Actions → Security → Modify IAM role. No access key goes on the server.
 3. **Install** — once per server
    `sudo cipi aws install` checks the role and lets only root use it.
 4. **Turn it on** — per app
-   `sudo cipi aws mail` and `sudo cipi aws storage`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel).
+   `sudo cipi aws mail`, `storage`, `database`, `cache` and `queues`, from the shell, from [cipi.yml](#yml) or from the [panel](#panel).
 
 ## When to use it
 
@@ -8158,9 +8175,12 @@ $ sudo cipi aws doctor shop                              # what the app's code s
 | **Several apps or client sites on one server** | One SES identity, one bucket and one IAM user per app. One app cannot send as another's domain or read another's files |
 | **User uploads and media** (avatars, documents, product photos, the WordPress media library) | Files that survive rebuilding or replacing the server, served by S3 rather than by PHP, out of the server's backups |
 | **Files nobody should lose by mistake** | Versioning keeps an overwritten or deleted file for 30 days |
-| **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity and one bucket, under a boundary you own |
+| **A security review** of where cloud keys live | No long-lived key on the server. App keys are scoped to one identity, one bucket and the app's queues, under a boundary you own |
+| **A database that outlives the server**, with backups you don't run yourself | The app's database on RDS, with the server's engine and version: daily snapshots kept 7 days and point-in-time recovery, storage that grows by itself, and the server free to be rebuilt |
+| **Jobs that must not be lost**: payments, webhooks, emails to send | Queues on SQS, each with a dead-letter queue that keeps a job after 5 failed tries, whatever happens to the server |
+| **A cache and sessions outside the server**, or an app also [on Lambda](https://cipi.sh/docs/serverless) | Valkey on ElastiCache, which the server and its functions reach alike |
 
-It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](https://cipi.sh/docs/aws#connector). RDS and SQS are not available from Cipi yet.
+It is **not** for servers outside EC2: there, put a key of your own in the app's environment, or use the [panel's AWS connector](https://cipi.sh/docs/aws#connector).
 
 On the same set-up, a Laravel app can also run on **AWS Lambda**: a few routes, or the whole app behind CloudFront. See [Lambda](https://cipi.sh/docs/serverless).
 
@@ -8169,18 +8189,24 @@ On the same set-up, a Laravel app can also run on **AWS Lambda**: a few routes, 
 - [Send Laravel mail through Amazon SES](https://cipi.sh/guides/laravel-mail-amazon-ses): DKIM, the sandbox, queues, DMARC;
 - [Laravel uploads on an S3 bucket of the app's own](https://cipi.sh/guides/laravel-files-s3-bucket): code changes, moving existing files, Filament, Livewire, Media Library;
 - [WordPress mail and media on Amazon SES and S3](https://cipi.sh/guides/wordpress-ses-s3-offload): WP Offload SES and WP Offload Media, classic and Bedrock;
-- [Symfony Mailer and Flysystem on Amazon SES and S3](https://cipi.sh/guides/symfony-ses-s3).
+- [Symfony Mailer and Flysystem on Amazon SES and S3](https://cipi.sh/guides/symfony-ses-s3);
+- [Move a Laravel app's database, cache and jobs to AWS](https://cipi.sh/guides/laravel-rds-elasticache-sqs): RDS, ElastiCache and SQS, one at a time, and the way back.
 
 ## Set up the server
 
 `sudo cipi aws policy` prints the policies, with the server's account and region filled in, and the steps to follow in the AWS console:
 
-1. **IAM → Policies → Create policy → JSON**: paste the first document and name it `cipi-app-boundary`. It is the most any app of this server can ever do: send mail through SES, read its sending settings, and read and write objects in buckets named `cipi-*`.
+1. **IAM → Policies → Create policy → JSON**: paste the first document and name it `cipi-app-boundary`. It is the most any app of this server can ever do: send mail through SES, read its sending settings, read and write objects in buckets named `cipi-*`, and send and receive jobs on queues named `*-cipi-*`.
 2. **IAM → Policies → Create policy → JSON**: paste the second and name it `cipi-server`. It is what Cipi itself may do (see [How it is kept safe](https://cipi.sh/docs/aws#security)).
 3. **IAM → Roles → Create role → AWS service: EC2**: attach `cipi-server` and name the role `cipi-server`.
 4. **EC2 → your instance → Actions → Security → Modify IAM role**: choose `cipi-server`.
 
-The third document it prints, `cipi-server-lambda`, is only for [Lambda](https://cipi.sh/docs/serverless#setup): create it and attach it to the same role when an app goes on Lambda. A role set up before Lambda needs `cipi-app-boundary` updated with the document `policy` prints now, too.
+The other two documents it prints are for the same role, only when you need them:
+
+- `cipi-server-lambda`, for [Lambda](https://cipi.sh/docs/serverless#setup);
+- `cipi-server-data`, for [RDS, ElastiCache and SQS](https://cipi.sh/docs/aws#data).
+
+Create each one and attach it to the role when the first app needs it. A boundary created before them needs updating with the document `policy` prints now: IAM → Policies → `cipi-app-boundary` → Edit → JSON. Without that update, Cipi says which statement is missing.
 
 Then, on the server:
 
@@ -8197,7 +8223,9 @@ $ sudo cipi aws status          # the account, the role, the metadata guard, the
 - **Each app has an IAM user of its own**, `cipi-<app>`, under the path `/cipi/`. Its policy allows its own SES identity and its own bucket, and nothing else.
 - **The boundary is yours, not Cipi's.** Every user Cipi creates carries `cipi-app-boundary` as its permissions boundary. The role may create users only under `/cipi/` and only with that boundary, and it may not change or remove the boundary. Even a mistake in Cipi, or a server taken over, cannot give an app more than you allowed in that policy.
 - **The app's key goes where the app reads it**: `shared/.env` for Laravel, Symfony and WordPress with Bedrock; Cipi's block in `wp-config.php` for a classic WordPress. It never goes into the repository, a job of the panel or an answer of the API.
-- **Nothing is deleted from the panel or the API.** Deleting an identity or a bucket, and removing AWS from the server, are commands for the server's shell only ([below](https://cipi.sh/docs/aws#off)).
+- **RDS and ElastiCache are never public.** Their instances live in two private subnets of the server's VPC. A security group lets in the server's private address and, once [Lambda](https://cipi.sh/docs/serverless) is set up, its functions' subnet, and nothing else. Every connection uses TLS, and the data is encrypted at rest.
+- **Each app has a database user and a cache user of its own**, with a password of its own, even on a shared instance. The instance's master password is kept in Cipi's vault on the server, which only root reads, and never goes into an app.
+- **Nothing is deleted from the panel or the API.** Deleting an identity, a bucket, a database, a cache, queues or an instance, and removing AWS from the server, are commands for the server's shell only ([below](https://cipi.sh/docs/aws#off)).
 
 > [!NOTE]
 >  An agent that runs on the server as a user other than root and needs the instance role (the CloudWatch agent as `cwagent`, for one) is refused by the metadata guard too. Run it as root, or give it credentials of its own.
@@ -8250,6 +8278,118 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 
 **Existing files** stay where they are when storage is turned on. `sync` copies a folder of the app's `~/shared` to the bucket. Nothing is deleted on either side, and a copy that stops resumes when run again. For a classic WordPress, `sync` without `--from` copies `wp-content/uploads` to `wp-content/uploads/`.
 
+## Database, cache and jobs on AWS
+
+An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
+
+They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](https://cipi.sh/docs/aws#setup)), and, for SQS, the current `cipi-app-boundary`.
+
+| | Database on RDS | Cache on ElastiCache | Jobs on SQS |
+| --- | --- | --- | --- |
+| Laravel | Yes | Yes | Yes |
+| Symfony | Yes | Yes | Yes (Messenger) |
+| WordPress, classic and Bedrock | Yes | No (the object cache is [Cipi's own](https://cipi.sh/docs/wordpress-apps#cache), on the server) | No |
+
+> [!WARNING]
+>  **RDS and ElastiCache instances are billed by the hour** for as long as they exist, used or not, plus storage and backups. The first app that moves its database or its cache creates the server's shared instance, which takes **5 to 15 minutes**. `sudo cipi aws instances` lists them with the apps on each. Turning an app off never deletes an instance: see [below](https://cipi.sh/docs/aws#off).
+
+### The instances
+
+```bash
+$ sudo cipi aws instances
+```
+
+| Instance | Name | Created |
+| --- | --- | --- |
+| Shared RDS for MariaDB or MySQL | `cipi-<instance id>-db` | When the first app moves its database |
+| Shared RDS for PostgreSQL | `cipi-<instance id>-pg` | When the first PostgreSQL app moves its database |
+| Shared ElastiCache | `cipi-<instance id>-cache` | When the first app moves its cache |
+| An app's own (`--dedicated`) | `cipi-<app>-<random>` | When that app moves |
+
+`<instance id>` is the EC2 instance's id without `i-`. **`--class`** chooses the size of an instance created now: `db.t4g.micro` and `cache.t4g.micro` by default, any RDS class or ElastiCache node type otherwise (`db.m7g.large`, `cache.t4g.small`). An instance already there is used as it is: Cipi doesn't resize instances. To change one, use the AWS console.
+
+The first time, Cipi also creates the network: two private `/27` subnets in the server's VPC (its zone and the next one, as RDS asks for two), a route table with no way out to the internet, and the security group `cipi-data-<instance id>`. The group opens 3306, 5432 and 6379 only on the ports an instance uses.
+
+While an instance is being created, the command waits for it, up to 45 minutes. `--no-wait` returns at once: run the same command again once `sudo cipi aws instances` shows the instance as `available`, and it finishes the move. An app waiting for its instance keeps using the server's database and Valkey.
+
+### Database on RDS
+
+```bash
+$ sudo cipi aws database shop on                       # copied, Laravel in maintenance meanwhile
+$ sudo cipi aws database shop                          # where it is, the instance, since when
+$ sudo cipi aws database shop off --yes                # back to the server's database
+```
+
+**The engine and version are the server's.** An app on MariaDB goes to RDS for MariaDB, on MySQL to RDS for MySQL, on PostgreSQL to RDS for PostgreSQL, at the newest version RDS has of the same major release. So moving it is a copy: a dump on the server, a restore on RDS, with nothing converted. The instance has:
+
+- gp3 storage, 20 GB by default (`--storage`, up to 6000), growing by itself up to five times as much;
+- encryption at rest, deletion protection, no public address;
+- automated backups kept 7 days, with point-in-time recovery, and tags copied to snapshots.
+
+**The copy.** `on` creates the database and its user on RDS, then copies the app's database from the server:
+
+- A **Laravel** app goes into maintenance mode (`php artisan down`) for the copy, and comes back up when it ends. Nothing it would write in the meantime is lost.
+- A **Symfony** or **WordPress** app has no maintenance mode Cipi can turn on: the copy is refused without `--force`. Run it when the site is quiet: what the app writes during the copy stays behind.
+- `--no-copy` switches without copying: an empty database on RDS, or the one already there.
+- A later `on`, after `off`, refuses to copy over the tables RDS already holds: `--replace` copies the server's database over them, `--no-copy` uses them as they are.
+
+**What Cipi writes** into the app's `shared/.env`. The settings the app had are kept, and `off` puts them back:
+
+| App | Settings |
+| --- | --- |
+| Laravel | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`. Over TLS: `MYSQL_ATTR_SSL_CA=/usr/local/share/cipi/rds-ca.pem` (the RDS certificate authorities, which Laravel's `config/database.php` reads) on MariaDB and MySQL, `DB_SSLMODE=require` on PostgreSQL. A `DB_URL` or `DATABASE_URL` would win over them, so it is emptied |
+| Symfony | `DATABASE_URL`, with the database's `serverVersion` |
+| WordPress | `DB_HOST` (with the port), `DB_NAME`, `DB_USER`, `DB_PASSWORD`, which Cipi's `wp-config.php` and Bedrock read |
+
+A Laravel app's config is cached again and its workers restarted. An app also on [Lambda](https://cipi.sh/docs/serverless) gets the new values in its functions, with the certificate authorities in the package.
+
+**Backups follow the database.** While it is on RDS, `sudo cipi db backup <app>` and the [backup profiles](https://cipi.sh/docs/backups) dump it from RDS, and a restore puts it back there.
+
+**Back to the server.** `off --yes` puts back the database on the server, as it was when the app moved. What the app wrote on RDS since then stays on RDS, and is not copied back. To bring it back, take a backup while the app is still on RDS (`sudo cipi db backup shop`), turn it off, then restore that backup (`sudo cipi db restore shop <file>`): with the app off RDS, the restore goes to the server's database.
+
+> [!NOTE]
+>  An app moves between a shared and a dedicated instance by deleting its database on RDS (`destroy`, [below](https://cipi.sh/docs/aws#off)) and turning it on again with or without `--dedicated`.
+
+### Cache on ElastiCache
+
+```bash
+$ sudo cipi aws cache shop on                  # the cache
+$ sudo cipi aws cache shop on --sessions       # the sessions too (Laravel)
+$ sudo cipi aws cache shop off                 # back to Valkey on the server
+```
+
+ElastiCache for **Valkey**, one node, cluster mode off, TLS and encryption at rest. Cluster mode is off because Laravel's queues and multi-key commands don't work across slots, so ElastiCache Serverless is not used.
+
+- **On the shared instance**, the app's user reaches only its own keys and channels (`cipi_<app>:*`), and never `FLUSHALL`, `FLUSHDB`, `KEYS` or `CONFIG`. So `php artisan cache:clear` is refused there: it would empty the other apps' keys too. Forget keys one by one, or tag them.
+- **On a dedicated instance** (`--dedicated`), the app's user reaches every key.
+- What the cache held on the server is not copied: a cache fills itself again.
+- `--sessions` (Laravel) puts the sessions there too: everyone signed in signs in again once. `--no-sessions` takes them back.
+
+| App | What Cipi writes |
+| --- | --- |
+| Laravel | `REDIS_URL` (`tls://…`), `REDIS_HOST`, `REDIS_PORT`, `REDIS_USERNAME`, `REDIS_PASSWORD`, `REDIS_PREFIX`, `CACHE_STORE=redis` (`CACHE_DRIVER` before Laravel 11), `SESSION_DRIVER=redis` with `--sessions`, and `HORIZON_PREFIX` with Horizon. Needs the PHP `redis` extension or `predis/predis` |
+| Symfony | `REDIS_URL` (`rediss://…`), for the cache pools or the sessions you configure with it |
+
+### Jobs on SQS
+
+```bash
+$ sudo cipi aws queues shop on --names=default,pdf     # the first is the default queue
+$ sudo cipi aws queues shop                            # the queues, the jobs waiting
+$ sudo cipi aws queues shop off                        # back to the app's own connection
+```
+
+Each name becomes a queue of the app's own, `<name>-cipi-<app>`, with a **dead-letter queue** `<name>-cipi-<app>-dlq`: a job that fails 5 times goes there and is kept 14 days. Jobs may take up to 15 minutes before SQS hands them out again. From 1 to 10 names, lower case letters, digits, `-` and `_`. Running `on` again with other names replaces the app's: a queue taken away stays on SQS with its jobs.
+
+The app's IAM user gets its queues, and only them. The role of its [Lambda functions](https://cipi.sh/docs/serverless) does too.
+
+| App | What Cipi writes |
+| --- | --- |
+| Laravel | `QUEUE_CONNECTION=sqs`, `SQS_PREFIX`, `SQS_QUEUE` (the first name), `SQS_SUFFIX=-cipi-<app>`, with the app's keys: `dispatch(...)->onQueue('pdf')` lands on `pdf-cipi-shop`. Needs `aws/aws-sdk-php`. Cipi's [workers](https://cipi.sh/docs/workers) of those queues run `queue:work sqs` |
+| Symfony | `MESSENGER_TRANSPORT_DSN` (the first queue) and `SQS_<NAME>_DSN` for each, with `auto_setup=false`: name them in `config/packages/messenger.yaml`. Needs `symfony/amazon-sqs-messenger` |
+
+- **Not with Horizon**: Horizon works with Redis only, so the app's queues stay where they are. Turn Horizon off first.
+- **Jobs already waiting** on the server's queue stay there when the app moves: let the workers finish them first. After `off`, jobs still on SQS wait there, and `on` runs them again.
+
 ## In cipi.yml
 
 ```yaml
@@ -8258,9 +8398,20 @@ aws:
     domain: example.com
   storage:
     public: [avatars/, media/]
+  database: true                    # or { dedicated: true, class: db.t4g.small }
+  cache:
+    sessions: true                  # and dedicated, class
+  queues: [default, pdf]
 ```
 
-`storage: true` is a private bucket. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. The Cipi Agent's `php artisan cipi:yml validate` doesn't know the `aws` key yet, so check it with the plan on the server. It blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress, or when the domain is not one of the app's. RDS, SQS and ElastiCache are not available from the file yet: a `database`, `queues` or `cache` key under `aws:` is refused. See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-aws).
+`storage: true` is a private bucket, and `database: true` or `cache: true` the server's shared instance. With an `aws:` key, the file decides: what it declares is turned on, and what it leaves out is turned off (detached, never deleted). Without an `aws:` key, the file changes nothing. `sudo cipi yml plan` shows what would change. The Cipi Agent's `php artisan cipi:yml validate` doesn't know the `aws` key yet, so check it with the plan on the server.
+
+The plan blocks when AWS is not set up on the server, when the app is not Laravel, Symfony or WordPress (Laravel or Symfony for `cache` and `queues`), or when the domain is not one of the app's. Two more rules keep data safe:
+
+- **A database left out does not go back by itself.** While the app uses RDS, a file without `database` blocks the plan: going back would leave behind what the app wrote on RDS. Turn it off yourself, with `sudo cipi aws database <app> off --yes`.
+- **The apply after a deploy never moves a database and never creates an instance.** Moving a database puts the app in maintenance, and an instance takes minutes, so both wait for `sudo cipi yml apply <app>`, run by you.
+
+See [cipi.yml](https://cipi.sh/docs/yml#cli-yml-aws).
 
 ## What the app's code needs
 
@@ -8273,7 +8424,8 @@ One line per check, each with what to do when it fails:
 - **Laravel**: `aws/aws-sdk-php` for mail, `league/flysystem-aws-s3-v3` for storage, read from `composer.lock`;
 - **Symfony**: `symfony/amazon-mailer`, and `league/flysystem-aws-s3-v3` for storage;
 - **WordPress**: the WP Offload SES and WP Offload Media plugins, committed with the site. For Bedrock, the three lines to add to `config/application.php`;
-- the metadata guard, whether the domain is verified in SES, and a cached Laravel config (the new values apply at the next deploy, or after `php artisan config:clear`).
+- the metadata guard, whether the domain is verified in SES, and a cached Laravel config (the new values apply at the next deploy, or after `php artisan config:clear`);
+- whether the database on RDS and the cache on ElastiCache answer from the server, a Redis client for PHP (the `redis` extension or `predis/predis`), and the package SQS needs: `aws/aws-sdk-php` for Laravel, `symfony/amazon-sqs-messenger` for Symfony.
 
 `--json` prints the checks for scripts. The panel and `cipi-cli aws doctor` show the same, and `cipi-cli` exits with 1 when something is missing.
 
@@ -8293,9 +8445,16 @@ A new access key for the app's IAM user is written where the app reads it, then 
 | `sudo cipi aws storage <app> off` | Back to the server's disk. The bucket and its files stay | Yes |
 | `sudo cipi aws mail <app> destroy --confirm=<app>` | Deletes the SES identity Cipi created | No |
 | `sudo cipi aws storage <app> destroy --confirm=<app>` | Deletes the bucket, only when it is empty | No |
-| `sudo cipi aws uninstall` | Removes the metadata guard and the server's AWS settings. Refused while an app still has an identity or a bucket, even a detached one | No |
+| `sudo cipi aws database <app> off --yes` | Back to the database on the server, as it was. The database on RDS stays | Yes |
+| `sudo cipi aws cache <app> off` | Back to Valkey on the server. The app's user on ElastiCache stays | Yes |
+| `sudo cipi aws queues <app> off` | Back to the app's own queue connection. The queues and their jobs stay | Yes |
+| `sudo cipi aws database <app> destroy --confirm=<app>` | Takes a last dump of the database to `/var/backups/cipi-aws` on the server, then drops the database and its user on RDS. A dedicated instance is deleted, with a final snapshot | No |
+| `sudo cipi aws cache <app> destroy --confirm=<app>` | Deletes the app's user on ElastiCache, or its dedicated instance | No |
+| `sudo cipi aws queues <app> destroy --confirm=<app>` | Deletes the queues and their dead-letter queues, with the jobs they hold | No |
+| `sudo cipi aws instances destroy <id> --confirm=<id>` | Deletes a shared instance once no app uses it. RDS: with a final snapshot | No |
+| `sudo cipi aws uninstall` | Removes the metadata guard, the network of RDS and ElastiCache, and the server's AWS settings. Refused while an app still has an identity, a bucket, queues or a database or cache on AWS, even a detached one, and while an instance is left | No |
 
-The app's IAM user is deleted with the last resource it had.
+`destroy` refuses while the app still uses what it would delete: turn it `off` first. The app's IAM user is deleted with the last resource it had.
 
 ## `cipi aws` or the panel's AWS connector?
 
@@ -8303,9 +8462,9 @@ The web panel also has an **AWS connector** (Integrations → AWS). It works wit
 
 ## From the panel, the API and the CLI
 
-- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the policies to copy, and **Set up AWS** runs `install`. **App → AWS** turns mail and files on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, runs the doctor's checks and rotates the key. It never deletes.
-- **[REST API](https://cipi.sh/docs/api#endpoints-aws)**: `GET /api/aws`, `GET /api/apps/{name}/aws` and the routes that turn things on and off, with the abilities `aws-view` and `aws-manage`. MCP: `AwsStatus`, `AwsMail`, `AwsStorage`.
-- **[cipi-cli](https://cipi.sh/docs/cli-client#aws)**: `cipi-cli aws status|policy|install|doctor|mail|storage|keys`.
+- **Web panel**: **Server → AWS** shows the account, the role and whether only root may use it. Before the set-up it lists the steps and the policies to copy, and **Set up AWS** runs `install`. It also lists the RDS and ElastiCache instances with the apps on each. **App → AWS** turns mail, files, the database, the cache and the queues on and off. It shows the DKIM records to copy and the SES sandbox, lets you change the public prefixes, copies existing files, shows the jobs waiting on each queue, runs the doctor's checks and rotates the key. It never deletes.
+- **[REST API](https://cipi.sh/docs/api#endpoints-aws)**: `GET /api/aws`, `GET /api/aws/instances`, `GET /api/apps/{name}/aws` and the routes that turn things on and off, with the abilities `aws-view` and `aws-manage`. MCP: `AwsStatus`, `AwsMail`, `AwsStorage`, `AwsData`.
+- **[cipi-cli](https://cipi.sh/docs/cli-client#aws)**: `cipi-cli aws status|policy|install|doctor|mail|storage|database|cache|queues|instances|keys`.
 - **[PHP SDK](https://cipi.sh/docs/php-sdk#aws)**: `$cipi->aws()`.
 
 Everything is logged in the server's [ledger of who changed what](https://cipi.sh/docs/compliance#audit).
@@ -8314,7 +8473,7 @@ Everything is logged in the server's [ledger of who changed what](https://cipi.s
 
 | Command | Does |
 | --- | --- |
-| `sudo cipi aws policy [--json]` | The IAM policies and the role to create (the third only for Lambda) |
+| `sudo cipi aws policy [--json]` | The IAM policies and the role to create (the third only for Lambda, the fourth only for RDS, ElastiCache and SQS) |
 | `sudo cipi aws install` | Once per EC2 server: checks the role, installs the AWS CLI, lets only root use the role |
 | `sudo cipi aws status [<app>] [--json]` | The account, the metadata guard, and what each app has |
 | `sudo cipi aws doctor <app> [--json]` | What the code still needs |
@@ -8323,6 +8482,14 @@ Everything is logged in the server's [ledger of who changed what](https://cipi.s
 | `sudo cipi aws storage <app> on [--public=a/,b/\|none] [--force]` | Files on a bucket of the app's own |
 | `sudo cipi aws storage <app> sync --from=<folder> [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket |
 | `sudo cipi aws storage <app> [status\|off\|destroy --confirm=<app>]` | The bucket; back to the disk; delete the empty bucket |
+| `sudo cipi aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--no-copy\|--replace] [--force] [--no-wait]` | The app's database copied to RDS and used there |
+| `sudo cipi aws database <app> [status\|off --yes\|destroy --confirm=<app>]` | Where it is; back to the server's database; delete it on RDS after a last dump |
+| `sudo cipi aws cache <app> on [--dedicated] [--class=cache.t4g.micro] [--sessions\|--no-sessions] [--no-wait]` | The cache (and sessions) on ElastiCache for Valkey |
+| `sudo cipi aws cache <app> [status\|off\|destroy --confirm=<app>]` | Where it is; back to Valkey on the server; delete the app's user or instance |
+| `sudo cipi aws queues <app> on --names=default[,pdf]` | Jobs on SQS queues of the app's own, each with a dead-letter queue |
+| `sudo cipi aws queues <app> [status\|off\|destroy --confirm=<app>]` | The queues and their jobs; back to the app's connection; delete them |
+| `sudo cipi aws instances [--json]` | The RDS and ElastiCache instances, the apps on each, the network |
+| `sudo cipi aws instances destroy <id> --confirm=<id>` | Delete an instance no app uses |
 | `sudo cipi aws keys <app> rotate` | A new access key, the old one deleted |
 | `sudo cipi aws uninstall` | Remove AWS from the server |
 
@@ -8391,7 +8558,7 @@ It is **not** the right tool for:
 
 **In primary mode**, Cipi creates an HTTP API in API Gateway and a CloudFront distribution in front of it, with a certificate from ACM for the app's domains. CloudFront sends the app's static files (`build/`, `favicon.ico`…) to S3. It sends the prefixes you keep on the server, and Let's Encrypt's `/.well-known/acme-challenge/`, to the server. Everything else goes to the function. The server keeps its own certificate up to date, so it can take the traffic back at any time.
 
-**In both modes** the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at [setup](https://cipi.sh/docs/serverless#setup).
+**In both modes** the function runs in a private subnet of the server's VPC. It reaches the server's MariaDB or PostgreSQL, Valkey and mail on the server's private address, and nothing else on the server. An app whose database, cache or jobs are [on RDS, ElastiCache or SQS](https://cipi.sh/docs/aws#data) reaches them there instead. It reaches the internet (AWS APIs, payment providers…) through the way out you chose at [setup](https://cipi.sh/docs/serverless#setup).
 
 ## What the app needs
 
@@ -8403,7 +8570,7 @@ $ sudo cipi serverless doctor shop                 # --mode=primary for the chec
 - **A Laravel app** (Laravel 10 or later), deployed at least once: Lambda runs the release that is live on the server.
 - **Bref 3, `bref/laravel-bridge` and `bref/secrets-loader`** in `composer.lock`. Cipi reads the Bref layer for the app's PHP version and the server's architecture (x86 or Graviton) from the release's `vendor/bref/bref/layers.json`. A PHP version Bref has no layer for is refused.
 - **Sessions and cache that both sides reach**: `SESSION_DRIVER` and `CACHE_STORE` on `database`, `redis` or `cookie`, not `file`. The doctor says when they are not.
-- **A database on the server**, MariaDB, MySQL or PostgreSQL, through `DB_HOST=127.0.0.1` as Cipi writes it. SQLite and `DB_SOCKET` are refused: a function has no access to the server's disk.
+- **A database on the server**, MariaDB, MySQL or PostgreSQL, through `DB_HOST=127.0.0.1` as Cipi writes it, or [on RDS](https://cipi.sh/docs/aws#rds). SQLite and `DB_SOCKET` are refused: a function has no access to the server's disk.
 - **Files on S3** when Lambda routes write them: `sudo cipi aws storage <app> on` ([AWS](https://cipi.sh/docs/aws#s3)). The function's role gets the app's S3 and SES permissions too.
 - **`vendor/` under about 220 MB** unzipped, the most a function's code can be. The doctor gives the size.
 - **An environment under 4 KB** once secrets are moved out of it ([below](https://cipi.sh/docs/serverless#env)).
@@ -8533,6 +8700,8 @@ At each deploy, Cipi reads the app's `.env` with the app's own `vlucas/phpdotenv
 
 A function reaches the server on its private address, on the ports the app's `.env` uses: MariaDB or MySQL `3306`, PostgreSQL `5432`, Valkey `6379`, Memcached `11211`, and the mail port when the mailer is SMTP on the server. For each port, a systemd socket on the private address forwards to `127.0.0.1`, so the database and Valkey keep listening where they always have. The firewall opens each port only to the functions' subnet. `sudo cipi serverless status` lists them.
 
+**On RDS and ElastiCache.** When the app's database is [on RDS](https://cipi.sh/docs/aws#rds) or its cache [on ElastiCache](https://cipi.sh/docs/aws#elasticache), the function goes there directly: the instances' security group lets in the functions' subnet as well as the server, from `setup` on. The RDS certificate authorities travel in the package, so the TLS that Laravel uses on the server works on Lambda too. Jobs [on SQS](https://cipi.sh/docs/aws#sqs) are dispatched from Lambda with the function's role, which gets the app's queues. Workers still run on the server: Lambda doesn't consume the queues.
+
 The app's database users don't change: a forwarded connection arrives from `127.0.0.1`, where they already exist. An instance of the function serves one request at a time, so `--concurrency` also caps the connections Lambda opens to the database.
 
 ## Logs, status and artisan
@@ -8587,7 +8756,7 @@ serverless:
 - **Cipi touches only what it created.** Functions, roles and parameters are named `cipi-…`. Network resources carry a `cipi:server` tag with the instance's id, and Cipi changes or deletes only those that carry this server's.
 - **The proxy may only invoke.** Its IAM user can call `lambda:InvokeFunction` on this server's functions and nothing else, and its key never leaves `/etc/cipi-lambda/`.
 - **No secret in the function's settings, the panel or the API**: they hold the names of the parameters, and `status` leaves out even those.
-- **The functions reach only the server**, on the ports the app uses, and the server lets in only them.
+- **The functions reach only the server**, on the ports the app uses, and the server lets in only them; and RDS and ElastiCache, when the app is there, which let in only the server and the functions.
 
 ## Costs
 
@@ -8664,7 +8833,7 @@ After `uninstall`, `sudo cipi aws uninstall` removes AWS from the server, and th
 
 > Security patches for the whole stack without surprise restarts: Cipi upgrades Nginx, MariaDB, PostgreSQL, Valkey and Node.js one at a time, at a quiet hour.
 
-URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/stack-upgrades · Last updated: 2026-12-10 · Section: Server & runtime
 
 Security patches for the whole stack, without surprise restarts. Ubuntu's unattended upgrades would restart Nginx or a database whenever they run; Cipi takes those packages over and patches them at a quiet hour, one at a time, checking each one.
 
@@ -8673,6 +8842,7 @@ Security patches for the whole stack, without surprise restarts. Ubuntu's unatte
 | Ubuntu (kernel, libraries…) | unattended-upgrades | Daily |
 | PHP | [cipi php upgrade](https://cipi.sh/docs/php#security) | Daily, 03:30 |
 | Nginx, MariaDB (or MySQL), PostgreSQL, Valkey, Node.js, Composer, FrankenPHP | `sudo cipi autoupdate` | Nightly, 04:20 |
+| CrowdSec, cloudflared, Tailscale, NetBird (while in use) | `sudo cipi autoupdate` | Nightly, 04:20 |
 | Reboot for a new kernel | `sudo cipi reboot auto` | Off unless you turn it on |
 
 ## Nightly patches: `sudo cipi autoupdate`
@@ -8694,6 +8864,25 @@ $ sudo cipi autoupdate run [name]    # now
 | Each upgrade notified; failures alert and show in `sudo cipi pending` | You always know |
 
 Log: `/var/log/cipi/autoupdate.log`.
+
+### The tools that guard the server and let you in
+
+[CrowdSec](https://cipi.sh/docs/crowdsec), [cloudflared](https://cipi.sh/docs/zero-trust) (the Cloudflare Tunnel) and the [Tailscale or NetBird](https://cipi.sh/docs/mesh-network) client come from their vendors' apt repositories. Ubuntu's unattended upgrades don't follow those repositories, and none of these tools updates itself: Cipi starts cloudflared with its own updater off. So `sudo cipi autoupdate` patches them too, as the components `crowdsec`, `cloudflared`, `tailscale` and `netbird`:
+
+```bash
+$ sudo cipi autoupdate run cloudflared   # now
+$ sudo cipi autoupdate off tailscale     # patch it yourself
+```
+
+| Rule | Why |
+| --- | --- |
+| Only while its feature is on: CrowdSec installed, Zero Trust enabled, the server's mesh network | A cloudflared or Tailscale installed for something else is yours |
+| Only its own packages, from its own repository, `--only-upgrade`, configuration kept | Nothing else moves |
+| Restarted only when the package didn't restart it | Its users notice a few seconds at most |
+| **The way in is checked, not only the service**: cloudflared registers its connections again, the mesh client is back on its network, CrowdSec's engine answers and its bouncer runs | A service can run and still let nobody in |
+| **A tool that doesn't come back within a minute is put back on the version it had**, and you get an urgent notification | With port 22 closed behind a [tunnel or a mesh](https://cipi.sh/docs/mesh-network#lock), a broken update would lock everybody out |
+
+A failed update is retried the next night. Until then, `sudo cipi pending` names it, because the tool still runs without the newer fixes. The same list names an update waiting for a tool whose automatic update you switched off. A server where automatic updates were off for every component keeps these four off after upgrading Cipi.
 
 ## By hand
 
@@ -8719,7 +8908,7 @@ $ sudo cipi pending [--json]
 | Reboot required | New kernel installed, old one running |
 | Below a security release | PHP, Nginx, Composer, Node.js |
 | Old binary still running | Nginx upgraded on disk, workers not yet replaced |
-| Updates waiting | A component with autoupdate off, or whose last run failed |
+| Updates waiting | A component with autoupdate off, or whose last run failed, including CrowdSec, cloudflared, Tailscale and NetBird |
 | Unmanaged code | PHP extensions built by hand or with PECL |
 | App hygiene | Horizon installed but not running; apps on the shared Valkey |
 
@@ -10321,7 +10510,7 @@ The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Fi
 | Blocked addresses | [Blocks](https://cipi.sh/docs/firewall#block): **Block**, **Unblock** |
 | Banned now | Fail2ban's jails and CrowdSec's decisions in one list, an address once, each of its bans with what is left of it (`recidive`, the repeat offenders, in amber); **×** lifts one ban only, **Lift** or **Lift all** every ban of the address |
 | SSH login attempts | The threshold, back to the default, and a warning when fail2ban still runs an older value or isn't running |
-| CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), bouncer and rescue listener, the addresses it never bans, disable |
+| CrowdSec | [Enable](https://cipi.sh/docs/crowdsec) (a job of a few minutes; what would stop it is said before trying), [with or without the rescue listener](https://cipi.sh/docs/crowdsec#no-rescue), with the ways back after a ban the server finds; bouncer and rescue listener, **Turn the rescue off / on**; the addresses it never bans, disable |
 | Cloudflare real IP | [The visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
 | HTTP/2 and HTTP/3 | [Each on or off for the whole server](https://cipi.sh/docs/nginx#protocols-panel), off until turned on. HTTP/3 opens 443/udp here, and the card says where the port stands |
 
@@ -10455,6 +10644,7 @@ CrowdSec reads your Nginx logs, recognises attack patterns (scanners, credential
 ```bash
 $ sudo cipi crowdsec enable            # engine + firewall bouncer
 $ sudo cipi crowdsec enable --allow=203.0.113.7  # and never ban this address
+$ sudo cipi crowdsec enable --no-rescue  # without the rescue listener (below)
 $ sudo cipi crowdsec status            # engine, bouncer, rescue listener, decisions
 $ sudo cipi crowdsec allow 203.0.113.42  # never ban this address
 $ sudo cipi crowdsec unallow 203.0.113.42
@@ -10469,6 +10659,7 @@ The [web panel](https://cipi.sh/docs/firewall#panel) does the same from a server
 | --- | --- |
 | Banning yourself | Your current SSH session is allowlisted before banning starts |
 | Banning the panel | Enabled from the [panel](https://cipi.sh/docs/firewall#panel), the panel's own address is allowlisted (`--allow`); there is no SSH session to allowlist, and the RAM and real-IP checks always apply (`--force` is ignored from the panel) |
+| Locking yourself out without the rescue | `--no-rescue` and `rescue off` are refused unless there is [another way back](https://cipi.sh/docs/crowdsec#no-rescue) |
 | Banning your CDN | Refused behind a proxy without real-IP config. Behind Cloudflare, [`sudo cipi nginx real-ip cloudflare`](https://cipi.sh/docs/nginx#real-ip) writes it — or the panel's Firewall tab, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel), or `sudo cipi zt enable`, with a tunnel |
 | Banning your Git provider | GitHub and Bitbucket webhook ranges allowlisted (refreshed, fail-open); GitLab ranges included |
 | Breaking renewals | Let's Encrypt validation, localhost and private ranges allowlisted |
@@ -10486,14 +10677,44 @@ $ sudo cipi crowdsec rescue token  # print the curl command (keep it off the ser
 $ sudo cipi crowdsec rescue rotate  # new token, mailed to you
 ```
 
-It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The rescue is break-glass for the server's owner, so it is deliberately **not** in the panel.
+It grants nothing but the ability to connect again. The port is kept open ahead of CrowdSec's own rules; wrong tokens are throttled. `sudo cipi ban list`, `sudo cipi ban check` and `sudo cipi ban lift` cover CrowdSec too (CrowdSec's decision only: `--from=crowdsec`; a range decision: `sudo cipi ban lift 203.0.113.0/24 --from=crowdsec`). The token is break-glass for the server's owner, so reading and rotating it are deliberately **not** in the panel.
+
+## Without the rescue
+
+The rescue is a root service on a public port, with a working token in your mailbox. If you already have another way back after a ban, you can do without it: no extra port, no exception in the bouncer's rules, no token to protect. Fail2ban works this way too.
+
+```bash
+$ sudo cipi crowdsec enable --no-rescue                    # from the start
+$ sudo cipi crowdsec rescue off                            # where CrowdSec already runs
+$ sudo cipi crowdsec rescue off --console-access           # the provider's console is your way back
+$ sudo cipi crowdsec rescue on                             # back, with a new token (mailed)
+```
+
+A CrowdSec ban drops every packet from an address, the panel's included, so Cipi refuses to turn the rescue off unless it finds another way back:
+
+| Way back | Set up with |
+| --- | --- |
+| The devices of your mesh network | [`sudo cipi zt tailscale\|netbird enable`](https://cipi.sh/docs/mesh-network#join) |
+| SSH through the Cloudflare Tunnel | [`sudo cipi zt ssh enable`](https://cipi.sh/docs/zero-trust) |
+| An address CrowdSec never bans: an office, a VPN, the panel's server (which can then lift a ban) | `sudo cipi crowdsec allow <address>` |
+
+The address of the SSH session that `enable` allowlists on its own doesn't count: it is where you happen to be today. When none of these applies, `--console-access` says that your provider's web console is the way back, as it is for a Fail2ban ban.
+
+What it does:
+
+- **Off**: the listener stops, its UFW rule and its hole in the bouncer's chain go (the bouncer restarts to rebuild its table), and the token and certificate are deleted. The rescue link in earlier mails stops working, and a mail says so.
+- **The choice is kept**: a later `enable` without a flag, and `self-update`, leave it off. `rescue token` and `rescue rotate` refuse while it is off. `enable --rescue` or `rescue on` brings it back.
+- **`sudo cipi crowdsec status`** shows `Rescue off (by the operator, since …)` and the ways back, or warns when there is none.
+- **From the [panel](https://cipi.sh/docs/firewall#panel)**: *Without the rescue listener* when enabling, and *Turn the rescue off / on* where CrowdSec runs. The panel's own address is on the allowlist, so from another server the panel is a way back.
+
+The cost: getting back in after a ban takes the other way, not one link. CrowdSec, its bouncer and the rescue helpers are [patched every night](https://cipi.sh/docs/stack-upgrades#security-tools) either way.
 
 
 # Cloudflare Zero Trust
 
 > Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 
-URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-02 · Section: Security
+URL: https://cipi.sh/docs/zero-trust · Last updated: 2026-12-10 · Section: Security
 
 Put your server behind Cloudflare: visitors reach apps through a Cloudflare Tunnel (with CDN and WAF), staging sites, admin paths, the panel, the API, databases and SSH sit behind Cloudflare Access, and finally the origin closes its ports — all of them, if you like. Every step that could lock you out is a separate, explicit command. Off until you enable it.
 
@@ -10671,6 +10892,8 @@ Purge by hostname works on every Cloudflare plan. With `--on-deploy=on`, `sudo c
 
 With Zero Trust on, the [monitor](https://cipi.sh/docs/monitor) runs a `tunnel` check every 5 minutes: critical when cloudflared stops or Cloudflare sees the tunnel down or inactive, a warning when it is degraded (fewer connections: a network problem, or a replica down). Trigger `monitor_tunnel`, urgent, with recovery and reminders like every check. With 80/443 closed it is the one outage a server can still report: notifications go out, not through the tunnel. Outbound port 7844 (TCP and UDP) must stay open.
 
+**cloudflared's updates.** Cipi runs cloudflared with its own updater off, and patches it every night instead with [`sudo cipi autoupdate`](https://cipi.sh/docs/stack-upgrades#security-tools). After an update, cloudflared must register its connections again within a minute. If it doesn't, the version it had is put back, and you get an urgent notification. `sudo cipi autoupdate off cloudflared` leaves it to you, and then `sudo cipi pending` says when an update is waiting.
+
 ## In the web panel
 
 The server's **Zero Trust** tab shows what `sudo cipi zt status --json` knows: the tunnel as Cloudflare sees it and every connector — which one is this server, the others its replicas — what is closed, each hostname with its domains, Access paths and people, service tokens, previews and the purge setting, the panel and the API, TCP services, SSH and its certificates, and what is not on the tunnel yet. Cloudflare's card is read-only: every change to the tunnel stays on `sudo cipi zt`. The [API](https://cipi.sh/docs/api) gives the same as `details` on `GET /api/zt`.
@@ -10698,7 +10921,7 @@ Apps on the tunnel skip Cipi's HTTP→HTTPS redirect automatically (the tunnel t
 
 > Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 
-URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-11-29 · Section: Security
+URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-10 · Section: Security
 
 Put the server on a private network — **Tailscale** or **NetBird** — and reach SSH, the panel, the API and the sites on an address only your own devices can route to. Then, if you like, close port 22 and 80/443 to the rest of the world. From the CLI, the [web panel](https://cipi.sh/docs/mesh-network#panel), the [API](https://cipi.sh/docs/mesh-network#api), `cipi-cli` and the PHP SDK. Off until you join a network.
 
@@ -10951,6 +11174,8 @@ The [server monitor](https://cipi.sh/docs/monitor) has a `mesh` check, on only w
 | Warning | The Tailscale node key expires within 14 days (`sudo cipi monitor set mesh --days=30`), or the coordination server cannot be reached |
 
 It notifies as `monitor_mesh`, an urgent [trigger](https://cipi.sh/docs/notifications#triggers). Joining, leaving and every lock are notified too, with the other Zero Trust events.
+
+**The client's updates.** Tailscale and NetBird come from their own apt repositories, which Ubuntu's unattended upgrades don't follow. [`sudo cipi autoupdate`](https://cipi.sh/docs/stack-upgrades#security-tools) patches the server's client every night, and only while the server is on the network. After an update, the client must be back on its network within a minute. If it isn't, the version it had is put back, and you get an urgent notification: with port 22 closed, a broken client would be a lockout.
 
 ## Questions
 
@@ -11971,8 +12196,8 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Server | Status, public IPv4 and IPv6, CPU, memory, disk, services, PHP versions, Node runtimes, the [Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain) of Laravel Rust apps (update, remove unused toolchains, clean an app's build cache), the [Go](https://cipi.sh/docs/laravel-go#toolchain) of Laravel Go apps (update, the Go each app runs on, clean an app's build caches), SSH keys, health checks, IP allowlist, [disk usage](https://cipi.sh/docs/disk), monitor; [Valkey per app](https://cipi.sh/docs/valkey#panel) — who shares the server's instance, *Isolate* one app or all, empty the shared one; the machine's **hostname** next to the name the server has in the panel, in Connections, the dashboard and the switcher: it is what a notification calls it |
 | Zero Trust | The server's [Cloudflare Tunnel](https://cipi.sh/docs/zero-trust#panel) in full, read-only: the tunnel as Cloudflare sees it and its connectors (this server and its replicas), what is closed, every hostname with its Access paths and people, service tokens, previews and cache purge, the panel and the API, TCP services, SSH and its short-lived certificates, what is not on the tunnel yet. And the [mesh network](https://cipi.sh/docs/mesh-network#panel) — Tailscale or NetBird — **managed**: join with a key, close SSH and 80/443 to the world and reopen them, Tailscale SSH, leave; what the server would refuse is greyed out with its reason |
 | Packages | The [optional packages](https://cipi.sh/docs/packages#panel) of the server — Browsershot, ffmpeg, LibreOffice, OCR, image optimisers, the [security scanners](https://cipi.sh/docs/packages#sec) Hackly runs and the rest of the catalog — with what each brings; **Install**, **Update** and **Remove** as jobs |
-| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
-| AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda), and **Set up AWS** runs the set-up. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It never deletes |
+| Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off — [with or without its rescue listener](https://cipi.sh/docs/crowdsec#no-rescue) — and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
+| AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda, the fourth for RDS, ElastiCache and SQS), and **Set up AWS** runs the set-up. It lists the RDS and ElastiCache instances with the apps on each. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It also moves [the database to RDS](https://cipi.sh/docs/aws#rds), on the server's shared instance or one of the app's own, copied or not, and back. For Laravel and Symfony it does the same for [the cache on ElastiCache](https://cipi.sh/docs/aws#elasticache), with the sessions, and [the jobs on SQS](https://cipi.sh/docs/aws#sqs), showing the jobs waiting on each queue. It never deletes |
 | Lambda | **Server → Lambda** (Stack) shows what the server set up for [Lambda](https://cipi.sh/docs/serverless#panel): the functions' subnet, their way out to the internet, the proxy, the ports open to the functions alone and the apps on Lambda; **Set up Lambda** runs the set-up. **App → Lambda** (Laravel) turns Lambda on, in offload mode (the prefixes nginx sends to the function) or primary mode (the whole app behind CloudFront), and changes its settings, each field checked as the server checks it. It shows the version live, a release that did not reach Lambda, the certificate's DNS records and the CloudFront address to try. **Cutover** and **Failback** give the DNS records to change. It also deploys on Lambda, syncs the environment, runs the doctor's checks, reads the function's logs, shows the `serverless.yml` for plain Bref, and turns Lambda off |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
@@ -12124,7 +12349,7 @@ Every channel of the server and which events reach it. Secrets never come back t
 
 ### Firewall
 
-UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with what is left of each ban, *×* to lift one and *Lift all* for every ban of an address, the SSH login threshold and CrowdSec with its allowlist. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
+UFW, Fail2ban and CrowdSec of the server on one tab: the rules in UFW's order with *Kept open* on SSH, 80 and 443 and the Cipi feature that owns each one, blocked addresses, everything banned right now with what is left of each ban, *×* to lift one and *Lift all* for every ban of an address, the SSH login threshold and CrowdSec with its allowlist, and its rescue listener off or on with the ways back after a ban. Viewing needs a level on the server, changing needs Manage. See [firewall](https://cipi.sh/docs/firewall#panel).
 
 ### Zero Trust
 
@@ -13237,7 +13462,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Metrics | `metrics-view` (series, uptime, events, settings), `metrics-manage` (retention, probe, collector, heartbeat) |
 | Notifications | `notifications-view` (channels without secrets, triggers), `notifications-manage` (add, change, test, toggle, remove channels; triggers) — `smtp-view` / `smtp-manage` are accepted too |
 | Audit trail | `audit-view` (the [audit trail](https://cipi.sh/docs/api#audit-trail) of the API and its verification) |
-| AWS | `aws-view` (the server's AWS, the IAM policies, an app's SES identity and bucket, its checks), `aws-manage` (set up, mail and storage on and off, copy files, rotate the key — never delete) |
+| AWS | `aws-view` (the server's AWS, the IAM policies, the RDS and ElastiCache instances, an app's SES identity, bucket, database, cache and queues, its checks), `aws-manage` (set up, mail, storage, database, cache and queues on and off, copy files, rotate the key — never delete) |
 | Lambda | `serverless-view` (Lambda on the server, an app on Lambda, its checks, its logs, its `serverless.yml`), `serverless-manage` (set up, on and settings, off, deploy, environment, cutover, failback — never artisan on Lambda, never uninstall) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
@@ -13467,13 +13692,21 @@ What the [panel's Firewall tab](https://cipi.sh/docs/firewall#panel) uses.
 | `GET` | `/api/firewall/bans/{ip}` (where an address is banned, and until when) | `firewall-view` |
 | `DELETE` | `/api/firewall/bans` (`ip`; `from`: a jail such as `recidive`, or `crowdsec`, for one ban only — without it, every ban of the address) | `firewall-manage` |
 | `POST`, `DELETE` | `/api/firewall/crowdsec/allowlist` (`address`) | `firewall-manage` |
-| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/enable`, `/disable` (jobs `crowdsec-enable`, `crowdsec-disable`; enable takes `rescue` and `console_access`) | `firewall-manage` |
+| `POST` | `/api/firewall/crowdsec/rescue` (`enabled`, `console_access`: the [rescue listener](https://cipi.sh/docs/crowdsec#no-rescue) on or off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/real-ip` (on, or the ranges fetched again; off) | `firewall-manage` |
 | `POST` | `/api/firewall/real-ip/refresh` (Cloudflare's ranges fetched again) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http2` (HTTP/2 for every HTTPS site of the server: on, off) | `firewall-manage` |
 | `PUT`, `DELETE` | `/api/firewall/http3` (HTTP/3 for every app with a certificate: on, off) | `firewall-manage` |
 
 `GET /api/firewall` is `sudo cipi firewall status --json`, typed: every UFW rule with `kind` (`port`, `block`, `other`), `family` (`both`, `v4`, `v6`), `managed_by` (`zero-trust`, `http3`, `metrics`, `crowdsec`), `protected` and `removable`. Changes answer `{data, message}` with the firewall after them. The CLI's refusals ([what stays open](https://cipi.sh/docs/firewall#protected): SSH, 80 and 443, a Zero Trust lock, a block that takes in the caller's address, a rule that isn't there) are `422` with its message. Enabling CrowdSec answers `422` with `blockers` when the server can't take it, and allowlists the caller's address. The API never sends `--force`, and the CLI ignores it from the API anyway.
+
+**CrowdSec's rescue listener.** It can be [left off](https://cipi.sh/docs/crowdsec#no-rescue): no port, no token.
+- **At enable:** `POST /api/firewall/crowdsec/enable` takes `rescue: false` (and `console_access: true` when the provider's console is the way back after a ban). `rescue: true` starts it again; left out, the server keeps its choice.
+- **Where CrowdSec runs:** `POST /api/firewall/crowdsec/rescue` with `enabled` turns it on or off, synchronously.
+- **When it is refused:** turning it off is refused with no other way back after a ban — a mesh network, SSH through the Cloudflare Tunnel, or an allowlisted address such as the panel's, which enable allowlists. The CLI's words come back as a `422`, or a failed job for enable.
+- **What `GET /api/firewall` shows:** `crowdsec.rescue_off`, `rescue_console_access` and `recovery` (the ways back, each with `kind` `mesh`, `cloudflare-ssh` or `allowlist` and a `detail`), and `rescue` can be `off`.
+- **What stays on the server:** reading and rotating the token.
 
 **Bans.** Each Fail2ban jail in `GET /api/firewall` has `repeat_offenders` (`true` for `recidive`: [addresses banned three times within a day](https://cipi.sh/docs/firewall#ban)) and `bans` — one per address, with `since` and `until` (the server's time), `bantime` and `left` in seconds, and `permanent` (`left` is `null` for a ban for good; every time is `null` from a server whose Cipi doesn't report them yet). `GET /api/firewall/bans/{ip}` is `sudo cipi ban check <IP> --json`: `banned`, and `bans`, each with its `source` (`fail2ban` with its `jail`, the same times and `repeat_offenders`; `crowdsec` with `reason`, `duration`, `origin`); an address that isn't valid, or a range, is `422`. `DELETE /api/firewall/bans` is `sudo cipi ban lift`: with `from`, one ban only (`--from=recidive` is `fail2ban-client set recidive unbanip`), and an address not banned there is `422`; without `from`, every ban of the address. A range takes `from: crowdsec` or nothing. Lifting a ban also clears the address's record in that jail, so its next ban there starts at the jail's first length again. A server whose Cipi can't lift one ban yet answers `503` to `from`, with what to update; `check` too.
 
@@ -13728,7 +13961,7 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 > [!IMPORTANT]
 > **Kept off the API on purpose:** removing PHP versions, switching default PHP or engine, switching MariaDB and MySQL, dropping databases, installing Meilisearch, any apt package outside the [closed catalog](https://cipi.sh/docs/packages#available), stack upgrades, monitor thresholds, the OpenMetrics endpoint (it opens a port), every change to the Cloudflare side of Zero Trust (the tunnel, hostnames, Access, its locks), `sudo cipi firewall deny`, closing SSH, 80 or 443 from the firewall routes, and the CrowdSec rescue listener. The [mesh network](https://cipi.sh/docs/api#endpoints-zt) is the one place where SSH and 80/443 are closed over the API — under an ability of its own, and with the server refusing whatever would lock people out. Installing arbitrary software or destroying data is an operator decision taken at the CLI, so a compromised token can't do it: the package catalog is a fixed list of stateless tools from Ubuntu's repositories, and its removal never takes what other software needs.
 
-### AWS: SES and S3
+### AWS: SES, S3, RDS, ElastiCache and SQS
 
 | Method | Path | Ability |
 | --- | --- | --- |
@@ -13741,18 +13974,24 @@ $ curl -X PUT https://api.example.com/api/notifications/settings \
 | `POST` / `DELETE` | `/api/apps/{name}/aws/storage` (`{"public": ["avatars/"], "force": false}`; jobs `aws-storage-on`, `aws-storage-off`) | `aws-manage` |
 | `POST` | `/api/apps/{name}/aws/storage/sync` (`{"from": "storage/app/public", "to": "avatars/"}`; job `aws-storage-sync`) | `aws-manage` |
 | `POST` | `/api/apps/{name}/aws/keys/rotate` (job `aws-keys-rotate`) | `aws-manage` |
+| `GET` | `/api/aws/instances` | `aws-view` |
+| `POST` | `/api/apps/{name}/aws/database` (`{"dedicated": false, "class": "db.t4g.micro", "storage": 20, "copy": true, "replace": false, "force": false}`; job `aws-database-on`) | `aws-manage` |
+| `DELETE` | `/api/apps/{name}/aws/database` (`{"yes": true}`; job `aws-database-off`) | `aws-manage` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/cache` (`{"dedicated": false, "class": "cache.t4g.micro", "sessions": true}`; jobs `aws-cache-on`, `aws-cache-off`) | `aws-manage` |
+| `POST` / `DELETE` | `/api/apps/{name}/aws/queues` (`{"names": ["default", "pdf"]}`; jobs `aws-queues-on`, `aws-queues-off`) | `aws-manage` |
 
-[SES and S3 for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
+[SES, S3, RDS, ElastiCache and SQS for an app](https://cipi.sh/docs/aws), on a server that runs on EC2.
 
-- `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES or S3. It answers `installed: false` before the set-up.
-- `GET /api/aws/policy` returns the IAM policies to create, with the account filled in: `boundary_policy`, `server_policy`, and `server_lambda_policy` (named in `server_lambda_policy_name`), the third one, only for [Lambda](https://cipi.sh/docs/serverless).
-- `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail` and `storage`. `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes.
+- `GET /api/aws` tells whether the server is on EC2 and set up, with the account, the region, the role, whether only root may use it (`guard`) and the apps with SES, S3, RDS, ElastiCache or SQS (`database`, `cache`, `queues` and whether each is `…_attached`). It also lists the `instances` and the `network`, as `GET /api/aws/instances` does. It answers `installed: false` before the set-up.
+- `GET /api/aws/policy` returns the IAM policies to create, with the account filled in: `boundary_policy`, `server_policy`, `server_lambda_policy` (named in `server_lambda_policy_name`), the third one, only for [Lambda](https://cipi.sh/docs/serverless), and `server_data_policy` (named in `server_data_policy_name`), the fourth one, only for RDS, ElastiCache and SQS.
+- `GET /api/aws/instances` returns the `instances`, each with `id`, `kind` (`database` or `cache`), `engine`, `version`, `class`, `shared` (or the `app` of a dedicated one), `endpoint`, `port`, `status`, `created_at` and the `apps` on it, and the `network`: `vpc`, `subnets`, `cidrs`, `sg`.
+- `GET /api/apps/{name}/aws` returns how the app is wired (`target`: `laravel`, `symfony`, `wp-dotenv`, `wp-config`), its IAM user and access key id (never the secret), `mail`, `storage`, `database`, `cache` and `queues` (each `null` when unused). `mail` holds the domain, `verified`, `dkim_status`, the CNAME `records` to add, `sandbox` and `max_24h`; `storage` the bucket and its `public` prefixes. `database` holds the `instance`, `engine`, `name`, `user`, `attached`, `pending` (waiting for its instance), `since`, `copied`, `shared`, `class`, `version`, `status`, `endpoint` and `port`; `cache` the same with the app's key `prefix` and `sessions`; `queues` the `names` and each queue's SQS `name`, `dlq`, the jobs `waiting` and those `in_flight`. Never a password.
 - `GET /api/apps/{name}/aws/doctor` returns `ok` and one check per line (`status` `ok`, `fail`, `warn` or `info`, `item`, `hint`).
 
-Every change is a job. The public prefixes sent replace the bucket's, and none sent makes it private. A copy to the bucket may run for two hours; every other job gets ten minutes. A `409` means AWS is not set up or the server is not on EC2; a domain, prefix or folder that is not one is a `422`.
+Every change is a job. The public prefixes sent replace the bucket's, and none sent makes it private. Queue names sent replace the app's. A field left out of a database or cache body keeps the server's default; `copy: false` switches without copying, and `replace` (with the copy) copies over what RDS holds. A copy to the bucket, and a database or cache turned on (an instance created, a database copied), may run for two hours; every other job gets ten minutes. Turning the database off needs `yes: true`: what the app wrote on RDS stays there. A `409` means AWS is not set up or the server is not on EC2; a domain, prefix, folder, class or queue name that is not one is a `422`, and so is a server whose Cipi does not know RDS, ElastiCache and SQS yet.
 
 > [!IMPORTANT]
-> **No route deletes.** Deleting an SES identity or a bucket and removing AWS from the server (`sudo cipi aws mail|storage <app> destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
+> **No route deletes.** Deleting an SES identity, a bucket, a database, a cache or queues on AWS, deleting an instance and removing AWS from the server (`sudo cipi aws mail|storage|database|cache|queues <app> destroy`, `sudo cipi aws instances destroy`, `sudo cipi aws uninstall`) stay at the server's shell. The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses them from the API's user.
 
 ### Lambda
 
@@ -13869,7 +14108,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES and S3](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail` and `AwsStorage` with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES, S3, RDS, ElastiCache and SQS](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail`, `AwsStorage` and `AwsData` — the database, the cache or the queues on or off — with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \
@@ -14575,7 +14814,7 @@ Every call `cipi-cli` makes says who it acts for in the `X-Cipi-Actor` header: `
 
 ## `aws`
 
-[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
+[SES mail, S3 storage, the database on RDS, the cache on ElastiCache and the jobs on SQS for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. The commands follow `sudo cipi aws` on the server, without the ones that delete.
 
 ```bash
 $ cipi-cli aws                                  # the server: EC2, account, role, who may use it, apps
@@ -14588,20 +14827,32 @@ $ cipi-cli aws storage shop sync --from=storage/app/public --to=avatars/
 $ cipi-cli aws doctor shop                      # exits 1 when the code still needs something
 $ cipi-cli aws keys shop rotate
 $ cipi-cli aws mail shop off                    # the earlier settings back; the identity stays
+$ cipi-cli aws database shop on                 # copied to RDS, Laravel in maintenance meanwhile
+$ cipi-cli aws cache shop on --sessions
+$ cipi-cli aws queues shop on --names=default,pdf
+$ cipi-cli aws instances                        # the RDS and ElastiCache instances, the apps on each
+$ cipi-cli aws database shop off --yes          # back to the server's database
 ```
 
 | Command | Does |
 | --- | --- |
 | `aws [status [app]]` | The server, or an app's SES identity and bucket |
-| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless) |
+| `aws policy` | The IAM policies, with the server's account filled in; the third is for [Lambda](https://cipi.sh/docs/cli-client#serverless), the fourth for RDS, ElastiCache and SQS |
 | `aws install` | Checks the role and lets only root use it |
 | `aws mail <app> on --domain=D [--force]` / `off` | Mail through SES, or back to the app's earlier settings |
 | `aws storage <app> on [--public=a/,b/] [--force]` / `off` | Files on a bucket of the app's own, or back to the server's disk |
 | `aws storage <app> sync [--from=<folder>] [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket; nothing is deleted. Followed for up to two hours |
 | `aws doctor <app>` | What the app's code still needs |
 | `aws keys <app> rotate` | A new access key, the old one deleted |
+| `aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--no-copy\|--replace] [--force]` | The app's database copied to [RDS](https://cipi.sh/docs/aws#rds) and used there |
+| `aws database <app> off --yes` | Back to the database on the server, as it was; the one on RDS stays |
+| `aws cache <app> on [--dedicated] [--class=cache.t4g.micro] [--sessions\|--no-sessions]` / `off` | The cache on [ElastiCache](https://cipi.sh/docs/aws#elasticache), or back to Valkey on the server |
+| `aws queues <app> on --names=default,pdf` / `off` | The jobs on [SQS](https://cipi.sh/docs/aws#sqs), or back to the app's own queue connection |
+| `aws instances` | The RDS and ElastiCache instances, the apps on each, the network |
 
-The domain, the prefixes and the folder are checked before anything is sent. Deleting an identity or a bucket is `sudo cipi aws mail|storage <app> destroy --confirm=<app>` on the server.
+`aws status <app>` also shows where the database and the cache are and the jobs waiting on each queue. Turning a database or a cache on is followed for up to two hours: an instance takes 5 to 15 minutes to create, and AWS bills it by the hour.
+
+The domain, the prefixes, the folder, the classes and the queue names are checked before anything is sent. Deleting an identity, a bucket, a database, a cache, queues or an instance is the server's shell: `sudo cipi aws mail|storage|database|cache|queues <app> destroy --confirm=<app>`, `sudo cipi aws instances destroy <id> --confirm=<id>`.
 
 ## `serverless`
 
@@ -14842,15 +15093,15 @@ $cipi->auditLog()->server(['days' => 7]);              // changes made on the se
 
 [The SBOM](https://cipi.sh/docs/sbom) needs `apps-view`; [the audit trail](https://cipi.sh/docs/api#audit-trail) `audit-view`. Every request can say who it acts for: pass `'actor' => 'jane@acme.example'` in the options (or `CIPI_ACTOR` in Laravel's `.env`) and the server records it in the audit trail, next to the token, as a claim. An app acting for its users from its own server can say where the user is too: `'actor_ip' => $request->ip()` (one IP address), recorded as `actor_ip`.
 
-## AWS: SES and S3
+## AWS: SES, S3, RDS, ElastiCache and SQS
 
-[SES mail and S3 storage for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. Every change returns a job; nothing here deletes.
+[SES mail, S3 storage, the database on RDS, the cache on ElastiCache and the jobs on SQS for an app](https://cipi.sh/docs/aws), on a server that runs on EC2. Every change returns a job; nothing here deletes.
 
 ```php
 $aws = $cipi->aws();
 
 $aws->server()['data'];                                  // EC2, account, role, guard, apps
-$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda)
+$aws->policy()['data'];                                  // the IAM policies to create (a third for Lambda, a fourth for RDS, ElastiCache, SQS)
 $cipi->jobs()->wait($aws->install());
 
 $cipi->jobs()->wait($aws->enableMail('shop', 'example.com'));
@@ -14861,9 +15112,20 @@ $aws->doctor('shop')['data']['checks'];                  // what the code still 
 $aws->rotateKey('shop');
 $aws->disableMail('shop');                               // the earlier settings back; the identity stays
 $aws->disableStorage('shop');                            // back to the disk; the bucket stays
+
+$cipi->jobs()->wait($aws->enableDatabase('shop'));       // copied to RDS, on the server's shared instance
+$aws->enableDatabase('blog', dedicated: true, class: 'db.t4g.small', force: true);   // WordPress: no maintenance mode
+$aws->enableDatabase('shop', replace: true);             // again, over what RDS holds
+$aws->disableDatabase('shop');                           // back to the server's database; sends yes
+$aws->enableCache('shop', sessions: true);
+$aws->disableCache('shop');
+$aws->enableQueues('shop', ['default', 'pdf']);          // the first is the default queue
+$aws->disableQueues('shop');
+$aws->instances()['data'];                               // the RDS and ElastiCache instances, the apps on each
+$aws->get('shop')['data']['queues']['queues'];           // each queue with the jobs waiting
 ```
 
-Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. Deleting an identity or a bucket stays at the server's shell.
+Reads need `aws-view`, changes `aws-manage`. A `ConflictException` means AWS is not set up or the server is not on EC2. A class that is not `db.*` or `cache.*`, a queue name that is not one, or `replace` without a copy throws a `ConfigurationException` before anything is sent. Turning a database or a cache on can create an instance (5 to 15 minutes, billed by the hour): wait for the job with a longer timeout. Deleting an identity, a bucket, a database, a cache, queues or an instance stays at the server's shell.
 
 ## Lambda
 
@@ -19023,7 +19285,7 @@ Start with 2 GB of RAM (for example a t3.small) for one or two apps; add RAM bef
 
 ### Can I use S3, SES, Lambda or RDS?
 
-Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. For RDS, point an app's `DB_*` variables at it.
+Yes. `sudo cipi aws` gives each app SES mail and an S3 bucket of its own through the instance role, with no keys to paste: [set it up](https://cipi.sh/guides/aws-ses-s3-ec2-setup). `sudo cipi serverless` runs a Laravel app's routes, or all of it, on Lambda ([Lambda](https://cipi.sh/docs/serverless)). S3 also works as a destination for `sudo cipi backup`. `sudo cipi aws database`, `cache` and `queues` move an app's database to RDS, its cache to ElastiCache and its jobs to SQS ([database, cache and jobs on AWS](https://cipi.sh/docs/aws#data)).
 
 ### Why can't I send e-mail from the instance?
 
@@ -19543,7 +19805,7 @@ When it is **not** the right tool:
 
 - **The server is not on EC2.** The role is what makes it work. Use a key of your own in the app's environment, or [Johnny](https://cipi.sh/guides/johnny-s3-storage) for storage on your own server.
 - **You already send through Postmark, Mailgun or similar** and are happy with it: nothing to gain for mail. S3 can still be turned on alone.
-- **You need RDS or SQS from Cipi.** Not available yet: point `DB_*` or `QUEUE_CONNECTION` at them by hand. Lambda is: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
+- **You need RDS, ElastiCache or SQS too.** They use the same set-up plus the fourth policy, `cipi-server-data`: see [move a Laravel app's database, cache and jobs to AWS](https://cipi.sh/guides/laravel-rds-elasticache-sqs). Lambda too: see [offload routes to Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes).
 
 ## Key ideas, in plain words
 
@@ -19745,7 +20007,7 @@ Yes. Turning mail or storage off puts the app's earlier settings back. Deleting 
 
 ### Does it cover RDS, SQS or Lambda?
 
-Lambda, yes: on the same set-up, with a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). RDS and SQS not yet: `database`, `queues` and `cache` under `aws:` in cipi.yml are refused for now.
+Yes, on the same set-up. With a third IAM policy, a Laravel app can run some routes or all of itself on AWS Lambda ([Lambda](https://cipi.sh/docs/serverless)). With a fourth, `cipi-server-data`, an app moves its database to RDS, its cache to ElastiCache and its jobs to SQS ([database, cache and jobs on AWS](https://cipi.sh/docs/aws#data)), from the shell, from cipi.yml or from the panel.
 
 
 # Preview branches: a live URL for every branch, built into Cipi
@@ -25251,6 +25513,219 @@ Yes, through `Artisan::call()` inside a request, within its timeout. For artisan
 ### Does Octane work on Lambda?
 
 Cipi deploys the FPM runtime of Bref. An app on Octane on the server can still use Lambda: the function runs it with PHP-FPM, as Bref does by default.
+
+
+# Move a Laravel app's database, cache and jobs to AWS (RDS, ElastiCache, SQS)
+
+> On a Cipi server on EC2, move a Laravel app's database to Amazon RDS, its cache and sessions to ElastiCache for Valkey and its jobs to SQS, one at a time, with sudo cipi aws. The IAM policy, what the code needs, the copy with the app in maintenance, the checks, the costs and the way back.
+
+URL: https://cipi.sh/guides/laravel-rds-elasticache-sqs · Last updated: 2026-12-10 · By Andrea Pollastri · 7 min read · Category: Laravel
+
+A Laravel app on a Cipi server keeps its state on that server: MariaDB, Valkey, the queues. That is simple, and it is fine for most apps. When the server itself becomes the thing you'd rather not lose, the state can move to AWS's managed services, one piece at a time, without changing the app's code: **the database to Amazon RDS, the cache and sessions to ElastiCache for Valkey, the jobs to SQS**. `sudo cipi aws` creates them, gives the app a user of its own on each, copies the data and writes the app's `.env`.
+
+## When it's worth it
+
+| You have | What changes |
+| --- | --- |
+| **A database you cannot lose**, with backups you have to trust | Daily snapshots kept 7 days, point-in-time recovery, encryption at rest, storage that grows by itself. The server can be rebuilt or resized without touching the data |
+| **Payments, webhooks, emails** dispatched as jobs | Jobs wait on SQS whatever happens to the server, and a job whose worker keeps dying ends in a dead-letter queue, not in the void |
+| **An app also on [Lambda](https://cipi.sh/guides/laravel-lambda-offload-routes)** | The functions reach RDS and ElastiCache directly, not through the server |
+| **Several apps** on one server | One shared RDS instance and one ElastiCache instance for all of them, each app walled off in a database and a cache user of its own |
+
+When it is **not** worth it: a small app whose database fits comfortably on the server and whose backups already go off-site with [backup profiles](https://cipi.sh/docs/backups). Each instance costs money every hour, used or not.
+
+## How it looks
+
+```text
+visitor → nginx → PHP-FPM (the server)
+                    ├─ database → RDS (cipi-<instance>-db, shared)   TLS, private subnet
+                    ├─ cache    → ElastiCache Valkey (cipi-<instance>-cache)
+                    └─ jobs     → SQS (default-cipi-shop, pdf-cipi-shop, each with a -dlq)
+          workers (Supervisor) → queue:work sqs
+```
+
+RDS and ElastiCache live in two private subnets of the server's VPC, with no public address. Their security group lets in the server's private address, and the functions' subnet once Lambda is set up, and nothing else.
+
+## Before you start
+
+- A Laravel app on a Cipi server that runs on **EC2**, deployed at least once.
+- **AWS set up on the server**: [SES and S3 for your apps on EC2](https://cipi.sh/guides/aws-ses-s3-ec2-setup) walks through it. You don't need to turn mail or files on.
+- A quiet moment for the database copy: the app is in maintenance mode while it runs.
+
+## 1. Give the role what it needs
+
+```bash
+$ sudo cipi aws policy
+```
+
+It prints four documents. In the IAM console:
+
+1. **Policies → `cipi-app-boundary` → Edit → JSON**: paste the first document as it is now. Its `AppQueues` statement lets an app use queues named `*-cipi-*`, and nothing else on SQS.
+2. **Policies → Create policy → JSON**: paste the fourth document and name it `cipi-server-data`. It lets Cipi create RDS and ElastiCache instances, subnets and security groups named `cipi-…`, the apps' ElastiCache users and their queues.
+3. **Roles → `cipi-server` → Add permissions → Attach policies**: `cipi-server-data`.
+
+Without them, Cipi stops before creating anything and says which statement is missing.
+
+## 2. Check the app's code
+
+```bash
+$ sudo cipi aws doctor shop
+```
+
+- **The database** needs nothing: Laravel's `config/database.php` reads `MYSQL_ATTR_SSL_CA`, which Cipi points at the RDS certificate authorities, so the connection uses TLS. A `config/database.php` you changed must still read the `DB_*` variables.
+- **The cache** needs the PHP `redis` extension, which Cipi installs with every PHP version, or `predis/predis` with `REDIS_CLIENT=predis`.
+- **The jobs** need `aws/aws-sdk-php`:
+
+```bash
+$ composer require aws/aws-sdk-php
+```
+
+Two habits to drop on a shared ElastiCache instance and on SQS:
+
+- **`php artisan cache:clear`** empties the whole Redis database: on the shared instance it is refused, since other apps' keys live there too. Forget keys by name, or use cache tags, or give the app an instance of its own (`--dedicated`).
+- **Jobs delayed more than 15 minutes**: SQS takes delays of up to 15 minutes. For longer ones, schedule a command that dispatches the job when it is due.
+
+## 3. Move the database
+
+```bash
+$ sudo cipi aws database shop on
+```
+
+The first app to do this creates the server's shared RDS instance: **5 to 15 minutes**, while the app keeps running on the server's database. The command waits for it. With `--no-wait`, it returns at once, and the same command run again later finishes the move.
+
+Then, in a few seconds or a few minutes depending on the size of the database:
+
+1. the database `shop` and its user are created on RDS, with a password of their own;
+2. the app goes into maintenance mode;
+3. its database is dumped on the server and restored on RDS;
+4. `.env` gets the RDS endpoint, the user, the password and the certificate authorities; the config is cached again and the workers restarted;
+5. the app comes back up.
+
+```bash
+$ sudo cipi aws database shop          # the instance, the endpoint, since when
+```
+
+The database on the server stays exactly as it was, unused. Keep it until you are sure, then drop it with `sudo cipi db delete`, if you wish.
+
+> [!TIP]
+>  **A bigger instance for a busy app**: `--class=db.t4g.small` (or any RDS class) and `--storage=50` apply to an instance created now. With `--dedicated` the app gets an instance of its own, sized for it alone.
+
+## 4. Move the cache and the sessions
+
+```bash
+$ sudo cipi aws cache shop on --sessions
+```
+
+The first app creates the shared ElastiCache instance, in 5 to 15 minutes too. The app gets a user that reaches only its own keys (`cipi_shop:*`), and `.env` gets `REDIS_URL` over TLS, the prefix, `CACHE_STORE=redis` and, with `--sessions`, `SESSION_DRIVER=redis`.
+
+What the cache held is not copied: it fills itself again. Moving the sessions signs everyone out once. Leave `--sessions` out to keep them where they are.
+
+## 5. Move the jobs
+
+Jobs already waiting on the server's queue stay there. Let the workers finish them first:
+
+```bash
+$ sudo cipi app artisan shop queue:monitor database:default,database:pdf   # 0 waiting on each
+$ sudo cipi aws queues shop on --names=default,pdf
+```
+
+Each name becomes a queue of the app's own, `default-cipi-shop` and `pdf-cipi-shop`, each with a dead-letter queue. `.env` gets `QUEUE_CONNECTION=sqs` and the queue settings, and Cipi's workers of those queues switch to `queue:work sqs`. `dispatch(...)->onQueue('pdf')` lands on `pdf-cipi-shop` as before, and the first name is the default queue.
+
+Laravel still records failed jobs in `failed_jobs`, as before. The dead-letter queue keeps the jobs that never got that far: a job whose worker died five times while running it, for 14 days.
+
+## 6. Check it
+
+```bash
+$ sudo cipi aws status shop          # where each piece is, the jobs waiting on each queue
+$ sudo cipi aws doctor shop          # the database and the cache answer, the packages are there
+$ sudo cipi aws instances            # the instances, the apps on each
+```
+
+Open the app, sign in, dispatch a job. The [panel](https://cipi.sh/docs/aws#panel) shows the same under **App → AWS**, and lists the instances under **Server → AWS**.
+
+## In cipi.yml
+
+```yaml
+aws:
+  database: true
+  cache:
+    sessions: true
+  queues: [default, pdf]
+```
+
+`sudo cipi yml apply shop` does the three moves. With [auto-apply](https://cipi.sh/docs/yml#auto) on, the apply after each deploy keeps the cache and the queues as the file says. It never moves a database and never creates an instance: those wait for an apply you run yourself. A database left out of the file while the app uses RDS blocks the plan instead of going back silently.
+
+## Costs
+
+- **RDS and ElastiCache instances** are billed by the hour for as long as they exist, used or not, plus RDS storage and backups beyond the free allowance. The smallest classes, `db.t4g.micro` and `cache.t4g.micro`, are the defaults. One shared instance of each serves every app of the server, so the cost doesn't grow with each app. See [RDS pricing](https://aws.amazon.com/rds/pricing/) and [ElastiCache pricing](https://aws.amazon.com/elasticache/pricing/) for your region.
+- **SQS** bills per request, with a free allowance each month. Workers that poll an empty queue make requests too, but few.
+- **Traffic** between the server and the instances stays inside the VPC. Across the two zones of the subnets, AWS bills a small amount per GB.
+
+## Going back
+
+```bash
+$ sudo cipi aws queues shop off              # jobs back on the app's own connection
+$ sudo cipi aws cache shop off               # back to Valkey on the server
+$ sudo cipi aws database shop off --yes      # back to the server's database, as it was
+```
+
+Each one turns off without deleting: the queues and their jobs, the cache user and the database on RDS stay. For the database, what the app wrote on RDS since the move is not copied back. To keep it, take a backup while the app is still on RDS and restore it once it is off:
+
+```bash
+$ sudo cipi db backup shop                   # dumped from RDS
+$ sudo cipi aws database shop off --yes
+$ sudo cipi db restore shop <the backup>     # into the server's database
+```
+
+Deleting is the server's shell only, and asks for the app's name: `sudo cipi aws database|cache|queues shop destroy --confirm=shop`. A database is dumped to `/var/backups/cipi-aws` before it is dropped. A shared instance no app uses any more is deleted with `sudo cipi aws instances destroy <id> --confirm=<id>`, with a final snapshot for RDS.
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| `AccessDenied` while creating the instance | The `cipi-server-data` policy is not attached to the role yet ([step 1](https://cipi.sh/guides/laravel-rds-elasticache-sqs#iam)) |
+| `the boundary does not allow … AppQueues` | Update `cipi-app-boundary` with the document `sudo cipi aws policy` prints now |
+| The copy is refused: RDS already holds tables | The app was on RDS before. `--replace` copies the server's database over them, `--no-copy` uses them as they are |
+| `SQLSTATE[HY000] [2002]` or a timeout after the move | `sudo cipi aws doctor shop`. A security group changed by hand, or a `DB_HOST` written into the code instead of `.env` |
+| `NOPERM` or `cache:clear` fails | The shared instance refuses commands that touch other apps' keys: forget keys by name, or move to `--dedicated` |
+| Jobs are processed twice | A job ran longer than 15 minutes and SQS handed it out again: split it, or dispatch the rest as another job |
+| Horizon refuses to start, or `queues on` is refused | Horizon needs Redis: keep its queues on Valkey, or turn Horizon off and use workers |
+
+## Reference docs
+
+- [AWS: SES and S3](https://cipi.sh/docs/aws)
+- [cipi.yml](https://cipi.sh/docs/yml)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+## Questions
+
+### Does the app go down while the database moves?
+
+For the copy, yes: Cipi puts a Laravel app in maintenance mode (`php artisan down`), dumps its database on the server, restores it on RDS, writes the new settings and brings the app back up. How long it takes depends on the size of the database: a few seconds for a small one, minutes for gigabytes. Creating the RDS instance, the long part, happens before, with the app up.
+
+### Does RDS run another version of my database?
+
+No. An app on MariaDB goes to RDS for MariaDB, on MySQL to RDS for MySQL, on PostgreSQL to RDS for PostgreSQL, at the newest version RDS has of the same major release as the server. The move is a dump and a restore, with nothing converted.
+
+### Does every app get its own RDS instance?
+
+No, unless you ask for it. By default the apps of a server share one RDS instance and one ElastiCache instance, as they share MariaDB and Valkey on the server, each with a database or a cache user of its own. `--dedicated` gives an app an instance of its own.
+
+### Can I go back to the server's database?
+
+Yes. `sudo cipi aws database <app> off --yes` puts the app back on the database on the server, as it was when it moved. What it wrote on RDS since then stays on RDS: take a backup first and restore it after, if you need it.
+
+### Do Cipi's backups still work?
+
+Yes. While the database is on RDS, `sudo cipi db backup` and the backup profiles dump it from RDS, and a restore puts it back there. RDS also keeps its own automated backups for 7 days, with point-in-time recovery.
+
+### Can I keep Horizon?
+
+Not with SQS: Horizon works with Redis only. Keep the jobs on the server's Valkey, or turn Horizon off and use plain workers on SQS.
+
+### What does it cost?
+
+RDS and ElastiCache instances are billed by the hour while they exist, plus storage and backups. One shared instance of each serves every app of the server. SQS bills per request, so a queue that is mostly idle costs next to nothing.
 
 
 # cipi.yml: keep your server settings in the repository
