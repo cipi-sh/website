@@ -71,7 +71,7 @@
         mv.src = SRC(id, 'mp4');
         mv.muted = false;
         modal.classList.add('open');
-        document.body.style.overflow = 'hidden';
+        document.documentElement.classList.add('lock-xv');
         hush(mv);
         document.querySelectorAll('figure[data-xv] video').forEach(function (v) { if (!v.paused) v.pause(); });
         var p = mv.play();
@@ -82,7 +82,7 @@
     function close() {
         mv.pause(); mv.removeAttribute('src'); mv.load();
         modal.classList.remove('open');
-        document.body.style.overflow = '';
+        document.documentElement.classList.remove('lock-xv');
         document.querySelectorAll('figure.is-auto:not(.is-playing) video').forEach(function (v) {
             var r = v.getBoundingClientRect();
             if (r.bottom > 0 && r.top < innerHeight) play(v);

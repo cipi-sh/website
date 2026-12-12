@@ -70,7 +70,8 @@
 
 html {
     -webkit-text-size-adjust: 100%;
-    overflow-x: clip;
+    /* No double-tap zoom (taps on buttons stay taps); pinch-to-zoom stays available for accessibility */
+    touch-action: manipulation;
     scroll-padding-top: calc(var(--nav-h) + 16px);
 }
 
@@ -83,6 +84,10 @@ body {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
+
+/* Scroll lock while a menu, dialog or drawer is open. On <html>, not <body>: a lock on <body>
+   (or overflow-x on <html>) turns <body> into the scroller, and the sticky header slides away. */
+html.lock-nav, html.lock-docs, html.lock-search, html.lock-xv { overflow: hidden; }
 
 img, svg { display: block; max-width: 100%; }
 /* Long tokens (env vars, URLs, commands) wrap instead of widening the page on small screens */
@@ -270,7 +275,8 @@ code, kbd, pre, samp { font-family: var(--f-mono); }
     .sn-actions { margin-left: auto; }
     .sn-mobile {
         position: fixed; inset: var(--nav-h) 0 0 0; z-index: 49;
-        background: var(--paper); padding: 8px 20px 28px; overflow-y: auto;
+        background: var(--paper); padding: 8px 20px calc(28px + env(safe-area-inset-bottom)); overflow-y: auto;
+        overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
         border-top: 1px solid var(--rule);
     }
     .sn-mobile.open { display: block; }
@@ -305,6 +311,7 @@ code, kbd, pre, samp { font-family: var(--f-mono); }
 }
 .sf-col ul { list-style: none; margin: 0; padding: 0; }
 .sf-col li { margin: 7px 0; }
+@media (max-width: 720px) { .sf-col li { margin: 0; } .sf-col a { display: inline-block; padding: 7px 0; } }
 .sf-col a { text-decoration: none; }
 .sf-col a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .sf-base {
@@ -312,6 +319,7 @@ code, kbd, pre, samp { font-family: var(--f-mono); }
     margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 14px;
 }
 .sf-base a { text-decoration: none; }
+@media (max-width: 720px) { .sf-sep { display: none; } .sf-made { display: block; } }
 .sf-legal { margin: 16px 0 0; max-width: 980px; color: var(--muted); font-size: 12px; line-height: 1.6; opacity: .9; }
 .sf-base a:hover { color: var(--ink); }
 .sf-social { display: flex; gap: 8px; margin-top: 18px; }

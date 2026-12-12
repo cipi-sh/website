@@ -20,20 +20,25 @@
     var toggle = document.getElementById('navToggle');
     var menu = document.getElementById('mobileMenu');
     if (toggle && menu) {
-        var close = function () {
-            toggle.setAttribute('aria-expanded', 'false');
-            menu.classList.remove('open');
-            document.body.style.overflow = '';
-        };
-        toggle.addEventListener('click', function () {
-            var open = !menu.classList.contains('open');
+        // The lock goes on <html> (see base.css): the page keeps its scroll position and the sticky header stays put
+        var icon = toggle.querySelector('path');
+        var set = function (open) {
             toggle.setAttribute('aria-expanded', String(open));
+            toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            if (icon) icon.setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
             menu.classList.toggle('open', open);
-            document.body.style.overflow = open ? 'hidden' : '';
-        });
-        menu.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', close); });
+            root.classList.toggle('lock-nav', open);
+            if (open) menu.scrollTop = 0;
+        };
+        var close = function () { if (menu.classList.contains('open')) set(false); };
+        toggle.addEventListener('click', function () { set(!menu.classList.contains('open')); });
+        // Links and the search button inside the menu close it first
+        menu.addEventListener('click', function (e) { if (e.target.closest('a, [data-search-open]')) close(); });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
         window.matchMedia('(min-width: 1024px)').addEventListener('change', function (e) { if (e.matches) close(); });
+        // Back/forward cache: never come back to an open menu and a locked page
+        window.addEventListener('pageshow', function (e) { if (e.persisted) close(); });
+        window.addEventListener('pagehide', close);
     }
 
     // Mega menu: hover on devices that can hover, click everywhere; Esc, a click outside or focus leaving closes it
@@ -126,7 +131,7 @@
     (function () {
         if (!document.querySelector('[data-xv], [data-xv-open]')) return;
         var s = document.createElement('script');
-        s.src = '/assets/js/xv.js?v=d6a2d134';
+        s.src = '/assets/js/xv.js?v=034d19b4';
         s.async = true;
         document.head.appendChild(s);
         document.addEventListener('click', function (e) {
