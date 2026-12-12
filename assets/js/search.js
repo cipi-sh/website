@@ -126,14 +126,14 @@
         setScope(s);
         lastFocus = document.activeElement;
         modal.hidden = false;
-        document.body.style.overflow = 'hidden';
+        document.documentElement.classList.add('lock-search');
         if (typeof q === 'string') input.value = q;
         input.focus(); input.select();
         load().then(function () { render(input.value); });
     }
     function close() {
         modal.hidden = true;
-        document.body.style.overflow = '';
+        document.documentElement.classList.remove('lock-search');
         if (lastFocus && lastFocus.focus) lastFocus.focus();
     }
 

@@ -46,12 +46,21 @@
     var side = document.querySelector('.docs-side');
     var btn = document.querySelector('.docs-menu-btn');
     if (side && btn) {
-        btn.addEventListener('click', function () {
-            var open = !side.classList.contains('open');
+        var setSide = function (open) {
             side.classList.toggle('open', open);
             btn.setAttribute('aria-expanded', String(open));
-        });
-        side.addEventListener('click', function (e) { if (e.target.closest('a')) side.classList.remove('open'); });
+            document.documentElement.classList.toggle('lock-docs', open);
+        };
+        btn.addEventListener('click', function () { setSide(!side.classList.contains('open')); });
+        side.addEventListener('click', function (e) { if (e.target.closest('a')) setSide(false); });
+        // A tap outside the drawer only closes it (it doesn't also follow a link underneath)
+        document.addEventListener('click', function (e) {
+            if (!side.classList.contains('open') || side.contains(e.target) || btn.contains(e.target)) return;
+            e.preventDefault(); e.stopPropagation(); setSide(false);
+        }, true);
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && side.classList.contains('open')) { setSide(false); btn.focus(); } });
+        window.matchMedia('(min-width: 901px)').addEventListener('change', function (e) { if (e.matches) setSide(false); });
+        window.addEventListener('pageshow', function (e) { if (e.persisted) setSide(false); });
     }
     var cur = side && side.querySelector('[aria-current="page"]');
     if (cur && cur.scrollIntoView) {
