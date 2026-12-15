@@ -42,6 +42,9 @@ A Droplet is a full KVM virtual machine: exactly what Cipi needs.
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 

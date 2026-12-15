@@ -2,7 +2,7 @@
 
 > From a fresh Ubuntu 24.04 or 26.04 VPS to a Laravel app on HTTPS in about fifteen minutes: install Cipi, create the app, connect Git and deploy. Real commands.
 
-URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-11 · Section: Start here
+URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-15 · Section: Start here
 
 From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. Every step shows the real command and what it prints; click a terminal to jump to the end.
 
@@ -20,7 +20,7 @@ From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. 
 
 ## 1. Install Cipi
 
-SSH into the fresh server as root (or a sudo user) and run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
+SSH into the fresh server as root (or a sudo user), [bring Ubuntu up to date and restart](https://cipi.sh/docs/installation#update-first), then run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
 
 Install on a fresh Ubuntu server:
 

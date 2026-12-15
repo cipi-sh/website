@@ -2,7 +2,7 @@
 
 > VPS customers pay a third-party panel or a cPanel or Plesk licence on top of the server, or configure it by hand. How a VPS provider can ship every Ubuntu VPS with Cipi, a free MIT-licensed hosting panel for Laravel and any PHP app, installed at first boot with cloud-init.
 
-URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
+URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 8 min read · Category: Choosing Cipi
 
 Today a customer who buys an unmanaged VPS to run a Laravel or PHP app pays a hosted panel per server, buys a cPanel or Plesk licence, or configures the server by hand. Cipi is a fourth option that a VPS provider can ship with every server: one command turns a fresh VPS into a hardened, multi-app hosting platform, MIT licensed, with no account and no telemetry. This guide is for the VPS provider that wants to offer it.
 
@@ -71,10 +71,13 @@ cPanel store prices apply from 16 December 2025, Plesk prices from 1 January 202
 
 ## How to offer it: install Cipi at first boot
 
-The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted).
+The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted). The `package_` lines bring the image up to date first, and restart it if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```

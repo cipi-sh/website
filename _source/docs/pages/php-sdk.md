@@ -262,6 +262,16 @@ $cipi->ssl()->removeCustom('shop');                        // back to Let's Encr
 $cipi->ssl()->install('shop', replaceCustom: true);        // Let's Encrypt over yours
 ```
 
+On [a private network](/docs/ssl#private-network): your company's CA trusted by the server, and its ACME server asked for every certificate.
+
+```php
+$cipi->ssl()->trustFromFile('/secure/root-ca.pem');        // or trust($pem, 'acme-root')
+$cipi->ssl()->trusted();                                   // name, subject, SHA-256, expiry
+$cipi->ssl()->setAcme('https://ca.internal:9000/acme/acme/directory');
+$cipi->ssl()->acme()['data']['reachable'];
+$cipi->ssl()->removeAcme();                                // back to Let's Encrypt
+```
+
 The call that installs it is synchronous: the private key is handed to the server in that request and is never queued or returned. A key that is not the certificate's, an expired certificate or one that is not valid for the app's domain is a `ValidationException` with the server's message; `notes` in the answer lists what it only warned about. `install()` on an app served with its own certificate is a `ConflictException` without `replaceCustom`.
 
 Redirects and proxies are tested with `nginx -t` and reverted on failure; the proxy loopback guard can't be bypassed.

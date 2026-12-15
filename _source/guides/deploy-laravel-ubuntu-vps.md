@@ -58,10 +58,13 @@ Pick any provider that gives you a full virtual machine with Ubuntu 24.04 or 26.
 Open ports **22, 80 and 443** in the provider's firewall if it has one. Then point your domain's `A` record at the server's IP; DNS can propagate while you install.
 
 ## 2. Install Cipi {#install}
-SSH in as root (or a sudo user) and run the installer:
+SSH in as root (or a sudo user), bring Ubuntu up to date and restart ([why](/docs/installation#update-first)), then run the installer:
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 

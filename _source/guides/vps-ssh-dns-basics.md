@@ -94,9 +94,17 @@ Paste the **public** line into the provider's "SSH keys" field when you create t
 $ ssh root@203.0.113.10
 ```
 
-The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. Now install Cipi ([installation](/docs/installation)):
+The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. First bring Ubuntu up to date: the provider's image is often weeks old. Then restart; the connection closes:
 
 ```bash
+$ apt update && apt full-upgrade -y
+$ reboot
+```
+
+A minute later, log in again and install Cipi ([installation](/docs/installation)):
+
+```bash
+$ ssh root@203.0.113.10
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 

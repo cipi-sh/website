@@ -42,8 +42,11 @@ Hetzner Cloud is a popular choice for Laravel in Europe: KVM servers at low pric
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
-$ ssh cipi@203.0.113.10        # afterwards
+$ ssh cipi@203.0.113.10                   # afterwards
 ```
 
 ## 4. DNS and first app

@@ -110,7 +110,7 @@ Procurement and security teams ask the same questions of every supplier. For Cip
 1. **Pilot** — one real, non-critical app
    Pick an internal tool with real users but limited impact. Install Cipi on a fresh VM, deploy it, run it for a month. Measure deploy time, incidents and hours spent.
 2. **Baseline** — the golden server
-   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash`, then the same `cipi` commands every time.
+   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: Ubuntu updated and restarted, then `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash` (cloud-init does both: [unattended install](/docs/installation#unattended)), then the same `cipi` commands every time.
 3. **Guardrails** — access and change rules
    Panel with SSO and roles; API tokens per pipeline with only the abilities they need and an expiry date; branch protection on repositories with `cipi.yml`; `sudo cipi yml auto` only where pushing to main is already controlled.
 4. **Evidence** — from day one

@@ -2,7 +2,7 @@
 
 > For IT admins and DevOps teams: a self-hosted platform for Laravel and PHP behind your identity provider, with Zero Trust access, configuration as code, hash-chained audit trails, compliance evidence for ISO 27001, SOC 2 and NIS2, and no telemetry.
 
-URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-11
+URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-15
 
 Solutions · IT admins & DevOps
 
@@ -173,7 +173,7 @@ Docs & guides
 
 ### Go deeper
 
-[Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update) [Docs **Design decisions** Why no Docker, and other choices.](https://cipi.sh/docs/design-decisions)
+[Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Guide **Cipi on a private network** A VPC, your data centre, your CA.](https://cipi.sh/guides/cipi-private-network) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update)
 
 FAQ
 

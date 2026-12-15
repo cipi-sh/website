@@ -63,6 +63,8 @@ Lightsail is AWS with a fixed monthly price: a good fit for one to a handful of 
 
 ```bash
 $ ssh ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh ubuntu@203.0.113.10                                      # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```

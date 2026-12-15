@@ -28,7 +28,7 @@ Site: English only, unprefixed URLs. Every page has a Markdown copy: add `.md` t
 
 > From a fresh Ubuntu 24.04 or 26.04 VPS to a Laravel app on HTTPS in about fifteen minutes: install Cipi, create the app, connect Git and deploy. Real commands.
 
-URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-11 · Section: Start here
+URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-15 · Section: Start here
 
 From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. Every step shows the real command and what it prints; click a terminal to jump to the end.
 
@@ -46,7 +46,7 @@ From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. 
 
 ## 1. Install Cipi
 
-SSH into the fresh server as root (or a sudo user) and run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
+SSH into the fresh server as root (or a sudo user), [bring Ubuntu up to date and restart](https://cipi.sh/docs/installation#update-first), then run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
 
 Install on a fresh Ubuntu server:
 
@@ -213,9 +213,9 @@ Open https://panel.example.com
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-08 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-15 · Section: Start here
 
-One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
+One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
 **Cipi Academy:** [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour), 10:51. From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
@@ -236,10 +236,11 @@ Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scale
 ## Install
 
 1. **SSH key** — on your laptop
-2. **Installer** — on the server
-3. **Unattended** — for scripts and images
-4. **Hardening** — what gets secured
-5. **Log in** — as cipi, credentials saved
+2. **Update** — Ubuntu, then a restart
+3. **Installer** — on the server
+4. **Unattended** — for scripts and images
+5. **Hardening** — what gets secured
+6. **Log in** — as cipi, credentials saved
 
 The installer, start to finish:
 
@@ -276,14 +277,35 @@ $ ssh-keygen -t ed25519 -C "you@example.com"     # create one (Enter = default p
 
 Copy the whole `ssh-ed25519 AAAA… comment` line. Only the `.pub` file is public; never paste the private `id_ed25519`.
 
-### 2. Run the installer on the server
+### 2. Update Ubuntu and restart
+
+A provider's Ubuntu image is often weeks or months old. Bring it up to date and restart before you install, while the server is empty and nothing can be interrupted:
+
+```bash
+$ ssh root@your-server-ip
+$ apt update && apt full-upgrade -y
+$ reboot                          # the connection closes: log in again in a minute
+```
+
+On AWS, log in as `ubuntu` and run `sudo -s` first.
+
+| Why first | What it changes |
+| --- | --- |
+| The installer starts Nginx, MariaDB, PHP-FPM and a hardened sshd | They start on the current OpenSSL, OpenSSH, glibc and kernel, not the image's, and no library is replaced under them a few hours later |
+| Ubuntu's automatic updates are security fixes only | The other fixes (systemd, cloud-init, apt…) arrive with an update like this one, never on their own |
+| A first boot is often still updating | The installer waits for apt up to five minutes; after the update there is nothing to wait for |
+| A new kernel needs a restart | On an empty server it costs nothing. Later, `sudo cipi pending` tells you when one is due |
+
+`full-upgrade`, not `upgrade`: it also installs a new kernel that comes with new packages. If apt asks about a configuration file the provider changed (`sshd_config`, say), keep the installed version: it is the default, and the one that lets you in today.
+
+### 3. Run the installer on the server
 
 ```bash
 $ ssh root@your-server-ip
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-On AWS, log in as `ubuntu` and run `sudo -s` first. The installer then:
+On AWS, `sudo -s` again. The installer then:
 
 1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
@@ -304,6 +326,17 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
 | `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
+
+From cloud-init, the user data most providers take at creation, the [update](https://cipi.sh/docs/installation#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
+
+```yaml
+#cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+runcmd:
+  - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash > /var/log/cipi-install.log 2>&1']
+```
 
 ## What the installer secures
 
@@ -357,7 +390,7 @@ $ sudo cipi server ip auto          # forget it: found by itself again
 ```
 
 > [!NOTE]
-> Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom).
+> Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](https://cipi.sh/docs/ssl#acme), through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](https://cipi.sh/guides/cipi-private-network).
 
 ## Log in after the install
 
@@ -381,6 +414,7 @@ $ su root                   # full root shell when you need one
 | Problem | Fix |
 | --- | --- |
 | Installer refuses the OS | Reinstall the VPS with plain Ubuntu 24.04 or 26.04 LTS |
+| *System updates in progress, waiting for apt to be available…* | The server's first boot is still installing updates; the installer waits up to five minutes. [Update first](https://cipi.sh/docs/installation#update-first) and it has nothing to wait for |
 | Pasted key refused | Paste the **public** key (`.pub`), one line starting with `ssh-ed25519` or `ssh-rsa` |
 | Can't log in after the install | Root login is disabled: `ssh cipi@IP`. Lost the key? Use the provider's web console |
 | The summary shows a private address | No public address was found: fine on a private network. Otherwise say which it is: `sudo cipi server ip <address>` |
@@ -391,6 +425,7 @@ $ su root                   # full root shell when you need one
 | Question | Answer |
 | --- | --- |
 | Can I install on a server with other software? | No. Cipi needs a fresh server: it configures Nginx, PHP, users and the firewall its own way. |
+| Do I have to update Ubuntu first? | It isn't required: the installer works on the image as it comes, and Ubuntu's security fixes arrive within a day. [Updating first](https://cipi.sh/docs/installation#update-first) brings the other fixes and the new kernel too, while a restart costs nothing. |
 | Which size? | 1 GB RAM works for a small app; 2–4 GB is comfortable for several. |
 | Where are the credentials? | Printed at the end of the install, once. Save them in a password manager. |
 
@@ -842,7 +877,7 @@ A value forced with [cipi ini](https://cipi.sh/docs/php#cli-ini) wins. `sudo cip
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-08 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-15 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -908,7 +943,7 @@ Every rule fails towards *not cached* — a page that is slower, never a private
 | Never cached | Why |
 | --- | --- |
 | Anything but `GET` and `HEAD` | A form, a checkout, an API write must reach PHP |
-| A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` and `remember_web_` |
+| A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` or `<app>-session` (Laravel 11+, Acorn in Sage and Radicle) and `remember_web_`. WooCommerce's analytics cookie `sbjs_session` is not a session: those visitors get cached pages |
 | A request with an `Authorization` header | API tokens, basic auth |
 | `/wp-admin`, `wp-login.php`, `wp-cron.php`, `xmlrpc.php`, `/wp-json` | Back offices and what must run every time |
 | A URL with a query string | Searches, filters, previews. Tracking parameters alone (`utm_*`, `fbclid`, `gclid`…) don't count: the links of a campaign are cached, [as one page](https://cipi.sh/docs/page-cache#tracking) |
@@ -1348,7 +1383,7 @@ Route::get('/account', Account::class)->middleware('cipi.nocache');
 | **Node apps** | Not available: their pages come from their own server |
 | **Where the pages are** | `/var/cache/nginx/cipi/<app>`, one zone per app — no app reads another's. On disk, or a tmpfs of its own on the same folder ([in memory](https://cipi.sh/docs/page-cache#memory)) |
 | **The key** | Scheme, method, host and the address as it was asked for — for a link with [tracking parameters only](https://cipi.sh/docs/page-cache#tracking), the path and `?cipi-tracking` |
-| **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least |
+| **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least. The room for the pages' keys grows with it — 10 MB up to 1g (about 80,000 pages), then 1 MB for every 100 MB — so a large cache fills its disk, not its keys |
 | **Time** | `--ttl` or `sudo cipi cache <app> ttl` — `30s`, `10m`, `1h`, `7d`, thirty days at most |
 | **Paths of its own** | A `map` per app next to its zone, named in both `*_cache_bypass` and `*_no_cache`: an excluded page is neither read from the cache nor written to it |
 | **Concurrency** | One request builds a missing page; the others wait for it instead of all hitting PHP |
@@ -6571,9 +6606,9 @@ Aliases, certificates and www/apex redirects, from the browser. The [web panel](
 
 > Free Let's Encrypt certificates for every app, renewed automatically: HTTP and Cloudflare DNS validation, every alias in one certificate, and how renewals work.
 
-URL: https://cipi.sh/docs/ssl · Last updated: 2026-12-04 · Section: Domains & SSL
+URL: https://cipi.sh/docs/ssl · Last updated: 2026-12-15 · Section: Domains & SSL
 
-Free Let's Encrypt certificates for every app, renewed automatically. One command covers the primary domain and every alias. Have a certificate already? [Serve your own](https://cipi.sh/docs/ssl#custom) instead.
+Free Let's Encrypt certificates for every app, renewed automatically. One command covers the primary domain and every alias. Have a certificate already? [Serve your own](https://cipi.sh/docs/ssl#custom) instead. A server on a private network can [trust your company's CA and ask its ACME server](https://cipi.sh/docs/ssl#private-network) for every certificate.
 
 Certificates:
 
@@ -6598,6 +6633,8 @@ Behind the Cloudflare proxy: DNS-01 validation, works with the orange cloud on
 | `sudo cipi ssl force myapp` | Re-apply the HTTP → HTTPS redirect without reissuing |
 | `sudo cipi ssl custom myapp --cert=… --key=…` | Serve [a certificate of your own](https://cipi.sh/docs/ssl#custom) instead of Let's Encrypt's |
 | `sudo cipi ssl status` | Certificates, expiry, and per app the names not covered |
+| `sudo cipi ssl trust add root-ca.pem` | [Trust your company's CA](https://cipi.sh/docs/ssl#trust) on the server: curl, PHP, Git, Composer, certbot |
+| `sudo cipi ssl acme set --server=…` | [Ask every new certificate of your own ACME CA](https://cipi.sh/docs/ssl#acme) instead of Let's Encrypt |
 | `sudo cipi ssl renew` | Force renewal of everything |
 
 ## Two ways to validate
@@ -6656,12 +6693,14 @@ Cipi keeps its own copy, readable by root only: the files you passed can be dele
 
 ### The panels
 
-The API and the web panel take a certificate of your own the same way, when they are set up or later:
+The API and the web panel take a certificate of your own the same way, when they are set up or later. With one, Cipi does not check where the name points: an internal name only your DNS knows is fine.
 
 ```bash
-$ sudo cipi api ssl --cert=fullchain.pem --key=privkey.pem
+$ sudo cipi api api.internal.example.com --cert=fullchain.pem --key=privkey.pem   # at setup
+$ sudo cipi gui panel.internal.example.com --cert=fullchain.pem --key=privkey.pem
+$ sudo cipi api ssl --cert=fullchain.pem --key=privkey.pem                        # later
 $ sudo cipi gui ssl --cert=fullchain.pem --key=privkey.pem
-$ sudo cipi api ssl --replace-custom    # from yours to Let's Encrypt
+$ sudo cipi api ssl --replace-custom    # from yours to Let's Encrypt (or your ACME CA)
 ```
 
 ### From the panel, the API, the SDK and cipi-cli
@@ -6679,6 +6718,62 @@ $ sudo cipi api ssl --replace-custom    # from yours to Let's Encrypt
 
 The private key travels once, in the request that installs the certificate, and reaches Cipi on standard input: it is never queued, logged or returned, and the panel does not keep it.
 
+## A private network
+
+A server the internet cannot reach — in a VPC, on premises, behind a VPN — gets no certificate from Let's Encrypt over HTTP, and its apps, panels and Git server often use certificates of a CA of your company's own. Two commands make Cipi at home there. The whole setup, from the installer on, is in the guide [Cipi on a private network](https://cipi.sh/guides/cipi-private-network).
+
+### Your company's CA, trusted by the server
+
+```bash
+$ sudo cipi ssl trust add root-ca.pem          # the name comes from its CN, or --name=acme-root
+$ sudo cipi ssl trust                          # the CAs of your own it trusts, with SHA-256 and expiry
+$ sudo cipi ssl trust remove acme-root
+```
+
+The CA goes into the system's store (`update-ca-certificates`), so everything on the server that verifies HTTPS trusts what it signs:
+
+| Who | Why it matters |
+| --- | --- |
+| **The health check after a deploy** | An app served with a certificate of your CA answers it; without the CA, every check fails and a release with automatic rollback goes back |
+| **PHP** (cURL, OpenSSL, Guzzle, Laravel's HTTP client) | Your apps call internal APIs without `verify => false` |
+| **Git and Composer** | A Git server, a Satis or a Private Packagist behind your CA |
+| **certbot** | Your [ACME CA](https://cipi.sh/docs/ssl#acme) answers over HTTPS with a certificate of that CA |
+| **The web panel** | It reaches the API of another server that has one: trust the CA on the panel's server too |
+
+One CA certificate per name, its root as a rule: a server's certificate is refused (trust the CA that issued it), and so is an expired one. Every change is logged and sent as a Security notification. Node keeps its own list: give a Node process that calls such a service `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt`.
+
+### An ACME CA of your own
+
+```bash
+$ sudo cipi ssl acme set --server=https://ca.internal:9000/acme/acme/directory
+$ sudo cipi ssl acme               # the server, whether it answers, its certificates
+$ sudo cipi ssl acme remove        # back to Let's Encrypt
+```
+
+A CA that asks for an external account binding gets it with `--eab-kid=ID --eab-hmac=KEY`; `--ca=root-ca.pem` trusts its root [first](https://cipi.sh/docs/ssl#trust), in the same step.
+
+Every certificate Cipi asks for from then on comes from that server — step-ca, HashiCorp Vault PKI, EJBCA or any ACME CA: apps over HTTP or [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), previews, the panel, the API, the [server's domain](https://cipi.sh/docs/server-domain). They are issued, installed and renewed exactly as Let's Encrypt's.
+
+| | |
+| --- | --- |
+| **Checked first** | The server is asked for its ACME directory before anything is saved: one that does not answer, or whose certificate is not trusted here, is refused with the reason |
+| **Validation** | HTTP-01: your CA must reach port 80 of the server on the name. DNS-01 works too, when the CA supports it |
+| **Certificates issued before** | Each certificate renews where it was issued: ask for it again to move it — `sudo cipi ssl install myapp`, `sudo cipi api ssl`, `sudo cipi gui ssl` |
+| **The account binding** | The HMAC key is kept in Cipi's encrypted vault, given to certbot only until it has an account on that server, and never shown |
+
+### From the panel, the API, the SDK and cipi-cli
+
+![Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry](https://cipi.sh/img/gui/server-certificates-light.webp)
+
+*Server → Certificates.*
+
+| | |
+| --- | --- |
+| **Panel** | Server → *Certificates*: where certificates come from, and the trusted CAs |
+| **API** | `GET`, `POST /api/ssl/trust`, `DELETE /api/ssl/trust/{name}`; `GET`, `PUT`, `DELETE /api/ssl/acme` ([endpoints](https://cipi.sh/docs/api#endpoints-domains)) |
+| **PHP SDK** | `$cipi->ssl()->trustFromFile('root-ca.pem')`, `trusted()`, `untrust()`, `setAcme($server)`, `acme()`, `removeAcme()` |
+| **cipi-cli** | `cipi-cli ssl trust add root-ca.pem`, `cipi-cli ssl acme set --server https://ca.internal/acme/directory` |
+
 ## Common problems
 
 | Problem | Fix |
@@ -6687,6 +6782,9 @@ The private key travels once, in the request that installs the certificate, and 
 | `ERR_TOO_MANY_REDIRECTS` behind Cloudflare | SSL/TLS mode is Flexible: set Full (strict) |
 | A certificate of your own is refused | The message says why: the key is not the certificate's, it has expired, or it is not valid for the app's domain. Nothing was changed |
 | Renewal failed alert | `sudo cipi ssl status`; a domain that moved away blocks renewal of the whole certificate: remove its alias |
+| The health check fails after every deploy on an app with a certificate of your CA | The server does not trust the CA: `sudo cipi ssl trust add root-ca.pem` |
+| `ssl acme set` refused: certificate not trusted | Trust the CA's root first, or in the same command: `--ca=root-ca.pem` |
+| A wall of `!!` lines about `cloudflare 2.20` while a DNS-01 certificate is issued | A warning of the Cloudflare library some Ubuntu releases ship, nothing wrong: the certificate is issued. Cipi leaves it out of what it shows |
 
 ## Questions
 
@@ -6696,6 +6794,7 @@ The private key travels once, in the request that installs the certificate, and 
 | Wildcards? | Yes, through Cloudflare DNS: `sudo cipi ssl install myapp --dns=cloudflare`. |
 | Is it free? | Yes, Let's Encrypt. |
 | Can I use my own certificate? | Yes: `sudo cipi ssl custom myapp --cert=… --key=…`. Nothing renews it: [a certificate of your own](https://cipi.sh/docs/ssl#custom). |
+| My company has its own CA. | Trust it on the server, and ask its ACME server for every certificate: [a private network](https://cipi.sh/docs/ssl#private-network). |
 
 
 # Wildcard domains
@@ -12430,7 +12529,7 @@ Admins see and do everything. A user gets what an admin grants and is invited wi
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-08 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-15 · Section: Web panel
 
 Install the panel:
 
@@ -12485,10 +12584,11 @@ The app is bundled at `/opt/cipi/gui`; settings go to `/etc/cipi/gui.json`. The 
 | --- | --- |
 | `--skip-dns-check` | Behind a NAT or proxy the check can't see through |
 | `--no-ssl` | You'll issue the certificate later with `sudo cipi gui ssl` |
+| `--cert=… --key=… [--chain=…]` | You have a certificate already — your company's CA, an internal name: no DNS check, no Let's Encrypt ([a certificate of your own](https://cipi.sh/docs/ssl#custom-panels)) |
 
 ## SSL: `sudo cipi gui ssl`
 
-Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains.
+Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains. With [an ACME CA of your own](https://cipi.sh/docs/ssl#acme) set, the certificate comes from it; `sudo cipi gui ssl --cert=… --key=…` installs one you have.
 
 ```bash
 $ sudo cipi gui ssl
@@ -13376,7 +13476,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-10 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-15 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -13432,7 +13532,7 @@ $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/a
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`.
+Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move`
 
@@ -13560,6 +13660,8 @@ $ curl -sH "Authorization: Bearer $TOKEN" \
 | `POST` | `/api/apps/{name}/ssl` (`dns`, `account`, `wildcard`, `http`, `replace_custom`), `/ssl/force` | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/ssl/custom` ([a certificate of your own](https://cipi.sh/docs/api#endpoints-ssl-custom)) | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/ssl/dns[/{account}]` (Cloudflare accounts; token never returned) | `ssl-manage` |
+| `GET`, `POST`, `DELETE` | `/api/ssl/trust[/{name}]` ([the CAs of your own the server trusts](https://cipi.sh/docs/ssl#trust); `certificate` in PEM) | `ssl-manage` |
+| `GET`, `PUT`, `DELETE` | `/api/ssl/acme` ([the ACME CA new certificates come from](https://cipi.sh/docs/ssl#acme): `server`, `eab_kid`, `eab_hmac`; the HMAC key never returned) | `ssl-manage` |
 | `GET` | `/api/apps/{name}/redirects` | `redirects-view` |
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/proxies` | `proxies-view` / `proxies-manage` |
@@ -14151,7 +14253,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-10 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-15 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -14339,6 +14441,8 @@ Deployed to release #14. Zero downtime.
 | `ssl custom show <app>` | [The certificate of its own](https://cipi.sh/docs/ssl#custom) an app has: names, issuer, expiry |
 | `ssl custom install <app> --cert … --key … [--chain …]` | Install one, or the next one over it |
 | `ssl custom remove <app>` | Remove it: back to Let's Encrypt |
+| `ssl trust list`, `ssl trust add <ca.pem> [--name …]`, `ssl trust remove <name>` | [The CAs of your own the server trusts](https://cipi.sh/docs/ssl#trust) |
+| `ssl acme show`, `ssl acme set --server … [--eab-kid … --eab-hmac …]`, `ssl acme remove` | [Where new certificates are asked for](https://cipi.sh/docs/ssl#acme): Let's Encrypt or your ACME CA |
 
 ```bash
 $ cipi-cli ssl custom install shop --cert fullchain.pem --key privkey.pem
@@ -14940,7 +15044,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-10 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-15 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -15188,6 +15292,16 @@ $cipi->ssl()->installCustom('shop', $certificatePem, $privateKeyPem, $chainPem);
 $cipi->ssl()->custom('shop')['data']['days_left'];        // nothing renews it: watch this
 $cipi->ssl()->removeCustom('shop');                        // back to Let's Encrypt
 $cipi->ssl()->install('shop', replaceCustom: true);        // Let's Encrypt over yours
+```
+
+On [a private network](https://cipi.sh/docs/ssl#private-network): your company's CA trusted by the server, and its ACME server asked for every certificate.
+
+```php
+$cipi->ssl()->trustFromFile('/secure/root-ca.pem');        // or trust($pem, 'acme-root')
+$cipi->ssl()->trusted();                                   // name, subject, SHA-256, expiry
+$cipi->ssl()->setAcme('https://ca.internal:9000/acme/acme/directory');
+$cipi->ssl()->acme()['data']['reachable'];
+$cipi->ssl()->removeAcme();                                // back to Let's Encrypt
 ```
 
 The call that installs it is synchronous: the private key is handed to the server in that request and is never queued or returned. A key that is not the certificate's, an expired certificate or one that is not valid for the app's domain is a `ValidationException` with the server's message; `notes` in the answer lists what it only warned about. `install()` on an app served with its own certificate is a `ConflictException` without `replaceCustom`.
@@ -16565,9 +16679,17 @@ Paste the **public** line into the provider's "SSH keys" field when you create t
 $ ssh root@203.0.113.10
 ```
 
-The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. Now install Cipi ([installation](https://cipi.sh/docs/installation)):
+The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. First bring Ubuntu up to date: the provider's image is often weeks old. Then restart; the connection closes:
 
 ```bash
+$ apt update && apt full-upgrade -y
+$ reboot
+```
+
+A minute later, log in again and install Cipi ([installation](https://cipi.sh/docs/installation)):
+
+```bash
+$ ssh root@203.0.113.10
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -16701,10 +16823,13 @@ Pick any provider that gives you a full virtual machine with Ubuntu 24.04 or 26.
 Open ports **22, 80 and 443** in the provider's firewall if it has one. Then point your domain's `A` record at the server's IP; DNS can propagate while you install.
 
 ## 2. Install Cipi
-SSH in as root (or a sudo user) and run the installer:
+SSH in as root (or a sudo user), bring Ubuntu up to date and restart ([why](https://cipi.sh/docs/installation#update-first)), then run the installer:
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -16926,6 +17051,9 @@ This guide moves one Laravel app from a Forge (or Ploi) server to a new server r
 
 ```bash
 $ ssh root@NEW_IP
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@NEW_IP                         # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -18449,7 +18577,7 @@ Procurement and security teams ask the same questions of every supplier. For Cip
 1. **Pilot** — one real, non-critical app
    Pick an internal tool with real users but limited impact. Install Cipi on a fresh VM, deploy it, run it for a month. Measure deploy time, incidents and hours spent.
 2. **Baseline** — the golden server
-   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash`, then the same `cipi` commands every time.
+   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: Ubuntu updated and restarted, then `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash` (cloud-init does both: [unattended install](/docs/installation#unattended)), then the same `cipi` commands every time.
 3. **Guardrails** — access and change rules
    Panel with SSO and roles; API tokens per pipeline with only the abilities they need and an expiry date; branch protection on repositories with `cipi.yml`; `sudo cipi yml auto` only where pushing to main is already controlled.
 4. **Evidence** — from day one
@@ -18549,10 +18677,13 @@ Few providers offer this out of the box. That's the opportunity: a Laravel-frien
 
 ### Laravel-ready VPS: install Cipi at first boot
 
-Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing:
+Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing. cloud-init brings Ubuntu up to date first and restarts if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```
@@ -18572,7 +18703,8 @@ Each Cipi server runs its own [API](https://cipi.sh/docs/api), on its own hostna
 ## 1. Prepare each server
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash             # fresh Ubuntu 26.04
+$ apt update && apt full-upgrade -y && reboot          # fresh Ubuntu 26.04, up to date first
+$ wget -O - https://cipi.sh/setup.sh | bash             # logged in again
 $ sudo cipi api api.node1.host.example                   # DNS check, install, certificate
 $ sudo cipi api token create --name=whmcs \
     --abilities=apps-view,apps-create,apps-edit,apps-suspend,apps-delete,deploy-manage,ssl-manage,aliases-view,aliases-create,aliases-delete \
@@ -18895,7 +19027,7 @@ Read the matching guide's troubleshooting table first. Then check the [docs](htt
 
 > VPS customers pay a third-party panel or a cPanel or Plesk licence on top of the server, or configure it by hand. How a VPS provider can ship every Ubuntu VPS with Cipi, a free MIT-licensed hosting panel for Laravel and any PHP app, installed at first boot with cloud-init.
 
-URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
+URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 8 min read · Category: Choosing Cipi
 
 Today a customer who buys an unmanaged VPS to run a Laravel or PHP app pays a hosted panel per server, buys a cPanel or Plesk licence, or configures the server by hand. Cipi is a fourth option that a VPS provider can ship with every server: one command turns a fresh VPS into a hardened, multi-app hosting platform, MIT licensed, with no account and no telemetry. This guide is for the VPS provider that wants to offer it.
 
@@ -18964,10 +19096,13 @@ cPanel store prices apply from 16 December 2025, Plesk prices from 1 January 202
 
 ## How to offer it: install Cipi at first boot
 
-The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted).
+The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted). The `package_` lines bring the image up to date first, and restart it if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```
@@ -19384,6 +19519,8 @@ EC2 logs you in as `ubuntu` (a sudo user), not root:
 
 ```bash
 $ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10            # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
@@ -19522,6 +19659,8 @@ Lightsail is AWS with a fixed monthly price: a good fit for one to a handful of 
 
 ```bash
 $ ssh ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh ubuntu@203.0.113.10                                      # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
@@ -19638,6 +19777,9 @@ A Droplet is a full KVM virtual machine: exactly what Cipi needs.
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -19768,8 +19910,11 @@ Hetzner Cloud is a popular choice for Laravel in Europe: KVM servers at low pric
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
-$ ssh cipi@203.0.113.10        # afterwards
+$ ssh cipi@203.0.113.10                   # afterwards
 ```
 
 ## 4. DNS and first app
@@ -19886,7 +20031,10 @@ Any provider works as long as you get a **full virtual machine** (KVM or similar
 ## Install
 
 ```bash
-$ ssh root@203.0.113.10            # or ubuntu@… then: sudo -i
+$ ssh root@203.0.113.10                   # or ubuntu@… then: sudo -i
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -22683,10 +22831,12 @@ A switch never converts data, so it belongs at the very beginning of a server's 
 | **An up-to-date Cipi** | Servers update every night; `sudo cipi self-update` if the server was off or the nightly update is delayed |
 | **A fresh VPS** | Same sizing as for MariaDB: 2 GB of RAM is comfortable for a few apps. Cipi sizes MySQL's buffer pool from the RAM |
 
-Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)):
+Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)), on an Ubuntu brought up to date and restarted:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 ## 3. Switch before the first app
@@ -28485,6 +28635,240 @@ Cipi is free. Tailscale and NetBird have free plans for small teams; check their
 Read the troubleshooting table below first. Then check the matching [docs](https://cipi.sh/docs/) page, open a GitHub issue, or ask in the community. Most commands print the fix when they refuse something.
 
 
+# Cipi on a private network: a VPC, your own data centre, your company's CA
+
+> Run Cipi on a server the internet cannot reach — in a VPC, on premises, behind a VPN: install it on an internal address with the SSH policy you already have, trust your company's certificate authority, get every certificate from your own ACME server or install the ones you have, run the web panel and the API on internal names, and deploy without a webhook from the internet.
+
+URL: https://cipi.sh/guides/cipi-private-network · Last updated: 2026-12-15 · By Andrea Pollastri · 9 min read · Category: Security
+
+A server in a **VPC with no public address**, a machine in **your own data centre**, a staging box that only the office and the VPN reach: for many teams that is the norm, not the exception — for security, for compliance (NIS2, GDPR, a customer's contract), or simply because the apps are internal. Cipi is built for it. Everything it does on a public VPS it does here, with three differences you set once: the address, the certificates, and how a `git push` reaches the server.
+
+**Who this is for**: IT administrators who keep business applications inside, agencies hosting for customers with their own networks, and hosting providers running Cipi in a private cloud.
+
+## Key ideas, in plain words
+
+| Term | Meaning |
+| --- | --- |
+| **Private network** | Addresses like `10.x`, `172.16–31.x`, `192.168.x`: your machines reach them, the internet does not |
+| **Certificate authority (CA)** | Who signs certificates. Let's Encrypt for the public internet; many companies run their own |
+| **Trust a CA** | Tell a machine that what this CA signs is genuine. Browsers in a company get the company's CA from IT; a server gets it with `sudo cipi ssl trust add` |
+| **ACME** | The protocol Let's Encrypt speaks. step-ca, Vault PKI and EJBCA speak it too: Cipi can ask them instead |
+| **SSH hardening level** | How far the installer locks SSH: *high* (Cipi's default) or *low* (your own policy stays) |
+
+## What the server still needs to reach
+
+A private server is reached by nobody outside, but it reaches out — directly or through a NAT gateway:
+
+| What | Why |
+| --- | --- |
+| Ubuntu's mirrors | Packages and the nightly security patches |
+| GitHub (`github.com`, `codeload.github.com`) | Cipi's installer and its updates |
+| Packagist, npm, the PHP repository | Your apps' builds, PHP versions |
+| Your Git server | The code of each app, with a deploy key over SSH |
+| Your CA's ACME server, if you use one | Certificates |
+
+## 1. Install on an internal address
+
+First bring Ubuntu up to date, from your own mirror if the network has one, and restart ([why](https://cipi.sh/docs/installation#update-first)):
+
+```bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash   # logged in again
+```
+
+With no public address to find, the installer takes the one of the server's own interface; `SERVER_IP` says it outright. Cipi shows it in its summaries and checks your DNS records against it before it asks for a certificate. Change it later with `sudo cipi server ip 10.0.0.5` ([the server's address](https://cipi.sh/docs/installation#address)).
+
+### SSH: Cipi's level, or yours
+
+By default the installer hardens SSH as it always has: the `cipi` user alone, with a key, no root login, no passwords. Where SSH is already governed somewhere else — a bastion host, users from your directory, a configuration tool, a team that logs in as root — install with the **low** level:
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 SSH_HARDENING=low bash
+```
+
+| | High (default) | Low |
+| --- | --- | --- |
+| Who logs in | `cipi`, with a key | As the image has it: root, other users, passwords |
+| What Cipi adds | Its user and key | Its user; a key for it is optional |
+| Firewall, Fail2ban, patches, encrypted secrets | Yes | Yes, the same |
+
+`sudo cipi ssh hardening` shows the level and what `sshd` actually applies; `sudo cipi ssh hardening high` raises a server installed low once `cipi` has a key ([the hardening level](https://cipi.sh/docs/ssh-keys#hardening)).
+
+## 2. Trust your company's CA
+
+If your apps, your Git server or your other services have certificates signed by a CA of your own, the server has to trust that CA — exactly as your colleagues' laptops do:
+
+```bash
+$ sudo cipi ssl trust add root-ca.pem
+✓ Trusted: acme-root-ca-2026 — CN=Acme Root CA 2026,O=Acme Corp
+$ sudo cipi ssl trust
+```
+
+It goes into the system's store, so everything on the server that checks HTTPS trusts it: **the health check after every deploy** (without it, an app served with such a certificate fails every check, and a release with automatic rollback goes back), **PHP** (Laravel's HTTP client, Guzzle, cURL), **Git and Composer**, **certbot**. A server's certificate is refused — trust the CA that issued it — and so is an expired one. Every change is logged and sent as a Security notification.
+
+> [!TIP]
+> A Node process that calls a service of your CA reads its own list: give it `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt`.
+
+## 3. Certificates: three ways
+
+| Your situation | The way | Renewal |
+| --- | --- | --- |
+| Your CA has an ACME server (step-ca, Vault PKI, EJBCA…) | **Ask it for every certificate** | Automatic |
+| You get certificates from IT or a CA, as files | **Install your own**, per app and for the panels | By you, before it expires |
+| The domain is public, on Cloudflare, even if the server is not | **Let's Encrypt over Cloudflare DNS** | Automatic |
+
+### Your ACME server
+
+```bash
+$ sudo cipi ssl acme set --server=https://ca.internal:9000/acme/acme/directory
+✓ Certificates are asked of https://ca.internal:9000/acme/acme/directory from now on
+$ sudo cipi ssl install shop
+```
+
+From then on every certificate the server asks for — apps, previews, the web panel, the API — comes from your CA, and certbot renews it as it renews Let's Encrypt's. Before saving, Cipi asks the server for its directory: one that does not answer, or whose certificate is not trusted, is refused with the reason (`--ca=root-ca.pem` trusts the root in the same step). A CA that asks for an external account binding gets it with `--eab-kid=… --eab-hmac=…`: the key is kept in Cipi's encrypted vault and never shown. Your CA validates over HTTP, so it must reach port 80 of the server on the app's name — inside your network, that is usually a given.
+
+`sudo cipi ssl acme` says which server it is, whether it answers, and which certificates renew from it; `sudo cipi ssl acme remove` goes back to Let's Encrypt ([an ACME CA of your own](https://cipi.sh/docs/ssl#acme)).
+
+### A certificate you already have
+
+```bash
+$ sudo cipi ssl custom shop --cert=fullchain.pem --key=privkey.pem
+$ sudo cipi ssl custom shop --cert=cert.pem --key=key.pem --chain=ca-bundle.pem
+```
+
+Checked before it is installed — the key is the certificate's, the dates, the app's domain — and served instead of Let's Encrypt's. Nothing renews it: `sudo cipi ssl status` shows the date and [the monitor](https://cipi.sh/docs/monitor) warns ahead ([a certificate of your own](https://cipi.sh/docs/ssl#custom)).
+
+### Let's Encrypt over Cloudflare DNS
+
+When the name is public — `shop.example.com` on Cloudflare — but the server is not, Let's Encrypt can validate through DNS, with nothing reaching the server:
+
+```bash
+$ sudo cipi ssl dns set --token=CF_TOKEN
+$ sudo cipi ssl install shop --dns=cloudflare
+```
+
+## 4. The web panel and the API on internal names
+
+The panel and the API go on names your DNS knows, with a certificate of your CA. With your ACME server set (step 3), it is the usual command:
+
+```bash
+$ sudo cipi gui panel.internal.example.com
+$ sudo cipi api api.internal.example.com
+```
+
+With certificate files, at setup — no DNS check, no Let's Encrypt:
+
+```bash
+$ sudo cipi gui panel.internal.example.com --cert=fullchain.pem --key=privkey.pem
+$ sudo cipi api api.internal.example.com --cert=fullchain.pem --key=privkey.pem
+```
+
+Later, `sudo cipi gui ssl --cert=… --key=…` and `sudo cipi api ssl --cert=… --key=…` install the next one ([the panels](https://cipi.sh/docs/ssl#custom-panels)). On top of the network itself: [single sign-on](https://cipi.sh/docs/gui-sso) with your identity provider, [basic auth](https://cipi.sh/docs/gui-install) in front of the panel, and the API's [IP allowlist](https://cipi.sh/docs/api).
+
+From the panel, **Server → Certificates** shows where certificates come from and the CAs the server trusts, and changes both.
+
+![Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry](https://cipi.sh/img/gui/server-certificates-light.webp)
+
+*Server → Certificates: your ACME CA and the CAs the server trusts.*
+
+> [!NOTE]
+> One panel can manage many servers. It reaches each one's API from the server it runs on: if their certificates come from your CA, trust the CA on the panel's server too.
+
+## 5. Deploy without a webhook from the internet
+
+GitHub and GitLab.com cannot call a server they cannot reach. Pick what fits your team:
+
+| Your Git | How a push deploys |
+| --- | --- |
+| A Git server inside the network (GitLab, Gitea, Forgejo, Bitbucket Data Center) | Its webhooks reach the server as usual: give the server [a domain of its own](https://cipi.sh/docs/server-domain) for them. If its certificate is from your CA, your Git server must trust the CA too |
+| A cloud Git with a runner inside the network | The pipeline deploys over SSH (`sudo cipi deploy shop`) or through the API (`cipi-cli deploy shop`) — see [CI pipelines](https://cipi.sh/docs/ci-pipelines) |
+| A cloud Git and nothing inside | Deploy by hand or from the panel; or let the webhook in through a [Cloudflare Tunnel](https://cipi.sh/guides/cloudflare-zero-trust-laravel) |
+
+The code itself is pulled over SSH with each app's deploy key: your Git server's HTTPS certificate does not come into it.
+
+## 6. Reach it from anywhere
+
+A private server is still yours to reach from home or on the road:
+
+| Need | Use |
+| --- | --- |
+| SSH and the panel from any device of the team | A [mesh network](https://cipi.sh/guides/tailscale-netbird-private-server-access): Tailscale or NetBird, self-hosted if you prefer |
+| One or two apps public, the rest private | A [Cloudflare Tunnel](https://cipi.sh/guides/cloudflare-zero-trust-laravel) for those apps only |
+| The database from your desktop client | An SSH tunnel to `127.0.0.1:3306`: nothing to open |
+
+## Checklist
+
+| Step | Command |
+| --- | --- |
+| Install on the internal address, with your SSH policy if you have one | `SERVER_IP=10.0.0.5 [SSH_HARDENING=low] bash` |
+| Trust your CA | `sudo cipi ssl trust add root-ca.pem` |
+| Certificates from your ACME server | `sudo cipi ssl acme set --server=…` |
+| …or your own certificate files | `sudo cipi ssl custom <app> --cert=… --key=…` |
+| Panel and API on internal names | `sudo cipi gui <name>`, `sudo cipi api <name>` (with `--cert=… --key=…` if you have files) |
+| Webhooks from your Git server | `sudo cipi server domain set *.cipi.internal.example.com` |
+| Notifications that reach you | `sudo cipi notification` — an SMTP relay or a webhook inside the network works |
+| Backups somewhere else | `sudo cipi backup` — an SFTP server or an S3-compatible store of your own |
+
+## Troubleshooting
+
+| Problem | Fix |
+| --- | --- |
+| Every deploy fails its health check, and rolls back | The app's certificate is from your CA and the server does not trust it: `sudo cipi ssl trust add root-ca.pem` |
+| `ssl acme set` refused: the certificate is not trusted | Trust the CA's root first, or in the same command: `--ca=root-ca.pem` |
+| `ssl acme set` refused: not an ACME directory | The URL ends in the directory: step-ca's is `https://<host>:<port>/acme/<provisioner>/directory` |
+| `ssl install` fails with your ACME server | Your CA could not reach port 80 of the server on the app's name: its DNS, a firewall in between |
+| `sudo cipi gui <name>` stops at the DNS check | The name must resolve, from the server, to one of its addresses: check your internal DNS — or give the certificate with `--cert=… --key=…` |
+| The panel cannot reach another server's API | Trust your CA on the panel's server too |
+| Composer or Git over HTTPS fails on an internal host | Trust the CA that signed that host's certificate |
+| A Node app cannot call an internal service | `NODE_EXTRA_CA_CERTS=/etc/ssl/certs/ca-certificates.crt` for its process |
+
+## Reference docs
+
+- [Install Cipi](https://cipi.sh/docs/installation)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+- [SSH keys](https://cipi.sh/docs/ssh-keys)
+- [Install the panel](https://cipi.sh/docs/gui-install)
+- [REST API](https://cipi.sh/docs/api)
+- [Tailscale & NetBird](https://cipi.sh/docs/mesh-network)
+- [Server domain](https://cipi.sh/docs/server-domain)
+- [Firewall & bans](https://cipi.sh/docs/firewall)
+
+## Questions
+
+### Does Cipi need a public IP address?
+
+No. The installer takes the server's own internal address when no public one is found, and you can name it: `SERVER_IP=10.0.0.5` at install, `sudo cipi server ip` later. What changes is how certificates are issued, and how pushes reach the server: both are in this guide.
+
+### Does the server need the internet at all?
+
+It needs to reach out, not to be reached: Ubuntu's mirrors and its security updates, GitHub for Cipi itself and its updates, Packagist and npm for your apps' builds, your Git server. Through a NAT gateway is fine. A server with no way out at all is not supported.
+
+### Which certificate authorities work?
+
+Any CA with an ACME server — step-ca, HashiCorp Vault PKI, EJBCA, and the ACME services of commercial CAs — for certificates issued and renewed by themselves. Any CA at all for a certificate you install yourself.
+
+### What about certificates that already exist?
+
+Each certificate renews where it was issued. After `sudo cipi ssl acme set`, ask for one again to move it to your CA: `sudo cipi ssl install <app>`, `sudo cipi api ssl`, `sudo cipi gui ssl`.
+
+### Does this weaken SSH?
+
+Only if you choose to. The default is what Cipi always does: the `cipi` user alone, with a key. `SSH_HARDENING=low` leaves who may log in, and how, to the policy you already have — a bastion, your directory, your configuration tool — and adds what Cipi needs. `sudo cipi ssh hardening high` raises it later.
+
+### Can I manage several private servers from one panel?
+
+Yes. Each server's API is reached from the panel's server: if their certificates come from your CA, trust the CA on the panel's server too.
+
+### Is my data kept inside?
+
+Cipi is open source and runs on your servers: apps, databases, backups, logs and the panel's own data stay where you put them. Nothing is sent to Cipi's authors. Backups go to the destinations you choose — local, an S3 bucket in your region, an SFTP server of your own.
+
+### What if a step fails?
+
+Read the troubleshooting table below first. Every command says why it refused something; the [docs](https://cipi.sh/docs/) have each one in full, and the community is on GitHub.
+
+
 # Security-test your Laravel apps with Hackly, self-hosted
 
 > Install Hackly, a free open-source security scanning platform, as a Cipi app on its own server, prove you own a domain, run DAST scans of your sites and SAST/SCA scans of your repositories, triage findings and export reports, step by step from zero.
@@ -33524,10 +33908,12 @@ Take a full backup on the old host too (cPanel *Backup*, or your backup plugin).
 
 ## 2. Prepare the server
 
-A VPS with Ubuntu 24.04 or 26.04 ([choose one](https://cipi.sh/guides/vps-ssh-dns-basics)), then Cipi:
+A VPS with Ubuntu 24.04 or 26.04 ([choose one](https://cipi.sh/guides/vps-ssh-dns-basics)), brought up to date and restarted, then Cipi:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 The PHP the site runs today, if it isn't the server's default, and the app with its database:
@@ -41076,7 +41462,7 @@ No. `env.required` lists names only; credentials Cipi creates go to `shared/`, a
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-08
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-15
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -41146,16 +41532,26 @@ At your provider, create a server with Ubuntu 24.04 or 26.04 LTS. 1–2 GB of RA
 
 At your domain's DNS provider, add an A record from your domain (and www) to the server's IP. It can take a few minutes to spread.
 
-### 4. Install Cipi (on the server)
+### 4. Update Ubuntu, then restart (on the server)
 
-Log in as root and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
+Log in as root and bring the server up to date: a provider's image is often weeks old, and an empty server is the cheapest moment for a new kernel. Then restart it: the connection closes.
+
+```bash
+ssh root@203.0.113.10
+apt update && apt full-upgrade -y
+reboot
+```
+
+### 5. Install Cipi (on the server)
+
+A minute later, log in as root again and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
 
 ```bash
 ssh root@203.0.113.10
 wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-### 5. Log in as cipi (on your laptop)
+### 6. Log in as cipi (on your laptop)
 
 Root login is now off. From now on you connect as cipi, with your key, and type every command after sudo.
 
@@ -45670,7 +46066,7 @@ No. Your apps run on a standard stack; you can move them anywhere with a Git che
 
 > For IT admins and DevOps teams: a self-hosted platform for Laravel and PHP behind your identity provider, with Zero Trust access, configuration as code, hash-chained audit trails, compliance evidence for ISO 27001, SOC 2 and NIS2, and no telemetry.
 
-URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-11
+URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-15
 
 Solutions · IT admins & DevOps
 
@@ -45841,7 +46237,7 @@ Docs & guides
 
 ### Go deeper
 
-[Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update) [Docs **Design decisions** Why no Docker, and other choices.](https://cipi.sh/docs/design-decisions)
+[Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Guide **Cipi on a private network** A VPC, your data centre, your CA.](https://cipi.sh/guides/cipi-private-network) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update)
 
 FAQ
 

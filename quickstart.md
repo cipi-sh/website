@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-08
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-15
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -72,16 +72,26 @@ At your provider, create a server with Ubuntu 24.04 or 26.04 LTS. 1–2 GB of RA
 
 At your domain's DNS provider, add an A record from your domain (and www) to the server's IP. It can take a few minutes to spread.
 
-### 4. Install Cipi (on the server)
+### 4. Update Ubuntu, then restart (on the server)
 
-Log in as root and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
+Log in as root and bring the server up to date: a provider's image is often weeks old, and an empty server is the cheapest moment for a new kernel. Then restart it: the connection closes.
+
+```bash
+ssh root@203.0.113.10
+apt update && apt full-upgrade -y
+reboot
+```
+
+### 5. Install Cipi (on the server)
+
+A minute later, log in as root again and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
 
 ```bash
 ssh root@203.0.113.10
 wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-### 5. Log in as cipi (on your laptop)
+### 6. Log in as cipi (on your laptop)
 
 Root login is now off. From now on you connect as cipi, with your key, and type every command after sudo.
 
