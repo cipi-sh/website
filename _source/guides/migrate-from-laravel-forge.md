@@ -75,6 +75,9 @@ Keep old | a week, then delete | #rollback
 
 ```bash
 $ ssh root@NEW_IP
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@NEW_IP                         # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 

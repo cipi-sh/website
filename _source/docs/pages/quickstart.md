@@ -18,7 +18,7 @@ HTTPS | Let's Encrypt, auto-renewed | #qs-ssl
 
 ## 1. Install Cipi {#qs-install}
 
-SSH into the fresh server as root (or a sudo user) and run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
+SSH into the fresh server as root (or a sudo user), [bring Ubuntu up to date and restart](/docs/installation#update-first), then run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
 
 <cipi-term name="qs-install"></cipi-term>
 

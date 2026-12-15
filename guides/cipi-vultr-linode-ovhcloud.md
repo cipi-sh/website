@@ -32,7 +32,10 @@ Any provider works as long as you get a **full virtual machine** (KVM or similar
 ## Install
 
 ```bash
-$ ssh root@203.0.113.10            # or ubuntu@… then: sudo -i
+$ ssh root@203.0.113.10                   # or ubuntu@… then: sudo -i
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 

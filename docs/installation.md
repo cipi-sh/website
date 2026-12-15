@@ -4,7 +4,7 @@
 
 URL: https://cipi.sh/docs/installation · Last updated: 2026-12-15 · Section: Start here
 
-One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
+One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
 **Cipi Academy:** [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour), 10:51. From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
@@ -25,10 +25,11 @@ Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scale
 ## Install
 
 1. **SSH key** — on your laptop
-2. **Installer** — on the server
-3. **Unattended** — for scripts and images
-4. **Hardening** — what gets secured
-5. **Log in** — as cipi, credentials saved
+2. **Update** — Ubuntu, then a restart
+3. **Installer** — on the server
+4. **Unattended** — for scripts and images
+5. **Hardening** — what gets secured
+6. **Log in** — as cipi, credentials saved
 
 The installer, start to finish:
 
@@ -65,14 +66,35 @@ $ ssh-keygen -t ed25519 -C "you@example.com"     # create one (Enter = default p
 
 Copy the whole `ssh-ed25519 AAAA… comment` line. Only the `.pub` file is public; never paste the private `id_ed25519`.
 
-### 2. Run the installer on the server
+### 2. Update Ubuntu and restart
+
+A provider's Ubuntu image is often weeks or months old. Bring it up to date and restart before you install, while the server is empty and nothing can be interrupted:
+
+```bash
+$ ssh root@your-server-ip
+$ apt update && apt full-upgrade -y
+$ reboot                          # the connection closes: log in again in a minute
+```
+
+On AWS, log in as `ubuntu` and run `sudo -s` first.
+
+| Why first | What it changes |
+| --- | --- |
+| The installer starts Nginx, MariaDB, PHP-FPM and a hardened sshd | They start on the current OpenSSL, OpenSSH, glibc and kernel, not the image's, and no library is replaced under them a few hours later |
+| Ubuntu's automatic updates are security fixes only | The other fixes (systemd, cloud-init, apt…) arrive with an update like this one, never on their own |
+| A first boot is often still updating | The installer waits for apt up to five minutes; after the update there is nothing to wait for |
+| A new kernel needs a restart | On an empty server it costs nothing. Later, `sudo cipi pending` tells you when one is due |
+
+`full-upgrade`, not `upgrade`: it also installs a new kernel that comes with new packages. If apt asks about a configuration file the provider changed (`sshd_config`, say), keep the installed version: it is the default, and the one that lets you in today.
+
+### 3. Run the installer on the server
 
 ```bash
 $ ssh root@your-server-ip
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-On AWS, log in as `ubuntu` and run `sudo -s` first. The installer then:
+On AWS, `sudo -s` again. The installer then:
 
 1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
@@ -93,6 +115,17 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
 | `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
+
+From cloud-init, the user data most providers take at creation, the [update](https://cipi.sh/docs/installation#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
+
+```yaml
+#cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+runcmd:
+  - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash > /var/log/cipi-install.log 2>&1']
+```
 
 ## What the installer secures
 
@@ -170,6 +203,7 @@ $ su root                   # full root shell when you need one
 | Problem | Fix |
 | --- | --- |
 | Installer refuses the OS | Reinstall the VPS with plain Ubuntu 24.04 or 26.04 LTS |
+| *System updates in progress, waiting for apt to be available…* | The server's first boot is still installing updates; the installer waits up to five minutes. [Update first](https://cipi.sh/docs/installation#update-first) and it has nothing to wait for |
 | Pasted key refused | Paste the **public** key (`.pub`), one line starting with `ssh-ed25519` or `ssh-rsa` |
 | Can't log in after the install | Root login is disabled: `ssh cipi@IP`. Lost the key? Use the provider's web console |
 | The summary shows a private address | No public address was found: fine on a private network. Otherwise say which it is: `sudo cipi server ip <address>` |
@@ -180,6 +214,7 @@ $ su root                   # full root shell when you need one
 | Question | Answer |
 | --- | --- |
 | Can I install on a server with other software? | No. Cipi needs a fresh server: it configures Nginx, PHP, users and the firewall its own way. |
+| Do I have to update Ubuntu first? | It isn't required: the installer works on the image as it comes, and Ubuntu's security fixes arrive within a day. [Updating first](https://cipi.sh/docs/installation#update-first) brings the other fixes and the new kernel too, while a restart costs nothing. |
 | Which size? | 1 GB RAM works for a small app; 2–4 GB is comfortable for several. |
 | Where are the credentials? | Printed at the end of the install, once. Save them in a password manager. |
 

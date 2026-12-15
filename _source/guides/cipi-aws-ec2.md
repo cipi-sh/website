@@ -83,6 +83,8 @@ EC2 logs you in as `ubuntu` (a sudo user), not root:
 
 ```bash
 $ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10            # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```

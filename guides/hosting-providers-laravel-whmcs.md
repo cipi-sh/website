@@ -40,10 +40,13 @@ Few providers offer this out of the box. That's the opportunity: a Laravel-frien
 
 ### Laravel-ready VPS: install Cipi at first boot
 
-Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing:
+Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing. cloud-init brings Ubuntu up to date first and restarts if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```
@@ -63,7 +66,8 @@ Each Cipi server runs its own [API](https://cipi.sh/docs/api), on its own hostna
 ## 1. Prepare each server
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash             # fresh Ubuntu 26.04
+$ apt update && apt full-upgrade -y && reboot          # fresh Ubuntu 26.04, up to date first
+$ wget -O - https://cipi.sh/setup.sh | bash             # logged in again
 $ sudo cipi api api.node1.host.example                   # DNS check, install, certificate
 $ sudo cipi api token create --name=whmcs \
     --abilities=apps-view,apps-create,apps-edit,apps-suspend,apps-delete,deploy-manage,ssl-manage,aliases-view,aliases-create,aliases-delete \

@@ -71,10 +71,12 @@ Take a full backup on the old host too (cPanel *Backup*, or your backup plugin).
 
 ## 2. Prepare the server {#server}
 
-A VPS with Ubuntu 24.04 or 26.04 ([choose one](/guides/vps-ssh-dns-basics)), then Cipi:
+A VPS with Ubuntu 24.04 or 26.04 ([choose one](/guides/vps-ssh-dns-basics)), brought up to date and restarted, then Cipi:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 The PHP the site runs today, if it isn't the server's default, and the app with its database:

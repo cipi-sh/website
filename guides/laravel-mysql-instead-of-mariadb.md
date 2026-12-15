@@ -73,10 +73,12 @@ A switch never converts data, so it belongs at the very beginning of a server's 
 | **An up-to-date Cipi** | Servers update every night; `sudo cipi self-update` if the server was off or the nightly update is delayed |
 | **A fresh VPS** | Same sizing as for MariaDB: 2 GB of RAM is comfortable for a few apps. Cipi sizes MySQL's buffer pool from the RAM |
 
-Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)):
+Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)), on an Ubuntu brought up to date and restarted:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 ## 3. Switch before the first app

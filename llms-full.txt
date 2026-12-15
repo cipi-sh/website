@@ -28,7 +28,7 @@ Site: English only, unprefixed URLs. Every page has a Markdown copy: add `.md` t
 
 > From a fresh Ubuntu 24.04 or 26.04 VPS to a Laravel app on HTTPS in about fifteen minutes: install Cipi, create the app, connect Git and deploy. Real commands.
 
-URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-11 · Section: Start here
+URL: https://cipi.sh/docs/quickstart · Last updated: 2026-12-15 · Section: Start here
 
 From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. Every step shows the real command and what it prints; click a terminal to jump to the end.
 
@@ -46,7 +46,7 @@ From a fresh Ubuntu server to a Laravel app on HTTPS, in about fifteen minutes. 
 
 ## 1. Install Cipi
 
-SSH into the fresh server as root (or a sudo user) and run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
+SSH into the fresh server as root (or a sudo user), [bring Ubuntu up to date and restart](https://cipi.sh/docs/installation#update-first), then run the installer. It asks for your SSH public key, shows its plan, then installs and hardens the whole stack.
 
 Install on a fresh Ubuntu server:
 
@@ -215,7 +215,7 @@ Open https://panel.example.com
 
 URL: https://cipi.sh/docs/installation · Last updated: 2026-12-15 · Section: Start here
 
-One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
+One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
 **Cipi Academy:** [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour), 10:51. From a fresh Ubuntu server to a live Laravel app with HTTPS, then every other command: apps, deploys, cipi.yml, domains, databases, cache, backups, the firewall, Zero Trust, monitoring and updates.
 
@@ -236,10 +236,11 @@ Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scale
 ## Install
 
 1. **SSH key** — on your laptop
-2. **Installer** — on the server
-3. **Unattended** — for scripts and images
-4. **Hardening** — what gets secured
-5. **Log in** — as cipi, credentials saved
+2. **Update** — Ubuntu, then a restart
+3. **Installer** — on the server
+4. **Unattended** — for scripts and images
+5. **Hardening** — what gets secured
+6. **Log in** — as cipi, credentials saved
 
 The installer, start to finish:
 
@@ -276,14 +277,35 @@ $ ssh-keygen -t ed25519 -C "you@example.com"     # create one (Enter = default p
 
 Copy the whole `ssh-ed25519 AAAA… comment` line. Only the `.pub` file is public; never paste the private `id_ed25519`.
 
-### 2. Run the installer on the server
+### 2. Update Ubuntu and restart
+
+A provider's Ubuntu image is often weeks or months old. Bring it up to date and restart before you install, while the server is empty and nothing can be interrupted:
+
+```bash
+$ ssh root@your-server-ip
+$ apt update && apt full-upgrade -y
+$ reboot                          # the connection closes: log in again in a minute
+```
+
+On AWS, log in as `ubuntu` and run `sudo -s` first.
+
+| Why first | What it changes |
+| --- | --- |
+| The installer starts Nginx, MariaDB, PHP-FPM and a hardened sshd | They start on the current OpenSSL, OpenSSH, glibc and kernel, not the image's, and no library is replaced under them a few hours later |
+| Ubuntu's automatic updates are security fixes only | The other fixes (systemd, cloud-init, apt…) arrive with an update like this one, never on their own |
+| A first boot is often still updating | The installer waits for apt up to five minutes; after the update there is nothing to wait for |
+| A new kernel needs a restart | On an empty server it costs nothing. Later, `sudo cipi pending` tells you when one is due |
+
+`full-upgrade`, not `upgrade`: it also installs a new kernel that comes with new packages. If apt asks about a configuration file the provider changed (`sshd_config`, say), keep the installed version: it is the default, and the one that lets you in today.
+
+### 3. Run the installer on the server
 
 ```bash
 $ ssh root@your-server-ip
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-On AWS, log in as `ubuntu` and run `sudo -s` first. The installer then:
+On AWS, `sudo -s` again. The installer then:
 
 1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
@@ -304,6 +326,17 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
 | `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
+
+From cloud-init, the user data most providers take at creation, the [update](https://cipi.sh/docs/installation#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
+
+```yaml
+#cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
+runcmd:
+  - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash > /var/log/cipi-install.log 2>&1']
+```
 
 ## What the installer secures
 
@@ -381,6 +414,7 @@ $ su root                   # full root shell when you need one
 | Problem | Fix |
 | --- | --- |
 | Installer refuses the OS | Reinstall the VPS with plain Ubuntu 24.04 or 26.04 LTS |
+| *System updates in progress, waiting for apt to be available…* | The server's first boot is still installing updates; the installer waits up to five minutes. [Update first](https://cipi.sh/docs/installation#update-first) and it has nothing to wait for |
 | Pasted key refused | Paste the **public** key (`.pub`), one line starting with `ssh-ed25519` or `ssh-rsa` |
 | Can't log in after the install | Root login is disabled: `ssh cipi@IP`. Lost the key? Use the provider's web console |
 | The summary shows a private address | No public address was found: fine on a private network. Otherwise say which it is: `sudo cipi server ip <address>` |
@@ -391,6 +425,7 @@ $ su root                   # full root shell when you need one
 | Question | Answer |
 | --- | --- |
 | Can I install on a server with other software? | No. Cipi needs a fresh server: it configures Nginx, PHP, users and the firewall its own way. |
+| Do I have to update Ubuntu first? | It isn't required: the installer works on the image as it comes, and Ubuntu's security fixes arrive within a day. [Updating first](https://cipi.sh/docs/installation#update-first) brings the other fixes and the new kernel too, while a restart costs nothing. |
 | Which size? | 1 GB RAM works for a small app; 2–4 GB is comfortable for several. |
 | Where are the credentials? | Printed at the end of the install, once. Save them in a password manager. |
 
@@ -16644,9 +16679,17 @@ Paste the **public** line into the provider's "SSH keys" field when you create t
 $ ssh root@203.0.113.10
 ```
 
-The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. Now install Cipi ([installation](https://cipi.sh/docs/installation)):
+The first time, SSH asks whether you trust the server's fingerprint: type `yes`. You're in when the prompt changes to `root@…`. First bring Ubuntu up to date: the provider's image is often weeks old. Then restart; the connection closes:
 
 ```bash
+$ apt update && apt full-upgrade -y
+$ reboot
+```
+
+A minute later, log in again and install Cipi ([installation](https://cipi.sh/docs/installation)):
+
+```bash
+$ ssh root@203.0.113.10
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -16780,10 +16823,13 @@ Pick any provider that gives you a full virtual machine with Ubuntu 24.04 or 26.
 Open ports **22, 80 and 443** in the provider's firewall if it has one. Then point your domain's `A` record at the server's IP; DNS can propagate while you install.
 
 ## 2. Install Cipi
-SSH in as root (or a sudo user) and run the installer:
+SSH in as root (or a sudo user), bring Ubuntu up to date and restart ([why](https://cipi.sh/docs/installation#update-first)), then run the installer:
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -17005,6 +17051,9 @@ This guide moves one Laravel app from a Forge (or Ploi) server to a new server r
 
 ```bash
 $ ssh root@NEW_IP
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@NEW_IP                         # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -18528,7 +18577,7 @@ Procurement and security teams ask the same questions of every supplier. For Cip
 1. **Pilot** — one real, non-critical app
    Pick an internal tool with real users but limited impact. Install Cipi on a fresh VM, deploy it, run it for a month. Measure deploy time, incidents and hours spent.
 2. **Baseline** — the golden server
-   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash`, then the same `cipi` commands every time.
+   Write down the standard: Ubuntu version, VM size, Cipi version, backup destination and profiles, notification channels, CrowdSec on or off, Zero Trust on or off. Script it: Ubuntu updated and restarted, then `wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="…" bash` (cloud-init does both: [unattended install](/docs/installation#unattended)), then the same `cipi` commands every time.
 3. **Guardrails** — access and change rules
    Panel with SSO and roles; API tokens per pipeline with only the abilities they need and an expiry date; branch protection on repositories with `cipi.yml`; `sudo cipi yml auto` only where pushing to main is already controlled.
 4. **Evidence** — from day one
@@ -18628,10 +18677,13 @@ Few providers offer this out of the box. That's the opportunity: a Laravel-frien
 
 ### Laravel-ready VPS: install Cipi at first boot
 
-Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing:
+Pass the customer's key and run the installer from cloud-init (or your virtualisation panel's post-install script). Without a terminal, the installer asks nothing. cloud-init brings Ubuntu up to date first and restarts if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```
@@ -18651,7 +18703,8 @@ Each Cipi server runs its own [API](https://cipi.sh/docs/api), on its own hostna
 ## 1. Prepare each server
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash             # fresh Ubuntu 26.04
+$ apt update && apt full-upgrade -y && reboot          # fresh Ubuntu 26.04, up to date first
+$ wget -O - https://cipi.sh/setup.sh | bash             # logged in again
 $ sudo cipi api api.node1.host.example                   # DNS check, install, certificate
 $ sudo cipi api token create --name=whmcs \
     --abilities=apps-view,apps-create,apps-edit,apps-suspend,apps-delete,deploy-manage,ssl-manage,aliases-view,aliases-create,aliases-delete \
@@ -18974,7 +19027,7 @@ Read the matching guide's troubleshooting table first. Then check the [docs](htt
 
 > VPS customers pay a third-party panel or a cPanel or Plesk licence on top of the server, or configure it by hand. How a VPS provider can ship every Ubuntu VPS with Cipi, a free MIT-licensed hosting panel for Laravel and any PHP app, installed at first boot with cloud-init.
 
-URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 7 min read · Category: Choosing Cipi
+URL: https://cipi.sh/guides/vps-providers-free-hosting-panel · Last updated: 2026-11-30 · By Andrea Pollastri · 8 min read · Category: Choosing Cipi
 
 Today a customer who buys an unmanaged VPS to run a Laravel or PHP app pays a hosted panel per server, buys a cPanel or Plesk licence, or configures the server by hand. Cipi is a fourth option that a VPS provider can ship with every server: one command turns a fresh VPS into a hardened, multi-app hosting platform, MIT licensed, with no account and no telemetry. This guide is for the VPS provider that wants to offer it.
 
@@ -19043,10 +19096,13 @@ cPanel store prices apply from 16 December 2025, Plesk prices from 1 January 202
 
 ## How to offer it: install Cipi at first boot
 
-The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted).
+The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted). The `package_` lines bring the image up to date first, and restart it if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```
@@ -19463,6 +19519,8 @@ EC2 logs you in as `ubuntu` (a sudo user), not root:
 
 ```bash
 $ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh -i ~/Downloads/my-key.pem ubuntu@203.0.113.10            # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
@@ -19601,6 +19659,8 @@ Lightsail is AWS with a fixed monthly price: a good fit for one to a handful of 
 
 ```bash
 $ ssh ubuntu@203.0.113.10
+$ sudo apt update && sudo apt full-upgrade -y && sudo reboot   # Ubuntu up to date first
+$ ssh ubuntu@203.0.113.10                                      # a minute later
 $ sudo -i
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
@@ -19717,6 +19777,9 @@ A Droplet is a full KVM virtual machine: exactly what Cipi needs.
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -19847,8 +19910,11 @@ Hetzner Cloud is a popular choice for Laravel in Europe: KVM servers at low pric
 
 ```bash
 $ ssh root@203.0.113.10
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
-$ ssh cipi@203.0.113.10        # afterwards
+$ ssh cipi@203.0.113.10                   # afterwards
 ```
 
 ## 4. DNS and first app
@@ -19965,7 +20031,10 @@ Any provider works as long as you get a **full virtual machine** (KVM or similar
 ## Install
 
 ```bash
-$ ssh root@203.0.113.10            # or ubuntu@… then: sudo -i
+$ ssh root@203.0.113.10                   # or ubuntu@… then: sudo -i
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ ssh root@203.0.113.10                   # a minute later
 $ wget -O - https://cipi.sh/setup.sh | bash
 ```
 
@@ -22762,10 +22831,12 @@ A switch never converts data, so it belongs at the very beginning of a server's 
 | **An up-to-date Cipi** | Servers update every night; `sudo cipi self-update` if the server was off or the nightly update is delayed |
 | **A fresh VPS** | Same sizing as for MariaDB: 2 GB of RAM is comfortable for a few apps. Cipi sizes MySQL's buffer pool from the RAM |
 
-Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)):
+Install Cipi as usual ([VPS, SSH and DNS basics](https://cipi.sh/guides/vps-ssh-dns-basics)), on an Ubuntu brought up to date and restarted:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 ## 3. Switch before the first app
@@ -28598,8 +28669,12 @@ A private server is reached by nobody outside, but it reaches out — directly o
 
 ## 1. Install on an internal address
 
+First bring Ubuntu up to date, from your own mirror if the network has one, and restart ([why](https://cipi.sh/docs/installation#update-first)):
+
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash   # logged in again
 ```
 
 With no public address to find, the installer takes the one of the server's own interface; `SERVER_IP` says it outright. Cipi shows it in its summaries and checks your DNS records against it before it asks for a certificate. Change it later with `sudo cipi server ip 10.0.0.5` ([the server's address](https://cipi.sh/docs/installation#address)).
@@ -33833,10 +33908,12 @@ Take a full backup on the old host too (cPanel *Backup*, or your backup plugin).
 
 ## 2. Prepare the server
 
-A VPS with Ubuntu 24.04 or 26.04 ([choose one](https://cipi.sh/guides/vps-ssh-dns-basics)), then Cipi:
+A VPS with Ubuntu 24.04 or 26.04 ([choose one](https://cipi.sh/guides/vps-ssh-dns-basics)), brought up to date and restarted, then Cipi:
 
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 ```
 
 The PHP the site runs today, if it isn't the server's default, and the app with its database:
@@ -41385,7 +41462,7 @@ No. `env.required` lists names only; credentials Cipi creates go to `shared/`, a
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-08
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-15
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -41455,16 +41532,26 @@ At your provider, create a server with Ubuntu 24.04 or 26.04 LTS. 1–2 GB of RA
 
 At your domain's DNS provider, add an A record from your domain (and www) to the server's IP. It can take a few minutes to spread.
 
-### 4. Install Cipi (on the server)
+### 4. Update Ubuntu, then restart (on the server)
 
-Log in as root and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
+Log in as root and bring the server up to date: a provider's image is often weeks old, and an empty server is the cheapest moment for a new kernel. Then restart it: the connection closes.
+
+```bash
+ssh root@203.0.113.10
+apt update && apt full-upgrade -y
+reboot
+```
+
+### 5. Install Cipi (on the server)
+
+A minute later, log in as root again and run the installer. It asks for your SSH public key, shows its plan and installs the whole stack in about ten minutes. Save the credentials it prints: they are shown once.
 
 ```bash
 ssh root@203.0.113.10
 wget -O - https://cipi.sh/setup.sh | bash
 ```
 
-### 5. Log in as cipi (on your laptop)
+### 6. Log in as cipi (on your laptop)
 
 Root login is now off. From now on you connect as cipi, with your key, and type every command after sudo.
 

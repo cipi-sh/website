@@ -97,10 +97,13 @@ cPanel store prices apply from 16 December 2025, Plesk prices from 1 January 202
 
 ## How to offer it: install Cipi at first boot {#offer}
 
-The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted).
+The simplest offer is a one-click "Cipi" choice at order time that installs Cipi on first boot with cloud-init. Without a terminal, the installer asks nothing: it only needs the customer's SSH public key in `SSH_PUBKEY` (several keys, one per line, are accepted). The `package_` lines bring the image up to date first, and restart it if the update needs it; the installer runs after:
 
 ```yaml
 #cloud-config
+package_update: true
+package_upgrade: true
+package_reboot_if_required: true
 runcmd:
   - [bash, -c, 'wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA… customer@laptop" bash > /var/log/cipi-install.log 2>&1']
 ```

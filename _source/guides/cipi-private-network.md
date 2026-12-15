@@ -62,8 +62,12 @@ A private server is reached by nobody outside, but it reaches out — directly o
 
 ## 1. Install on an internal address {#install}
 
+First bring Ubuntu up to date, from your own mirror if the network has one, and restart ([why](/docs/installation#update-first)):
+
 ```bash
-$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash
+$ apt update && apt full-upgrade -y        # Ubuntu up to date first
+$ reboot
+$ wget -O - https://cipi.sh/setup.sh | SERVER_IP=10.0.0.5 bash   # logged in again
 ```
 
 With no public address to find, the installer takes the one of the server's own interface; `SERVER_IP` says it outright. Cipi shows it in its summaries and checks your DNS records against it before it asks for a certificate. Change it later with `sudo cipi server ip 10.0.0.5` ([the server's address](/docs/installation#address)).
