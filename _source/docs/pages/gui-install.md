@@ -45,12 +45,13 @@ The app is bundled at `/opt/cipi/gui`; settings go to `/etc/cipi/gui.json`. The 
 | --- | --- |
 | `--skip-dns-check` | Behind a NAT or proxy the check can't see through |
 | `--no-ssl` | You'll issue the certificate later with `sudo cipi gui ssl` |
+| `--cert=… --key=… [--chain=…]` | You have a certificate already — your company's CA, an internal name: no DNS check, no Let's Encrypt ([a certificate of your own](/docs/ssl#custom-panels)) |
 
 @section gui-ssl
 
 ## SSL: `sudo cipi gui ssl` {#ssl}
 
-Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains.
+Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains. With [an ACME CA of your own](/docs/ssl#acme) set, the certificate comes from it; `sudo cipi gui ssl --cert=… --key=…` installs one you have.
 
 ```bash
 $ sudo cipi gui ssl

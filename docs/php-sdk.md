@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-10 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-15 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -250,6 +250,16 @@ $cipi->ssl()->installCustom('shop', $certificatePem, $privateKeyPem, $chainPem);
 $cipi->ssl()->custom('shop')['data']['days_left'];        // nothing renews it: watch this
 $cipi->ssl()->removeCustom('shop');                        // back to Let's Encrypt
 $cipi->ssl()->install('shop', replaceCustom: true);        // Let's Encrypt over yours
+```
+
+On [a private network](https://cipi.sh/docs/ssl#private-network): your company's CA trusted by the server, and its ACME server asked for every certificate.
+
+```php
+$cipi->ssl()->trustFromFile('/secure/root-ca.pem');        // or trust($pem, 'acme-root')
+$cipi->ssl()->trusted();                                   // name, subject, SHA-256, expiry
+$cipi->ssl()->setAcme('https://ca.internal:9000/acme/acme/directory');
+$cipi->ssl()->acme()['data']['reachable'];
+$cipi->ssl()->removeAcme();                                // back to Let's Encrypt
 ```
 
 The call that installs it is synchronous: the private key is handed to the server in that request and is never queued or returned. A key that is not the certificate's, an expired certificate or one that is not valid for the app's domain is a `ValidationException` with the server's message; `notes` in the answer lists what it only warned about. `install()` on an app served with its own certificate is a `ConflictException` without `replaceCustom`.

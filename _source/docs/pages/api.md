@@ -47,7 +47,7 @@ $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/a
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`.
+Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move` {#cipi-api-move}
 
@@ -175,6 +175,8 @@ $ curl -sH "Authorization: Bearer $TOKEN" \
 | `POST` | `/api/apps/{name}/ssl` (`dns`, `account`, `wildcard`, `http`, `replace_custom`), `/ssl/force` | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/ssl/custom` ([a certificate of your own](#endpoints-ssl-custom)) | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/ssl/dns[/{account}]` (Cloudflare accounts; token never returned) | `ssl-manage` |
+| `GET`, `POST`, `DELETE` | `/api/ssl/trust[/{name}]` ([the CAs of your own the server trusts](/docs/ssl#trust); `certificate` in PEM) | `ssl-manage` |
+| `GET`, `PUT`, `DELETE` | `/api/ssl/acme` ([the ACME CA new certificates come from](/docs/ssl#acme): `server`, `eab_kid`, `eab_hmac`; the HMAC key never returned) | `ssl-manage` |
 | `GET` | `/api/apps/{name}/redirects` | `redirects-view` |
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/proxies` | `proxies-view` / `proxies-manage` |

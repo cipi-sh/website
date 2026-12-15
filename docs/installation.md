@@ -2,7 +2,7 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-08 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-15 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the installer and how you log in afterwards.
 
@@ -146,7 +146,7 @@ $ sudo cipi server ip auto          # forget it: found by itself again
 ```
 
 > [!NOTE]
-> Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom).
+> Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](https://cipi.sh/docs/ssl#acme), through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](https://cipi.sh/guides/cipi-private-network).
 
 ## Log in after the install
 

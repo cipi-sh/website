@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-10 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-15 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -58,7 +58,7 @@ $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/a
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`.
+Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move`
 
@@ -186,6 +186,8 @@ $ curl -sH "Authorization: Bearer $TOKEN" \
 | `POST` | `/api/apps/{name}/ssl` (`dns`, `account`, `wildcard`, `http`, `replace_custom`), `/ssl/force` | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/apps/{name}/ssl/custom` ([a certificate of your own](https://cipi.sh/docs/api#endpoints-ssl-custom)) | `ssl-manage` |
 | `GET`, `PUT`, `DELETE` | `/api/ssl/dns[/{account}]` (Cloudflare accounts; token never returned) | `ssl-manage` |
+| `GET`, `POST`, `DELETE` | `/api/ssl/trust[/{name}]` ([the CAs of your own the server trusts](https://cipi.sh/docs/ssl#trust); `certificate` in PEM) | `ssl-manage` |
+| `GET`, `PUT`, `DELETE` | `/api/ssl/acme` ([the ACME CA new certificates come from](https://cipi.sh/docs/ssl#acme): `server`, `eab_kid`, `eab_hmac`; the HMAC key never returned) | `ssl-manage` |
 | `GET` | `/api/apps/{name}/redirects` | `redirects-view` |
 | `PUT`, `DELETE`, `POST` | `/api/apps/{name}/redirect`, `/redirect/enable`, `/disable`, `/redirects` | `redirects-manage` |
 | `GET`, `POST`, `DELETE` | `/api/apps/{name}/proxies` | `proxies-view` / `proxies-manage` |

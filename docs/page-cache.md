@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-08 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-15 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -68,7 +68,7 @@ Every rule fails towards *not cached* — a page that is slower, never a private
 | Never cached | Why |
 | --- | --- |
 | Anything but `GET` and `HEAD` | A form, a checkout, an API write must reach PHP |
-| A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` and `remember_web_` |
+| A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` or `<app>-session` (Laravel 11+, Acorn in Sage and Radicle) and `remember_web_`. WooCommerce's analytics cookie `sbjs_session` is not a session: those visitors get cached pages |
 | A request with an `Authorization` header | API tokens, basic auth |
 | `/wp-admin`, `wp-login.php`, `wp-cron.php`, `xmlrpc.php`, `/wp-json` | Back offices and what must run every time |
 | A URL with a query string | Searches, filters, previews. Tracking parameters alone (`utm_*`, `fbclid`, `gclid`…) don't count: the links of a campaign are cached, [as one page](https://cipi.sh/docs/page-cache#tracking) |
@@ -508,7 +508,7 @@ Route::get('/account', Account::class)->middleware('cipi.nocache');
 | **Node apps** | Not available: their pages come from their own server |
 | **Where the pages are** | `/var/cache/nginx/cipi/<app>`, one zone per app — no app reads another's. On disk, or a tmpfs of its own on the same folder ([in memory](https://cipi.sh/docs/page-cache#memory)) |
 | **The key** | Scheme, method, host and the address as it was asked for — for a link with [tracking parameters only](https://cipi.sh/docs/page-cache#tracking), the path and `?cipi-tracking` |
-| **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least |
+| **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least. The room for the pages' keys grows with it — 10 MB up to 1g (about 80,000 pages), then 1 MB for every 100 MB — so a large cache fills its disk, not its keys |
 | **Time** | `--ttl` or `sudo cipi cache <app> ttl` — `30s`, `10m`, `1h`, `7d`, thirty days at most |
 | **Paths of its own** | A `map` per app next to its zone, named in both `*_cache_bypass` and `*_no_cache`: an excluded page is neither read from the cache nor written to it |
 | **Concurrency** | One request builds a missing page; the others wait for it instead of all hitting PHP |

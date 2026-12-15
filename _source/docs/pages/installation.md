@@ -122,7 +122,7 @@ $ sudo cipi server ip 10.0.0.5      # declare it
 $ sudo cipi server ip auto          # forget it: found by itself again
 ```
 
-> [!note] Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates through [Cloudflare DNS](/docs/ssl#validation), or serves [a certificate of your own](/docs/ssl#custom).
+> [!note] Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](/docs/ssl#acme), through [Cloudflare DNS](/docs/ssl#validation), or serves [a certificate of your own](/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](/guides/cipi-private-network).
 
 ## Log in after the install {#post-install}
 

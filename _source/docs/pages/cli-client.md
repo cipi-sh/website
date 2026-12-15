@@ -186,6 +186,8 @@ Deployed to release #14. Zero downtime.
 | `ssl custom show <app>` | [The certificate of its own](/docs/ssl#custom) an app has: names, issuer, expiry |
 | `ssl custom install <app> --cert … --key … [--chain …]` | Install one, or the next one over it |
 | `ssl custom remove <app>` | Remove it: back to Let's Encrypt |
+| `ssl trust list`, `ssl trust add <ca.pem> [--name …]`, `ssl trust remove <name>` | [The CAs of your own the server trusts](/docs/ssl#trust) |
+| `ssl acme show`, `ssl acme set --server … [--eab-kid … --eab-hmac …]`, `ssl acme remove` | [Where new certificates are asked for](/docs/ssl#acme): Let's Encrypt or your ACME CA |
 
 ```bash
 $ cipi-cli ssl custom install shop --cert fullchain.pem --key privkey.pem

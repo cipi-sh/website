@@ -2,7 +2,7 @@
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-08 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-15 · Section: Web panel
 
 Install the panel:
 
@@ -57,10 +57,11 @@ The app is bundled at `/opt/cipi/gui`; settings go to `/etc/cipi/gui.json`. The 
 | --- | --- |
 | `--skip-dns-check` | Behind a NAT or proxy the check can't see through |
 | `--no-ssl` | You'll issue the certificate later with `sudo cipi gui ssl` |
+| `--cert=… --key=… [--chain=…]` | You have a certificate already — your company's CA, an internal name: no DNS check, no Let's Encrypt ([a certificate of your own](https://cipi.sh/docs/ssl#custom-panels)) |
 
 ## SSL: `sudo cipi gui ssl`
 
-Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains.
+Issues (or re-issues) the Let's Encrypt certificate and switches the panel to HTTPS, for a certificate skipped with `--no-ssl` or one that failed. It checks DNS first, exits 1 if certbot fails, and renews with the same automation as app domains. With [an ACME CA of your own](https://cipi.sh/docs/ssl#acme) set, the certificate comes from it; `sudo cipi gui ssl --cert=… --key=…` installs one you have.
 
 ```bash
 $ sudo cipi gui ssl
