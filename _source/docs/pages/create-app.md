@@ -160,7 +160,7 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 
 | Question | Answer |
 | --- | --- |
-| I lost the creation summary. | `sudo cipi app show myapp` shows domain, deploy key and webhook; `sudo cipi db password myapp` makes a new database password. |
+| I lost the creation summary. | `sudo cipi app show myapp` shows domain, deploy key and webhook; `sudo cipi app deploy-key myapp` the key alone, and where it goes; `sudo cipi db password myapp` makes a new database password. |
 | Which type? | Laravel for Laravel apps; WordPress and Symfony for projects kept in Git; Node for front ends (Next, Nuxt, Vite…); custom for plain PHP, static sites and anything uploaded over SFTP. |
 | Can I create a WordPress or Symfony app without Git? | Not with those types: each deploy is a release of the repository. Without one, create a custom app and upload over SFTP. |
 | Can I change the PHP version later? | Yes: `sudo cipi app edit myapp --php=8.6`, with zero downtime. |
