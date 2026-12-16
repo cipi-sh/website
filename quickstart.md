@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-15
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-16
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -142,7 +142,7 @@ sudo cipi app create --user=myapp --domain=myapp.com \
 Copy the key from the summary (or print it again) and add it to the repository as a read-only deploy key.
 
 ```bash
-sudo cipi deploy myapp --key
+sudo cipi app deploy-key myapp
 ```
 
 ### 4. Give the server its own domain, for push-to-deploy (on the server)

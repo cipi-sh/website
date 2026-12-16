@@ -68,15 +68,52 @@ Tokens are stored encrypted on the server ([Vault](/docs/vault)).
 | `sudo cipi git refresh --rotate-keys` | New deploy keys for every app |
 | `sudo cipi git refresh --rotate-secret` | New webhook secrets |
 
+## The deploy key of an app {#deploy-key}
+
+Every app has its own key pair, made for its Linux user: the repository is read with it, and Deployer signs in to the server with it too. One command shows it and replaces it.
+
+```bash
+$ sudo cipi app deploy-key myapp                 # the key, its fingerprint, where it goes
+$ sudo cipi app deploy-key myapp --raw           # the key alone, for a script
+$ sudo cipi app deploy-key myapp --regenerate    # a new key in place of the old one
+```
+
+`sudo cipi app myapp deploy-key` is the same command, with the app first. `--json` gives everything at once: the key, its fingerprint, the repository, whether Cipi put it there and its ID.
+
+<cipi-term name="deploy-key"></cipi-term>
+
+| What it shows | |
+| --- | --- |
+| The key | On a line of its own, to copy. On AWS CodeCommit it's the RSA key IAM has, not the ed25519 one |
+| Fingerprint | `SHA256:…`, the same that GitHub, GitLab and the others show next to the key |
+| On the repository | *Added by Cipi ✓* with its ID, or where to add it on your provider, and the token that would let Cipi do it |
+
+### A new key {#regenerate}
+
+`--regenerate` replaces the key: after a leak, when someone who could read it leaves the team, or just on a schedule.
+
+| | With a provider token | Without one, or on Gitea, Forgejo, your own server |
+| --- | --- | --- |
+| The new key | Made next to the old one, then **added to the repository first** | Made, and shown with where to add it |
+| If the provider refuses it | **Nothing changes**: the app keeps its key, and you see the provider's reason | — |
+| The old key | Removed from the repository, wherever it is there | Shown by its fingerprint: remove it yourself |
+| Deploys | Keep working: the key is on the repository before the app uses it, and Cipi reads the repository with it to check | Fail until the new key is on the repository. On a terminal Cipi asks first (`--yes` doesn't ask) |
+
+The old key's line in `~/.ssh/authorized_keys` is replaced by the new one; nothing else there is touched. While a deploy of the app is running the command refuses, so no deploy is cut short: run it again when the deploy is over. Every regeneration is written in `cipi.log` and [notified](/docs/notifications).
+
+> [!tip] One app at a time: `sudo cipi app deploy-key myapp --regenerate`. Every app at once, with a token: `sudo cipi git refresh --rotate-keys`.
+
 ## Manual setup {#manual}
 
 Without a token, or for an unsupported server:
 
 ```bash
-$ sudo cipi deploy myapp --key                     # add as a read-only deploy key
+$ sudo cipi app deploy-key myapp                   # add as a read-only deploy key
 $ sudo cipi deploy myapp --webhook                 # payload URL and secret
 $ sudo cipi deploy myapp --trust-host=git.example.com:2222  # self-hosted, custom port
 ```
+
+`sudo cipi deploy myapp --key` shows the same as `sudo cipi app deploy-key myapp`.
 
 > [!note] With [CrowdSec](/docs/crowdsec) enabled, GitHub and Bitbucket webhook ranges are allowlisted automatically. For other providers, allow a blocked range with `sudo cipi crowdsec allow <cidr>`.
 
@@ -99,7 +136,8 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 
 | Problem | Fix |
 | --- | --- |
-| `git check` fails | Deploy key not added, or added to the wrong repository |
+| `git check` fails | Deploy key not added, or added to the wrong repository: `sudo cipi app deploy-key myapp` shows it and where it goes |
+| The deploy key may have leaked | `sudo cipi app deploy-key myapp --regenerate`: a new one, and the old one off the repository |
 | Self-hosted Git on another port | `sudo cipi deploy myapp --trust-host=git.example.com:2222` |
 | Private Composer packages | Add credentials with `sudo cipi auth` (`auth.json`) |
 
@@ -108,4 +146,5 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 | Question | Answer |
 | --- | --- |
 | Do I need a provider token? | No, but with one Cipi adds and rotates deploy keys and webhooks for you. |
+| I lost the deploy key. | It's on the server: `sudo cipi app deploy-key myapp`. |
 | Can I use HTTPS URLs? | Use SSH URLs (`git@…`): deploy keys are read-only and per app. |

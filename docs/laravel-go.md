@@ -2,7 +2,7 @@
 
 > Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-16 · Section: Apps
 
 A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with `go build`, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -333,7 +333,7 @@ toolchain go1.27.2
 | *missing go.sum entry* | `go.sum` is not committed, or is behind `go.mod`: `go mod tidy`, commit both |
 | *The main package of this app is … and the repository has no such directory* | [`--go-main`](https://cipi.sh/docs/laravel-go#main) names a directory the repository does not have: `sudo cipi app edit blog --go-main=<directory>` |
 | *go.mod not found in the repository root* | Not a Go module: the repository of a Laravel Go app has its `go.mod` in the root |
-| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address |
+| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi app deploy-key blog` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address |
 | URLs start with `http://` | `m.Proxies = []string{"127.0.0.1"}` is missing in `bootstrap/app.go` |
 | Pages are not rendered on the server | SSR needs `--ssr=on` and a build that writes `bootstrap/ssr/app.js`: `sudo cipi node status blog` shows the `ssr` program |
 | The deploy times out during the first build | `sudo cipi app deploy-config blog --build-timeout=3600`, and deploy again: what was compiled is kept |
