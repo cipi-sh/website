@@ -10,13 +10,13 @@ Each Laravel app gets its own database and user, so no app can read another's da
 $ sudo cipi db install pgsql        # add PostgreSQL next to MariaDB
 $ sudo cipi db default mariadb|pgsql  # default when --engine is omitted
 $ sudo cipi db engines [--json]     # which server runs on 3306, too
-$ sudo cipi db uninstall pgsql      # destroys its data: asks first
+$ sudo cipi db uninstall mariadb    # asks: switch to MySQL, or no database server here
 ```
 
 | | MariaDB | PostgreSQL |
 | --- | --- | --- |
 | Port | 3306 (localhost) | 5432 (localhost) |
-| Installed | Always | `sudo cipi db install pgsql` |
+| Installed | By default ([it can be removed](#uninstall)) | `sudo cipi db install pgsql` |
 | Laravel `DB_CONNECTION` | `mysql` | `pgsql` |
 | Why choose it | [Design decisions](/docs/design-decisions#why-mariadb) | [Design decisions](/docs/design-decisions#why-postgresql) |
 
@@ -43,6 +43,29 @@ $ sudo cipi db switch mariadb     # back, on the same terms
 Step by step, with what to check in your code first: [Run Laravel on MySQL instead of MariaDB](/guides/laravel-mysql-instead-of-mariadb).
 
 **A server already in use** moves the way an app moves anywhere: a new server, `sudo cipi db switch mysql` there before its first app, then [`sudo cipi sync`](/docs/sync). The old server stays as it was, which is your way back. Dumps cross between the two: restoring into MySQL drops MariaDB's sandbox line and maps its UCA 14 collations to MySQL's `0900` ones (and back into MariaDB); rows are never touched.
+
+## Remove the local database server {#uninstall}
+
+For a server whose apps read their database somewhere else — [Amazon RDS](/docs/aws#data), a managed database, another machine — the local server can go. `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
+
+```bash
+$ sudo cipi db uninstall mariadb --plan      # changes nothing: databases, apps, what each choice would do
+$ sudo cipi db uninstall mariadb             # a menu: switch to MySQL, remove, cancel
+$ sudo cipi db uninstall mariadb --switch    # MySQL instead: the same as `cipi db switch mysql`
+$ sudo cipi db uninstall mariadb --remove    # no database server on this machine
+$ sudo cipi db install mariadb               # bring one back
+```
+
+| `--remove` | |
+| --- | --- |
+| Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
+| Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
+| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`) |
+| New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
+| In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
+| Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](/docs/notifications) is sent |
+
+`--switch` follows the rule of [MySQL instead of MariaDB](#mysql): only on a server with no databases on port 3306. The [panel](/docs/gui) has the same under **Server → Databases → Uninstall…**, and the [API](/docs/api#endpoints-data), [cipi-cli](/docs/cli-client#db) and the [PHP SDK](/docs/php-sdk#data) each have the plan and the action.
 
 ## Databases {#lifecycle}
 

@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-15 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-17 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -126,7 +126,10 @@ if ($access && $access['status'] !== 'ok') {      // ok, nobranch or denied
 
 ```php
 $cipi->wait($cipi->deploys()->start('shop'));
+$cipi->deploys()->start('shop', verbose: 3);    // Deployer's -vvv; rollback() takes it too
 $cipi->deploys()->rollback('shop');
+$cipi->apps()->deployKey('shop');               // the key, its fingerprint, the provider
+$cipi->apps()->regenerateDeployKey('shop');     // ValidationException::forgeRefused() → manual: true
 $cipi->deploys()->unlock('shop');               // also resumes a paused commit
 $cipi->deploys()->audit('shop', days: 30);
 $cipi->deploys()->status('shop', tail: 50);   // running, queued, interrupted, idle; paused_commit
@@ -309,6 +312,8 @@ $cipi->databases()->backup('shop');
 $cipi->databases()->password('shop');
 $cipi->databases()->link('legacy', 'shop');
 $cipi->databases()->engines();                // engine, status, port; server/label: MySQL where it runs
+$cipi->databases()->uninstallPlan('mariadb'); // what switch and remove would do; changes nothing
+$cipi->wait($cipi->databases()->uninstallEngine('mariadb', 'remove'));   // or 'switch'; force:, noDump:
 $cipi->wait($cipi->databases()->restoreLocal('shop', __DIR__.'/shop.sql.gz'));   // chunked upload
 ```
 

@@ -45,9 +45,19 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | `sudo cipi deploy myapp --audit` | Who deployed what, from where ([audit ledger](/docs/deploy-audit)) |
 | `sudo cipi deploy myapp --snapshot` | Dump the database first ([safe deploy](/docs/safe-deploy)) |
 | `sudo cipi deploy myapp --rollback-on-unhealthy` | Undo the release if the [health check](/docs/health-checks) fails |
+| `sudo cipi deploy myapp -v` / `-vv` / `-vvv` | [Deployer's own verbosity](#verbose): its commands, their output, everything it knows. With `--rollback` too |
 | `sudo cipi deploy myapp --key` / `--webhook` | Show the deploy key / webhook URL and token |
+| `sudo cipi app deploy-key myapp [--regenerate]` | The deploy key and where it goes; [a new one in its place](/docs/git#deploy-key) |
 | `sudo cipi deploy myapp --unlock` | Clear the lock of an interrupted deploy now, and resume a [paused commit](#paused) |
 | `sudo cipi deploy myapp --trust-host=git.example.com:2222` | Trust a self-hosted Git server |
+
+## See what a deploy is waiting on {#verbose}
+
+```bash
+$ sudo cipi deploy myapp -vvv      # also --verbose (= -v) and --verbose=1|2|3
+```
+
+The option reaches Deployer: `-v` prints the commands it runs, `-vv` their output, `-vvv` everything, the calls of the ssh client included. It is the way to see which command a deploy that hangs is stuck on — a `git` or `composer` waiting on a port the network closes, for example. The lines are in the deploy log too. Only the verbosity is passed on: any other option with one dash is refused, not ignored.
 
 ## Know whether it worked {#outcome}
 
@@ -166,7 +176,8 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 | Problem | Fix |
 | --- | --- |
-| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi deploy myapp --key` |
+| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi app deploy-key myapp` |
+| A deploy hangs with nothing on screen | `sudo cipi deploy myapp -vvv` shows [the command it waits on](#verbose) |
 | *fatal: not a valid object name: main* | The repository has no such branch. Under *Deploy failed* Cipi names the branches it has and the command: `sudo cipi app edit myapp --branch=<name>`. [How an app gets its branch](/docs/create-app#branch) |
 | *A deploy of 'myapp' is running* | One is in flight: `sudo cipi deploy myapp --status`. A push waits in the queue by itself |
 | A push did not deploy | The same commit failed before and is [paused](#paused): push a fix, or `--unlock` to let it build again |
