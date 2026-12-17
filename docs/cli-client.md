@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-15 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-17 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -70,6 +70,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | Command | Does |
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
+| `apps deploy-key show <app>`, `apps deploy-key regenerate <app> [--manual] [-y]` | [The deploy key](https://cipi.sh/docs/git#deploy-key); a new one, `--manual` when the Git provider refuses the token |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
 | `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one; `--shared-dirs` (the whole list, `none` for none) and `--switch` (`bluegreen\|recreate`) |
 | `apps clone <app> --domain=D [--name --branch --env --no-db]` | [A copy of the app](https://cipi.sh/docs/manage-apps#clone): a Laravel app, or a custom app with its files and databases |
@@ -162,8 +163,8 @@ $ cipi-cli domains
 
 | Command | Does |
 | --- | --- |
-| `deploy <app>` | Zero-downtime deploy, waits for the job |
-| `deploy rollback <app> [-y]` | Previous release |
+| `deploy <app> [-v\|-vv\|-vvv]` | Zero-downtime deploy, waits for the job; [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) (`--verbose=N` too) |
+| `deploy rollback <app> [-y] [-v\|-vv\|-vvv]` | Previous release |
 | `deploy status <app> [--tail N]` | Running, queued, interrupted or idle, the last run, and a [paused commit](https://cipi.sh/docs/deploying#paused) |
 | `deploy unlock <app>` | Clear a stuck lock now; resume a paused commit |
 | `deploy config show\|set <app>` | `deploy.php` options: `--optimize`, `--storage-link`, `--queue-restart`, `--horizon-terminate`, `--predeploy-snapshot`, `--node-build`, `--extra-artisan` |
@@ -309,6 +310,7 @@ $ cipi-cli ssl install shop      # re-issue to cover new aliases
 | Command | Does |
 | --- | --- |
 | `db engines`, `db install <engine>` | Installed engines, with the server on 3306 (MariaDB or [MySQL](https://cipi.sh/docs/databases#mysql)); install `mariadb` or `pgsql` |
+| `db uninstall <engine> [--plan] [--switch\|--remove] [--force] [--no-dump] [-y]` | [Switch the server on 3306, or remove the local database server](https://cipi.sh/docs/databases#uninstall); `--plan` changes nothing |
 | `db list [--engine]` | Databases with sizes |
 | `db create <name> [--engine]` | Create |
 | `db backup <name>` | Compressed backup on the server |

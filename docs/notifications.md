@@ -2,7 +2,7 @@
 
 > Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 
-URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-10 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-17 · Section: Backups & monitoring
 
 Cipi tells you when something happens that you should know about: failed deploys and backups, health and monitor alerts, security events (SSH logins, sudo, key changes), patches applied. One command manages where messages go: an enabled trigger reaches every enabled channel — or only the channels that take it ([what each channel receives](https://cipi.sh/docs/notifications#events)): every notification to one, the alarms alone to another, the deploys to a third.
 
@@ -75,7 +75,7 @@ All on by default; every event is also written to `/var/log/cipi/events.log` (ke
 | Updates | `self_update`, `php_upgrade`, `nginx_upgrade`, `mariadb_upgrade`, `pgsql_upgrade`, `valkey_upgrade`, `node_upgrade`, `composer_upgrade`, `frankenphp_upgrade`, `pending_report` |
 | Config | `ini_set`, `app_jit`, `yml_apply`, `yml_fail`, `yml_post_fail`, `node_default` |
 | Serverless | `serverless_change` ([Lambda](https://cipi.sh/docs/serverless) on or off, cut over, failed back), `serverless_deploy_fail` (a release that could not go on Lambda: the routes keep the version they had) |
-| Other | SSL, PHP, database (`db_switch` when [MariaDB and MySQL](https://cipi.sh/docs/databases#mysql) are swapped), workers, services, search, packages, sync, API and password-reset events |
+| Other | SSL, PHP, database (`db_switch` when [MariaDB and MySQL](https://cipi.sh/docs/databases#mysql) are swapped, `db_uninstall` when [the local server is removed](https://cipi.sh/docs/databases#uninstall)), workers, services, search, packages, sync, API and password-reset events |
 
 `sudo cipi notification triggers` prints the live list with on/off state; `enable-all`, `disable-all` and `reset` work as expected. `triggers --json` prints it as JSON and `triggers set --on=a,b --off=c,d` changes many in one write.
 

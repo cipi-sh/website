@@ -2,7 +2,7 @@
 
 > Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
 
-URL: https://cipi.sh/docs/aws · Last updated: 2026-12-10 · Section: Server & runtime
+URL: https://cipi.sh/docs/aws · Last updated: 2026-12-17 · Section: Server & runtime
 
 On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. It can also move its database to **Amazon RDS**, its cache to **Amazon ElastiCache** (Valkey) and its jobs to **Amazon SQS**. `sudo cipi aws` sets these up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity, its own bucket and its own queues.
 
@@ -140,6 +140,9 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 ## Database, cache and jobs on AWS
 
 An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
+
+> [!NOTE]
+> Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back — which `sudo cipi aws database shop off` needs, to have somewhere to return to.
 
 They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](https://cipi.sh/docs/aws#setup)), and, for SQS, the current `cipi-app-boundary`.
 

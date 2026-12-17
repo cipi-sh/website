@@ -3839,7 +3839,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 
 > How cipi deploy ships a Laravel app with zero downtime: Deployer releases, one atomic symlink switch, instant rollback to the last five releases, and logs.
 
-URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-10 · Section: Deploy
+URL: https://cipi.sh/docs/deploying · Last updated: 2026-12-17 · Section: Deploy
 
 A deploy builds the new release next to the live one and switches traffic with a single atomic symlink. Visitors never see a half-deployed app, and the previous five releases stay ready for an instant rollback.
 
@@ -3903,9 +3903,19 @@ Workers are not stopped before the swap: the deploy never waits for a long job, 
 | `sudo cipi deploy myapp --audit` | Who deployed what, from where ([audit ledger](https://cipi.sh/docs/deploy-audit)) |
 | `sudo cipi deploy myapp --snapshot` | Dump the database first ([safe deploy](https://cipi.sh/docs/safe-deploy)) |
 | `sudo cipi deploy myapp --rollback-on-unhealthy` | Undo the release if the [health check](https://cipi.sh/docs/health-checks) fails |
+| `sudo cipi deploy myapp -v` / `-vv` / `-vvv` | [Deployer's own verbosity](https://cipi.sh/docs/deploying#verbose): its commands, their output, everything it knows. With `--rollback` too |
 | `sudo cipi deploy myapp --key` / `--webhook` | Show the deploy key / webhook URL and token |
+| `sudo cipi app deploy-key myapp [--regenerate]` | The deploy key and where it goes; [a new one in its place](https://cipi.sh/docs/git#deploy-key) |
 | `sudo cipi deploy myapp --unlock` | Clear the lock of an interrupted deploy now, and resume a [paused commit](https://cipi.sh/docs/deploying#paused) |
 | `sudo cipi deploy myapp --trust-host=git.example.com:2222` | Trust a self-hosted Git server |
+
+## See what a deploy is waiting on
+
+```bash
+$ sudo cipi deploy myapp -vvv      # also --verbose (= -v) and --verbose=1|2|3
+```
+
+The option reaches Deployer: `-v` prints the commands it runs, `-vv` their output, `-vvv` everything, the calls of the ssh client included. It is the way to see which command a deploy that hangs is stuck on — a `git` or `composer` waiting on a port the network closes, for example. The lines are in the deploy log too. Only the verbosity is passed on: any other option with one dash is refused, not ignored.
 
 ## Know whether it worked
 
@@ -4024,7 +4034,8 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 | Problem | Fix |
 | --- | --- |
-| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi deploy myapp --key` |
+| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi app deploy-key myapp` |
+| A deploy hangs with nothing on screen | `sudo cipi deploy myapp -vvv` shows [the command it waits on](https://cipi.sh/docs/deploying#verbose) |
 | *fatal: not a valid object name: main* | The repository has no such branch. Under *Deploy failed* Cipi names the branches it has and the command: `sudo cipi app edit myapp --branch=<name>`. [How an app gets its branch](https://cipi.sh/docs/create-app#branch) |
 | *A deploy of 'myapp' is running* | One is in flight: `sudo cipi deploy myapp --status`. A push waits in the queue by itself |
 | A push did not deploy | The same commit failed before and is [paused](https://cipi.sh/docs/deploying#paused): push a fix, or `--unlock` to let it build again |
@@ -4134,7 +4145,7 @@ The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is 
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-12-02 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-17 · Section: Deploy
 
 Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
 
@@ -4200,14 +4211,33 @@ Tokens are stored encrypted on the server ([Vault](https://cipi.sh/docs/vault)).
 | `sudo cipi git check [app]` | Can each key read its repository and branch? Exits 1 if not |
 | `sudo cipi git refresh [app]` | Re-create keys and webhooks (after deletions or a new token) |
 | `sudo cipi git refresh --rotate-keys` | New deploy keys for every app |
+| `sudo cipi app deploy-key myapp` | [One app's key](https://cipi.sh/docs/git#deploy-key): show it, or `--regenerate` it |
 | `sudo cipi git refresh --rotate-secret` | New webhook secrets |
+
+## The deploy key of one app
+
+```bash
+$ sudo cipi app deploy-key myapp                         # the key, its fingerprint, where it is or where to add it
+$ sudo cipi app deploy-key myapp --raw                   # the key alone, for a script (--json: everything)
+$ sudo cipi app deploy-key myapp --regenerate            # a new key, the old one revoked
+$ sudo cipi app deploy-key myapp --regenerate --manual   # a new key, added to the repository by hand
+```
+
+| `--regenerate` | What happens |
+| --- | --- |
+| With a provider token | The new key is put on the repository first, then takes the old one's place on the server; the old key is removed from the repository and the repository is read with the new one |
+| The provider refuses the token | A fine-grained token that does not list the repository, or an account that is not its admin: GitHub answers 404. The reason is shown and, on a terminal, Cipi asks *Make the new key all the same?* No, or no terminal, changes nothing |
+| `--manual` | The provider is not asked at all. The key is made on the server; the output says where to add it and which old key (by fingerprint) to remove. Deploys fail until it is there |
+| Without a token, or an unsupported server | The same as `--manual`, after a confirmation on a terminal (`--yes` skips it) |
+
+Refused while a deploy of the app is running. The same from the [panel](https://cipi.sh/docs/gui) (an app's Deploy page), the [API](https://cipi.sh/docs/api#endpoints-deploy), [cipi-cli](https://cipi.sh/docs/cli-client#apps) and the [PHP SDK](https://cipi.sh/docs/php-sdk#deploy).
 
 ## Manual setup
 
 Without a token, or for an unsupported server:
 
 ```bash
-$ sudo cipi deploy myapp --key                     # add as a read-only deploy key
+$ sudo cipi app deploy-key myapp                   # add as a read-only deploy key
 $ sudo cipi deploy myapp --webhook                 # payload URL and secret
 $ sudo cipi deploy myapp --trust-host=git.example.com:2222  # self-hosted, custom port
 ```
@@ -7752,7 +7782,7 @@ Runtimes live in `/opt/cipi/node/<version>` behind an atomic symlink per major, 
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-11-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-17 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -7773,13 +7803,13 @@ URL: postgresql+ssh://cipi@203.0.113.10/analytics
 $ sudo cipi db install pgsql        # add PostgreSQL next to MariaDB
 $ sudo cipi db default mariadb|pgsql  # default when --engine is omitted
 $ sudo cipi db engines [--json]     # which server runs on 3306, too
-$ sudo cipi db uninstall pgsql      # destroys its data: asks first
+$ sudo cipi db uninstall mariadb    # asks: switch to MySQL, or no database server here
 ```
 
 | | MariaDB | PostgreSQL |
 | --- | --- | --- |
 | Port | 3306 (localhost) | 5432 (localhost) |
-| Installed | Always | `sudo cipi db install pgsql` |
+| Installed | By default ([it can be removed](https://cipi.sh/docs/databases#uninstall)) | `sudo cipi db install pgsql` |
 | Laravel `DB_CONNECTION` | `mysql` | `pgsql` |
 | Why choose it | [Design decisions](https://cipi.sh/docs/design-decisions#why-mariadb) | [Design decisions](https://cipi.sh/docs/design-decisions#why-postgresql) |
 
@@ -7806,6 +7836,29 @@ $ sudo cipi db switch mariadb     # back, on the same terms
 Step by step, with what to check in your code first: [Run Laravel on MySQL instead of MariaDB](https://cipi.sh/guides/laravel-mysql-instead-of-mariadb).
 
 **A server already in use** moves the way an app moves anywhere: a new server, `sudo cipi db switch mysql` there before its first app, then [`sudo cipi sync`](https://cipi.sh/docs/sync). The old server stays as it was, which is your way back. Dumps cross between the two: restoring into MySQL drops MariaDB's sandbox line and maps its UCA 14 collations to MySQL's `0900` ones (and back into MariaDB); rows are never touched.
+
+## Remove the local database server
+
+For a server whose apps read their database somewhere else — [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another machine — the local server can go. `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
+
+```bash
+$ sudo cipi db uninstall mariadb --plan      # changes nothing: databases, apps, what each choice would do
+$ sudo cipi db uninstall mariadb             # a menu: switch to MySQL, remove, cancel
+$ sudo cipi db uninstall mariadb --switch    # MySQL instead: the same as `cipi db switch mysql`
+$ sudo cipi db uninstall mariadb --remove    # no database server on this machine
+$ sudo cipi db install mariadb               # bring one back
+```
+
+| `--remove` | |
+| --- | --- |
+| Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
+| Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
+| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`) |
+| New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
+| In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
+| Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
+
+`--switch` follows the rule of [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql): only on a server with no databases on port 3306. The [panel](https://cipi.sh/docs/gui) has the same under **Server → Databases → Uninstall…**, and the [API](https://cipi.sh/docs/api#endpoints-data), [cipi-cli](https://cipi.sh/docs/cli-client#db) and the [PHP SDK](https://cipi.sh/docs/php-sdk#data) each have the plan and the action.
 
 ## Databases
 
@@ -8250,7 +8303,7 @@ Changing needs **Manage** on the server, and the token the `packages-manage` abi
 
 > Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
 
-URL: https://cipi.sh/docs/aws · Last updated: 2026-12-10 · Section: Server & runtime
+URL: https://cipi.sh/docs/aws · Last updated: 2026-12-17 · Section: Server & runtime
 
 On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. It can also move its database to **Amazon RDS**, its cache to **Amazon ElastiCache** (Valkey) and its jobs to **Amazon SQS**. `sudo cipi aws` sets these up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity, its own bucket and its own queues.
 
@@ -8388,6 +8441,9 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 ## Database, cache and jobs on AWS
 
 An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
+
+> [!NOTE]
+> Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back — which `sudo cipi aws database shop off` needs, to have somewhere to return to.
 
 They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](https://cipi.sh/docs/aws#setup)), and, for SQS, the current `cipi-app-boundary`.
 
@@ -10189,7 +10245,7 @@ $ sudo cipi disk --json  # for scripts (also: sudo cipi disk db --json)
 
 > Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 
-URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-10 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-17 · Section: Backups & monitoring
 
 Cipi tells you when something happens that you should know about: failed deploys and backups, health and monitor alerts, security events (SSH logins, sudo, key changes), patches applied. One command manages where messages go: an enabled trigger reaches every enabled channel — or only the channels that take it ([what each channel receives](https://cipi.sh/docs/notifications#events)): every notification to one, the alarms alone to another, the deploys to a third.
 
@@ -10262,7 +10318,7 @@ All on by default; every event is also written to `/var/log/cipi/events.log` (ke
 | Updates | `self_update`, `php_upgrade`, `nginx_upgrade`, `mariadb_upgrade`, `pgsql_upgrade`, `valkey_upgrade`, `node_upgrade`, `composer_upgrade`, `frankenphp_upgrade`, `pending_report` |
 | Config | `ini_set`, `app_jit`, `yml_apply`, `yml_fail`, `yml_post_fail`, `node_default` |
 | Serverless | `serverless_change` ([Lambda](https://cipi.sh/docs/serverless) on or off, cut over, failed back), `serverless_deploy_fail` (a release that could not go on Lambda: the routes keep the version they had) |
-| Other | SSL, PHP, database (`db_switch` when [MariaDB and MySQL](https://cipi.sh/docs/databases#mysql) are swapped), workers, services, search, packages, sync, API and password-reset events |
+| Other | SSL, PHP, database (`db_switch` when [MariaDB and MySQL](https://cipi.sh/docs/databases#mysql) are swapped, `db_uninstall` when [the local server is removed](https://cipi.sh/docs/databases#uninstall)), workers, services, search, packages, sync, API and password-reset events |
 
 `sudo cipi notification triggers` prints the live list with on/off state; `enable-all`, `disable-all` and `reset` work as expected. `triggers --json` prints it as JSON and `triggers set --on=a,b --off=c,d` changes many in one write.
 
@@ -12263,7 +12319,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-10 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-17 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -12289,7 +12345,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | --- | --- |
 | Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
-| Deploy | Deploy, roll back, unlock; a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
+| Deploy | Deploy, roll back, unlock, with [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) when you need it; the app's [deploy key](https://cipi.sh/docs/git#deploy-key), with *Regenerate* (and by hand when the Git provider refuses the token); a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
 | SBOM | An app's **SBOM** section: every component of the live release by ecosystem — Composer, Cargo, Go, npm, WordPress — with versions and licences, development dependencies on request, and the [CycloneDX or SPDX](https://cipi.sh/docs/sbom) document to download for a scanner, a customer or an auditor |
 | Git webhook | For every type of app: who answers a push, the payload URL, the secret (shown on request), [automatic deploys on or off](https://cipi.sh/docs/auto-deploy#auto), a new secret with one click, and whether your Git provider has it. A [public repository that is not yours](https://cipi.sh/docs/auto-deploy#public) is a checkbox in the create and edit forms |
 | Previews | An app's **Previews** section: the [preview of a branch](https://cipi.sh/docs/preview-environments#builtin) with its own address and database — create (empty database, or a copy), keep, delete. Removed by itself when the branch is deleted |
@@ -12300,7 +12356,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Cache | An app's [Nginx page cache](https://cipi.sh/docs/page-cache#panel): on and off, how long a page is kept, how much room, [on disk or in memory](https://cipi.sh/docs/page-cache#memory) with the RAM it takes, the [paths that are never cached](https://cipi.sh/docs/page-cache#exclude), **Empty the cache now**, [**Purge some pages**](https://cipi.sh/docs/page-cache#purge) — only those, the rest stays warm — with what it is next to OPcache (which is on already), what it gives WordPress and content sites, what is never cached, the command for a deploy recipe of your own, and how to install the [WordPress plugin](https://cipi.sh/docs/page-cache#wordpress) and the [PHP package](https://cipi.sh/docs/page-cache#php) that purge what a change touches. Next to it, a WordPress app's [object cache](https://cipi.sh/docs/page-cache#object-cache) — on with its memory, emptied, off, and the step left in WordPress — and a Laravel app's [Valkey](https://cipi.sh/docs/valkey#panel): its own instance or the shared one, isolated, restarted or shared again |
 | Octane | For an Octane app: the PHP that answers the requests next to the PHP that runs Composer, artisan, cron and the workers, a warning when they are two versions, [**Switch PHP** by its number](https://cipi.sh/docs/octane#octane-panel), restart, update the FrankenPHP build |
 | App tooling | `.env` editor with masked secrets and [drag-and-drop ordering](https://cipi.sh/docs/environment#order), a block of variables pasted or [edited as text](https://cipi.sh/docs/environment#in-the-panel), Composer `auth.json`, Artisan, allowlisted app commands, saved one-click commands |
-| Databases | MariaDB (or [MySQL](https://cipi.sh/docs/databases#mysql), shown as such in the list, the engine filter and its card) or PostgreSQL per app; create, link to apps, back up, restore (also by uploading a `.sql`/`.sql.gz` from your computer, chunked), rotate passwords |
+| Databases | MariaDB (or [MySQL](https://cipi.sh/docs/databases#mysql), shown as such in the list, the engine filter and its card) or PostgreSQL per app; **Uninstall…** on an engine shows the plan first, then [switches the server on 3306 or removes the local database server](https://cipi.sh/docs/databases#uninstall); create, link to apps, back up, restore (also by uploading a `.sql`/`.sql.gz` from your computer, chunked), rotate passwords |
 | Backups | **[Set up](https://cipi.sh/docs/backups#setup)** on a server without backups — on the server first. A matrix of apps and databases against [backup profiles](https://cipi.sh/docs/backups): schedule, destination, retention, [paths left out](https://cipi.sh/docs/backups#exclude-paths), last run; run now, verify, test destinations; **S3 buckets** and **[SFTP servers](https://cipi.sh/docs/backups#sftp)** on a par — added, tested, changed and removed the same way, the profiles to send there chosen as each is added; a bucket's secret sent once and never kept, an SFTP server's key shown with how to install it; the **encryption key** shown and rotated; the **retention** previewed and applied |
 | Transfer | [Move apps to another server](https://cipi.sh/docs/sync#panel) as a wizard: which apps, with databases and files or not, the target from the panel's servers or by address, the connection checked first, the transfer as a job with its output — encryption handled by the servers, no passphrase to type; *Bring apps here* from the other side |
 | Updates | [How the server updates Cipi](https://cipi.sh/docs/self-update#panel): only releases signed by a trusted key (the first time, with the fingerprint you compared — signed releases are not available at the moment), a delay before a new release is installed; the keys trusted, the release waiting, why the last one wasn't installed. Starting an update stays the server's |
@@ -13476,7 +13532,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-15 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-17 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -13626,7 +13682,9 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 
 | Method | Path | Ability |
 | --- | --- | --- |
-| `POST` | `/api/apps/{name}/deploy`, `/deploy/rollback`, `/deploy/unlock` | `deploy-manage` |
+| `POST` | `/api/apps/{name}/deploy`, `/deploy/rollback` (optional `verbose`: 0–3, [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose)), `/deploy/unlock` | `deploy-manage` |
+| `GET` | `/api/apps/{name}/deploy-key` — [the app's deploy key](https://cipi.sh/docs/git#deploy-key), its fingerprint, the repository and whether the provider has it | `apps-view` or `deploy-manage` |
+| `POST` | `/api/apps/{name}/deploy-key/regenerate` (`manual?`) — answers at once, not a job; `422` with `forge_refused` and a `hint` when the provider refuses the token: send `"manual": true` to make the key all the same | `deploy-manage` |
 | `GET` | `/api/apps/{name}/deploy/status?tail=N` | `deploy-manage` |
 | `GET` | `/api/apps/{name}/deploy/audit?days=90` | `deploy-manage` |
 | `GET` | `/api/apps/{name}/deploy/history?limit=N`, `/api/deploys/last` | `apps-view` or `deploy-manage` |
@@ -13703,6 +13761,8 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST`, `DELETE` | `/api/dbs/{name}/link` | `dbs-manage` |
 | `GET`, `POST`, `DELETE` | `/api/dbs/uploads/limits`, `/api/dbs/uploads`, `/uploads/{id}/chunks` | `dbs-manage` |
 | `POST` | `/api/dbs/engines/install` | `dbs-manage` |
+| `GET` | `/api/dbs/engines/{engine}/uninstall` — [the plan](https://cipi.sh/docs/databases#uninstall): databases, apps and where each reads its database, whether a switch is possible | `dbs-manage` |
+| `POST` | `/api/dbs/engines/{engine}/uninstall` (`action`: `switch` or `remove`, `force?`, `no_dump?`) — a job `db-uninstall`; `409` while an install or uninstall runs | `dbs-manage` |
 | `GET` | `/api/backups`, `/api/backups/runs` | `backups-view` |
 | `POST`, `PUT`, `DELETE` | `/api/backups/run`, `/verify`, `/destinations/test`, `/profiles[/{name}]`, `…/enable`, `…/disable` | `backups-manage` |
 | `PUT` | `/api/backups/config` — set backups up on the server: the local folder and the nightly profile (no body) | `backups-manage` |
@@ -13712,7 +13772,7 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `GET`, `POST` | `/api/backups/key` (the encryption key, once: logged and notified on the server), `/api/backups/key/rotate` | `backups-manage` |
 | `POST` | `/api/backups/prune` (`profile?`, `dry_run?`) — the retention now, a job `backup-prune` | `backups-manage` |
 
-Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`: where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
+Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](https://cipi.sh/docs/databases#uninstall): where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
 
 ```bash
 $ curl -X POST https://api.example.com/api/backups/destinations \
@@ -14253,7 +14313,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-15 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-17 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -14321,6 +14381,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | Command | Does |
 | --- | --- |
 | `apps list`, `apps show <app>` | List, details (environment included) |
+| `apps deploy-key show <app>`, `apps deploy-key regenerate <app> [--manual] [-y]` | [The deploy key](https://cipi.sh/docs/git#deploy-key); a new one, `--manual` when the Git provider refuses the token |
 | `apps create [flags]` | Create; prints credentials, deploy key and whether the key can read the repository |
 | `apps edit <app> [flags]` | PHP, repository, branch, environment, domain, Node settings; `--queue`, `--scheduler` and `--ssr` (`on\|off`) on a Laravel Rust or Laravel Go app, `--go-main` on a Laravel Go one; `--shared-dirs` (the whole list, `none` for none) and `--switch` (`bluegreen\|recreate`) |
 | `apps clone <app> --domain=D [--name --branch --env --no-db]` | [A copy of the app](https://cipi.sh/docs/manage-apps#clone): a Laravel app, or a custom app with its files and databases |
@@ -14413,8 +14474,8 @@ $ cipi-cli domains
 
 | Command | Does |
 | --- | --- |
-| `deploy <app>` | Zero-downtime deploy, waits for the job |
-| `deploy rollback <app> [-y]` | Previous release |
+| `deploy <app> [-v\|-vv\|-vvv]` | Zero-downtime deploy, waits for the job; [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) (`--verbose=N` too) |
+| `deploy rollback <app> [-y] [-v\|-vv\|-vvv]` | Previous release |
 | `deploy status <app> [--tail N]` | Running, queued, interrupted or idle, the last run, and a [paused commit](https://cipi.sh/docs/deploying#paused) |
 | `deploy unlock <app>` | Clear a stuck lock now; resume a paused commit |
 | `deploy config show\|set <app>` | `deploy.php` options: `--optimize`, `--storage-link`, `--queue-restart`, `--horizon-terminate`, `--predeploy-snapshot`, `--node-build`, `--extra-artisan` |
@@ -14560,6 +14621,7 @@ $ cipi-cli ssl install shop      # re-issue to cover new aliases
 | Command | Does |
 | --- | --- |
 | `db engines`, `db install <engine>` | Installed engines, with the server on 3306 (MariaDB or [MySQL](https://cipi.sh/docs/databases#mysql)); install `mariadb` or `pgsql` |
+| `db uninstall <engine> [--plan] [--switch\|--remove] [--force] [--no-dump] [-y]` | [Switch the server on 3306, or remove the local database server](https://cipi.sh/docs/databases#uninstall); `--plan` changes nothing |
 | `db list [--engine]` | Databases with sizes |
 | `db create <name> [--engine]` | Create |
 | `db backup <name>` | Compressed backup on the server |
@@ -15044,7 +15106,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-15 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-17 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -15168,7 +15230,10 @@ if ($access && $access['status'] !== 'ok') {      // ok, nobranch or denied
 
 ```php
 $cipi->wait($cipi->deploys()->start('shop'));
+$cipi->deploys()->start('shop', verbose: 3);    // Deployer's -vvv; rollback() takes it too
 $cipi->deploys()->rollback('shop');
+$cipi->apps()->deployKey('shop');               // the key, its fingerprint, the provider
+$cipi->apps()->regenerateDeployKey('shop');     // ValidationException::forgeRefused() → manual: true
 $cipi->deploys()->unlock('shop');               // also resumes a paused commit
 $cipi->deploys()->audit('shop', days: 30);
 $cipi->deploys()->status('shop', tail: 50);   // running, queued, interrupted, idle; paused_commit
@@ -15351,6 +15416,8 @@ $cipi->databases()->backup('shop');
 $cipi->databases()->password('shop');
 $cipi->databases()->link('legacy', 'shop');
 $cipi->databases()->engines();                // engine, status, port; server/label: MySQL where it runs
+$cipi->databases()->uninstallPlan('mariadb'); // what switch and remove would do; changes nothing
+$cipi->wait($cipi->databases()->uninstallEngine('mariadb', 'remove'));   // or 'switch'; force:, noDump:
 $cipi->wait($cipi->databases()->restoreLocal('shop', __DIR__.'/shop.sql.gz'));   // chunked upload
 ```
 
@@ -27687,7 +27754,7 @@ No, unless the step says it's server-wide (installing a PHP version, firewall, C
 
 > A real case study of the nginx 1.31.9 and PHP 8.x security releases of November 2026: which CVEs reached a Cipi server, which were closed by default settings, and how servers were patched without downtime.
 
-URL: https://cipi.sh/guides/php-nginx-cve-patching · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Security
+URL: https://cipi.sh/guides/php-nginx-cve-patching · Last updated: 2026-12-17 · By Andrea Pollastri · 5 min read · Category: Security
 
 Two security releases landed within a day of each other in November 2026: **nginx 1.31.9** (18 November, ten CVEs) and a **PHP security release** for every supported branch (19 November). This is what reached a server running Cipi, what didn't, and why.
 
@@ -27753,6 +27820,29 @@ $ sudo cipi php upgrade
 ```
 
 Cipi installs PHP from packages.sury.org first, the fastest source for security releases, and patches **every night at 03:30**. While a version is `VULNERABLE`, the command exits 1 and the nightly job alerts until it's fixed. Only the affected FPM services restart.
+
+## The next one: PHP 8.5.14, 8.4.29, 8.3.38, 8.2.37 and 8.6.1
+
+On 17 December 2026 PHP shipped another security release for every supported branch: fifteen CVEs, the same list in each. Cipi 5.34.0 raises its floor to these versions, and its update runs `sudo cipi php upgrade`; the nightly job does the same on its own once the package repository has them. From then on 8.5.13, 8.4.28, 8.3.37, 8.2.36 and 8.6.0 show as `VULNERABLE`.
+
+What follows is read from the titles in PHP's changelogs, not from the advisories:
+
+| CVE | What | On a Cipi server before the update |
+| --- | --- | --- |
+| CVE-2026-128988 | `escapeshellarg()` / `escapeshellcmd()` bypassed with a legacy charset: command injection | Needs a locale with such a charset (Big5, GBK, Shift_JIS). Ubuntu's UTF-8 or C locale is not that case; a server set to a legacy locale is exposed until the update |
+| CVE-2026-150185 | Stale multibyte state in the same functions hangs requests on ZTS builds | FrankenPHP is a ZTS build: [Octane apps](https://cipi.sh/guides/php-nginx-cve-patching#octane-apps) |
+| CVE-2026-151070 | MySQL string escaping bypassed with the `gb18030` charset: SQL injection | Needs that connection charset and queries built by escaping. Laravel's default is `utf8mb4` with bound parameters |
+| CVE-2026-151083 | mysqlnd reads past a packet from the server | Needs a database server that sends such packets |
+| CVE-2026-150690, CVE-2026-150691 | OPcache: a type confusion that crashes workers; JIT memory corruption after a process is killed while compiling | The JIT is on only where `sudo cipi app jit` turned it on |
+| CVE-2024-8928 | Temporary files of aborted requests are left behind, until the disk is full | **No setting closes it**: needs the update |
+| CVE-2026-150739, CVE-2026-150728 | An endless loop in `DateTimeZone::getTransitions()`; the session files handler tells whether a path exists | Need the update |
+| CVE-2026-151055, CVE-2026-151056 | WSDL schemas that crash PHP | `soap` is among the extensions Cipi installs |
+| CVE-2026-151113, CVE-2026-150630, CVE-2026-150387, CVE-2026-151112 | The Apache module, PHP-FPM's sample status page, PDO Firebird | Parts a Cipi server does not run or serve |
+
+```bash
+$ sudo cipi self-update     # Cipi 5.34.0: raises the floor and runs the upgrade
+$ sudo cipi php list        # every version: patched, or VULNERABLE
+```
 
 ## Octane apps
 

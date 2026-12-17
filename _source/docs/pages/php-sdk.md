@@ -129,7 +129,10 @@ if ($access && $access['status'] !== 'ok') {      // ok, nobranch or denied
 
 ```php
 $cipi->wait($cipi->deploys()->start('shop'));
+$cipi->deploys()->start('shop', verbose: 3);    // Deployer's -vvv; rollback() takes it too
 $cipi->deploys()->rollback('shop');
+$cipi->apps()->deployKey('shop');               // the key, its fingerprint, the provider
+$cipi->apps()->regenerateDeployKey('shop');     // ValidationException::forgeRefused() → manual: true
 $cipi->deploys()->unlock('shop');               // also resumes a paused commit
 $cipi->deploys()->audit('shop', days: 30);
 $cipi->deploys()->status('shop', tail: 50);   // running, queued, interrupted, idle; paused_commit
@@ -321,6 +324,8 @@ $cipi->databases()->backup('shop');
 $cipi->databases()->password('shop');
 $cipi->databases()->link('legacy', 'shop');
 $cipi->databases()->engines();                // engine, status, port; server/label: MySQL where it runs
+$cipi->databases()->uninstallPlan('mariadb'); // what switch and remove would do; changes nothing
+$cipi->wait($cipi->databases()->uninstallEngine('mariadb', 'remove'));   // or 'switch'; force:, noDump:
 $cipi->wait($cipi->databases()->restoreLocal('shop', __DIR__.'/shop.sql.gz'));   // chunked upload
 ```
 

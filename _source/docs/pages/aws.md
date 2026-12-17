@@ -139,6 +139,8 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 
 An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
 
+> [!note] Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back — which `sudo cipi aws database shop off` needs, to have somewhere to return to.
+
 They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](#setup)), and, for SQS, the current `cipi-app-boundary`.
 
 | | Database on RDS | Cache on ElastiCache | Jobs on SQS |

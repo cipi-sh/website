@@ -2,7 +2,7 @@
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-12-02 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-17 · Section: Deploy
 
 Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
 
@@ -68,14 +68,33 @@ Tokens are stored encrypted on the server ([Vault](https://cipi.sh/docs/vault)).
 | `sudo cipi git check [app]` | Can each key read its repository and branch? Exits 1 if not |
 | `sudo cipi git refresh [app]` | Re-create keys and webhooks (after deletions or a new token) |
 | `sudo cipi git refresh --rotate-keys` | New deploy keys for every app |
+| `sudo cipi app deploy-key myapp` | [One app's key](https://cipi.sh/docs/git#deploy-key): show it, or `--regenerate` it |
 | `sudo cipi git refresh --rotate-secret` | New webhook secrets |
+
+## The deploy key of one app
+
+```bash
+$ sudo cipi app deploy-key myapp                         # the key, its fingerprint, where it is or where to add it
+$ sudo cipi app deploy-key myapp --raw                   # the key alone, for a script (--json: everything)
+$ sudo cipi app deploy-key myapp --regenerate            # a new key, the old one revoked
+$ sudo cipi app deploy-key myapp --regenerate --manual   # a new key, added to the repository by hand
+```
+
+| `--regenerate` | What happens |
+| --- | --- |
+| With a provider token | The new key is put on the repository first, then takes the old one's place on the server; the old key is removed from the repository and the repository is read with the new one |
+| The provider refuses the token | A fine-grained token that does not list the repository, or an account that is not its admin: GitHub answers 404. The reason is shown and, on a terminal, Cipi asks *Make the new key all the same?* No, or no terminal, changes nothing |
+| `--manual` | The provider is not asked at all. The key is made on the server; the output says where to add it and which old key (by fingerprint) to remove. Deploys fail until it is there |
+| Without a token, or an unsupported server | The same as `--manual`, after a confirmation on a terminal (`--yes` skips it) |
+
+Refused while a deploy of the app is running. The same from the [panel](https://cipi.sh/docs/gui) (an app's Deploy page), the [API](https://cipi.sh/docs/api#endpoints-deploy), [cipi-cli](https://cipi.sh/docs/cli-client#apps) and the [PHP SDK](https://cipi.sh/docs/php-sdk#deploy).
 
 ## Manual setup
 
 Without a token, or for an unsupported server:
 
 ```bash
-$ sudo cipi deploy myapp --key                     # add as a read-only deploy key
+$ sudo cipi app deploy-key myapp                   # add as a read-only deploy key
 $ sudo cipi deploy myapp --webhook                 # payload URL and secret
 $ sudo cipi deploy myapp --trust-host=git.example.com:2222  # self-hosted, custom port
 ```
