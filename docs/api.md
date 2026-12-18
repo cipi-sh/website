@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-17 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-18 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -507,10 +507,11 @@ The [page cache](https://cipi.sh/docs/page-cache) of an app: Nginx answers with 
 | `GET` | `/api/apps/{name}/cache`, `/api/cache` (every app) | `nginx-view` |
 | `PUT` | `/api/apps/{name}/cache` — `{enabled, ttl?, size?, storage?, clear_on_deploy?, exclude?}` | `nginx-manage` |
 | `PUT` | `/api/apps/{name}/cache/exclude` — `{exclude: ["/cart*", "/feed"]}` | `nginx-manage` |
+| `PUT` | `/api/apps/{name}/cache/cookies` — `{cookies: ["wmc_current_currency", "pll_*"]}` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/clear` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/purge` — `{paths: ["/hello-world/", "/blog/*"]}` | `nginx-manage` |
 
-`GET` answers `supported` (false for a Node app), `kind` (`fastcgi`, `proxy`), `enabled`, `active`, `ttl`, `ttl_seconds`, `size`, `clear_on_deploy`, `exclude` (the app's [own paths that are never cached](https://cipi.sh/docs/page-cache#exclude)), `files` and `bytes` kept now, `path`, `suspended` and `clear_command` — what [a recipe of your own](https://cipi.sh/docs/page-cache#recipe) runs to empty it — and where the pages are: `storage` (`disk`, `memory`), `in_memory` (the tmpfs is mounted) and `memory` — `tmpfs_mb` (the RAM this app's cache takes in memory), `ram_mb`, `share_percent` and `limit_mb` (the server's RAM and the share every cache in memory may take), `others_mb` (what the other caches in memory take). `PUT` with `enabled: true` changes what is given and leaves the rest (`ttl`, `size`, `storage`, `clear_on_deploy` and `exclude` with `enabled: false` are a `422`). `storage: "memory"` puts the pages [in a tmpfs of the app's own](https://cipi.sh/docs/page-cache#memory), `"disk"` back on disk; a size the server's RAM can't take is a `422` with the numbers. `…/cache/exclude` sets the whole list, with the cache on or off; an empty one keeps none, and a path that isn't one (letters, digits, `. _ ~ % - /` and `*`, 50 at most) is a `422` before anything runs. `clear` answers the cache after it, with `cleared`. `purge` deletes only the pages given ([purge some pages](https://cipi.sh/docs/page-cache#purge)): a path, a prefix ending in `*`, or a URL on a domain of the app — no query string, 500 at most — and answers `{app, enabled, purged, targets}`, `purged` being the cached files that went; a page that isn't one is a `422` and nothing is purged. Synchronous: `nginx -t` runs before the reload, and a refusal is a `422` with the server's words.
+`GET` answers `supported` (false for a Node app), `kind` (`fastcgi`, `proxy`), `enabled`, `active`, `ttl`, `ttl_seconds`, `size`, `clear_on_deploy`, `exclude` (the app's [own paths that are never cached](https://cipi.sh/docs/page-cache#exclude)), `cookies` (its [own cookies that skip the cache](https://cipi.sh/docs/page-cache#cookies)), `files` and `bytes` kept now, `path`, `suspended` and `clear_command` — what [a recipe of your own](https://cipi.sh/docs/page-cache#recipe) runs to empty it — and where the pages are: `storage` (`disk`, `memory`), `in_memory` (the tmpfs is mounted) and `memory` — `tmpfs_mb` (the RAM this app's cache takes in memory), `ram_mb`, `share_percent` and `limit_mb` (the server's RAM and the share every cache in memory may take), `others_mb` (what the other caches in memory take). `PUT` with `enabled: true` changes what is given and leaves the rest (`ttl`, `size`, `storage`, `clear_on_deploy` and `exclude` with `enabled: false` are a `422`). `storage: "memory"` puts the pages [in a tmpfs of the app's own](https://cipi.sh/docs/page-cache#memory), `"disk"` back on disk; a size the server's RAM can't take is a `422` with the numbers. `…/cache/exclude` sets the whole list, with the cache on or off; an empty one keeps none, and a path that isn't one (letters, digits, `. _ ~ % - /` and `*`, 50 at most) is a `422` before anything runs. `…/cache/cookies` does the same for the cookies: the whole list, an empty one for none, a name of letters, digits, `_` and `-` with a `*` at its end for every name that starts so — `*` alone and more than 20 are a `422`. `clear` answers the cache after it, with `cleared`. `purge` deletes only the pages given ([purge some pages](https://cipi.sh/docs/page-cache#purge)): a path, a prefix ending in `*`, or a URL on a domain of the app — no query string, 500 at most — and answers `{app, enabled, purged, targets}`, `purged` being the cached files that went; a page that isn't one is a `422` and nothing is purged. Synchronous: `nginx -t` runs before the reload, and a refusal is a `422` with the server's words.
 
 ```bash
 $ curl -X PUT https://api.example.com/api/apps/blog/cache \
@@ -537,6 +538,7 @@ The [object cache](https://cipi.sh/docs/page-cache#object-cache) of a WordPress 
 | Field | |
 | --- | --- |
 | `supported`, `wordpress` | A custom app, and a `wp-config.php` that loads `wp-settings.php` in it |
+| `layout` | `classic`, `bedrock` or `radicle`: Cipi [refuses the last two](https://cipi.sh/docs/page-cache#object-cache-refused), whose configuration is in Git |
 | `enabled`, `memory`, `memory_mb` | On or off, and its memory limit (`64mb` by default) |
 | `ready` | On, the instance running, Cipi's lines in `wp-config.php` and the plugin's drop-in installed: WordPress uses it |
 | `config` | `path` of `wp-config.php`; `state` — `on` (Cipi's lines), `disabled` (they say `WP_REDIS_DISABLED`), `none`; `conflict`, a `WP_REDIS_*` constant the site defines itself |
@@ -560,6 +562,29 @@ $ curl -X POST https://api.example.com/api/apps/blog/cache/object/flush -H "Auth
 
 > [!IMPORTANT]
 > **The instance's password never leaves the server through these routes.** It is in `wp-config.php`, written as the app's user, and in the instance's configuration — never in an answer, an error, a job or a log.
+
+### PHP settings
+
+The [php.ini settings](https://cipi.sh/docs/php#ini) of the server and of each app — what `sudo cipi ini` reads and writes.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/php/ini` — the server's | `php-view` |
+| `GET` | `/api/php/ini/keys` — what can be set, and what can't with why | `php-view` |
+| `PUT` | `/api/php/ini` — `{settings: {"upload_max_filesize": "64M", "max_input_vars": 5000}}`; job `php-ini-set` | `php-manage` |
+| `DELETE` | `/api/php/ini` — `{keys: ["upload_max_filesize"]}`; job `php-ini-unset` | `php-manage` |
+| `GET` | `/api/apps/{name}/ini` — one app's | `apps-view` |
+| `PUT`, `DELETE` | `/api/apps/{name}/ini` — the same bodies; jobs `app-ini-set`, `app-ini-unset` | `apps-edit` |
+
+`GET` answers `scope` (`server`, `app`), `php`, `versions` (every PHP installed: a server-wide value is written for each, FPM and CLI) and `settings`, each with `key`, `type` (`size`, `int`, `flag`, `tz`, `jit`), `description`, `value`, `source` and `set` — whether it is written at this scope, what a `DELETE` would take back. `source` is `server`, `cipi`, `default` or `unset`; for an app also `app` (a value of its own) and `limit` ([its limits](https://cipi.sh/docs/limits)), with `server_value`, what it follows without one, and `fpm: false` when PHP-FPM doesn't serve it (Octane, Node).
+
+A write is a job: PHP-FPM restarts. Every pair is checked before any is written, and an upload size takes `post_max_size` and `memory_limit` with it when they would cap it; the job's `result` has `settings`, `raised` and `restarted`. **Only the settings of the catalog**: a name that isn't one, or a value that isn't a size, a number, `On`/`Off`, a time zone or a JIT mode, is a `422` before a command is made, and `open_basedir`, `disable_functions`, `auto_prepend_file`, `extension` and the like are never run. There is no route for `sudo cipi ini reset`. A server whose Cipi doesn't have it yet answers `503`, with what to update.
+
+```bash
+$ curl -X PUT https://api.example.com/api/apps/shop/ini \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -d '{"settings": {"upload_max_filesize": "64M", "memory_limit": "512M"}}'
+```
 
 ### The PHP of an Octane app
 
@@ -754,7 +779,7 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 
 ## MCP server
 
-`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCachePurge`, `PageCacheClear`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES, S3, RDS, ElastiCache and SQS](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail`, `AwsStorage` and `AwsData` — the database, the cache or the queues on or off — with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+`/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCacheCookies`, `PageCachePurge`, `PageCacheClear`), the PHP settings of the server and of an app (`PhpIniShow`, `PhpIniSet`, `PhpIniUnset`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](https://cipi.sh/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](https://cipi.sh/docs/api#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES, S3, RDS, ElastiCache and SQS](https://cipi.sh/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail`, `AwsStorage` and `AwsData` — the database, the cache or the queues on or off — with `aws-manage`), an app on [Lambda](https://cipi.sh/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

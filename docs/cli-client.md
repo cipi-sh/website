@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-17 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-18 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -85,6 +85,7 @@ $ cipi-cli staging apps list       # an explicit prefix still wins
 | `apps auth show\|create\|update\|delete <app>` | Composer `auth.json` |
 | `apps basicauth status\|enable\|disable <app>` | HTTP Basic Auth: status with users and cipi/agent routes |
 | `apps disable-functions list\|add <app> [<function>,…]` | [PHP functions disabled for the app](https://cipi.sh/docs/php#disable-functions), in its PHP-FPM pool; taking one off is `sudo cipi ini disable remove` on the server |
+| `apps ini list\|set\|unset <app> [<key>=<value>…]` | The app's [PHP settings](https://cipi.sh/docs/php#ini-panel): its values with the server's beside them; `set upload_max_filesize=64M memory_limit=512M`, `unset memory_limit` to follow the server again (jobs) |
 | `apps node status\|restart <app>` | Node status, blue/green restart |
 | `rust status` | [The Rust toolchain](https://cipi.sh/docs/laravel-rust#toolchain): the server's Rust, pinned toolchains, Laravel Rust apps |
 | `rust install\|update\|prune`, `rust clean <app>` | Stable Rust; the latest stable; remove unused toolchains; remove an app's build cache |
@@ -277,6 +278,7 @@ The [page cache](https://cipi.sh/docs/page-cache) of an app: Nginx keeps the pag
 | `cache storage <app> [memory\|disk]` | Where the pages are kept: [on disk or in a tmpfs of the app's own](https://cipi.sh/docs/page-cache#memory), with the RAM it takes |
 | `cache ttl <app> <time>` | How long a page is kept: `30s`, `10m`, `1h`, `7d` |
 | `cache exclude <app> [add\|remove\|set <path>…]` | The app's [own paths that are never cached](https://cipi.sh/docs/page-cache#exclude): the list, more, fewer (`remove --all` for none), exactly these |
+| `cache cookies <app> [add\|remove\|set <name>…]` | The app's [own cookies that skip the cache](https://cipi.sh/docs/page-cache#cookies) — a currency or a language chosen through one: the list, more, fewer (`remove --all` for none), exactly these |
 | `cache purge <app> <page>…` | Delete only those pages: a path (`/hello-world/`), a prefix (`/blog/*`), a URL on a domain of the app — the rest stays cached ([purge some pages](https://cipi.sh/docs/page-cache#purge)) |
 | `cache clear <app>` | Delete the cached pages now |
 | `cache off <app>` | Every request runs PHP again |
@@ -288,6 +290,7 @@ The [page cache](https://cipi.sh/docs/page-cache) of an app: Nginx keeps the pag
 ```bash
 $ cipi-cli cache on blog --ttl 1h
 $ cipi-cli cache exclude blog add '/wishlist*' /feed
+$ cipi-cli cache cookies shop add wmc_current_currency 'pll_*'
 $ cipi-cli cache purge blog /hello-world/ '/category/news/*'
 $ cipi-cli cache clear blog
 $ cipi-cli cache storage blog memory
@@ -380,8 +383,12 @@ $ cipi-cli backup destination add offsite --bucket acme-offsite --key AKIA… --
 | --- | --- |
 | `php list` | Installed versions, FPM status, default; legacy versions marked |
 | `php install <version>` | `8.3`, `8.4`, `8.5` or `8.6` (async job) |
+| `php ini` | The server's [PHP settings](https://cipi.sh/docs/php#ini-panel): each value and where it comes from |
+| `php ini keys` | What can be set, and what can't with why |
+| `php ini set <key>=<value>…` | Set some for every PHP installed, FPM and CLI: `upload_max_filesize=64M` (async job, one restart of PHP-FPM) |
+| `php ini unset <key>…` | Take them back: PHP's own default again (async job) |
 
-Switching the default and removing versions stay on the server (`sudo cipi php switch|remove`).
+Switching the default and removing versions stay on the server (`sudo cipi php switch|remove`), and so does `sudo cipi ini reset`. An app's settings are `apps ini`.
 
 ## `octane`
 

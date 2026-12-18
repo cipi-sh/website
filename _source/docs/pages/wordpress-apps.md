@@ -196,7 +196,7 @@ WordPress's scheduled events run every minute from the app's crontab (`wp-cron.p
 | Layer | Command |
 | --- | --- |
 | Pages, for anonymous visitors | [`sudo cipi cache blog on`](/docs/page-cache) |
-| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi refuses, and the `WP_REDIS_*` constants go in `config/application.php` (Bedrock) or `bedrock/application.php` (Radicle) |
+| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi [refuses](/docs/page-cache#object-cache-refused) and has no object cache for them yet |
 
 Step by step: [caching WordPress with Cipi](/guides/wordpress-cache).
 

@@ -11,6 +11,7 @@ $ sudo cipi cache blog ttl 30m       # how long a page is kept
 $ sudo cipi cache blog clear         # delete the cached pages now
 $ sudo cipi cache blog purge /hello-world/ '/category/news/*'  # only those pages
 $ sudo cipi cache blog exclude add '/feed'  # a path of your own that is never cached
+$ sudo cipi cache shop cookies add wmc_current_currency  # a cookie of your own that skips the cache
 $ sudo cipi cache blog storage memory  # the pages in a tmpfs of its own instead of on disk
 $ sudo cipi cache blog object on     # WordPress: an object cache on a Valkey of its own
 $ sudo cipi cache blog off           # every request runs PHP again
@@ -55,10 +56,11 @@ Every rule fails towards *not cached* — a page that is slower, never a private
 | Anything but `GET` and `HEAD` | A form, a checkout, an API write must reach PHP |
 | A visitor with a session or login cookie | WordPress and WooCommerce (`wordpress_logged_in_`, the cart, a password-protected post), PHP's `PHPSESSID`, Laravel's `<app>_session` or `<app>-session` (Laravel 11+, Acorn in Sage and Radicle) and `remember_web_`. WooCommerce's analytics cookie `sbjs_session` is not a session: those visitors get cached pages |
 | A request with an `Authorization` header | API tokens, basic auth |
-| `/wp-admin`, `wp-login.php`, `wp-cron.php`, `xmlrpc.php`, `/wp-json` | Back offices and what must run every time |
+| `/wp-admin`, `wp-login.php`, `wp-cron.php`, `xmlrpc.php`, `wp-comments-post.php`, `/wp-json` | Back offices and what must run every time — at the root and in `/wp/`, where Bedrock and Radicle keep WordPress (`/wp/wp-admin/`, `/wp/wp-login.php`). A page under `/wp/` is a page like any other |
 | A URL with a query string | Searches, filters, previews. Tracking parameters alone (`utm_*`, `fbclid`, `gclid`…) don't count: the links of a campaign are cached, [as one page](#tracking) |
 | A response that sets a cookie, or says `Cache-Control: private`, `no-cache` or `no-store` | The app's own headers are respected: what it marks private stays private |
 | The paths the app adds itself | What none of the rules above can see — [paths of your own](#exclude) |
+| A visitor with a cookie the app names | A currency or a language chosen through a cookie Cipi can't know — [cookies of your own](#cookies) |
 
 The time you set is for pages that say nothing themselves: a response with its own `Cache-Control: max-age` is kept that long instead. A page that isn't there (404) is kept for a minute at most.
 
@@ -107,6 +109,26 @@ Upper and lower case are the same. A path is made of letters, digits, `. _ ~ % -
 
 > [!tip] WooCommerce's cart, checkout and account stay out already, whatever their address: by their cookies and by the `no-cache` headers WooCommerce sends on those pages. Adding their paths as well costs nothing, and no longer depends on a plugin or a theme leaving those headers alone — with your shop's own addresses if they are translated: `sudo cipi cache shop exclude add '/cart*' '/checkout*' '/my-account*'`.
 
+### Cookies of your own {#cookies}
+
+Cipi knows the cookies of a login and of a session. It can't know every plugin's: a currency switcher or a language chosen through a cookie makes **another page at the same address**, and without a rule the page made for one visitor's currency is kept and given to the others. Name the cookie, and whoever sends it reaches PHP:
+
+```bash
+$ sudo cipi cache shop cookies add wmc_current_currency 'pll_*'
+$ sudo cipi cache shop cookies                    # the list   (--json)
+$ sudo cipi cache shop cookies remove 'pll_*'     # --all for none of its own
+$ sudo cipi cache shop cookies set wmc_current_currency  # exactly these
+```
+
+| Name | What it keeps out |
+| --- | --- |
+| `wmc_current_currency` | A visitor who sends that cookie, whatever its value |
+| `pll_*` | Every cookie whose name starts so (`pll_language`). The `*` goes at the end only |
+
+A visitor who sends one of them reaches PHP, and what PHP answers isn't kept; everyone else keeps the cached page. Upper and lower case are the same. A name is letters, digits, `_` and `-`, 64 characters at most, and an app has 20; `*` alone — every cookie — is refused. The list only **adds** reasons to skip: Cipi's own rules always stay. With the cache off the list is kept, and applies when it is turned on. `nginx -t` runs before the reload: if Nginx refuses, everything goes back to what it was.
+
+> [!warning] Name the cookie that **changes the page**, not one every visitor has. A consent or analytics cookie that all browsers send after the first click would send everyone to PHP: the cache would be on and answer nobody.
+
 ### Check a page {#check}
 
 Every response says what happened in the `X-Cache-Status` header:
@@ -120,7 +142,7 @@ X-Cache-Status: HIT
 | --- | --- |
 | `MISS` | Not kept yet: PHP made it, and it is kept now |
 | `HIT` | Answered from the cache; PHP didn't run |
-| `BYPASS` | One of the rules above: a cookie, a query string, an admin path, a [path of your own](#exclude) |
+| `BYPASS` | One of the rules above: a cookie, a query string, an admin path, a [path](#exclude) or a [cookie of your own](#cookies) |
 | `EXPIRED` | Its time was up: PHP made it again |
 | `STALE`, `UPDATING` | The old page was served while a new one is made, or because PHP didn't answer |
 
@@ -220,6 +242,7 @@ It only reads: nothing is deleted, changed or logged, and it answers with the ca
 | `storage`, `in_memory` | `disk` or `memory`; and whether the [memory](#memory) is mounted |
 | `clear_on_deploy` | Whether a deploy empties it |
 | `exclude`, `exclude_max` | The app's [own paths](#exclude) never cached, and how many it may have |
+| `cookies`, `cookies_max` | The app's [own cookies](#cookies) that skip the cache, and how many it may have |
 | `files`, `bytes` | The pages it holds now |
 | `supported`, `kind` | Whether the app can have a page cache, and `fastcgi` (PHP-FPM) or `proxy` (Octane) |
 | `cipi` | The version of Cipi |
@@ -431,7 +454,7 @@ Nothing is changed when it refuses, and it says why.
 | It says | What to do |
 | --- | --- |
 | `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
-| `is a Bedrock app` / `is a Radicle app` | Their configuration is in Git (`config/application.php`, `bedrock/application.php`), where Cipi's lines would be gone at the next deploy: put the `WP_REDIS_*` constants there, read from the `.env` |
+| `is a Bedrock app` / `is a Radicle app` | Their configuration is in Git (`config/application.php`, `bedrock/application.php`), where Cipi's lines would be gone at the next deploy. Cipi has no object cache for them yet — also when the repository is deployed as a [custom app](/docs/custom-apps): it would need a Valkey of the app's own and its `WP_REDIS_*` values in the `.env` the project reads, and neither is made. If it was turned on for the app before, `sudo cipi cache <app> object off` takes Cipi's lines and the instance away |
 | `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on |
 | `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
 | `php -l refused wp-config.php` | The file had a syntax error already: fix it first |
@@ -499,6 +522,7 @@ Route::get('/account', Account::class)->middleware('cipi.nocache');
 | **Size** | `--size` (16m to 100g, default 256m): past it Nginx drops the pages asked for least. The room for the pages' keys grows with it — 10 MB up to 1g (about 80,000 pages), then 1 MB for every 100 MB — so a large cache fills its disk, not its keys |
 | **Time** | `--ttl` or `sudo cipi cache <app> ttl` — `30s`, `10m`, `1h`, `7d`, thirty days at most |
 | **Paths of its own** | A `map` per app next to its zone, named in both `*_cache_bypass` and `*_no_cache`: an excluded page is neither read from the cache nor written to it |
+| **Cookies of its own** | A second `map` per app, on the `Cookie` header, named in the same two lists next to Cipi's own |
 | **Concurrency** | One request builds a missing page; the others wait for it instead of all hitting PHP |
 | **Emptying** | The folder moved aside in one rename, the old pages deleted afterwards at the lowest priority ([when the content changes](#clear)) |
 
@@ -506,7 +530,7 @@ Route::get('/account', Account::class)->middleware('cipi.nocache');
 
 ## From the panel, the API, the SDK and cipi-cli {#panel}
 
-The app's **Cache** tab in the [web panel](/docs/gui-overview) turns it on and off, sets the time, the size and **where the pages are kept** — on disk or in memory, with the RAM it takes and what the server has left for caches — shows the pages kept now and has **Empty the cache now**. **Purge some pages** takes the pages to purge, one per line, and says why when Cipi refuses one — nothing is purged then. **When the content changes** has the commands for a recipe of your own, and the install of the [WordPress plugin](#wordpress) and the [PHP package](#php), with the app's name in them. **Paths that are never cached** takes the [paths of your own](#exclude), one per line, checked before they are saved. It also says what this page says — what OPcache already does, what the page cache adds, what is never cached — and shows the command for a recipe of your own with the app's name in it, ready to copy. Turning it on or off takes *Edit* on the app; emptying it comes with *Deploy* too.
+The app's **Cache** tab in the [web panel](/docs/gui-overview) turns it on and off, sets the time, the size and **where the pages are kept** — on disk or in memory, with the RAM it takes and what the server has left for caches — shows the pages kept now and has **Empty the cache now**. **Purge some pages** takes the pages to purge, one per line, and says why when Cipi refuses one — nothing is purged then. **When the content changes** has the commands for a recipe of your own, and the install of the [WordPress plugin](#wordpress) and the [PHP package](#php), with the app's name in them. **Paths that are never cached** takes the [paths of your own](#exclude), one per line, checked before they are saved; **Cookies that skip the cache** does the same for the [cookies of your own](#cookies). It also says what this page says — what OPcache already does, what the page cache adds, what is never cached — and shows the command for a recipe of your own with the app's name in it, ready to copy. Turning it on or off takes *Edit* on the app; emptying it comes with *Deploy* too.
 
 Next to the page cache, the tab has the cache that fits the app:
 
@@ -525,10 +549,10 @@ Next to the page cache, the tab has the cache that fits the app:
 
 | | |
 | --- | --- |
-| **API** | `GET` and `PUT /api/apps/{name}/cache` (with `storage`), `PUT /api/apps/{name}/cache/exclude`, `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](/docs/api#endpoints-cache)). The object cache: `GET` and `PUT /api/apps/{name}/cache/object`, `POST /api/apps/{name}/cache/object/flush` — `services-view`, `services-manage` ([endpoints](/docs/api#endpoints-object-cache)) |
-| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h', storage: 'memory')`, `->exclude('blog', ['/feed'])`, `->purge('blog', ['/hello-world/'])`, `->clear('blog')`, `->disable('blog')`; `$cipi->objectCache()->enable('blog', '128mb')`, `->show('blog')`, `->flush('blog')`, `->disable('blog')` |
-| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache storage blog memory`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache clear blog`, `cipi-cli cache object on blog --memory 128mb` |
-| **MCP** | `PageCacheShow`, `PageCacheUpdate` (with `storage`), `PageCachePurge`, `PageCacheClear`; `ObjectCacheShow` (read-only) |
+| **API** | `GET` and `PUT /api/apps/{name}/cache` (with `storage`), `PUT /api/apps/{name}/cache/exclude`, `PUT /api/apps/{name}/cache/cookies` (`{"cookies": ["wmc_current_currency", "pll_*"]}`), `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](/docs/api#endpoints-cache)). The object cache: `GET` and `PUT /api/apps/{name}/cache/object`, `POST /api/apps/{name}/cache/object/flush` — `services-view`, `services-manage` ([endpoints](/docs/api#endpoints-object-cache)) |
+| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h', storage: 'memory')`, `->exclude('blog', ['/feed'])`, `->cookies('shop', ['wmc_current_currency'])`, `->purge('blog', ['/hello-world/'])`, `->clear('blog')`, `->disable('blog')`; `$cipi->objectCache()->enable('blog', '128mb')`, `->show('blog')`, `->flush('blog')`, `->disable('blog')` |
+| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache storage blog memory`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache cookies shop add wmc_current_currency`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache clear blog`, `cipi-cli cache object on blog --memory 128mb` |
+| **MCP** | `PageCacheShow`, `PageCacheUpdate` (with `storage`), `PageCacheCookies`, `PageCachePurge`, `PageCacheClear`; `ObjectCacheShow` (read-only) |
 
 ## Questions {#questions}
 
@@ -542,6 +566,7 @@ Next to the page cache, the tab has the cache that fits the app:
 | Can a WordPress flush another app's object cache? | No: each has a Valkey of its own, with its own port and password. *Flush Cache* in WordPress empties its own keys only. |
 | A visitor signs in: does he see a cached page? | No. A session or login cookie bypasses the cache, in both directions: nothing is read from it and nothing is stored. |
 | Is it safe with WooCommerce? | The cart, the checkout and the account are never cached (cookies and `POST`). Catalogue pages are, for visitors with an empty cart. |
+| A visitor changes currency or language and sees the page of another | The plugin keeps the choice in a cookie Cipi doesn't know: `sudo cipi cache <app> cookies add <name>` ([cookies of your own](#cookies)). A choice in the address (`/en/`, `?currency=EUR`) needs nothing. |
 | I changed a page and still see the old one | Wait for its time, or `sudo cipi cache <app> clear`. Check with `X-Cache-Status`. |
 | Does it work behind Cloudflare? | Yes: they are two caches in a row, and Cloudflare's is emptied on its side — `sudo cipi zt purge <app> --on-deploy=on` does it after every deploy ([Cloudflare's cache](/docs/zero-trust#purge)). |
 | Does it replace Octane? | No. Octane makes PHP answer faster for every request; the page cache skips PHP for the pages that can be kept. An Octane app can have both. |

@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-17 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-18 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -107,6 +107,7 @@ Create accepts the fields of `POST /api/apps`: `user` and `domain` required, plu
 | `node_build` | Starts with `npm`, `npx`, `yarn`, `pnpm`, `bun` or `node`; `&&` and `;` allowed; no pipes, redirects or substitutions; max 200 characters |
 | `limits()` | FPM children, `memory_limit`, Octane workers, queue workers, `disk_limit_gb` (soft, `null` removes it) |
 | `disableFunctions()` | [PHP functions disabled for one app](https://cipi.sh/docs/php#disable-functions): `list`, `add` (a job); taking one off is the server's shell |
+| `phpIni()` | [PHP settings](https://cipi.sh/docs/php#ini-panel) of the server and of each app: `server()`, `app()`, `keys()`, `setServer()`, `setApp()`, `unsetServer()`, `unsetApp()` (jobs). Only the settings `keys()` lists; `sudo cipi ini reset` is the server's shell |
 | `shared_dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories): a list or a string with commas, inside the repository, at most 10; not for a custom app. `[]` on `update()` for only what the type shares |
 | `switch` | `bluegreen` or `recreate`, for Node SSR, Laravel Rust and Laravel Go ([stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
 | `clone()` | `domain` required; `name`, `branch` (Laravel apps), `env`, `with_db`. A Laravel or a custom app; the result lists the clone's `databases` and `warnings` |
@@ -282,6 +283,7 @@ $cipi->cache()->enable('blog', ttl: '1h', size: '1g');   // nginx's page cache: 
 $cipi->cache()->enable('blog', storage: 'memory');       // the pages in a tmpfs of its own ('disk' to go back)
 $cipi->cache()->show('blog')['data'];                    // enabled, ttl, files, bytes, storage, memory, clear_command, …
 $cipi->cache()->exclude('blog', ['/wishlist*', '/feed']);  // its own paths never cached: the whole list, [] for none
+$cipi->cache()->cookies('shop', ['wmc_current_currency', 'pll_*']);  // its own cookies that skip the cache: the whole list, [] for none
 $cipi->cache()->purge('blog', ['/hello-world/', '/category/news/*'])['data']['purged'];   // only those pages
 $cipi->cache()->clear('blog')['data']['cleared'];        // pages deleted
 $cipi->cache()->disable('blog');
@@ -393,6 +395,10 @@ $cipi->apps()->create(['user' => 'docs', 'domain' => 'docs.example.com',
 ```php
 $cipi->server()->status();
 $cipi->php()->install('8.6');
+$cipi->phpIni()->server()['data']['settings'];           // every setting: key, type, value, source, set
+$cipi->phpIni()->setServer(['upload_max_filesize' => '64M', 'max_input_vars' => 5000]);   // a job: PHP-FPM restarts once
+$cipi->phpIni()->setApp('shop', ['memory_limit' => '512M']);   // one app only (wins)
+$cipi->phpIni()->unsetApp('shop', ['memory_limit']);     // it follows the server again
 $cipi->ssh()->add($publicKey);
 $cipi->services()->restart('php8.6-fpm');
 $cipi->health()->update('shop', 'https://shop.example.com/up', 200);

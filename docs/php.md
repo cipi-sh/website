@@ -2,7 +2,7 @@
 
 > Run several PHP versions side by side on one server, give each app its own, tune php.ini and keep every version patched from packages.sury.org.
 
-URL: https://cipi.sh/docs/php · Last updated: 2026-12-09 · Section: Server & runtime
+URL: https://cipi.sh/docs/php · Last updated: 2026-12-18 · Section: Server & runtime
 
 Run several PHP versions side by side, give each app its own, and keep all of them patched. Cipi installs from packages.sury.org (fastest with security releases), then the ondrej PPA, then Ubuntu.
 
@@ -144,24 +144,45 @@ How it is asked: the `php` command has a cache of its own, so Cipi asks PHP-FPM 
 Change PHP settings without hunting for the right file. Server-wide changes reach **PHP-FPM and CLI**, so web requests, workers, Artisan and cron agree.
 
 ```bash
-$ sudo cipi ini list [--app=shop]             # effective values and where each comes from
+$ sudo cipi ini list [--app=shop]             # effective values and where each comes from   (--json)
 $ sudo cipi ini get memory_limit [--app=shop]  # one setting
 $ sudo cipi ini set upload_max_filesize=50M   # server-wide
+$ sudo cipi ini set upload_max_filesize=50M max_input_vars=5000  # several: one restart of PHP-FPM
 $ sudo cipi ini set memory_limit=512M --app=shop  # one app only (wins)
 $ sudo cipi ini unset memory_limit --app=shop
 $ sudo cipi ini reset [--app=shop]
-$ sudo cipi ini keys                          # what can and can't be set
+$ sudo cipi ini keys                          # what can and can't be set   (--json)
 ```
 
 | Behaviour | Why |
 | --- | --- |
 | Raising `upload_max_filesize` raises `post_max_size`/`memory_limit` if they'd cap it | One command, a working upload limit |
+| Several settings in one command are all checked before any is written | A value that isn't one, a key that can't be set, and nothing has changed |
 | Nginx `client_max_body_size` flagged when it would cap it | No mystery 413 errors |
 | `open_basedir`, `auto_prepend_file`, `extension`… refused | They are part of app isolation |
 | `disable_functions` refused | It is per app: [`sudo cipi ini disable`](https://cipi.sh/docs/php#disable-functions) |
 | Every change fires the `ini_set` notification | Nothing changes on a shared server without a trace |
 
 Per-app settings can also live in [cipi.yml](https://cipi.sh/docs/yml) as `app.ini`.
+
+### From the panel, the API, the SDK and cipi-cli
+
+The same settings, without a terminal. In the [web panel](https://cipi.sh/docs/gui-overview), **Server → PHP → PHP settings** has the server's and the **PHP** tab of an app has its own: upload size, memory, timeouts and the time zone first, errors, sessions and OPcache folded under them. Each value says who set it — here, Cipi, or PHP's default — and an app shows the server's beside its own. *Save changes* sends only what you changed, as one job; *Reset* takes a value back.
+
+| | |
+| --- | --- |
+| **Web panel** | Server → PHP → PHP settings (for whoever manages the server); the app's PHP tab (*Edit* on the app) |
+| **API** | `GET /api/php/ini`, `GET /api/php/ini/keys`, `PUT` and `DELETE /api/php/ini` — abilities `php-view`, `php-manage`; `GET`, `PUT` and `DELETE /api/apps/{name}/ini` — `apps-view`, `apps-edit` ([endpoints](https://cipi.sh/docs/api#endpoints-php-ini)) |
+| **PHP SDK** | `$cipi->phpIni()->server()`, `->setServer(['upload_max_filesize' => '64M'])`, `->unsetServer(['upload_max_filesize'])`, `->app('shop')`, `->setApp('shop', ['memory_limit' => '512M'])`, `->unsetApp('shop', ['memory_limit'])`, `->keys()` |
+| **cipi-cli** | `cipi-cli php ini`, `cipi-cli php ini set upload_max_filesize=64M`, `cipi-cli php ini unset upload_max_filesize`, `cipi-cli apps ini list shop`, `cipi-cli apps ini set shop memory_limit=512M`, `cipi-cli apps ini unset shop memory_limit` |
+| **MCP** | `PhpIniShow` (read-only), `PhpIniSet`, `PhpIniUnset` |
+
+| From the panel | Why |
+| --- | --- |
+| Only the settings `sudo cipi ini keys` lists | The catalog is the same for root and for a token: `open_basedir`, `auto_prepend_file`, `extension`, `disable_functions` and the like are refused, whoever asks |
+| `sudo cipi ini reset` stays on the server | Putting every value back at once isn't something a token does |
+| A write is a job | PHP-FPM restarts: every app on that PHP version is interrupted for a moment |
+| An app's values are for its web requests | Queue workers, Artisan and cron run on PHP's command line, with the server's. For an app PHP-FPM doesn't serve ([Octane](https://cipi.sh/docs/octane)), the panel says a value in its pool wouldn't reach it |
 
 ### PHP functions disabled for one app
 
