@@ -30,6 +30,8 @@ To close a port you opened, `remove` it: the rule goes and the port is closed ag
 
 > [!tip] Zero Trust closes what UFW keeps open: behind Cloudflare, [cipi zt](/docs/zero-trust) can close 80/443 to everyone but Cloudflare and close 22 entirely; on a [Tailscale or NetBird network](/docs/mesh-network), `sudo cipi zt tailscale|netbird lock` leaves 22 and 80/443 open on the mesh only.
 
+> [!note] The firewall decides for **the server**: a port, an address. To decide for **one app** — a rate limit on its login form, `/admin` only from your office, crawlers refused, a WAF — that's [Shield](/docs/shield). Behind a CDN or a load balancer, tell Nginx [where the visitor's real address is](/docs/real-ip) first, or every ban lands on the proxy.
+
 ## Blocked addresses {#block}
 
 ```bash

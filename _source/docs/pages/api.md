@@ -93,11 +93,22 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Audit trail | `audit-view` (the [audit trail](#audit-trail) of the API and its verification) |
 | AWS | `aws-view` (the server's AWS, the IAM policies, the RDS and ElastiCache instances, an app's SES identity, bucket, database, cache and queues, its checks), `aws-manage` (set up, mail, storage, database, cache and queues on and off, copy files, rotate the key — never delete) |
 | Lambda | `serverless-view` (Lambda on the server, an app on Lambda, its checks, its logs, its `serverless.yml`), `serverless-manage` (set up, on and settings, off, deploy, environment, cutover, failback — never artisan on Lambda, never uninstall) |
+| Shield and the WAF | `shield-view` (an app's rules, the WAF's events and state), `shield-manage` (rules, the WAF on an app, its engine — never its removal) |
+| Security Scanner | `secscan-view` (state, issues, reports, the app's errors), `secscan-manage` (on, off, settings, a scan, marking an issue, the engines) |
+| Balancers | `balancer-view`, `balancer-manage` (create, change, drain, certificate, delete) |
+| Optimizer | `optimizer-view` (rules, versions, previews, translations), `optimizer-manage` (apply, on and off, rollback, translations, images, the engine) |
+| Analytics | `analytics-view`, `analytics-manage` (on, off, settings, purge, the country list) — [traffic](/docs/traffic) is under `metrics-view` / `metrics-manage` |
+| WordPress | `wordpress-view` (versions and updates), `wordpress-manage` (update, rollback, a login link) |
+| Docker services | `docker-view`, `docker-manage` (presets only; the values of a service's variables) |
+| Mailer | `mailer-view` (state, checks, domains, users, queue, log), `mailer-manage` (install, port, domains, users and their passwords, relay, test, queue) |
+| Storage | `storage-view`, `storage-manage` (buckets, keys, links to apps, lifecycle, CORS, public, the endpoint) |
 | MCP | `mcp-access` (covers every MCP tool) |
 
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
 
-Some routes have no ability of their own and sit under an area's: `nginx-*` for the [page cache](#endpoints-cache), `php-*` for the [PHP of an Octane app](#endpoints-octane), `services-*` for [Valkey per app](#endpoints-valkey) and the [WordPress object cache](#endpoints-object-cache), `notifications-*` for the [time zone and server name](#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
+A token created with `--full-access` gets the abilities of a new release by itself. A token made **from a list** has exactly that list: after an update that adds areas — Shield, the Security Scanner, balancers, the Optimizer, analytics, WordPress, Docker services, the Mailer and Storage came with Cipi 6 — create a new token with the ones it needs.
+
+Some routes have no ability of their own and sit under an area's: `dbs-*` for [point-in-time recovery and the slow query log](#endpoints-pitr), `firewall-*` for [the visitor's real address](#endpoints-server6), `ssh-*` for [the SSH port](#endpoints-server6), `status-view` for the state of [encryption, swap and log forwarding](#endpoints-server6), `services-manage` for changing swap, `nginx-*` for the [page cache](#endpoints-cache), `php-*` for the [PHP of an Octane app](#endpoints-octane), `services-*` for [Valkey per app](#endpoints-valkey) and the [WordPress object cache](#endpoints-object-cache), `notifications-*` for the [time zone and server name](#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
 
 ## REST endpoints {#endpoints}
 
@@ -499,6 +510,9 @@ The [page cache](/docs/page-cache) of an app: Nginx answers with the page PHP ma
 | `PUT` | `/api/apps/{name}/cache/cookies` — `{cookies: ["wmc_current_currency", "pll_*"]}` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/clear` | `nginx-manage` |
 | `POST` | `/api/apps/{name}/cache/purge` — `{paths: ["/hello-world/", "/blog/*"]}` | `nginx-manage` |
+| `PUT` | `/api/apps/{name}/cache/params` — `{params: ["aff_id", "ref"]}`: the app's own [tracking parameters](/docs/page-cache#params), the whole list (`[]` empties it) | `nginx-manage` |
+| `PUT` | `/api/apps/{name}/cache/warm` — `{enabled, max?}`: [warm the cache again](/docs/page-cache#warm) after it is emptied | `nginx-manage` |
+| `POST` | `/api/apps/{name}/cache/warm` — warm it now | `nginx-manage` |
 
 `GET` answers `supported` (false for a Node app), `kind` (`fastcgi`, `proxy`), `enabled`, `active`, `ttl`, `ttl_seconds`, `size`, `clear_on_deploy`, `exclude` (the app's [own paths that are never cached](/docs/page-cache#exclude)), `cookies` (its [own cookies that skip the cache](/docs/page-cache#cookies)), `files` and `bytes` kept now, `path`, `suspended` and `clear_command` — what [a recipe of your own](/docs/page-cache#recipe) runs to empty it — and where the pages are: `storage` (`disk`, `memory`), `in_memory` (the tmpfs is mounted) and `memory` — `tmpfs_mb` (the RAM this app's cache takes in memory), `ram_mb`, `share_percent` and `limit_mb` (the server's RAM and the share every cache in memory may take), `others_mb` (what the other caches in memory take). `PUT` with `enabled: true` changes what is given and leaves the rest (`ttl`, `size`, `storage`, `clear_on_deploy` and `exclude` with `enabled: false` are a `422`). `storage: "memory"` puts the pages [in a tmpfs of the app's own](/docs/page-cache#memory), `"disk"` back on disk; a size the server's RAM can't take is a `422` with the numbers. `…/cache/exclude` sets the whole list, with the cache on or off; an empty one keeps none, and a path that isn't one (letters, digits, `. _ ~ % - /` and `*`, 50 at most) is a `422` before anything runs. `…/cache/cookies` does the same for the cookies: the whole list, an empty one for none, a name of letters, digits, `_` and `-` with a `*` at its end for every name that starts so — `*` alone and more than 20 are a `422`. `clear` answers the cache after it, with `cleared`. `purge` deletes only the pages given ([purge some pages](/docs/page-cache#purge)): a path, a prefix ending in `*`, or a URL on a domain of the app — no query string, 500 at most — and answers `{app, enabled, purged, targets}`, `purged` being the cached files that went; a page that isn't one is a `422` and nothing is purged. Synchronous: `nginx -t` runs before the reload, and a refusal is a `422` with the server's words.
 
@@ -685,6 +699,310 @@ Set-up, on, off, deploy and the environment may run for two hours, like a deploy
 
 > [!security] **Never from the API:** artisan on Lambda (`sudo cipi serverless run`) and removing Lambda from the server (`sudo cipi serverless uninstall`). The API never builds those commands, its allow-list refuses them whatever else would let them through, and Cipi refuses `uninstall` from the API's user.
 
+### Shield and the WAF {#endpoints-shield}
+
+[Shield](/docs/shield): what an app refuses before PHP runs — rate limits, IP rules, blocked paths, bots — and the web application firewall.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/shield` | `shield-view` |
+| `GET` | `/api/apps/{name}/shield` | `shield-view` |
+| `PUT` | `/api/apps/{name}/shield` — `{rules}` *(job)* | `shield-manage` |
+| `POST` | `/api/apps/{name}/shield/harden` *(job)* | `shield-manage` |
+| `DELETE` | `/api/apps/{name}/shield` *(job)* | `shield-manage` |
+| `GET` | `/api/apps/{name}/waf/events` — `?limit=&action=&path=` | `shield-view` |
+| `GET` | `/api/apps/{name}/waf/top` — `?range=` | `shield-view` |
+| `POST` | `/api/apps/{name}/waf/test` — `{path, method?, data?, agent?, ip?}` | `shield-view` |
+| `GET` | `/api/waf` | `shield-view` |
+| `POST` | `/api/waf/install` *(job)* | `shield-manage` |
+| `POST` | `/api/waf/upgrade` *(job)* | `shield-manage` |
+| `POST` | `/api/waf/restart` *(job)* | `shield-manage` |
+| `PUT` | `/api/waf/failure` — `{mode}` *(job)* | `shield-manage` |
+
+`PUT /api/apps/{name}/shield` takes any of `rate`, `ip`, `block`, `bots`, `waf`; a part left out stays as it is. Nginx tests the result before reloading: refused, nothing changes and the job says why.
+
+```bash
+$ curl -X PUT https://api.example.com/api/apps/shop/shield \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -d '{"rules": {"rate": [{"path": "/login", "rate": "10r/m", "method": "POST", "burst": 5}], "waf": {"mode": "detect"}}}'
+$ curl "https://api.example.com/api/apps/shop/waf/events?action=would-block&limit=50" -H "Authorization: Bearer $TOKEN"
+```
+
+> [!security] **Never from the API:** removing the WAF engine from the server (`sudo cipi waf uninstall`).
+
+### Security Scanner {#endpoints-secscan}
+
+[The Security Scanner](/docs/security-scanner) per app: scans, reports, the register of issues, the app's own errors.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/secscan` | `secscan-view` |
+| `GET` | `/api/apps/{name}/secscan` | `secscan-view` |
+| `POST` | `/api/apps/{name}/secscan` — `{engines?, errors?, profile?, schedule?, at?, day?, notify?, min_severity?}` *(job)* | `secscan-manage` |
+| `PUT` | `/api/apps/{name}/secscan` — `{settings}` | `secscan-manage` |
+| `DELETE` | `/api/apps/{name}/secscan` — `{purge?}` *(job)* | `secscan-manage` |
+| `POST` | `/api/apps/{name}/secscan/scan` — `{profile?, pentest_confirmed?}` *(job)* | `secscan-manage` |
+| `GET` | `/api/apps/{name}/secscan/issues` — `?status=&severity=&category=` | `secscan-view` |
+| `PUT` | `/api/apps/{name}/secscan/issues/{code}` — `{status, note?}` | `secscan-manage` |
+| `GET` | `/api/apps/{name}/secscan/reports` | `secscan-view` |
+| `GET` | `/api/apps/{name}/secscan/reports/{id}` | `secscan-view` |
+| `GET` | `/api/apps/{name}/secscan/report` | `secscan-view` |
+| `GET` | `/api/apps/{name}/secscan/reports/{id}/page` — `?format=` | `secscan-view` |
+| `GET` | `/api/apps/{name}/secscan/errors` | `secscan-view` |
+| `GET` | `/api/secscan/tools` | `secscan-view` |
+| `POST` | `/api/secscan/tools/install` — `{engines?}` *(job)* | `secscan-manage` |
+| `POST` | `/api/secscan/tools/update` *(job)* | `secscan-manage` |
+| `PUT` | `/api/secscan/wpscan-token` — `{token}` | `secscan-manage` |
+| `DELETE` | `/api/secscan/wpscan-token` | `secscan-manage` |
+
+A scan is a job that ends with the report's summary — grade, score, new, reopened and fixed issues. The `pentest` profile submits the app's forms: it needs `pentest_confirmed: true`, and is never scheduled. `GET …/secscan/reports/{id}/page?format=html|md|text` answers the report for people; the HTML prints to PDF.
+
+> [!security] The WPScan token travels on standard input and is never read back. A scan reaches the server's own apps only: no field names another target.
+
+### Balancers {#endpoints-balancers}
+
+[Balancers](/docs/balancer): one name, several servers behind it — HTTP and TCP.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/balancers` | `balancer-view` |
+| `GET` | `/api/balancers/{balancer}` | `balancer-view` |
+| `POST` | `/api/balancers` — `{name, tcp?, domain?, port?, backends, aliases?, scheme?, method?, health?, health_tcp?, proxy_protocol?, allow?}` *(job)* | `balancer-manage` |
+| `PUT` | `/api/balancers/{balancer}` — `{config}` *(job)* | `balancer-manage` |
+| `POST` | `/api/balancers/{balancer}/backends/{backend}/drain` *(job)* | `balancer-manage` |
+| `POST` | `/api/balancers/{balancer}/backends/{backend}/undrain` *(job)* | `balancer-manage` |
+| `PUT` | `/api/balancers/{balancer}/maintenance` — `{enabled}` *(job)* | `balancer-manage` |
+| `PUT` | `/api/balancers/{balancer}/domain` — `{domain, aliases?}` *(job)* | `balancer-manage` |
+| `POST` | `/api/balancers/{balancer}/ssl` — `{force_https?}` *(job)* | `balancer-manage` |
+| `GET` | `/api/balancers/{balancer}/stats` — `?lines=` | `balancer-view` |
+| `POST` | `/api/balancers/{balancer}/check` *(job)* | `balancer-manage` |
+| `DELETE` | `/api/balancers/{balancer}` *(job)* | `balancer-manage` |
+
+`PUT /api/balancers/{balancer}` takes any part of a balancer — `method`, `backends`, `health`, `canary`, `routes`, `options` — and leaves the rest. `{backend}` in a path is a backend's label, address or id.
+
+```bash
+$ curl -X POST https://api.example.com/api/balancers/shop/backends/web1/drain -H "Authorization: Bearer $TOKEN"
+$ curl -X POST https://api.example.com/api/balancers/shop/backends/web1/undrain -H "Authorization: Bearer $TOKEN"
+```
+
+### Optimizer {#endpoints-optimizer}
+
+[Cipi Optimizer](/docs/optimizer): rules that change what an app answers — redirects, pages, translations, performance.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/optimizer` | `optimizer-view` |
+| `GET` | `/api/optimizer/engine` | `optimizer-view` |
+| `POST` | `/api/optimizer/engine/install` *(job)* | `optimizer-manage` |
+| `GET` | `/api/apps/{name}/optimizer` | `optimizer-view` |
+| `GET` | `/api/apps/{name}/optimizer/rules` | `optimizer-view` |
+| `POST` | `/api/apps/{name}/optimizer/init` | `optimizer-manage` |
+| `PUT` | `/api/apps/{name}/optimizer/rules` — `{rules?}` *(job)* | `optimizer-manage` |
+| `PUT` | `/api/apps/{name}/optimizer` — `{enabled}` *(job)* | `optimizer-manage` |
+| `POST` | `/api/apps/{name}/optimizer/preview` — `{path, rules?}` | `optimizer-view` |
+| `GET` | `/api/apps/{name}/optimizer/versions` | `optimizer-view` |
+| `POST` | `/api/apps/{name}/optimizer/rollback` — `{version?}` *(job)* | `optimizer-manage` |
+| `GET` | `/api/apps/{name}/optimizer/tm/{lang}` | `optimizer-view` |
+| `PUT` | `/api/apps/{name}/optimizer/tm/{lang}` — `{entries}` | `optimizer-manage` |
+| `GET` | `/api/apps/{name}/optimizer/missing` — `?lang=` | `optimizer-view` |
+| `DELETE` | `/api/apps/{name}/optimizer/missing` | `optimizer-manage` |
+| `POST` | `/api/apps/{name}/optimizer/images` — `{formats?, quality?}` *(job)* | `optimizer-manage` |
+
+Rules sent with `PUT …/optimizer/rules` are checked, compiled, applied, and written to the app's `optimizer.json` as the app's user. `POST …/optimizer/preview` with `{path, rules?}` answers the page as the app makes it, as a visitor would get it, and the diff — for rules that are not applied yet, too.
+
+### Traffic and analytics {#endpoints-traffic}
+
+[Traffic](/docs/traffic) from the access log, and [Analytics](/docs/analytics) kept per app for up to 24 months.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/traffic` — `?range=` | `metrics-view` |
+| `GET` | `/api/apps/{name}/traffic` — `?range=&top=` | `metrics-view` |
+| `GET` | `/api/traffic/timing` | `metrics-view` |
+| `PUT` | `/api/traffic/timing` — `{enabled}` *(job)* | `metrics-manage` |
+| `GET` | `/api/analytics` | `analytics-view` |
+| `GET` | `/api/apps/{name}/analytics` — `?range=&from=&to=&top=` | `analytics-view` |
+| `POST` | `/api/apps/{name}/analytics` — `{retention?, ip_days?, returning_days?, anonymize?}` *(job)* | `analytics-manage` |
+| `PUT` | `/api/apps/{name}/analytics` — `{settings}` | `analytics-manage` |
+| `DELETE` | `/api/apps/{name}/analytics` — `{purge?}` *(job)* | `analytics-manage` |
+| `POST` | `/api/apps/{name}/analytics/purge` — `{before?}` *(job)* | `analytics-manage` |
+| `GET` | `/api/analytics/geo` | `analytics-view` |
+| `POST` | `/api/analytics/geo/update` *(job)* | `analytics-manage` |
+
+`GET /api/apps/{name}/analytics` takes `range` (`today`, `yesterday`, `24h`, `7d`, `30d`, `90d`, `12m`, `24m`) or `from` and `to` (`YYYY-MM-DD`), and `top`. It answers `totals`, `previous`, `timeline`, `statuses`, `countries`, `paths`, `referrers`, `ips`, `browsers`, `systems`, `devices`.
+
+> [!security] **Never from the API:** loading a country list from a file of the server (`sudo cipi analytics geo update --file=`).
+
+### Point-in-time recovery and slow queries {#endpoints-pitr}
+
+[Point-in-time recovery](/docs/point-in-time-recovery) of MariaDB and MySQL databases, and [the slow query log](/docs/slow-queries) with its digest.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/dbs/pitr` | `dbs-view` |
+| `POST` | `/api/dbs/pitr` — `{days?}` *(job)* | `dbs-manage` |
+| `DELETE` | `/api/dbs/pitr` — `{restart?}` *(job)* | `dbs-manage` |
+| `POST` | `/api/dbs/pitr/base` — `{database?}` *(job)* | `dbs-manage` |
+| `GET` | `/api/dbs/{name}/pitr` | `dbs-view` |
+| `POST` | `/api/dbs/{name}/pitr/recover` — `{to?, ago?, as?, skip_refused?}` *(job)* | `dbs-manage` |
+| `GET` | `/api/dbs/slowlog` | `dbs-view` |
+| `PUT` | `/api/dbs/slowlog` — `{seconds?, no_index?}` *(job)* | `dbs-manage` |
+| `DELETE` | `/api/dbs/slowlog` *(job)* | `dbs-manage` |
+| `GET` | `/api/dbs/slowlog/digest` — `?app=&db=&range=&top=` | `dbs-view` |
+| `POST` | `/api/dbs/slowlog/clear` *(job)* | `dbs-manage` |
+
+`POST /api/dbs/{name}/pitr/recover` takes `to` (`YYYY-MM-DD HH:MM:SS`, the server's clock) or `ago` (`15m`, `2h`, `1d`), `as` and `skip_refused`. It always recovers into a **new** database; the job's `result` holds its name, user and password, once.
+
+> [!security] **Never from the API:** turning recovery off *and deleting its history* (`sudo cipi db pitr off --purge`). The slow log's digest shows the shape of each query, never its values.
+
+### WordPress {#endpoints-wordpress}
+
+[WordPress per app](/docs/wordpress-updates): what is installed, updates with a snapshot and a rollback, a one-time link into wp-admin.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/wordpress` | `wordpress-view` |
+| `GET` | `/api/apps/{name}/wordpress` | `wordpress-view` |
+| `POST` | `/api/apps/{name}/wordpress/update` — `{what?, only?, no_snapshot?}` *(job)* | `wordpress-manage` |
+| `POST` | `/api/apps/{name}/wordpress/update-db` *(job)* | `wordpress-manage` |
+| `GET` | `/api/apps/{name}/wordpress/snapshots` | `wordpress-view` |
+| `POST` | `/api/apps/{name}/wordpress/rollback` — `{snapshot?}` *(job)* | `wordpress-manage` |
+| `POST` | `/api/apps/{name}/wordpress/login` — `{user?}` | `wordpress-manage` |
+
+`POST …/wordpress/login` answers `{url, user, expires_in: 60, once: true}`: the link is in that answer and nowhere else, and each one raises a notification.
+
+### Docker services {#endpoints-docker}
+
+[Docker services](/docs/docker-services) beside the apps, from presets, published on `127.0.0.1` only.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/docker` | `docker-view` |
+| `GET` | `/api/docker/presets` | `docker-view` |
+| `POST` | `/api/docker/install` *(job)* | `docker-manage` |
+| `POST` | `/api/docker/services` — `{name, preset, tag?, memory?, cpus?, app?, env?}` *(job)* | `docker-manage` |
+| `GET` | `/api/docker/services/{service}` | `docker-view` |
+| `GET` | `/api/docker/services/{service}/env` | `docker-manage` |
+| `POST` | `/api/docker/services/{service}/start` *(job)* | `docker-manage` |
+| `POST` | `/api/docker/services/{service}/stop` *(job)* | `docker-manage` |
+| `POST` | `/api/docker/services/{service}/restart` *(job)* | `docker-manage` |
+| `GET` | `/api/docker/services/{service}/logs` — `?lines=` | `docker-view` |
+| `POST` | `/api/docker/services/{service}/pull` *(job)* | `docker-manage` |
+| `DELETE` | `/api/docker/services/{service}` — `{purge?}` *(job)* | `docker-manage` |
+
+> [!security] **Presets only.** An image of your own, its ports, its volume and its command are for the server's shell. `GET …/env` answers the values of a service's variables — the passwords a preset made — and asks for `docker-manage`.
+
+### Mailer {#endpoints-mailer}
+
+[Cipi Mailer](/docs/mailer): an SMTP service to send mail through, for your domains.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/mailer` | `mailer-view` |
+| `GET` | `/api/mailer/check` — `?domain=` | `mailer-view` |
+| `POST` | `/api/mailer/install` — `{hostname, port?, implicit?}` *(job)* | `mailer-manage` |
+| `PUT` | `/api/mailer/port` — `{port, implicit?}` | `mailer-manage` |
+| `PUT` | `/api/mailer/access` — `{addresses}` | `mailer-manage` |
+| `DELETE` | `/api/mailer/access` | `mailer-manage` |
+| `PUT` | `/api/mailer/enabled` — `{enabled?}` | `mailer-manage` |
+| `POST` | `/api/mailer/tls` *(job)* | `mailer-manage` |
+| `GET` | `/api/mailer/domains` | `mailer-view` |
+| `POST` | `/api/mailer/domains` — `{domain, limit?, selector?}` | `mailer-manage` |
+| `GET` | `/api/mailer/domains/{domain}` | `mailer-view` |
+| `PUT` | `/api/mailer/domains/{domain}/limit` — `{limit}` | `mailer-manage` |
+| `POST` | `/api/mailer/domains/{domain}/rotate` | `mailer-manage` |
+| `DELETE` | `/api/mailer/domains/{domain}` | `mailer-manage` |
+| `GET` | `/api/mailer/users` | `mailer-view` |
+| `POST` | `/api/mailer/users` — `{user, limit?}` | `mailer-manage` |
+| `POST` | `/api/mailer/users/{user}/password` | `mailer-manage` |
+| `DELETE` | `/api/mailer/users/{user}` | `mailer-manage` |
+| `PUT` | `/api/mailer/relay` — `{host, port?, user, password}` | `mailer-manage` |
+| `DELETE` | `/api/mailer/relay` | `mailer-manage` |
+| `POST` | `/api/mailer/test` — `{from, to}` | `mailer-manage` |
+| `GET` | `/api/mailer/queue` | `mailer-view` |
+| `POST` | `/api/mailer/queue/flush` | `mailer-manage` |
+| `DELETE` | `/api/mailer/queue/{id}` | `mailer-manage` |
+| `DELETE` | `/api/mailer/queue` | `mailer-manage` |
+| `GET` | `/api/mailer/log` — `?lines=&domain=&hours=` | `mailer-view` |
+
+A password — of the user made with a domain, of a new user, a reset one — is in the answer that made it, once: these routes answer at once and are never jobs. A relay's password travels on standard input.
+
+```bash
+$ curl -X POST https://api.example.com/api/mailer/domains \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+    -d '{"domain": "example.com", "limit": 2000}'
+$ curl "https://api.example.com/api/mailer/check?domain=example.com" -H "Authorization: Bearer $TOKEN"
+```
+
+> [!security] **Never from the API:** removing the service (`sudo cipi mailer uninstall`).
+
+### Storage {#endpoints-storage}
+
+[Cipi Storage](/docs/storage): S3 object storage on the server, shared between apps.
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/storage` | `storage-view` |
+| `POST` | `/api/storage/install` *(job)* | `storage-manage` |
+| `GET` | `/api/storage/buckets` | `storage-view` |
+| `POST` | `/api/storage/buckets` — `{name, quota?, max_objects?}` | `storage-manage` |
+| `GET` | `/api/storage/buckets/{bucket}` | `storage-view` |
+| `PUT` | `/api/storage/buckets/{bucket}/quota` — `{quota, max_objects?}` | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}` | `storage-manage` |
+| `GET` | `/api/storage/keys` | `storage-view` |
+| `POST` | `/api/storage/keys` — `{name}` | `storage-manage` |
+| `GET` | `/api/storage/keys/{key}` | `storage-view` |
+| `DELETE` | `/api/storage/keys/{key}` | `storage-manage` |
+| `PUT` | `/api/storage/buckets/{bucket}/keys/{key}` — `{scope?}` | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}/keys/{key}` | `storage-manage` |
+| `PUT` | `/api/storage/buckets/{bucket}/apps/{name}` — `{scope?, no_env?}` | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}/apps/{name}` | `storage-manage` |
+| `PUT` | `/api/storage/buckets/{bucket}/lifecycle` — `{expire_days?, prefix?, abort_days?}` | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}/lifecycle` | `storage-manage` |
+| `PUT` | `/api/storage/buckets/{bucket}/cors` — `{origins}` | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}/cors` | `storage-manage` |
+| `PUT` | `/api/storage/buckets/{bucket}/public` — `{domain}` *(job)* | `storage-manage` |
+| `DELETE` | `/api/storage/buckets/{bucket}/public` | `storage-manage` |
+| `PUT` | `/api/storage/endpoint` — `{domain}` *(job)* | `storage-manage` |
+| `DELETE` | `/api/storage/endpoint` | `storage-manage` |
+
+```bash
+$ curl -X POST https://api.example.com/api/storage/buckets \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"name": "media", "quota": "20G"}'
+$ curl -X PUT https://api.example.com/api/storage/buckets/media/apps/shop \
+    -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"scope": "read-write"}'
+```
+
+A key's secret is in the answer of `POST /api/storage/keys`, once.
+
+> [!security] **Never from the API:** reading a key's secret again, `export` and `import` of a bucket, `uninstall`, and the folder the data lives in.
+
+### Encryption, SSH port, real IP, swap and log forwarding {#endpoints-server6}
+
+The server itself: [encryption at rest](/docs/encryption) (read-only), [the SSH port](/docs/ssh-port), [the visitor's real address](/docs/real-ip), [swap](/docs/swap) and [log forwarding](/docs/log-forwarding) (read-only, and a test line).
+
+| Method | Path | Ability |
+| --- | --- | --- |
+| `GET` | `/api/swap` | `status-view` |
+| `PUT` | `/api/swap/size` — `{size}` *(job)* | `services-manage` |
+| `PUT` | `/api/swap` — `{enabled}` *(job)* | `services-manage` |
+| `PUT` | `/api/swap/swappiness` — `{value}` *(job)* | `services-manage` |
+| `GET` | `/api/encryption` | `status-view` |
+| `GET` | `/api/ssh/port` | `ssh-view` |
+| `PUT` | `/api/ssh/port` — `{port}` *(job)* | `ssh-manage` |
+| `POST` | `/api/ssh/port/confirm` *(job)* | `ssh-manage` |
+| `POST` | `/api/ssh/port/revert` *(job)* | `ssh-manage` |
+| `GET` | `/api/firewall/real-ip/sources` | `firewall-view` |
+| `PUT` | `/api/firewall/real-ip/proxy` — `{addresses, header?}` *(job)* | `firewall-manage` |
+| `PUT` | `/api/firewall/real-ip/tunnel` — `{header?}` *(job)* | `firewall-manage` |
+| `PUT` | `/api/firewall/real-ip/cdn` — `{cdn}` *(job)* | `firewall-manage` |
+| `PUT` | `/api/firewall/real-ip/url` — `{url, header?}` *(job)* | `firewall-manage` |
+| `PUT` | `/api/firewall/real-ip/proxy-protocol` — `{addresses, port?}` *(job)* | `firewall-manage` |
+| `GET` | `/api/logs/forward` | `status-view` |
+| `POST` | `/api/logs/forward/test` | `services-manage` |
+
+> [!security] **Never from the API:** a disk's key — `enable`, `unlock`, `lock`, `passphrase`, `disable` of encryption; moving the SSH port in one step (only the two-step form exists here); pointing the logs at a server or turning forwarding off.
+
 ## Examples {#cipi-api-curl}
 
 ```bash
@@ -764,6 +1082,24 @@ Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the 
 ## MCP server {#mcp}
 
 `/mcp` exposes the server to AI assistants: apps, deploys and audit, domains, SSL, redirects, proxies, Node, databases, search, limits, disk, `cipi.yml`, server management, the optional packages and the firewall (read-only: `PackageList`, `FirewallStatus`, which with `ip` says where that address is banned and until when), the Rust toolchain and the names held under a wildcard (read-only: `RustStatus`, `NginxWildcards`), the page cache of an app (`PageCacheShow`, `PageCacheUpdate`, `PageCacheCookies`, `PageCachePurge`, `PageCacheClear`), the PHP settings of the server and of an app (`PhpIniShow`, `PhpIniSet`, `PhpIniUnset`), the WordPress object cache (read-only: `ObjectCacheShow`), the PHP of an Octane app (`OctanePhpShow`, `OctanePhpSwitch`), Valkey per app (read-only: `ValkeyList`), how an app is doing inside (read-only: `AppStatus`), copies of an app (`AppClone`), the [SBOM](/docs/sbom) of an app (read-only: `AppSbom`), the [audit trail](#audit-trail) (read-only: `AuditLog`, which also needs `audit-view`), [SES, S3, RDS, ElastiCache and SQS](/docs/aws) for an app (`AwsStatus`, read-only with `aws-view`; `AwsMail`, `AwsStorage` and `AwsData` — the database, the cache or the queues on or off — with `aws-manage`), an app on [Lambda](/docs/serverless) (`Serverless`: status, doctor and logs with `serverless-view`; deploy and the environment with `serverless-manage` — turning it on or off and the cutover are not MCP actions), logs, Artisan and job polling. `AppCreate` and `AppEdit` take `shared_dirs` and `switch`. A token with `mcp-access` covers every tool. Async tools return a `job_id` to poll with `JobShow`; log tools prepend a production warning and redact secrets.
+
+With Cipi 6 an assistant also gets, each under the abilities of its area:
+
+| Area | Tools | Not given to an agent |
+| --- | --- | --- |
+| [Shield and the WAF](/docs/shield) | `ShieldList`, `ShieldShow`, `ShieldApply`, `ShieldHarden`, `WafEvents` | Installing or removing the WAF engine |
+| [Security Scanner](/docs/security-scanner) | `SecscanList`, `SecscanStatus`, `SecscanScan`, `SecscanIssues`, `SecscanIssueMark`, `SecscanReport`, `SecscanErrors` | The `pentest` profile; the WPScan token |
+| [Balancers](/docs/balancer) | `BalancerList`, `BalancerShow`, `BalancerApply`, `BalancerDrain`, `BalancerUndrain`, `BalancerStats` | Creating and deleting a balancer |
+| [Optimizer](/docs/optimizer) | `OptimizerStatus`, `OptimizerShow`, `OptimizerPreview`, `OptimizerApply` | — |
+| [Traffic](/docs/traffic), [analytics](/docs/analytics) | `TrafficList`, `TrafficShow`, `AnalyticsList`, `AnalyticsShow` | Turning analytics on or off, deleting what was counted |
+| Databases | `DbPitrStatus`, `DbPitrRecover` (always into a new database), `DbSlowlogDigest` | Turning [recovery](/docs/point-in-time-recovery) or [the slow log](/docs/slow-queries) on or off |
+| [WordPress](/docs/wordpress-updates) | `WordpressList`, `WordpressStatus`, `WordpressUpdate`, `WordpressRollback` | A login link into wp-admin |
+| [Docker services](/docs/docker-services) | `DockerList`, `DockerAdd` (presets) | A service's secrets; removing one |
+| [Mailer](/docs/mailer) | `MailerStatus`, `MailerCheck`, `MailerDomains`, `MailerDomainShow`, `MailerQueue`, `MailerLog` | Anything that sends mail or makes a password |
+| [Storage](/docs/storage) | `StorageStatus`, `StorageBuckets`, `StorageBucketShow`, `StorageBucketCreate`, `StorageLink` | A key and its secret; deleting a bucket; opening it to the world |
+| [Encryption](/docs/encryption) | `EncryptionStatus` | Everything else: a disk's key is the server's shell |
+
+The right column is deliberate. What an assistant can't undo, what hands out a secret, and what reaches people outside the server — a mail, a login link, a public bucket — stays with a person, at the panel or the shell.
 
 ```bash
 $ claude mcp add --transport http cipi-api https://api.example.com/mcp \

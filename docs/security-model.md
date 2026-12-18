@@ -2,7 +2,7 @@
 
 > What Cipi isolates, hardens and encrypts on a VPS, and why: per-app Linux users, SSH keys only, a firewall, encrypted secrets and a trace of privileged actions.
 
-URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-11 · Section: Security
+URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-18 · Section: Security
 
 Security on Cipi is the default, not an add-on: apps are isolated from each other, the server is hardened at install, secrets are encrypted, and every privileged action leaves a trace. This page is the map; each layer links to its details.
 
@@ -20,6 +20,7 @@ Security on Cipi is the default, not an add-on: apps are isolated from each othe
 | Layer | What Cipi does | Details |
 | --- | --- | --- |
 | **Network** | UFW allows only 22, 80, 443; the panel can open ports and block addresses, never close those three. Fail2ban bans after 3 attempts, doubling up to 7 days; repeat offenders get a 7-day block. Unknown hostnames get an empty reply | [Firewall & bans](https://cipi.sh/docs/firewall), [Nginx](https://cipi.sh/docs/nginx#default-server) |
+| **In front of each app** | Per app, in Nginx, before PHP runs: rate limits on login forms, addresses allowed or refused on a path, blocked paths, AI and SEO crawlers, and a web application firewall — OWASP Coraza with the Core Rule Set — that detects first and blocks when you say | [Shield & WAF](https://cipi.sh/docs/shield), [the visitor's real IP](https://cipi.sh/docs/real-ip) |
 | **SSH** | Root login off; the `cipi` admin user is key-only; app users have their own password logins, which you can switch off | [SSH keys](https://cipi.sh/docs/ssh-keys) |
 | **Privilege** | App users can't `su`; their sudo is a short list of helpers that take their own app's name and nothing else — restarting its workers, recording its deploys, its post-deploy health check, emptying its [page cache](https://cipi.sh/docs/page-cache#recipe). The web user's sudo is limited to an explicit list of `cipi` sub-commands; the API checks every command against a whitelist. Abilities that reach as far as SSH — `ssh-manage`, `zt-manage`, `sync-manage` — are given one by one; `backups-manage` can point backups at a bucket or a server and read their encryption key, and every such change is notified (`backup_config`) | [Panel architecture](https://cipi.sh/docs/gui-architecture), [API tokens](https://cipi.sh/docs/api#tokens) |
 | **App isolation** | One Linux user per app (home `750`), its own PHP-FPM pool, `open_basedir` to its home, its own database user and Valkey instance | [How Cipi works](https://cipi.sh/docs/how-cipi-works#what-every-app-gets) |
@@ -28,7 +29,9 @@ Security on Cipi is the default, not an add-on: apps are isolated from each othe
 | **Patching** | Ubuntu security updates daily; PHP nightly with a patch-level report; Nginx, databases, Valkey, Node and FrankenPHP nightly, one at a time | [Stack upgrades](https://cipi.sh/docs/stack-upgrades), [PHP](https://cipi.sh/docs/php#security) |
 | **Updates of Cipi** | Nightly from GitHub, backed up first. Optionally: a delay before a new release is installed — and, once they are available, only releases signed by a key the server already trusts (signed releases are not available at the moment) — so a taken-over account can't reach every server overnight | [Safer self-updates](https://cipi.sh/docs/self-update) |
 | **Hardening** | PHP pools lock down settings used by recent CVEs; Nginx answers HTTP/1.1 over TLS, with HTTP/2 and HTTP/3 off until you turn them on; TLS 1.2/1.3 with modern ciphers | [PHP](https://cipi.sh/docs/php#hardening), [Nginx](https://cipi.sh/docs/nginx) |
+| **Data at rest** | Optionally, apps, databases and logs on a LUKS2 volume (AES-XTS): a disk, a snapshot or a volume that leaves the server is unreadable without its key. Same paths, same permissions; the key never travels through the panel or the API | [Encryption at rest](https://cipi.sh/docs/encryption) |
 | **Detection** | Alerts on SSH logins, sudo/su, key changes; nightly malware scan; 5xx and service monitor | [Notifications](https://cipi.sh/docs/notifications#security), [Malware scan](https://cipi.sh/docs/malware-scan) |
+| **Testing** | Each app scanned as an attacker would and as only its host can — its type's own checks, plus Trivy, Gitleaks, Nuclei, WPScan, Semgrep — on a schedule, with a register of issues and a grade. A scan can reach this server's apps and nothing else | [Security Scanner](https://cipi.sh/docs/security-scanner) |
 | **Audit** | Hash-chained deploy ledger; a hash-chained ledger of every change made through cipi — SSH, panel, cron — with who, which SSH key and from where; the API's audit trail, with a copy only root can write; rotated logs sealed every night; an evidence report for ISO 27001, SOC 2 and NIS2; an [SBOM](https://cipi.sh/docs/sbom) of every app | [Deploy audit](https://cipi.sh/docs/deploy-audit), [Compliance](https://cipi.sh/docs/compliance), [API audit trail](https://cipi.sh/docs/api#audit-trail) |
 | **Privacy** | No telemetry; logs with IP addresses kept 90 days, or the days you set | [Log retention](https://cipi.sh/docs/log-retention) |
 

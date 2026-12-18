@@ -125,6 +125,8 @@ The server's [Firewall tab](/docs/firewall#panel) has an **HTTP/2 and HTTP/3** c
 
 ## Behind Cloudflare: the visitor's real IP {#real-ip}
 
+> [!note] Behind something else — a load balancer, [a Cipi balancer](/docs/balancer), Fastly, bunny.net, CloudFront, a tunnel like ngrok or Tailscale Funnel, the PROXY protocol — there is a source for each: [the visitor's real IP](/docs/real-ip). What follows is Cloudflare's.
+
 A domain proxied by Cloudflare (the orange cloud) reaches Nginx from Cloudflare's addresses: the access log, Fail2ban, CrowdSec and your app all see Cloudflare instead of the visitor. One command fixes it for the whole server, or one button in the [panel](#real-ip-panel):
 
 ```bash

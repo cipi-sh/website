@@ -27,6 +27,8 @@ $ sudo cipi cache blog clear         # delete the cached pages now
 $ sudo cipi cache blog purge /hello-world/ '/category/news/*'  # only those pages
 $ sudo cipi cache blog exclude add '/feed'  # a path of your own that is never cached
 $ sudo cipi cache shop cookies add wmc_current_currency  # a cookie of your own that skips the cache
+$ sudo cipi cache shop params add aff_id  # a tracking parameter of your own: links with it share the page's copy
+$ sudo cipi cache blog warm on        # after the cache is emptied, ask for its pages again
 $ sudo cipi cache blog storage memory  # the pages in a tmpfs of its own instead of on disk
 $ sudo cipi cache blog object on     # WordPress: an object cache on a Valkey of its own
 $ sudo cipi cache blog off           # every request runs PHP again
@@ -102,6 +104,20 @@ The parameters, in one list: `utm_*`, `fbclid`, `gclid`, `gbraid`, `wbraid`, `dc
 
 > [!NOTE]
 > **Laravel chooses its pages.** Laravel marks every response `no-cache, private`, and a route of the `web` group starts a session — so nothing is cached until a route says so. Give the pages that are the same for everyone a route without session and cookies, and mark it public: `->middleware('cache.headers:public;max_age=600')`. WordPress needs nothing: its public pages carry no such header.
+
+### Tracking parameters of your own
+
+An affiliate network, a newsletter tool or an ad platform of your own adds a parameter that isn't on the list: `?aff_id=…`, `?ref=…`. Every link with it is a URL with a query string — never cached. Tell the app it's a tracking parameter and those links share the page's copy like the others:
+
+```bash
+$ sudo cipi cache shop params add aff_id ref
+$ sudo cipi cache shop params                  # the app's own list
+$ sudo cipi cache shop params remove ref
+$ sudo cipi cache shop params set aff_id,partner
+$ sudo cipi cache shop params remove --all
+```
+
+Up to 20 names per app, next to the server's own list. Add only what **changes nothing in the page PHP makes**: a parameter the app reads on the server — a coupon, a language, a page number — would give every visitor the page of the first one. The same rule on values applies: plain text only.
 
 ### Paths of your own
 
@@ -180,6 +196,22 @@ A cached page is the old page until it expires or the cache is emptied.
 | **Nothing at all** | With pages kept 10 minutes, an edit shows up by itself within 10 minutes |
 
 Emptying is **immediate**, however many pages there are. The app's folder is moved aside in one rename and an empty one takes its place, so the next visitors get new pages at once. The old pages are deleted afterwards, as Nginx's user, at the lowest CPU and disk priority: on a small or shared disk, a clear after a deploy doesn't compete with the database for the disk. The number of pages is still counted and said. In [memory](https://cipi.sh/docs/page-cache#memory), the pages are deleted where they are, which costs nothing.
+
+### Warm it again
+
+After the cache is emptied, the first visitor of each page waits for PHP. With warming on, **Cipi is that first visitor**:
+
+```bash
+$ sudo cipi cache blog warm on                 # after a deploy, a clear or a purge: up to 30 pages
+$ sudo cipi cache blog warm on --max=100       # up to 200
+$ sudo cipi cache blog warm now                # warm it now
+$ sudo cipi cache blog warm                    # on or off
+$ sudo cipi cache blog warm off
+```
+
+It asks for the home page and for the pages the sitemap names (`/sitemap.xml`, WordPress' `/wp-sitemap.xml`, a sitemap index) — or, after a purge, for exactly the pages purged. One page at a time, slowly, in the background, and **from this server to this server**: it never follows a link to another site, and a deploy doesn't wait for it.
+
+It's worth turning on for a site whose deploys or edits empty the cache at busy hours. On a site with thousands of pages it warms the ones that matter — the first of the sitemap — and visitors warm the rest.
 
 ### Purge some pages, not all
 
@@ -556,9 +588,9 @@ Next to the page cache, the tab has the cache that fits the app:
 
 | | |
 | --- | --- |
-| **API** | `GET` and `PUT /api/apps/{name}/cache` (with `storage`), `PUT /api/apps/{name}/cache/exclude`, `PUT /api/apps/{name}/cache/cookies` (`{"cookies": ["wmc_current_currency", "pll_*"]}`), `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](https://cipi.sh/docs/api#endpoints-cache)). The object cache: `GET` and `PUT /api/apps/{name}/cache/object`, `POST /api/apps/{name}/cache/object/flush` — `services-view`, `services-manage` ([endpoints](https://cipi.sh/docs/api#endpoints-object-cache)) |
-| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h', storage: 'memory')`, `->exclude('blog', ['/feed'])`, `->cookies('shop', ['wmc_current_currency'])`, `->purge('blog', ['/hello-world/'])`, `->clear('blog')`, `->disable('blog')`; `$cipi->objectCache()->enable('blog', '128mb')`, `->show('blog')`, `->flush('blog')`, `->disable('blog')` |
-| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache storage blog memory`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache cookies shop add wmc_current_currency`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache clear blog`, `cipi-cli cache object on blog --memory 128mb` |
+| **API** | `GET` and `PUT /api/apps/{name}/cache` (with `storage`), `PUT /api/apps/{name}/cache/exclude`, `PUT /api/apps/{name}/cache/cookies` (`{"cookies": ["wmc_current_currency", "pll_*"]}`), `POST /api/apps/{name}/cache/clear`, `POST /api/apps/{name}/cache/purge` (`{"paths": ["/hello-world/", "/blog/*"]}`), `PUT /api/apps/{name}/cache/params` (`{"params": ["aff_id"]}`), `PUT /api/apps/{name}/cache/warm` (`{"enabled": true, "max": 100}`) and `POST` to the same address to warm now, `GET /api/cache` — abilities `nginx-view`, `nginx-manage` ([endpoints](https://cipi.sh/docs/api#endpoints-cache)). The object cache: `GET` and `PUT /api/apps/{name}/cache/object`, `POST /api/apps/{name}/cache/object/flush` — `services-view`, `services-manage` ([endpoints](https://cipi.sh/docs/api#endpoints-object-cache)) |
+| **PHP SDK** | `$cipi->cache()->enable('blog', ttl: '1h', storage: 'memory')`, `->exclude('blog', ['/feed'])`, `->cookies('shop', ['wmc_current_currency'])`, `->purge('blog', ['/hello-world/'])`, `->params('shop', ['aff_id'])`, `->warm('blog', true, 100)`, `->warmNow('blog')`, `->clear('blog')`, `->disable('blog')`; `$cipi->objectCache()->enable('blog', '128mb')`, `->show('blog')`, `->flush('blog')`, `->disable('blog')` |
+| **cipi-cli** | `cipi-cli cache on blog --ttl 1h`, `cipi-cli cache storage blog memory`, `cipi-cli cache exclude blog add '/feed'`, `cipi-cli cache cookies shop add wmc_current_currency`, `cipi-cli cache purge blog /hello-world/ '/blog/*'`, `cipi-cli cache params shop aff_id ref`, `cipi-cli cache warm blog on --max 100`, `cipi-cli cache warm-now blog`, `cipi-cli cache clear blog`, `cipi-cli cache object on blog --memory 128mb` |
 | **MCP** | `PageCacheShow`, `PageCacheUpdate` (with `storage`), `PageCacheCookies`, `PageCachePurge`, `PageCacheClear`; `ObjectCacheShow` (read-only) |
 
 ## Questions

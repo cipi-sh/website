@@ -2,7 +2,7 @@
 
 > Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 
-URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-04 · Section: Domains & SSL
+URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-18 · Section: Domains & SSL
 
 Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
 
@@ -128,6 +128,9 @@ The server's [Firewall tab](https://cipi.sh/docs/firewall#panel) has an **HTTP/2
 | **API, SDK, cipi-cli** | `protocols` in `GET /api/firewall`; `PUT` and `DELETE /api/firewall/http2` and `/api/firewall/http3` ([endpoints](https://cipi.sh/docs/api#endpoints-firewall)); `$cipi->protocols()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#server); `cipi-cli nginx http2` and `cipi-cli nginx http3` from your laptop ([cipi-cli](https://cipi.sh/docs/cli-client#nginx)) |
 
 ## Behind Cloudflare: the visitor's real IP
+
+> [!NOTE]
+> Behind something else — a load balancer, [a Cipi balancer](https://cipi.sh/docs/balancer), Fastly, bunny.net, CloudFront, a tunnel like ngrok or Tailscale Funnel, the PROXY protocol — there is a source for each: [the visitor's real IP](https://cipi.sh/docs/real-ip). What follows is Cloudflare's.
 
 A domain proxied by Cloudflare (the orange cloud) reaches Nginx from Cloudflare's addresses: the access log, Fail2ban, CrowdSec and your app all see Cloudflare instead of the visitor. One command fixes it for the whole server, or one button in the [panel](https://cipi.sh/docs/nginx#real-ip-panel):
 

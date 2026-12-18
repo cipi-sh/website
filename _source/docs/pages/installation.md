@@ -137,6 +137,16 @@ $ sudo cipi ssh hardening high       # raise a server installed low
 
 A server installed low is [raised with one command](/docs/ssh-keys#hardening), once the `cipi` user has a key. No command lowers a server.
 
+### The SSH port {#ssh-port}
+
+SSH answers on 22 unless the installer is told otherwise:
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | SSH_PORT=2222 bash
+```
+
+`SSH_PORT` is 22, or a port from 1024 to 65535; the firewall and Fail2ban follow it. Open the port in your provider's firewall first. Later, [the port moves in two steps](/docs/ssh-port), so a mistake can't lock you out.
+
 ### The server's address {#address}
 
 Cipi shows the address the server is reached at in its summaries, and checks DNS records against it before it asks for a certificate. The installer asks public services for it. When none answers — a server on a private network, in a VPC with no public address — it takes the address of the server's own network interface.

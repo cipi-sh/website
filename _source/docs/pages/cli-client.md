@@ -795,6 +795,119 @@ $ cipi-cli serverless failback shop
 
 Prefixes, sizes and the mode are checked before anything is sent. `setup`, `enable`, `disable`, `deploy` and `env sync` are followed for up to two hours. Reads need `serverless-view`, changes `serverless-manage`.
 
+## Cipi 6: security in front of an app {#cipi-6-security}
+
+[Shield and the WAF](/docs/shield), [the Security Scanner](/docs/security-scanner) and the state of [encryption at rest](/docs/encryption).
+
+```bash
+cipi-cli shield                             Every app and what protects it
+cipi-cli shield show <app>                  Its rules: rate, ip, block, bots, waf
+cipi-cli shield apply <app> <rules.json>    Any of them at once — a file, - for standard input, or '{…}'; a part left out stays
+cipi-cli shield harden <app>                The rules that fit the kind of app (adds, takes nothing away)
+cipi-cli shield events <app> [--action=blocked|would-block|flagged] [--limit=50] [--path=/login]
+cipi-cli shield top <app> [--range=24h]     Who and what the WAF met most
+cipi-cli shield test <app> <path> [--method=POST] [--data='a=1'] [--agent=…] [--ip=…]
+cipi-cli shield off <app>                   Every rule gone, the WAF off
+cipi-cli waf [install|upgrade|restart]      The engine itself (Coraza) — one for the server
+cipi-cli waf failure open|closed            What happens to requests when the engine fails
+
+cipi-cli secscan                            Every app: scanned or not, when, what was found
+cipi-cli secscan on <app> [--profile=standard] [--schedule=weekly] [--at=03:30] [--notify=issues] [--engines=standard]
+cipi-cli secscan scan <app> [--profile=quick|standard|deep]
+cipi-cli secscan issues <app> [--severity=high] [--status=open] [--category=…]
+cipi-cli secscan issue <app> <code> ack|fixed|false-positive|reopen [--note='…']
+cipi-cli secscan report <app> [id]          The last report, or one by id — JSON with --json
+cipi-cli secscan page <app> <id> --format=html --out=report.html
+cipi-cli secscan tools [install|update]     The engines: Trivy, Gitleaks, Nuclei, WPScan, Nikto, Semgrep, ZAP
+cipi-cli secscan wpscan-token               Asked for, or --token-stdin: never an argument
+cipi-cli encryption                         Encryption at rest: its state, and nothing else
+```
+
+`shield apply` tests nginx before it is reloaded: rules it refuses change nothing. A WAF goes to `detect` first — `shield events <app> --action=would-block` shows what it would have stopped — and to `block` once that is clean. The scanner probes only the server's own apps, through 127.0.0.1; an issue keeps its code (`SHOP-12`) from scan to scan. The `pentest` profile, which submits forms, runs only with `--profile=pentest --pentest-confirmed`. Removing the WAF engine and everything about a disk's key (`cipi encryption enable|unlock|passphrase`) are the server's shell.
+
+## Cipi 6: a balancer, and a deploy without a gap {#cipi-6-balancer}
+
+[Balancers](/docs/balancer), and a deploy on every server behind one.
+
+```bash
+cipi-cli balancer create <name> <backend>... --domain=<domain> [--method=least-conn] [--health=/up] [--aliases=a,b]
+cipi-cli balancer create <name> <backend>... --tcp --port=3307 [--health-tcp] [--allow=10.0.0.0/8] [--proxy-protocol]
+cipi-cli balancer show <name>               Backends and their state, method, health check, canary
+cipi-cli balancer ssl <name>                A certificate for its name
+cipi-cli balancer apply <name> <config.json>   Any of: backends, method, health, canary, routes, options…
+cipi-cli balancer drain|undrain <name> <backend>
+cipi-cli balancer maintenance <name> on|off
+cipi-cli balancer stats <name>
+cipi-cli balancer deploy <name> <app>       A deploy on every backend, one at a time
+cipi-cli balancer deploy <name> <app> --server 10.0.0.11=web1 --server 10.0.0.12=web2 [--only=web1] [--dry-run]
+```
+
+A balancer lives on one server; each backend is a Cipi server with a profile of its own here. `balancer deploy` takes a backend out, deploys on it through its own panel, puts it back and waits until it passes its check before it touches the next: the name never stops answering. Which profile is which backend is found — a profile named as the backend's label, or whose address is the backend's — or said with `--server <backend>=<profile>`; a backend nobody answers for stops the command before anything is done. A deploy that fails stops the round and puts that backend back on the release it had (`--keep-drained` leaves it out): the backends before it run the new release, the ones after it the old. A backend found drained is deployed on and left as it was; the last one serving is deployed on without being taken out.
+
+## Cipi 6: mail and storage for the apps {#cipi-6-mail-storage}
+
+[Cipi Mailer](/docs/mailer) and [Cipi Storage](/docs/storage).
+
+```bash
+cipi-cli mailer install <hostname> [--port=587] [--implicit=465|off]
+cipi-cli mailer check [domain]              Can this server deliver? Is each domain's DNS right?
+cipi-cli mailer port <port> [--implicit=…]  The port clients sign in on — another where a provider blocks 587
+cipi-cli mailer access <address>... | access-open
+cipi-cli mailer domain add <domain> [--limit=5000]    Its DKIM key, the records to publish, its first user
+cipi-cli mailer domain show|limit|rotate|remove <domain>
+cipi-cli mailer user add|password|remove <user@domain>
+cipi-cli mailer relay set <host> --user=<user> [--port=587] [--password-stdin] | relay off
+cipi-cli mailer test <from@domain> <to>
+cipi-cli mailer queue [flush|delete <id>|clear]
+cipi-cli mailer log [--hours=24] [--domain=…] [--lines=100]
+
+cipi-cli storage install                    Garage, one node: S3 on 127.0.0.1:3900
+cipi-cli storage bucket create <name> [--quota=20G] [--max-objects=…]
+cipi-cli storage bucket show|quota|delete <bucket>
+cipi-cli storage link <bucket> <app> [--scope=read|write|read-write] [--no-env]
+cipi-cli storage unlink <bucket> <app>
+cipi-cli storage key create|show|delete <name>
+cipi-cli storage allow <bucket> <key> [--scope=read|write|read-write|full] | deny <bucket> <key>
+cipi-cli storage lifecycle <bucket> [--expire-days=30] [--prefix=tmp/] [--abort-days=7] | lifecycle-off <bucket>
+cipi-cli storage cors <bucket> <origin>... | cors-off <bucket>
+cipi-cli storage public <bucket> --domain=<domain> | private <bucket>
+cipi-cli storage endpoint <domain> | endpoint-off
+```
+
+A password or a key's secret is printed by the command that made it, once — `mailer domain add`, `mailer user add|password`, `storage key create` — with the lines for a Laravel app's `.env`. A relay's password is asked for, or read with `--password-stdin`: it is never an argument. Delivery to the recipients is always their port 25: the port chosen here is the one clients sign in on; where the server's own provider blocks 25, `mailer check` says so and `mailer relay set` sends through a provider's SMTP. `storage link` gives each app a key of its own on the same bucket: a multi-tenant project shares its storage, not its credentials. Garage has no IAM policies, no versions of an object and no object lock — add the buckets to a backup profile (`cipi backup profile add … --scope=storage --buckets=…` on the server). Removing either service, and a bucket to or from a file, are the server's shell.
+
+## Cipi 6: what an app answers, what it is doing, its data {#cipi-6-apps}
+
+[The Optimizer](/docs/optimizer), [traffic](/docs/traffic), [analytics](/docs/analytics), [point-in-time recovery](/docs/point-in-time-recovery), [slow queries](/docs/slow-queries), [WordPress](/docs/wordpress-updates), [Docker services](/docs/docker-services), [the SSH port](/docs/ssh-port), [the real address](/docs/real-ip), [swap](/docs/swap) and [log forwarding](/docs/log-forwarding).
+
+```bash
+cipi-cli optimizer init <app>               A starter optimizer.json in the app's home
+cipi-cli optimizer preview <app> <path> [--rules=rules.json]   A page before and after, nothing applied
+cipi-cli optimizer apply <app> [rules.json] With a file: written and applied. Without: the one in the app's home
+cipi-cli optimizer on|off <app> · versions <app> · rollback <app> [version]
+cipi-cli optimizer tm <app> <lang> · tm-set <app> <lang> <entries.json> · missing <app> [--lang=it]
+cipi-cli optimizer images <app> [--formats=webp,avif] [--quality=80]
+
+cipi-cli traffic [--range=24h] · traffic show <app> [--range=1h] [--top=20] · traffic timing [on|off]
+cipi-cli analytics on <app> [--retention=12] [--anonymize] · analytics show <app> [--range=30d | --from= --to=]
+cipi-cli analytics off <app> [--purge] · analytics purge <app> [--before=2026-01-01] · analytics geo [update]
+
+cipi-cli db pitr [on --days=7 | off | base [database]]
+cipi-cli db pitr points <database>          How far back it can go
+cipi-cli db pitr recover <database> --ago=15m | --to='2026-12-18 14:30:00' [--as=<new name>]
+cipi-cli db slowlog [on --seconds=0.5 | off | clear] · db slowlog digest [--app=shop] [--range=24h]
+
+cipi-cli wp · wp status <app> · wp update <app> [--what=plugins] [--only=a,b] · wp rollback <app> [snapshot] · wp login <app>
+cipi-cli docker add <name> --preset=mailpit|gotenberg|rabbitmq|mongodb [--app=<app>] [--env NAME=value] · docker show|env|logs|remove <name>
+cipi-cli swap [resize 2G | on | off | swappiness 10]
+cipi-cli ssh-port move <port> · ssh-port confirm · ssh-port revert
+cipi-cli real-ip [cdn bunny | proxy <address>... | tunnel | url <https://…> | proxy-protocol <address>...]
+cipi-cli cache params <app> [param...] · cache warm <app> on|off [--max=50] · cache warm-now <app>
+cipi-cli log-forward [test]
+```
+
+A recovery never writes over the database that is there: it makes a new one, with a user of its own, and the command prints its name and password. `ssh-port move` opens the new port beside the old one; without `ssh-port confirm` the server goes back by itself. A Docker service is a preset, published on 127.0.0.1 only. Each of these checks its values before a request is made, with the patterns the API itself uses, and `--json` prints the API's answer as it is.
+
 @section cli-global-flags
 
 ## Global flags {#flags}
@@ -832,5 +945,14 @@ $ cipi-cli apps list --json | jq '.[].name'
 | `php`, `services`, `ssh-keys`, `smtp`, `health`, `ip-whitelist` | matching `*-view` / `*-manage` |
 | `zt join/leave/lock/unlock/ssh` | `zt-manage` (`zt` alone: `zt-view`) |
 | `status`, `disk`, insights | `status-view`, `disk-view`, `*-view` |
+| `shield`, `waf` | `shield-view`, `shield-manage` |
+| `secscan` | `secscan-view`, `secscan-manage` |
+| `balancer` | `balancer-view`, `balancer-manage` — and `deploy-manage` on each backend's server for `balancer deploy` |
+| `optimizer` | `optimizer-view`, `optimizer-manage` |
+| `traffic`, `analytics` | `metrics-view`, `metrics-manage`; `analytics-view`, `analytics-manage` |
+| `db pitr`, `db slowlog` | `dbs-view`, `dbs-manage` |
+| `wp`, `docker`, `mailer`, `storage` | `wordpress-*`, `docker-*`, `mailer-*`, `storage-*` |
+| `real-ip`, `ssh-port` | `firewall-*`, `ssh-*` |
+| `encryption`, `swap`, `log-forward` | `status-view` to read; `services-manage` to change swap or send the test line |
 
 Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server and API current with `sudo cipi self-update` so every command is available.

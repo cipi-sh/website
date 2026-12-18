@@ -2,7 +2,7 @@
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-11-28 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-18 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -125,7 +125,8 @@ $ sudo cipi backup profile add nightly --scope=all --cron='0 2 * * *' --keep-day
 
 | Flag | Meaning |
 | --- | --- |
-| `--scope=all\|files\|db` | What to take |
+| `--scope=all\|files\|db\|storage` | What to take. `storage` is the buckets of [Cipi Storage](https://cipi.sh/docs/storage#backups) |
+| `--buckets=media,tenant-*` | Which buckets (patterns with `*`; `'*'` for every one). None until named — a bucket can be many times the size of everything else. With `--scope=all` they are added to the files and the databases |
 | `--apps`, `--databases`, `--exclude-databases` | Glob patterns; tenant databases created at runtime are found too |
 | `--exclude-tables` | Skip noisy tables (`*.jobs`, `*.telescope_*`) |
 | `--exclude-paths` | Leave folders or files out of the app archives (`storage/app/uploads`, `*.mp4`) — [below](https://cipi.sh/docs/backups#exclude-paths) |

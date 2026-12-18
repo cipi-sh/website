@@ -187,6 +187,8 @@ As the app's user, `wp` works on the live release from any folder, on the PHP ve
 
 On Radicle, `--type=app` also reads Acorn's log (`~/shared/storage/logs`), and a `WP_DEBUG_LOG=true` writes `public/content/debug.log` (`web/app/debug.log` on Bedrock).
 
+To see what has an update, update with a snapshot and an automatic way back, or sign in to wp-admin with a one-time link: [WordPress updates & login](/docs/wordpress-updates).
+
 ## Cron {#cron}
 
 WordPress's scheduled events run every minute from the app's crontab (`wp-cron.php`, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.

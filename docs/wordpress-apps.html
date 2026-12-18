@@ -215,8 +215,10 @@
 <li><a href="/docs/octane">Laravel Octane</a></li>
 <li><a href="/docs/php-jit">PHP JIT per app</a></li>
 <li><a href="/docs/page-cache">Page cache</a></li>
+<li><a href="/docs/optimizer">Optimizer</a></li>
 <li><a href="/docs/node-apps">Node apps</a></li>
 <li><a href="/docs/wordpress-apps" aria-current="page">WordPress apps</a></li>
+<li><a href="/docs/wordpress-updates">WordPress updates &amp; login</a></li>
 <li><a href="/docs/symfony-apps">Symfony apps</a></li>
 <li><a href="/docs/laravel-rust">Laravel Rust apps</a></li>
 <li><a href="/docs/laravel-go">Laravel Go apps</a></li>
@@ -254,14 +256,22 @@
 <li><a href="/docs/server-domain">Server domain</a></li>
 <li><a href="/docs/redirects-proxies">Redirects &amp; proxies</a></li>
 <li><a href="/docs/nginx">Nginx</a></li>
+<li><a href="/docs/real-ip">The visitor&#x27;s real IP</a></li>
+<li><a href="/docs/balancer">Load balancer</a></li>
 </ul></details>
 <details class="side-group"><summary>Server &amp; runtime</summary><ul>
 <li><a href="/docs/php">PHP versions &amp; php.ini</a></li>
 <li><a href="/docs/nodejs">Node.js</a></li>
 <li><a href="/docs/databases">Databases</a></li>
+<li><a href="/docs/point-in-time-recovery">Point-in-time recovery</a></li>
+<li><a href="/docs/slow-queries">Slow queries</a></li>
 <li><a href="/docs/valkey">Valkey</a></li>
 <li><a href="/docs/search">Search (Meilisearch)</a></li>
 <li><a href="/docs/services">Services</a></li>
+<li><a href="/docs/docker-services">Docker services</a></li>
+<li><a href="/docs/mailer">Mailer (SMTP)</a></li>
+<li><a href="/docs/storage">Storage (S3)</a></li>
+<li><a href="/docs/swap">Swap</a></li>
 <li><a href="/docs/packages">Packages</a></li>
 <li><a href="/docs/aws">AWS: SES and S3</a></li>
 <li><a href="/docs/serverless">Lambda (serverless)</a></li>
@@ -276,19 +286,26 @@
 <li><a href="/docs/health-checks">Health checks</a></li>
 <li><a href="/docs/monitor">Server monitor</a></li>
 <li><a href="/docs/metrics">Metrics &amp; uptime history</a></li>
+<li><a href="/docs/traffic">Traffic</a></li>
+<li><a href="/docs/analytics">Analytics</a></li>
 <li><a href="/docs/disk">Disk usage</a></li>
 <li><a href="/docs/notifications">Notifications</a></li>
 <li><a href="/docs/log-retention">Log retention</a></li>
+<li><a href="/docs/log-forwarding">Log forwarding</a></li>
 </ul></details>
 <details class="side-group"><summary>Security</summary><ul>
 <li><a href="/docs/security-model">Security model</a></li>
 <li><a href="/docs/firewall">Firewall &amp; bans</a></li>
+<li><a href="/docs/shield">Shield &amp; WAF</a></li>
 <li><a href="/docs/ssh-keys">SSH keys</a></li>
+<li><a href="/docs/ssh-port">SSH port</a></li>
 <li><a href="/docs/vault">Vault &amp; encryption</a></li>
+<li><a href="/docs/encryption">Encryption at rest</a></li>
 <li><a href="/docs/crowdsec">CrowdSec</a></li>
 <li><a href="/docs/zero-trust">Cloudflare Zero Trust</a></li>
 <li><a href="/docs/mesh-network">Tailscale &amp; NetBird</a></li>
 <li><a href="/docs/malware-scan">Malware scan</a></li>
+<li><a href="/docs/security-scanner">Security Scanner</a></li>
 <li><a href="/docs/compliance">Compliance evidence</a></li>
 <li><a href="/docs/sbom">SBOM</a></li>
 </ul></details>
@@ -421,6 +438,7 @@ $ wp --info | grep &#x27;PHP binary&#x27;
 $ wp cache flush</pre><script type="application/json" class="term-script">[{"c": "sudo cipi package install wp-cli"}, {"o": [["→ ", "info"], ["Downloading wp-cli-3.0.0.phar...", ""]], "d": 600}, {"o": [["✓ ", "ok"], ["wp-cli 3.0.0 installed — wp available", ""]], "d": 500}, {"c": "sudo su - blog"}, {"c": "wp option get siteurl", "p": "blog@vps:~$"}, {"o": "https://blog.example.com", "d": 400}, {"c": "wp --info | grep 'PHP binary'", "p": "blog@vps:~$"}, {"o": [["PHP binary:    ", ""], ["/usr/bin/php8.6", "hl"]], "d": 400}, {"c": "wp cache flush", "p": "blog@vps:~$"}, {"o": [["Success: ", "ok"], ["The cache was flushed.", ""]], "d": 400}]</script></div>
 <p>As the app's user, <code>wp</code> works on the live release from any folder, on the PHP version the app runs on — in <code>web/wp</code> on Bedrock and <code>public/wp</code> on Radicle. After a deploy it is on the new release.</p>
 <p>On Radicle, <code>--type=app</code> also reads Acorn's log (<code>~/shared/storage/logs</code>), and a <code>WP_DEBUG_LOG=true</code> writes <code>public/content/debug.log</code> (<code>web/app/debug.log</code> on Bedrock).</p>
+<p>To see what has an update, update with a snapshot and an automatic way back, or sign in to wp-admin with a one-time link: <a href="/docs/wordpress-updates">WordPress updates &amp; login</a>.</p>
 <h2 id="cron">Cron<a class="anchor" href="#cron" aria-label="Link to this section">#</a></h2>
 <p>WordPress's scheduled events run every minute from the app's crontab (<code>wp-cron.php</code>, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.</p>
 <h2 id="cache">Caching<a class="anchor" href="#cache" aria-label="Link to this section">#</a></h2>
@@ -435,7 +453,7 @@ $ wp cache flush</pre><script type="application/json" class="term-script">[{"c":
 </section>
 
 </div>
-<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/wordpress-git-zero-downtime"><b>WordPress from Git with zero-downtime deploys on your own VPS</b><span>Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.</span></a></li><li><a href="/guides/wordpress-ses-s3-offload"><b>WordPress mail and media on Amazon SES and S3</b><span>Send a WordPress site&#x27;s mail through Amazon SES with WP Offload SES, and serve its media library from an S3 bucket of its own with WP Offload Media, on a Cipi server on EC2. Classic, Bedrock and Radicle, with no keys typed into wp-admin.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/node-apps" rel="prev"><small>Previous</small><b>Node apps</b></a><a class="next" href="/docs/symfony-apps" rel="next"><small>Next</small><b>Symfony apps</b></a></nav>
+<aside class="doc-guides" aria-labelledby="doc-guides-h"><h2 id="doc-guides-h">Step-by-step guides</h2><ul><li><a href="/guides/wordpress-git-zero-downtime"><b>WordPress from Git with zero-downtime deploys on your own VPS</b><span>Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.</span></a></li><li><a href="/guides/wordpress-ses-s3-offload"><b>WordPress mail and media on Amazon SES and S3</b><span>Send a WordPress site&#x27;s mail through Amazon SES with WP Offload SES, and serve its media library from an S3 bucket of its own with WP Offload Media, on a Cipi server on EC2. Classic, Bedrock and Radicle, with no keys typed into wp-admin.</span></a></li><li><a href="/guides/wordpress-updates-rollback-agencies"><b>WordPress maintenance for agencies: updates that undo themselves, and no shared passwords</b><span>How to keep ten, forty or a hundred WordPress sites updated without the Monday-morning fear: see what every site on a server needs in one command, update with a snapshot and an automatic rollback when the site stops answering, sign in to any wp-admin with a one-time link instead of a spreadsheet of passwords, and handle the two kinds of site — the ones edited in wp-admin and the ones deployed from Git — the way each needs.</span></a></li></ul></aside><nav class="pager" aria-label="Previous and next page"><a class="prev" href="/docs/node-apps" rel="prev"><small>Previous</small><b>Node apps</b></a><a class="next" href="/docs/wordpress-updates" rel="next"><small>Next</small><b>WordPress updates &amp; login</b></a></nav>
 <footer class="doc-foot"><a href="https://github.com/cipi-sh/website/edit/main/_source/docs/pages/wordpress-apps.md" data-edit target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>Edit this page on GitHub</a><a href="https://github.com/cipi-sh/website/issues/new" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.2v.3"/></svg>Report a problem</a><a class="doc-foot-top" href="#main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Back to top</a></footer>
 </main>
 </div>

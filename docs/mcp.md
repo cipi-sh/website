@@ -2,7 +2,7 @@
 
 > Manage a Laravel app in production from Claude, Cursor or VS Code: the Cipi Agent MCP server exposes health, logs and deploys, with a token and guardrails.
 
-URL: https://cipi.sh/docs/mcp · Last updated: 2026-12-11 · Section: Cipi Agent & AI
+URL: https://cipi.sh/docs/mcp · Last updated: 2026-12-18 · Section: Cipi Agent & AI
 
 Talk to production from Claude, Cursor or VS Code: *"is the app healthy, what failed last night, deploy main"*. The agent's MCP server exposes **one app** to your assistant over HTTPS, with a token, guardrails and secret redaction. No SSH access needed.
 
@@ -21,7 +21,7 @@ Step-by-step with real prompts: [Manage Laravel in production with Claude and th
 | | Agent MCP | Server MCP |
 | --- | --- | --- |
 | Endpoint | `https://myapp.com/cipi/mcp` | `https://api.example.com/mcp` |
-| Scope | One app: logs, DB, Artisan, deploy, `cipi.yml` | The whole server: create apps, SSL, databases, backups |
+| Scope | One app: logs, DB, Artisan, deploy, `cipi.yml` | The whole server: create apps, SSL, databases, backups — and [Shield, security scans, balancers, the Optimizer, traffic, WordPress, mail and storage](https://cipi.sh/docs/api#mcp), with what an agent is deliberately not given |
 | Installed with | `composer require cipi/agent` | `sudo cipi api api.example.com` |
 | Use for | Debugging and deploying an app | Operating the server |
 

@@ -2,7 +2,7 @@
 
 > Encrypted backups of every app to S3 or SFTP, migrations between servers, per-app metrics and uptime history, health checks, a server monitor and alerts by e-mail, Slack, Telegram or webhook. Built into Cipi, on your own servers.
 
-URL: https://cipi.sh/features/operations · Last updated: 2026-12-11
+URL: https://cipi.sh/features/operations · Last updated: 2026-12-18
 
 Backups & monitoring
 
@@ -115,11 +115,52 @@ Server sync moves or replicates apps between Cipi servers: code, databases and s
 $ sudo cipi sync push --host=203.0.113.20 --with-db --with-storage --import
 ```
 
+Load balancing
+
+#### Several servers behind one name
+
+A balancer is Nginx in front of the same app on several Cipi servers: health checks that take a failing server out, sticky sessions, weights, a canary for a tenth of your visitors. One command from your laptop deploys on every server, one at a time, and stops at the first that fails — the name never stops answering. It balances plain TCP too, for a database’s replicas or a broker.
+
+[Load balancer](https://cipi.sh/docs/balancer) [Laravel on two servers](https://cipi.sh/guides/load-balance-laravel-two-servers)
+
+```
+$ sudo cipi balancer create shop --domain=shop.example.com --backends=10.0.0.11,10.0.0.12 --health=/up
+$ sudo cipi balancer ssl shop
+$ sudo cipi balancer drain shop 10.0.0.11
+$ sudo cipi balancer undrain shop 10.0.0.11
+```
+
+Traffic & analytics
+
+#### Your visitors’ numbers, on your own disk
+
+Visits, visitors new and returning, countries, pages and referrers for every app, for up to two years — read from the log Nginx already writes. No script in your pages, no cookie, no third party, and nothing a busy site can slow down. For the last hour, `cipi traffic` shows what is hitting an app right now: the 404s, the 5xx, the slowest pages.
+
+[Analytics](https://cipi.sh/docs/analytics) [Analytics without cookies](https://cipi.sh/guides/cookieless-analytics-nginx-logs)
+
+```
+$ sudo cipi analytics shop on --retention=12 --ip-days=0
+$ sudo cipi analytics shop --range=30d --top=3
+```
+
+Databases
+
+#### Back to the minute before the mistake
+
+A nightly backup means you can lose a day. Point-in-time recovery brings a MariaDB or MySQL database back to a minute — the one before the migration that went wrong — always into a new database beside the live one, so nothing that happened since is lost. And when a page is slow, the slow query digest says which query, how often, and where an index is probably missing.
+
+[Point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery) [Slow queries](https://cipi.sh/docs/slow-queries)
+
+```
+$ sudo cipi db pitr on --days=7 --yes
+$ sudo cipi db pitr recover shop --to='2026-12-18 11:41:00'
+```
+
 Docs & guides
 
 ### Go deeper
 
-[Docs **Backups to S3 & SFTP** Profiles, destinations, encryption, restore.](https://cipi.sh/docs/backups) [Docs **Health checks** HTTP checks per app, after every deploy.](https://cipi.sh/docs/health-checks) [Docs **Log retention** Per class of log, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **Back up a VPS to S3** Step by step, with a restore test.](https://cipi.sh/guides/backup-vps-s3) [Guide **Exclude files from backups** Leave big folders out, on purpose.](https://cipi.sh/guides/exclude-files-from-backups) [Guide **Notifications and alerts** Who hears about what, and where.](https://cipi.sh/guides/notifications-alerts)
+[Docs **Traffic** What is hitting an app, from its access log.](https://cipi.sh/docs/traffic) [Docs **Log forwarding** Every log to your syslog server or SIEM.](https://cipi.sh/docs/log-forwarding) [Guide **Undo a bad migration** And find the queries that cost the time.](https://cipi.sh/guides/mysql-point-in-time-recovery-slow-queries) [Docs **Backups to S3 & SFTP** Profiles, destinations, encryption, restore.](https://cipi.sh/docs/backups) [Docs **Health checks** HTTP checks per app, after every deploy.](https://cipi.sh/docs/health-checks) [Docs **Log retention** Per class of log, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **Back up a VPS to S3** Step by step, with a restore test.](https://cipi.sh/guides/backup-vps-s3) [Guide **Exclude files from backups** Leave big folders out, on purpose.](https://cipi.sh/guides/exclude-files-from-backups) [Guide **Notifications and alerts** Who hears about what, and where.](https://cipi.sh/guides/notifications-alerts)
 
 FAQ
 

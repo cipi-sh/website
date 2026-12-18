@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self-hosted SMTP with DKIM, SPF and DMARC for Laravel and WordPress | Cipi</title>
+    <meta name="description" content="Run your own SMTP for Laravel and WordPress: check port 25 and reverse DNS, add DKIM, SPF and DMARC, pick a custom port, and warm up the address.">
+    <meta name="keywords" content="self hosted smtp server, postfix dkim spf dmarc setup, laravel smtp own server, send email from vps, port 25 blocked vps, smtp custom port 2525, reverse dns ptr email, wordpress smtp own server, dmarc p=none">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc">
+    <link rel="alternate" type="text/markdown" href="/guides/self-hosted-smtp-dkim-spf-dmarc.md" title="This page as Markdown">
+    <link rel="alternate" type="application/rss+xml" title="Cipi guides" href="https://cipi.sh/guides/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc">
+    <meta property="og:title" content="Send your apps&#x27; email from your own server: SMTP with DKIM, SPF and DMARC done right">
+    <meta property="og:description" content="A practical guide to sending transactional email from your own VPS: how to find out in one command whether the server can deliver at all (outbound port 25, reverse DNS, blocklists), install a send-only SMTP service, add a domain with its DKIM key, publish and verify SPF, DKIM and DMARC, connect Laravel, WordPress, Symfony and Node, choose a custom port when a provider blocks 587, fall back to a relay, and warm up a new address without landing in spam.">
+    <meta property="og:image" content="https://cipi.sh/img/og/guide-self-hosted-smtp-dkim-spf-dmarc.jpg?v=861d8d83">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Send your apps&#x27; email from your own server: SMTP with DKIM, SPF and DMARC done right">
+    <meta property="article:published_time" content="2026-12-18">
+    <meta property="article:modified_time" content="2026-12-18">
+    <meta property="article:section" content="Operations">
+    <meta property="article:author" content="https://web.ap.it/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Send your apps&#x27; email from your own server: SMTP with DKIM, SPF and DMARC done right">
+    <meta name="twitter:description" content="A practical guide to sending transactional email from your own VPS: how to find out in one command whether the server can deliver at all (outbound port 25, reverse DNS, blocklists), install a send-only SMTP service, add a domain with its DKIM key, publish and verify SPF, DKIM and DMARC, connect Laravel, WordPress, Symfony and Node, choose a custom port when a provider blocks 587, fall back to a relay, and warm up a new address without landing in spam.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/guide-self-hosted-smtp-dkim-spf-dmarc.jpg?v=861d8d83">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css?v=a804472c">
+    <link rel="stylesheet" href="/assets/css/docs.css?v=a29a145d">
+    <link rel="stylesheet" href="/assets/css/article.css?v=1a20971b">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#article", "headline": "Send your apps' email from your own server: SMTP with DKIM, SPF and DMARC done right", "description": "A practical guide to sending transactional email from your own VPS: how to find out in one command whether the server can deliver at all (outbound port 25, reverse DNS, blocklists), install a send-only SMTP service, add a domain with its DKIM key, publish and verify SPF, DKIM and DMARC, connect Laravel, WordPress, Symfony and Node, choose a custom port when a provider blocks 587, fall back to a relay, and warm up a new address without landing in spam.", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc", "mainEntityOfPage": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "en", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "image": "https://cipi.sh/img/og/guide-self-hosted-smtp-dkim-spf-dmarc.jpg?v=861d8d83", "articleSection": "Operations", "timeRequired": "PT5M", "wordCount": 1307, "about": {"@id": "https://cipi.sh/#software"}, "keywords": "self hosted smtp server, postfix dkim spf dmarc setup, laravel smtp own server, send email from vps, port 25 blocked vps, smtp custom port 2525, reverse dns ptr email, wordpress smtp own server, dmarc p=none", "isPartOf": {"@id": "https://cipi.sh/#website"}, "breadcrumb": {"@id": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#breadcrumb"}}, {"@type": "HowTo", "@id": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#howto", "name": "Send your apps' email from your own server: SMTP with DKIM, SPF and DMARC done right", "description": "A practical guide to sending transactional email from your own VPS: how to find out in one command whether the server can deliver at all (outbound port 25, reverse DNS, blocklists), install a send-only SMTP service, add a domain with its DKIM key, publish and verify SPF, DKIM and DMARC, connect Laravel, WordPress, Symfony and Node, choose a custom port when a provider blocks 587, fall back to a relay, and warm up a new address without landing in spam.", "totalTime": "PT15M", "step": [{"@type": "HowToStep", "position": 1, "name": "1. Can this server send mail at all?", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#check"}, {"@type": "HowToStep", "position": 2, "name": "2. Install", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#install"}, {"@type": "HowToStep", "position": 3, "name": "3. Add a domain", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#domain"}, {"@type": "HowToStep", "position": 4, "name": "4. Connect an app", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#app"}, {"@type": "HowToStep", "position": 5, "name": "5. One user per app", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#users"}, {"@type": "HowToStep", "position": 6, "name": "6. When an app can't reach port 587", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#port"}, {"@type": "HowToStep", "position": 7, "name": "7. When port 25 is closed: a relay", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#relay"}, {"@type": "HowToStep", "position": 8, "name": "8. Warm up, and watch", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#warmup"}, {"@type": "HowToStep", "position": 9, "name": "What you have", "url": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#summary"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it worth running my own SMTP instead of a mail service?", "acceptedAnswer": {"@type": "Answer", "text": "For transactional mail at modest volume — order confirmations, password resets, notifications from a handful of apps — yes: no per-message cost, no third party reading your customers' addresses, every domain you host on one service. For newsletters to tens of thousands, a specialised provider's reputation is worth its price; you can still send through one as a relay."}}, {"@type": "Question", "name": "My provider blocks port 25. Does a custom port fix that?", "acceptedAnswer": {"@type": "Answer", "text": "No, and this is the most common misunderstanding. The custom port is the one your apps use to reach your SMTP service. Delivering to Gmail or Outlook always uses their port 25. If your server's provider blocks outbound 25, ask them to open it, or send through a relay."}}, {"@type": "Question", "name": "Then what is the custom port for?", "acceptedAnswer": {"@type": "Answer", "text": "For the other direction: an app on another network whose provider blocks the usual ports, 587 and 465. Put your service on 2525 or any free port and that app can reach it."}}, {"@type": "Question", "name": "Can someone use my server to send spam?", "acceptedAnswer": {"@type": "Answer", "text": "Not without a user name and a password over TLS: nothing else is accepted, port 25 is never opened to the world, and a user can only send from its own domain. Daily limits per domain and per user cap the damage of a leaked password."}}, {"@type": "Question", "name": "Why does my mail go to spam although SPF, DKIM and DMARC pass?", "acceptedAnswer": {"@type": "Answer", "text": "Authentication proves who you are; it doesn't make you trusted. A new address has no reputation: start with small volumes, send only what people expect, keep bounces and complaints low."}}, {"@type": "Question", "name": "Do I need a dedicated IP?", "acceptedAnswer": {"@type": "Answer", "text": "Your VPS already has one. What matters is that it isn't on a blocklist from a previous tenant — sudo cipi mailer check looks — and that its reverse DNS points to your mail host name."}}], "@id": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#faq"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://cipi.sh/guides/"}, {"@type": "ListItem", "position": 3, "name": "Send your apps' email from your own server: SMTP with DKIM, SPF and DMARC done right", "item": "https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="article">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <div class="mm" data-mm data-mm-section="/features /alternatives /security">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-features">Features<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-features">
+                    <div class="mm-in mm-in--features">
+                        <div class="mm-col">
+                            <p class="mm-h">Deploy &amp; run</p>
+                            <a class="mm-item" href="/features/deploys"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg></span><span><b>Zero-downtime deploys</b><small>Push to deploy, rollback, previews per branch</small></span></a>
+                            <a class="mm-item" href="/features/runtimes"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><span><b>Runtimes: PHP, Rust &amp; Go</b><small>Laravel, WordPress, Symfony, Node, Laravel Rust and Go</small></span></a>
+                            <a class="mm-item" href="/features/serverless"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/><path d="M10 9.5l3.5 7M12.2 12.2L9.8 16.5"/></svg></span><span><b>Serverless on AWS <em class="mm-new">New</em></b><small>Lambda, RDS, SQS, SES and S3, driven by Cipi</small></span></a>
+                            <a class="mm-item" href="/features/cipi-yml"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13l2 2-2 2M13 17h3"/></svg></span><span><b>Configuration as code</b><small>cipi.yml: server settings reviewed in pull requests</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Secure &amp; operate</p>
+                            <a class="mm-item" href="/security"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span><b>Security &amp; compliance</b><small>Isolation, encryption, Zero Trust, audit evidence</small></span></a>
+                            <a class="mm-item" href="/features/operations"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><span><b>Backups &amp; monitoring</b><small>S3 and SFTP backups, metrics, uptime, alerts</small></span></a>
+                            <a class="mm-item" href="/features/web-panel"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span><span><b>Web panel</b><small>Your whole fleet in the browser, with roles and SSO</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Automate &amp; integrate</p>
+                            <a class="mm-item" href="/features/mcp"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg></span><span><b>MCP for AI assistants</b><small>Claude, Cursor and VS Code on production, with guardrails</small></span></a>
+                            <a class="mm-item" href="/features/api"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/></svg></span><span><b>REST API &amp; SDK</b><small>Every server, scriptable: tokens, PHP SDK, cipi-cli</small></span></a>
+                            <a class="mm-item" href="/features/ecosystem"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></span><span><b>Ecosystem &amp; integrations</b><small>28 connectors, WHMCS, agent, every piece of Cipi</small></span></a>
+                        </div>
+                        <a class="mm-feature" href="/features" data-xv-open="what-is-cipi">
+                            <span class="mm-feature-media"><img src="/video/explainers/what-is-cipi.jpg?v=d4cb1b31" alt="" loading="lazy" width="640" height="360"><i class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span>
+                            <b>What is Cipi?</b>
+                            <small>A one-minute tour, in drawings.</small>
+                        </a>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/features">All features</a><a href="/alternatives">Compare with Forge, Ploi, Coolify and more</a><a href="/docs/history">What's new</a></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/solutions">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-solutions">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-solutions">
+                    <div class="mm-in mm-in--solutions">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">By team</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/solutions/developers"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M8 9l2 2-2 2M12.5 13H16"/></svg></span><span><b>Developers &amp; freelancers</b><small>From a fresh VPS to production in 15 minutes, for $0</small></span></a>
+                                <a class="mm-item" href="/solutions/agencies"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M13 15c.9-.4 1.9-.5 3-.5 3 0 5.5 2.2 5.5 5.5"/></svg></span><span><b>Agencies</b><small>Many clients per server, walled off, with roles and SSO</small></span></a>
+                                <a class="mm-item" href="/solutions/it-admins"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></span><span><b>IT admins &amp; DevOps</b><small>A fleet behind your IdP, with audit trails and evidence</small></span></a>
+                                <a class="mm-item" href="/solutions/web-hosters"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span><b>Web hosters</b><small>Sell Laravel and PHP hosting: WHMCS, API, no fees</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">By goal</p>
+                            <ul class="mm-list">
+                                <li><a href="/guides/migrate-from-laravel-forge">Move from Laravel Forge</a></li>
+                                <li><a href="/guides/move-wordpress-from-shared-hosting">Leave shared hosting</a></li>
+                                <li><a href="/guides/nis2-cada-gdpr-hosting-compliance">NIS2, GDPR and data residency</a></li>
+                                <li><a href="/guides/laravel-lambda-offload-routes">Offload heavy routes to Lambda</a></li>
+                                <li><a href="/guides/white-label-laravel-hosting-cipi-api">White-label hosting on the API</a></li>
+                                <li><a href="/alternatives">Compare alternatives</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/solutions">All solutions</a><a href="/guides/vps-providers-free-hosting-panel">Pick a VPS provider</a><a href="/guides/cipi-enterprise">Cipi in the enterprise</a></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/help /academy /guides/ /quickstart /docs/">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-help">Resources<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-help">
+                    <div class="mm-in mm-in--help">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">Learn</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/quickstart"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Quickstart</b><small>Guided paths, from a fresh VPS to production</small></span></a>
+                                <a class="mm-item" href="/docs/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M4 20a2 2 0 002 1h13v-3"/></svg></span><span><b>Documentation</b><small>Every command, flag and screen, with search</small></span></a>
+                                <a class="mm-item" href="/guides/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></span><span><b>Guides</b><small>Step by step: providers, Octane, WordPress, AWS</small></span></a>
+                                <a class="mm-item" href="/academy"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span><b>Cipi Academy</b><small>Free narrated courses: shell, panel, cipi.yml</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Get help</p>
+                            <ul class="mm-list">
+                                <li><a href="/help">Help Center</a></li>
+                                <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                                <li><a href="/help#faq">Frequently asked questions</a></li>
+                                <li><a href="/docs/community">Community &amp; Telegram</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/issues" target="_blank" rel="noopener">Report a bug on GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><button type="button" class="mm-search" data-search-open="all">Search the docs and guides <kbd>/</kbd></button></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/about /docs/design-decisions /docs/brand /docs/badges /docs/history /game">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-about">About<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-about">
+                    <div class="mm-in mm-in--about">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">The project</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/about"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14.5 5l3 2.5-3 2.5"/></svg></span><span><b>About Cipi</b><small>Why it exists, how it is built and who runs it</small></span></a>
+                                <a class="mm-item" href="/docs/history"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>History &amp; releases</b><small>From shell scripts in 2019 to Cipi 5</small></span></a>
+                                <a class="mm-item" href="/docs/design-decisions"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg></span><span><b>Design decisions</b><small>Why no Docker, why Valkey, why CLI-first</small></span></a>
+                                <a class="mm-item" href="/docs/brand"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21c-1.5 0-2-1-2-2s1-1.5 2-1.5h1.5a3 3 0 003-3"/></svg></span><span><b>Brand &amp; logo</b><small>Logos, colours, badges and the brand kit</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Follow</p>
+                            <ul class="mm-list">
+                                <li><a href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener">GitHub</a></li>
+                                <li><a href="https://t.me/cipicloud" target="_blank" rel="noopener">Telegram channel</a></li>
+                                <li><a href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener">YouTube</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md" target="_blank" rel="noopener">Security policy</a></li>
+                                <li><a href="/docs/badges">"Deployed with Cipi" badges</a></li>
+                                <li><a href="/game">Zero Downtime, the game</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <a class="btn btn-lime sn-cta" href="/quickstart">Get started</a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <details class="snm-g" open><summary>Features</summary>
+        <a href="/features">All features</a><a href="/features/deploys">Zero-downtime deploys</a><a href="/features/runtimes">Runtimes: PHP, Rust &amp; Go</a><a href="/features/serverless">Serverless on AWS</a><a href="/features/cipi-yml">Configuration as code</a><a href="/security">Security &amp; compliance</a><a href="/features/operations">Backups &amp; monitoring</a><a href="/features/web-panel">Web panel</a><a href="/features/mcp">MCP for AI</a><a href="/features/api">REST API &amp; SDK</a><a href="/features/ecosystem">Ecosystem &amp; integrations</a>
+    </details>
+    <details class="snm-g"><summary>Solutions</summary>
+        <a href="/solutions">All solutions</a><a href="/solutions/developers">Developers &amp; freelancers</a><a href="/solutions/agencies">Agencies</a><a href="/solutions/it-admins">IT admins &amp; DevOps</a><a href="/solutions/web-hosters">Web hosters</a><a href="/alternatives">Compare alternatives</a>
+    </details>
+    <details class="snm-g"><summary>Resources</summary>
+        <a href="/help">Help Center</a><a href="/quickstart">Quickstart</a><a href="/docs/">Documentation</a><a href="/guides/">Guides</a><a href="/academy">Cipi Academy</a><a href="/help#videos">Demos &amp; explainer videos</a><a href="/docs/community">Community &amp; Telegram</a>
+    </details>
+    <details class="snm-g"><summary>About</summary>
+        <a href="/about">About Cipi</a><a href="/docs/history">History &amp; releases</a><a href="/docs/brand">Brand &amp; logo</a><a href="/docs/badges">"Deployed with Cipi" badges</a><a href="https://github.com/cipi-sh/cipi">GitHub</a><a href="https://t.me/cipicloud">Telegram channel</a>
+    </details>
+    <div class="snm-actions"><a class="btn btn-lime" href="/quickstart">Get started</a><button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button></div>
+</div>
+<!-- /site:nav -->
+<main id="main">
+<header class="art-hero">
+<div class="page-w">
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">Send your apps&#x27; email from your own server: SMTP with DKIM, SPF and DMARC done right</li></ol>
+<a class="art-eyebrow" href="/guides/#ops">Operations</a>
+<h1>Send your apps&#x27; email from your own server: SMTP with DKIM, SPF and DMARC done right</h1>
+<p class="art-lead">Sending mail from your own server is easy to set up and easy to get wrong. The setup is four commands. Getting it right is knowing, before you start, whether your server is allowed to send at all — and what an inbox provider checks before it believes you.</p>
+<p class="art-meta"><span>By <a href="https://web.ap.it/" rel="author">Andrea Pollastri</a></span><span>Updated <time datetime="2026-12-18">December 18, 2026</time></span><span>5 min read</span></p>
+<div class="share" aria-label="Share this page"><span class="share-label">Share</span><a class="share-btn share-x" href="https://x.com/intent/post?text=Send%20your%20apps%27%20email%20from%20your%20own%20server%3A%20SMTP%20with%20DKIM%2C%20SPF%20and%20DMARC%20done%20right&url=https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a><a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc" target="_blank" rel="noopener" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a><a class="share-btn share-reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc&title=Send%20your%20apps%27%20email%20from%20your%20own%20server%3A%20SMTP%20with%20DKIM%2C%20SPF%20and%20DMARC%20done%20right" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.1a2.2 2.2 0 00-3.7-1.6 10.7 10.7 0 00-5.8-1.8l1-4.6 3.2.7a1.6 1.6 0 101.6-1.6 1.6 1.6 0 00-1.5 1l-3.6-.8a.4.4 0 00-.5.3l-1.1 5.1a10.8 10.8 0 00-5.9 1.8 2.2 2.2 0 10-2.4 3.6 4.3 4.3 0 000 .7c0 3.4 3.9 6.1 8.8 6.1s8.8-2.7 8.8-6.1a4.3 4.3 0 000-.7A2.2 2.2 0 0022 12.1zM7 13.7a1.6 1.6 0 113.2 0 1.6 1.6 0 01-3.2 0zm8.9 4.2a5.6 5.6 0 01-3.9 1.2 5.6 5.6 0 01-3.9-1.2.4.4 0 01.6-.6 4.8 4.8 0 003.3 1 4.8 4.8 0 003.3-1 .4.4 0 01.6.6zm-.3-2.6a1.6 1.6 0 111.6-1.6 1.6 1.6 0 01-1.6 1.6z"/></svg></a><a class="share-btn share-hn" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc&t=Send%20your%20apps%27%20email%20from%20your%20own%20server%3A%20SMTP%20with%20DKIM%2C%20SPF%20and%20DMARC%20done%20right" target="_blank" rel="noopener" aria-label="Share on Hacker News" title="Share on Hacker News"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h20v20H2zm9.2 11.5V18h1.6v-4.5L17 6h-1.8l-3 5.4L9.2 6H7.4z"/></svg></a><a class="share-btn share-telegram" href="https://t.me/share/url?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc&text=Send%20your%20apps%27%20email%20from%20your%20own%20server%3A%20SMTP%20with%20DKIM%2C%20SPF%20and%20DMARC%20done%20right" target="_blank" rel="noopener" aria-label="Share on Telegram" title="Share on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg></a><a class="share-btn share-whatsapp" href="https://wa.me/?text=Send%20your%20apps%27%20email%20from%20your%20own%20server%3A%20SMTP%20with%20DKIM%2C%20SPF%20and%20DMARC%20done%20right%20https%3A%2F%2Fcipi.sh%2Fguides%2Fself-hosted-smtp-dkim-spf-dmarc" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 01-1.7-.6 13.3 13.3 0 01-5.1-4.5 5.8 5.8 0 01-1.2-3.1 3.4 3.4 0 011-2.5 1.1 1.1 0 01.8-.4h.6c.2 0 .5 0 .7.6l1 2.4a.6.6 0 010 .6 2.3 2.3 0 01-.4.6l-.5.6c-.2.2-.4.4-.2.7a10.4 10.4 0 001.9 2.4 9.4 9.4 0 002.8 1.7c.3.2.5.1.7-.1l1-1.2c.2-.3.5-.3.8-.2l2.3 1.1c.3.2.6.2.6.4a2.6 2.6 0 01-.2 1.4z"/></svg></a><button class="share-btn share-copy" type="button" data-share-copy="https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></svg><span class="share-done">Copied</span></button></div>
+</div>
+</header>
+<div class="page-w art-grid">
+<article class="prose art-body">
+<p>There are two ways this goes. In the first you install a mail server, send a test, it arrives, and three weeks later you learn that half of your customers never got their invoices. In the second you spend ten minutes checking the four things that decide deliverability, <em>then</em> install. This guide is the second.</p>
+<h2 id="check">1. Can this server send mail at all?<a class="anchor" href="#check" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer check</pre></div>
+<p>Run this before installing anything.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>It checks</th><th>If it fails</th></tr></thead><tbody><tr><td><strong>Port 25 out</strong> — can the server reach other mail servers?</td><td>Mail between servers travels on port 25 and nothing else. Most cloud providers block it on new servers or new accounts — <a href="https://aws.amazon.com/premiumsupport/knowledge-center/ec2-port-25-throttle">AWS</a>, <a href="https://docs.vultr.com/support/products/compute/instances/why-is-smtp-blocked">Vultr</a> and IONOS say so in their own documentation, and each has a request to lift it. Policies differ and change: test, don't assume</td></tr><tr><td><strong>Reverse DNS</strong> — does the server's address point back to a name?</td><td>Set a PTR record for the server's address in your provider's panel: <code>203.0.113.5 → mail.example.com</code>. Without one, the big inbox providers refuse the mail</td></tr><tr><td><strong>Blocklists</strong> — is the address already listed?</td><td>A cloud address had a life before you. Ask each list for removal (their sites say how), or ask your provider for another address</td></tr></tbody></table></div>
+<p>If port 25 is closed and your provider won't open it, you can still run the service and send <a href="#relay">through a relay</a> — or stop here and use a mail service. Both are fine answers. Knowing which one before you build is the point.</p>
+<h2 id="install">2. Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<p>Pick a host name for the service — <code>mail.example.com</code> — and point it at the server (an A record). Then:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer install --hostname=mail.example.com
+<span class="p"></span>sudo cipi mailer tls<span class="c">                  # a Let's Encrypt certificate for that name</span>
+<span class="p"></span>sudo cipi mailer check<span class="c">                # host name, reverse DNS, certificate: all green?</span></pre></div>
+<p>What you get is <strong>send-only</strong>: Postfix signs and delivers, OpenDKIM holds the keys. No mailboxes, nothing received, port 25 closed to the world. Clients sign in on port 587 with a user name, a password and TLS — and without all three nothing is accepted.</p>
+<h2 id="domain">3. Add a domain<a class="anchor" href="#domain" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer domain add example.com --limit=2000</pre></div>
+<p>This makes the domain's DKIM key, a first user (<code>smtp@example.com</code>, its password <strong>shown once</strong> — save it), and prints three DNS records:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre>example.com.                  TXT  v=spf1 ip4:203.0.113.5 ~all
+cipi._domainkey.example.com.  TXT  v=DKIM1; k=rsa; p=MIIBIjANBgkqh…
+_dmarc.example.com.           TXT  v=DMARC1; p=none; rua=mailto:postmaster@example.com</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Record</th><th>What it tells a receiver</th></tr></thead><tbody><tr><td><strong>SPF</strong></td><td>"This server is allowed to send for <code>example.com</code>"</td></tr><tr><td><strong>DKIM</strong></td><td>"Here is the public key: check the signature on each message"</td></tr><tr><td><strong>DMARC</strong></td><td>"If a message fails both, here is what to do with it — and where to send me reports"</td></tr></tbody></table></div>
+<p><strong>SPF: one record per domain.</strong> If <code>example.com</code> already has <code>v=spf1 include:_spf.google.com ~all</code> because the company's mailboxes are at Google, don't add a second record — merge: <code>v=spf1 include:_spf.google.com ip4:203.0.113.5 ~all</code>. Two SPF records is an error, and receivers treat it as no SPF at all.</p>
+<p>Publish them, wait for DNS, then:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer check example.com</pre></div>
+<p>Each record is looked up and compared with what it should be: there, missing, or — the one that takes hours to find by hand — there with <em>another</em> key in it.</p>
+<p>Gmail's <a href="https://support.google.com/a/answer/81126">sender guidelines</a> ask every sender for SPF or DKIM, valid forward and reverse DNS and TLS, and anyone sending more than 5,000 messages a day to Gmail for SPF, DKIM <em>and</em> DMARC. You now have all of it.</p>
+<h2 id="app">4. Connect an app<a class="anchor" href="#app" aria-label="Link to this section">#</a></h2>
+<p><strong>Laravel</strong> (<code>sudo cipi app env shop</code>):</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">ini</span><button class="code-copy-btn" type="button">Copy</button></div><pre>MAIL_MAILER=smtp
+MAIL_HOST=mail.example.com
+MAIL_PORT=587
+MAIL_USERNAME=smtp@example.com
+MAIL_PASSWORD=the-password-shown-once
+MAIL_FROM_ADDRESS=orders@example.com
+MAIL_FROM_NAME="Example Shop"</pre></div>
+<p>The <code>From</code> must be an address of the domain the user belongs to: <code>smtp@example.com</code> may send as <code>orders@example.com</code>, <code>no-reply@example.com</code>, anything <code>@example.com</code> — and nothing else.</p>
+<p><strong>WordPress</strong> — any SMTP plugin with "Other SMTP" (host, port 587, TLS, the user and password), or a must-use plugin of a few lines: <a href="/docs/mailer#apps">see the docs</a>.</p>
+<p><strong>Symfony</strong> — <code>MAILER_DSN=smtp://smtp%40example.com:PASSWORD@mail.example.com:587</code></p>
+<p>Then send a real message through the same path:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer test orders@example.com you@gmail.com</pre></div>
+<p>Open it in Gmail, <em>Show original</em>, and look for three lines: <code>SPF: PASS</code>, <code>DKIM: PASS</code>, <code>DMARC: PASS</code>. That is a correct sender.</p>
+<h2 id="users">5. One user per app<a class="anchor" href="#users" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer user add shop@example.com --limit=1000
+<span class="p"></span>sudo cipi mailer user add newsletter@example.com --limit=300</pre></div>
+<p>Give each app its own user and its own daily limit. When a contact form gets discovered by a bot, or a queue job loops, the limit stops it at a thousand messages instead of fifty thousand — and you can take that one password back without touching the others.</p>
+<h2 id="port">6. When an app can't reach port 587<a class="anchor" href="#port" aria-label="Link to this section">#</a></h2>
+<p>Some providers block the usual mail ports <strong>outbound from their servers</strong> — not only 25, sometimes 587 and 465 too. An app hosted there can't reach your service on 587.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer port 2525
+<span class="p"></span>sudo cipi mailer port 587 --implicit=465<span class="c">      # or keep 587 and add TLS-from-the-first-byte on 465</span></pre></div>
+<p>Then <code>MAIL_PORT=2525</code> in that app. Any free port works.</p>
+<p>If only your own servers use the service, close it to everyone else:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer access 203.0.113.10 198.51.100.0/24</pre></div>
+<h2 id="relay">7. When port 25 is closed: a relay<a class="anchor" href="#relay" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>echo 'RELAY_PASSWORD' | sudo cipi mailer relay smtp.provider.example --port=587 --user=apikey --password-stdin</pre></div>
+<p>Now the service hands every message to another SMTP server instead of delivering it itself. Your apps change nothing; your DKIM signature and your limits still apply. You keep one place where every app and every domain is configured, and the provider does the last mile.</p>
+<h2 id="warmup">8. Warm up, and watch<a class="anchor" href="#warmup" aria-label="Link to this section">#</a></h2>
+<p>A new address has no history, and inbox providers are suspicious of strangers who suddenly send a lot.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Week</th><th>A sensible ceiling per day</th></tr></thead><tbody><tr><td>1</td><td>A few hundred</td></tr><tr><td>2</td><td>About a thousand</td></tr><tr><td>3–4</td><td>Double each week, if bounces and complaints stay low</td></tr></tbody></table></div>
+<p>Use the domain's limit as the brake: <code>sudo cipi mailer domain limit example.com 500</code>, and raise it as you go.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi mailer log --domain=example.com --hours=24<span class="c">     # delivered, deferred, bounced — and the receiver's answer</span>
+<span class="p"></span>sudo cipi mailer queue<span class="c">                                   # what is waiting, and why</span></pre></div>
+<p>Read the log in the first days. A <code>550</code> from one provider with a link to its postmaster page is that provider telling you exactly what it wants. Bounces to addresses that don't exist are the fastest way to lose a reputation: remove them.</p>
+<p>Then tighten DMARC: <code>p=none</code> for a few weeks while you read the reports, <code>p=quarantine</code>, then <code>p=reject</code> — at which point nobody else can send mail that claims to be from your domain.</p>
+<h2 id="summary">What you have<a class="anchor" href="#summary" aria-label="Link to this section">#</a></h2>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>Your apps</b><span>Laravel, WordPress, Node — on this server or elsewhere</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>Cipi Mailer</b><span>Postfix + OpenDKIM, send-only</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>Delivery</b><span>the recipients' port 25, or your relay</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>The inbox</b><span>reputation decides the rest</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 4</span><b>Your apps</b></div><p>They sign in with a user of their domain, over TLS, on the port you chose.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 4</span><b>Cipi Mailer</b></div><p>Checks the user, the domain and the daily limit, signs with the domain's DKIM key.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 4</span><b>Delivery</b></div><p>SPF, DKIM and DMARC pass; reverse DNS matches.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 4</span><b>The inbox</b></div><p>Volume grown slowly, bounces removed, complaints near zero.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<aside class="art-refs"><h2>Reference docs</h2><ul><li><a href="/docs/mailer">Mailer (SMTP)</a></li><li><a href="/docs/notifications">Notifications</a></li><li><a href="/docs/firewall">Firewall &amp; bans</a></li></ul></aside><section class="art-faq"><h2 id="faq">Questions</h2><details><summary>Is it worth running my own SMTP instead of a mail service?</summary><p>For transactional mail at modest volume — order confirmations, password resets, notifications from a handful of apps — yes: no per-message cost, no third party reading your customers' addresses, every domain you host on one service. For newsletters to tens of thousands, a specialised provider's reputation is worth its price; you can still send through one as a relay.</p></details><details><summary>My provider blocks port 25. Does a custom port fix that?</summary><p>No, and this is the most common misunderstanding. The custom port is the one your apps use to reach your SMTP service. Delivering to Gmail or Outlook always uses their port 25. If your server's provider blocks outbound 25, ask them to open it, or send through a relay.</p></details><details><summary>Then what is the custom port for?</summary><p>For the other direction: an app on another network whose provider blocks the usual ports, 587 and 465. Put your service on 2525 or any free port and that app can reach it.</p></details><details><summary>Can someone use my server to send spam?</summary><p>Not without a user name and a password over TLS: nothing else is accepted, port 25 is never opened to the world, and a user can only send from its own domain. Daily limits per domain and per user cap the damage of a leaked password.</p></details><details><summary>Why does my mail go to spam although SPF, DKIM and DMARC pass?</summary><p>Authentication proves who you are; it doesn't make you trusted. A new address has no reputation: start with small volumes, send only what people expect, keep bounces and complaints low.</p></details><details><summary>Do I need a dedicated IP?</summary><p>Your VPS already has one. What matters is that it isn't on a blocklist from a previous tenant — <code>sudo cipi mailer check</code> looks — and that its reverse DNS points to your mail host name.</p></details></section>
+</article>
+<nav class="docs-toc art-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a class="l2" href="#check">1. Can this server send mail at all?</a></li><li><a class="l2" href="#install">2. Install</a></li><li><a class="l2" href="#domain">3. Add a domain</a></li><li><a class="l2" href="#app">4. Connect an app</a></li><li><a class="l2" href="#users">5. One user per app</a></li><li><a class="l2" href="#port">6. When an app can&#x27;t reach port 587</a></li><li><a class="l2" href="#relay">7. When port 25 is closed: a relay</a></li><li><a class="l2" href="#warmup">8. Warm up, and watch</a></li><li><a class="l2" href="#summary">What you have</a></li><li><a class="l2" href="#faq">Questions</a></li></ol></nav>
+</div>
+<div class="page-w art-after">
+<aside class="tg-card"><div><strong>Cipi on Telegram</strong><p>New guides, releases and security notes, as they ship.</p></div><a class="btn" href="https://t.me/cipicloud" target="_blank" rel="noopener">Join t.me/cipicloud</a></aside><section class="art-related"><h2>Keep reading</h2><ul class="g-cards"><li><a class="g-card" href="/guides/laravel-mail-amazon-ses"><span class="g-cat">Laravel</span><b>Send Laravel mail through Amazon SES</b><span class="g-desc">Send a Laravel app&#x27;s password resets, receipts and notifications through Amazon SES from a Cipi server on EC2. The SDK, sudo cipi aws mail, the DKIM records, the sender, a first test, leaving the SES sandbox, queues, bounces and DMARC.</span><span class="g-meta">6 min read</span></a></li><li><a class="g-card" href="/guides/wordpress-ses-s3-offload"><span class="g-cat">PHP, WordPress &amp; e-commerce</span><b>WordPress mail and media on Amazon SES and S3</b><span class="g-desc">Send a WordPress site&#x27;s mail through Amazon SES with WP Offload SES, and serve its media library from an S3 bucket of its own with WP Offload Media, on a Cipi server on EC2. Classic, Bedrock and Radicle, with no keys typed into wp-admin.</span><span class="g-meta">7 min read</span></a></li><li><a class="g-card" href="/guides/notifications-alerts"><span class="g-cat">Operations</span><b>Server notifications: Telegram, Slack, e-mail and webhooks done right</b><span class="g-desc">Set up Cipi notifications from scratch, explained for beginners: which channels exist, which events trigger them, how to route urgent alerts to your phone and the rest to a quiet channel, how to verify signed webhooks, and how to avoid alert fatigue.</span><span class="g-meta">3 min read</span></a></li></ul></section><section class="art-cta"><div><h2>Try it on your own server</h2><p>Free and open source. One command on a fresh Ubuntu 24.04 or 26.04 VPS.</p></div><div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div><a class="btn btn-lime" href="/docs/quickstart">Read the quickstart</a></section>
+</div>
+</main>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-cta">
+            <div>
+                <strong>Laravel &amp; PHP? <span>Consider it deployed.</span></strong>
+                <p>One command turns a fresh Ubuntu server into a secure host for every app you run: about fifteen minutes from a fresh VPS to your first app on HTTPS. Free and open source.</p>
+            </div>
+            <div class="sf-cta-actions">
+                <div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+                <div><a class="btn btn-lime" href="/quickstart">Get started</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></div>
+            </div>
+        </div>
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>The self-hosted deploy platform for Laravel and PHP. Free and open source under the MIT license, built in Italy since 2019.</p>
+                <ul class="sf-trust" aria-label="At a glance"><li>MIT</li><li>No telemetry</li><li>Self-hosted</li><li>EU-built</li></ul>
+                <div class="sf-social">
+                    <a class="sf-social-gh" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub" title="GitHub: source code and releases">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                    <a class="sf-social-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener" aria-label="Cipi on Telegram" title="Telegram: releases and security notes">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    </a>
+                    <a class="sf-social-yt" href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener" aria-label="Cipi on YouTube" title="YouTube: Cipi Academy videos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <nav class="sf-col" aria-label="Features">
+                <h2>Features</h2>
+                <ul>
+                    <li><a href="/features/deploys">Zero-downtime deploy</a></li>
+                    <li><a href="/features/serverless">Serverless on AWS</a></li>
+                    <li><a href="/security">Security &amp; compliance</a></li>
+                    <li><a href="/features/operations">Backups &amp; monitoring</a></li>
+                    <li><a href="/features/mcp">MCP for AI</a></li>
+                    <li><a href="/features/cipi-yml">cipi.yml</a></li>
+                    <li><a href="/features">All features</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Solutions">
+                <h2>Solutions</h2>
+                <ul>
+                    <li><a href="/solutions/developers">Developers &amp; freelancers</a></li>
+                    <li><a href="/solutions/agencies">Agencies</a></li>
+                    <li><a href="/solutions/it-admins">IT admins &amp; DevOps</a></li>
+                    <li><a href="/solutions/web-hosters">Web hosters</a></li>
+                    <li><a href="/features/ecosystem">Ecosystem</a></li>
+                    <li><a href="/solutions">All solutions</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Resources">
+                <h2>Resources</h2>
+                <ul>
+                    <li><a href="/help">Help Center</a></li>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/guides/">Guides</a></li>
+                    <li><a href="/academy">Cipi Academy</a></li>
+                    <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                    <li><a href="/docs/community">Community</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternatives/laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternatives/ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternatives/laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternatives/coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternatives/cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="About">
+                <h2>About</h2>
+                <ul>
+                    <li><a href="/about">About Cipi</a></li>
+                    <li><a href="/docs/history">History &amp; releases</a></li>
+                    <li><a href="/docs/design-decisions">Design decisions</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="/docs/badges">Deployed with Cipi badges</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/game">Zero Downtime (game)</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>© 2019–2026 Cipi · MIT licensed<span class="sf-sep"> · </span><span class="sf-made">Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span></span>
+            <span><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Report a vulnerability</a> &nbsp; <a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+        <p class="sf-legal">Laravel, WordPress, Symfony, PHP, Node.js, Rust, Go, Ubuntu, Hetzner, DigitalOcean, AWS, Vultr, Linode, OVHcloud, Cloudflare and every other product, company or service name or logo shown on this site are trademarks or registered trademarks of their respective owners. They are used only to identify those products and to describe compatibility. Cipi is an independent open-source project: it is not affiliated with, sponsored or endorsed by any of them, and their use here does not imply any such relationship. Comparisons reflect publicly available information at the time of writing.</p>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js?v=df652ee7" defer></script>
+<script src="/assets/js/docs.js?v=672fcb4d" defer></script>
+<script src="/assets/js/search.js?v=7361a7a8" defer></script>
+<script src="/assets/js/share.js?v=67e7fea1" defer></script>
+<script src="/assets/js/stepper.js?v=c5d83c7a" defer></script>
+
+</body>
+</html>

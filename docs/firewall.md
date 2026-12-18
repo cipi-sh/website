@@ -2,7 +2,7 @@
 
 > UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
 
-URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-10 · Section: Security
+URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-18 · Section: Security
 
 UFW allows only SSH, HTTP and HTTPS; everything else is closed. Fail2ban bans addresses that keep failing SSH logins, longer each time. The [web panel](https://cipi.sh/docs/firewall#panel) shows all of it, CrowdSec included, and changes what is safe to change from a browser.
 
@@ -48,6 +48,9 @@ To close a port you opened, `remove` it: the rule goes and the port is closed ag
 
 > [!TIP]
 > Zero Trust closes what UFW keeps open: behind Cloudflare, [cipi zt](https://cipi.sh/docs/zero-trust) can close 80/443 to everyone but Cloudflare and close 22 entirely; on a [Tailscale or NetBird network](https://cipi.sh/docs/mesh-network), `sudo cipi zt tailscale|netbird lock` leaves 22 and 80/443 open on the mesh only.
+
+> [!NOTE]
+> The firewall decides for **the server**: a port, an address. To decide for **one app** — a rate limit on its login form, `/admin` only from your office, crawlers refused, a WAF — that's [Shield](https://cipi.sh/docs/shield). Behind a CDN or a load balancer, tell Nginx [where the visitor's real address is](https://cipi.sh/docs/real-ip) first, or every ban lands on the proxy.
 
 ## Blocked addresses
 

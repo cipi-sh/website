@@ -2,7 +2,7 @@
 
 > For agencies: many client apps per server, each walled off with its own user, database and certificate; team accounts with a level per server and abilities per app, 2FA and SSO; previews for client review, alerts and backups. Free and self-hosted.
 
-URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-11
+URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-18
 
 Solutions · Agencies
 
@@ -94,6 +94,8 @@ Each client app gets its own user, database, PHP version and certificate, with C
 - WordPress, Laravel, Symfony and custom PHP side by side
 - Limits and suspension per app
 - Nightly malware scans
+- WordPress updates with a snapshot, and back by themselves if the site breaks
+- A one-time link into any wp-admin: no spreadsheet of passwords
 
 [Security model](https://cipi.sh/security) [Limits & suspension](https://cipi.sh/docs/limits)
 
@@ -163,7 +165,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **Panel overview** A tour of every screen.](https://cipi.sh/docs/gui-overview) [Docs **Single sign-on** Entra ID, Google, any OIDC provider.](https://cipi.sh/docs/gui-sso) [Guide **Leave shared hosting** Move WordPress sites to your own server.](https://cipi.sh/guides/move-wordpress-from-shared-hosting) [Guide **Preview environments for teams** Client review on every branch.](https://cipi.sh/guides/preview-environments-for-teams) [Guide **WooCommerce on a VPS** Fast checkout, isolated store.](https://cipi.sh/guides/woocommerce-vps) [Compare **Cipi vs RunCloud** For agencies hosting WordPress.](https://cipi.sh/alternatives/runcloud)
+[Guide **WordPress maintenance** Updates that undo themselves, no shared passwords.](https://cipi.sh/guides/wordpress-updates-rollback-agencies) [Guide **Scan every client’s site** A grade, a register, a PDF for the client.](https://cipi.sh/guides/security-scan-laravel-wordpress-apps) [Guide **Fix SEO without code** Titles, redirects and translations from Nginx.](https://cipi.sh/guides/fix-seo-translate-site-without-code) [Docs **Panel overview** A tour of every screen.](https://cipi.sh/docs/gui-overview) [Docs **Single sign-on** Entra ID, Google, any OIDC provider.](https://cipi.sh/docs/gui-sso) [Guide **Leave shared hosting** Move WordPress sites to your own server.](https://cipi.sh/guides/move-wordpress-from-shared-hosting) [Guide **Preview environments for teams** Client review on every branch.](https://cipi.sh/guides/preview-environments-for-teams) [Guide **WooCommerce on a VPS** Fast checkout, isolated store.](https://cipi.sh/guides/woocommerce-vps) [Compare **Cipi vs RunCloud** For agencies hosting WordPress.](https://cipi.sh/alternatives/runcloud)
 
 FAQ
 
