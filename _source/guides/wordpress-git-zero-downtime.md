@@ -148,7 +148,8 @@ Prefer clicking? In the [web panel](/docs/gui-overview), **Apps → New app → 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1558" alt="The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Project layout set to Radicle, an optional build command, a database named like the app and the shared directories" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/create-app-wordpress-light.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.org, the Git repository, the branch left to the repository, the environment, PHP 8.5, Project layout set to Classic WordPress, an optional build command and the database" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app-wordpress.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.org, the Git repository, the branch left to the repository, the environment, PHP 8.5, Project layout set to Classic WordPress, an optional build command and the database" loading="lazy" decoding="async">
 </div>
 <figcaption>The create form, WordPress chosen: the repository is required, the branch is optional, the layout — classic, Bedrock or Radicle — is in <strong>Project layout</strong>.</figcaption>
 </figure>
@@ -277,7 +278,8 @@ In the panel, the app's **Commands** section has the same WP-CLI commands one cl
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-commands-wordpress.webp" width="1440" height="900" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands such as wp core version, wp plugin list, wp cache flush, wp cron event list and wp core verify-checksums, a command line run in /home/journal/current, and a note that interactive commands are refused" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-commands-wordpress-light.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands such as wp core version, wp plugin list, wp cache flush, wp cron event list and wp core verify-checksums, a command line run in /home/journal/current, and a note that interactive commands are refused" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-commands-wordpress.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands such as wp core version, wp plugin list, wp cache flush, wp cron event list and wp core verify-checksums, a command line run in /home/journal/current, and a note that interactive commands are refused" loading="lazy" decoding="async">
 </div>
 <figcaption>A WordPress app's <strong>Commands</strong>: WP-CLI, run as the app's user in the release being served.</figcaption>
 </figure>

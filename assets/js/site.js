@@ -131,7 +131,7 @@
     (function () {
         if (!document.querySelector('[data-xv], [data-xv-open]')) return;
         var s = document.createElement('script');
-        s.src = '/assets/js/xv.js?v=034d19b4';
+        s.src = '/assets/js/xv.js?v=393e27f4';
         s.async = true;
         document.head.appendChild(s);
         document.addEventListener('click', function (e) {

@@ -29,7 +29,7 @@ Log in with the admin account it asks for, then **Connections → add server** w
 
 What you get, for every server and every app on it: apps of every type in one list — Laravel, WordPress, Symfony, Node, Laravel Rust, custom — with the [previews of a branch](https://cipi.sh/guides/preview-branches) under the app they come from; deploys followed live; each app's commands (Artisan, WP-CLI, Symfony's console) and its own logs; environment, domains and SSL, cache, Git webhook; and per server the domain, databases, backups, firewall, Zero Trust, metrics and updates. **Connections** also leads to the integrations: Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear and more ([connectors](https://cipi.sh/docs/gui-connectors)).
 
-![The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi](https://cipi.sh/img/gui/apps-light.webp)
+![The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of two branches under the app shop](https://cipi.sh/img/gui/apps-light.webp)
 
 *Apps: three servers, every type of app, previews under their app.*
 

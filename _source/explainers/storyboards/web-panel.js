@@ -1,11 +1,11 @@
 /* The web panel: a tour of real screens, with hand-drawn notes. */
-const SHOTS = [
-  ['/img/gui/dashboard-light.webp', 'every server at a glance', [300, 170]],
-  ['/img/gui/apps-light.webp', 'every app of every server', [420, 250]],
-  ['/img/gui/app-deploy-light.webp', 'deploy, roll back, read the log', [880, 200]],
-  ['/img/gui/app-metrics-light.webp', 'metrics and uptime per app', [520, 300]],
-  ['/img/gui/server-firewall-light.webp', 'firewall, bans and CrowdSec', [460, 260]],
-  ['/img/gui/notifications-light.webp', 'alerts on Slack, Telegram, e-mail', [600, 240]],
+const SHOTS = [ // whole pages of the panel (cipi-sh/gui: dev/screenshots.py --clips); the point is where the camera goes
+  ['/img/gui/clip-dashboard-light.webp', 'every server at a glance', [350, 326]],
+  ['/img/gui/clip-apps-light.webp', 'every app of every server', [589, 360]],
+  ['/img/gui/clip-app-deploy-light.webp', 'deploy, roll back, read the log', [419, 276]],
+  ['/img/gui/clip-app-metrics-light.webp', 'metrics and uptime per app', [512, 417]],
+  ['/img/gui/clip-server-firewall-light.webp', 'firewall, bans and CrowdSec', [668, 371]],
+  ['/img/gui/clip-notifications-light.webp', 'alerts on Slack, Telegram, e-mail', [671, 379]],
 ];
 boot({
   scenes: [

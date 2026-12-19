@@ -34,11 +34,11 @@ boot({
       caption('A level per server, abilities per app. Invite, don’t share passwords.', t, 1.0, 9.0, { y: 640, size: 28 });
     } },
     { d: 8.4, draw(t) {
-      browser(70, 90, 720, 450, { p: P(t, .1, .6), url: 'panel.agency.dev', img: '/img/gui/apps-light.webp', scroll: P(t, 1.5, 5.0, E.inOut) * .5 });
+      browser(70, 90, 720, 450, { p: P(t, .1, .6), url: 'panel.agency.dev', img: '/img/gui/clip-apps-light.webp', scroll: P(t, 1.5, 5.0, E.inOut) * .5 });
       bell(950, 170, 1.0, { p: P(t, 1.2, 1.6), ring: t > 1.8 && t < 3.6 });
       ['Slack', 'Telegram', 'e-mail', 'webhook'].forEach((s, i) => chip(1010, 290 + i * 60, s, { p: P(t, 2.0 + i * .25, 2.4 + i * .25), align: 'center', size: 22, fill: i % 2 ? C.card : C.limeSoft }));
       caption('Every server in one free panel. Alerts where your team lives.', t, 1.0, 8.4, { y: 640, size: 30 });
     } },
     { d: 5.6, draw(t) { endCard(t, 'More clients. Same calm.', 'isolation · roles · SSO · alerts · no per-site fees', { ul: 'Same calm.' }); } },
   ],
-}, ['/img/gui/apps-light.webp']);
+}, ['/img/gui/clip-apps-light.webp']);

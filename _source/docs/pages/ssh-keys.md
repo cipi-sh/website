@@ -34,6 +34,8 @@ Raising asks for a key of the `cipi` user first, so you are not locked out. The 
 
 @section cli-ssh-apps
 
+To move SSH off port 22 — at install, or later in two steps that can't lock you out — see [the SSH port](/docs/ssh-port).
+
 ## App users' SSH and SFTP {#cli-ssh-apps}
 
 Each app user can log in with its own password and keys; the server's admin keys always work for every app (`ssh shop@server` with your usual key). Decide per app, or for all of them, whether more is allowed from outside:

@@ -2,7 +2,7 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-15 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-18 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -159,6 +159,16 @@ $ sudo cipi ssh hardening high       # raise a server installed low
 ```
 
 A server installed low is [raised with one command](https://cipi.sh/docs/ssh-keys#hardening), once the `cipi` user has a key. No command lowers a server.
+
+### The SSH port
+
+SSH answers on 22 unless the installer is told otherwise:
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | SSH_PORT=2222 bash
+```
+
+`SSH_PORT` is 22, or a port from 1024 to 65535; the firewall and Fail2ban follow it. Open the port in your provider's firewall first. Later, [the port moves in two steps](https://cipi.sh/docs/ssh-port), so a mistake can't lock you out.
 
 ### The server's address
 

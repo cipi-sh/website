@@ -111,8 +111,8 @@ The server's [Firewall tab](/docs/firewall#panel) has an **HTTP/2 and HTTP/3** c
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/firewall-protocols-light.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/firewall-protocols.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-protocols-light.webp" width="752" height="487" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 8 of 8 apps on HTTPS over QUIC on 443/udp, closed here with 80/443 while Zero Trust keeps them to Cloudflare; Turn off next to each" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-protocols.webp" width="752" height="487" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 8 of 8 apps on HTTPS over QUIC on 443/udp, closed here with 80/443 while Zero Trust keeps them to Cloudflare; Turn off next to each" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The Firewall tab's HTTP/2 and HTTP/3 card, both on.</figcaption>
 </figure>
@@ -124,6 +124,8 @@ The server's [Firewall tab](/docs/firewall#panel) has an **HTTP/2 and HTTP/3** c
 | **API, SDK, cipi-cli** | `protocols` in `GET /api/firewall`; `PUT` and `DELETE /api/firewall/http2` and `/api/firewall/http3` ([endpoints](/docs/api#endpoints-firewall)); `$cipi->protocols()` in the [PHP SDK](/docs/php-sdk#server); `cipi-cli nginx http2` and `cipi-cli nginx http3` from your laptop ([cipi-cli](/docs/cli-client#nginx)) |
 
 ## Behind Cloudflare: the visitor's real IP {#real-ip}
+
+> [!note] Behind something else — a load balancer, [a Cipi balancer](/docs/balancer), Fastly, bunny.net, CloudFront, a tunnel like ngrok or Tailscale Funnel, the PROXY protocol — there is a source for each: [the visitor's real IP](/docs/real-ip). What follows is Cloudflare's.
 
 A domain proxied by Cloudflare (the orange cloud) reaches Nginx from Cloudflare's addresses: the access log, Fail2ban, CrowdSec and your app all see Cloudflare instead of the visitor. One command fixes it for the whole server, or one button in the [panel](#real-ip-panel):
 
@@ -172,8 +174,8 @@ The server's [Firewall tab](/docs/firewall#panel) has a **Cloudflare real IP** c
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/firewall-real-ip-light.webp" width="652" height="375" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/firewall-real-ip.webp" width="652" height="375" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-real-ip-light.webp" width="752" height="441" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-real-ip.webp" width="752" height="441" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The Firewall tab's Cloudflare real IP card, on.</figcaption>
 </figure>

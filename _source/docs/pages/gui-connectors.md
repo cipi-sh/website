@@ -5,10 +5,10 @@ The providers around your servers, driven from the panel: **28 connectors** for 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1069" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1069" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="768" height="1168" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-light" fetchpriority="high" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="768" height="1168" alt="Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names" class="shot-dark" fetchpriority="high" decoding="async">
 </div>
-<figcaption>Cloudflare, a zone&rsquo;s DNS records: every address that is a server of the panel says which one (<code>203.0.113.24 → production</code>). Two Cloudflare accounts, in the menu above the list.</figcaption>
+<figcaption>Cloudflare, a zone&rsquo;s DNS records: every address that is a server of the panel says which one (<code>203.0.113.24 → production</code>).</figcaption>
 </figure>
 
 > [!tip] **Admins only, and optional.** Connectors are a page of the panel, not of Cipi: the calls go from the panel to the provider with credentials saved in the panel. The Cipi servers, their API and the CLI are not involved, and nothing changes on a server unless you change it from there yourself.
@@ -87,8 +87,8 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-connectors-light.webp" width="1440" height="2291" alt="Integrations: every provider by group with its accounts, and the column it shares with Connections" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-connectors.webp" width="1440" height="2291" alt="Integrations: every provider by group with its accounts, and the column it shares with Connections" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-connectors-light.webp" width="768" height="1400" alt="Integrations: every provider by group, with how many accounts each has or Not connected" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-connectors.webp" width="768" height="1400" alt="Integrations: every provider by group, with how many accounts each has or Not connected" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Integrations: clouds and servers, domains and DNS, object storage, email, monitoring, security — all of them, or one group from the column. A provider with an account shows how many.</figcaption>
 </figure>
@@ -104,10 +104,10 @@ A provider with an account appears under **Infrastructure** in the sidebar. Its 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-aws-ec2-light.webp" width="1440" height="900" alt="AWS EC2 instances in Frankfurt with state, public and private IP, type and zone; the staging server shown by its name" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-aws-ec2.webp" width="1440" height="900" alt="AWS EC2 instances in Frankfurt with state, public and private IP, type and zone; the staging server shown by its name" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aws-ec2-light.webp" width="768" height="622" alt="AWS EC2 instances in Frankfurt with their state, public and private IP and type: staging, reports-worker and a stopped bastion" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aws-ec2.webp" width="768" height="622" alt="AWS EC2 instances in Frankfurt with their state, public and private IP and type: staging, reports-worker and a stopped bastion" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>AWS → EC2: two AWS accounts, the region as a filter, *Launch an instance*; the instance that is the <code>staging</code> server of the panel says so.</figcaption>
+<figcaption>AWS → EC2: the instances of the account&rsquo;s region, <em>Launch an instance</em>, and the actions of each in its menu.</figcaption>
 </figure>
 
 ## Servers by their name {#servers}
@@ -120,19 +120,19 @@ The panel already knows your servers and their addresses (Connections). Connecto
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-record-light.webp" width="1440" height="941" alt="New DNS record dialog with the value suggesting the servers of the panel: clients, production, staging" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-cloudflare-record.webp" width="1440" height="941" alt="New DNS record dialog with the value suggesting the servers of the panel: clients, production, staging" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-record-light.webp" width="512" height="692" alt="New DNS record dialog with the value suggesting the servers of the panel: clients, production, staging" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-record.webp" width="512" height="692" alt="New DNS record dialog with the value suggesting the servers of the panel: clients, production, staging" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>A new record for <code>blog</code>: the value suggests the panel&rsquo;s servers, and <code>production</code> is saved as <code>203.0.113.24</code>.</figcaption>
+<figcaption>A new record: the value can be a server of the panel by its name, saved as its IP — <code>production</code> as <code>203.0.113.24</code>.</figcaption>
 </figure>
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-digitalocean-light.webp" width="1440" height="900" alt="DigitalOcean Droplets with status, public IP shown as a server of the panel, size, region and image" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-digitalocean.webp" width="1440" height="900" alt="DigitalOcean Droplets with status, public IP shown as a server of the panel, size, region and image" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-digitalocean-light.webp" width="768" height="698" alt="DigitalOcean Droplets with their status, public IP, size and region" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-digitalocean.webp" width="768" height="698" alt="DigitalOcean Droplets with their status, public IP, size and region" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>DigitalOcean → Droplets: <code>fra1-production</code> and <code>nyc1-clients</code> are the panel&rsquo;s <code>production</code> and <code>clients</code>. *New Droplet* takes a size, a region, SSH keys and cloud-init.</figcaption>
+<figcaption>DigitalOcean → Droplets: the Droplet <code>clients</code> is the panel&rsquo;s server of that name. <em>New Droplet</em> takes a size, a region, SSH keys and cloud-init.</figcaption>
 </figure>
 
 A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wget -O - https://cipi.sh/setup.sh | bash`, or as the cloud-init of DigitalOcean, Hetzner, EC2 and Lightsail), then add it on Connections. See [installation](/docs/installation).
@@ -144,10 +144,10 @@ A mail domain on Postmark, Mailgun, Resend or Amazon SES, a target to verify on 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-publish-dns-light.webp" width="1440" height="900" alt="Mailgun domains with the outcome of Publish DNS on Cloudflare: SPF, DKIM and MX added, a CNAME already there" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-publish-dns.webp" width="1440" height="900" alt="Mailgun domains with the outcome of Publish DNS on Cloudflare: SPF, DKIM and MX added, a CNAME already there" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-publish-dns-light.webp" width="672" height="325" alt="The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-publish-dns.webp" width="672" height="325" alt="The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Mailgun → mg.example.com → Publish DNS on Cloudflare: SPF, DKIM and the MX records added, the tracking CNAME already there.</figcaption>
+<figcaption>Mailgun → mg.example.org → Publish DNS on Cloudflare: SPF, DKIM, the tracking CNAME and the MX records added.</figcaption>
 </figure>
 
 On the registrars — Porkbun, Gandi and Namecheap — **Point to Cloudflare** sets a domain's nameservers to the ones Cloudflare assigned to its zone (add the zone on Cloudflare first, from the panel too). Nameservers can also be set by hand.
@@ -175,8 +175,8 @@ What breaks, next to where it runs. Sentry's unresolved issues with their events
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-sentry-light.webp" width="1440" height="900" alt="Sentry unresolved issues of every project with level, events, users and last seen" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-sentry.webp" width="1440" height="900" alt="Sentry unresolved issues of every project with level, events, users and last seen" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-sentry-light.webp" width="768" height="778" alt="Sentry unresolved issues of every project with their level, events, title and where they happen" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-sentry.webp" width="768" height="778" alt="Sentry unresolved issues of every project with their level, events, title and where they happen" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Sentry → Issues: every project or one, with the actions of each issue in its menu.</figcaption>
 </figure>
@@ -185,16 +185,16 @@ What breaks, next to where it runs. Sentry's unresolved issues with their events
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-ohdear-light.webp" width="1440" height="900" alt="Oh Dear monitors with uptime, certificate and broken links checks" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-ohdear.webp" width="1440" height="900" alt="Oh Dear monitors with uptime, certificate and broken links checks" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-ohdear-light.webp" width="768" height="772" alt="Oh Dear monitors with uptime, certificate and broken links checks" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-ohdear.webp" width="768" height="772" alt="Oh Dear monitors with uptime, certificate and broken links checks" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Oh Dear: each monitor with its checks, run on demand, snoozed, a maintenance window.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-aikido-light.webp" width="1440" height="900" alt="Aikido open issues by severity with type, where and time to fix" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-aikido.webp" width="1440" height="900" alt="Aikido open issues by severity with type, where and time to fix" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aikido-light.webp" width="768" height="782" alt="Aikido open issues by severity with type, where and time to fix" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aikido.webp" width="768" height="782" alt="Aikido open issues by severity with type, where and time to fix" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Aikido: open issues by severity, kind and where, with the time to fix.</figcaption>
 </figure>

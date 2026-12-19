@@ -2,7 +2,7 @@
 
 > Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
 
-URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-04 · Section: Domains & SSL
+URL: https://cipi.sh/docs/nginx · Last updated: 2026-12-19 · Section: Domains & SSL
 
 Cipi runs Nginx from nginx.org's mainline repository, hardened and kept patched. This page covers the security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor's address behind Cloudflare and an app's own directives. The cache of whole pages — Nginx answering without running PHP — has [a page of its own](https://cipi.sh/docs/page-cache).
 
@@ -117,7 +117,7 @@ Usually you turn on both: HTTP/3 alone works, but a visitor whose network blocks
 
 The server's [Firewall tab](https://cipi.sh/docs/firewall#panel) has an **HTTP/2 and HTTP/3** card: **Turn on** and **Turn off** for each, asked first. For HTTP/3 it shows how many apps on HTTPS answer it and where 443/udp stands. It takes **Manage** on the server.
 
-![HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each](https://cipi.sh/img/gui/firewall-protocols-light.webp)
+![HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 8 of 8 apps on HTTPS over QUIC on 443/udp, closed here with 80/443 while Zero Trust keeps them to Cloudflare; Turn off next to each](https://cipi.sh/img/gui/firewall-protocols-light.webp)
 
 *The Firewall tab's HTTP/2 and HTTP/3 card, both on.*
 
@@ -128,6 +128,9 @@ The server's [Firewall tab](https://cipi.sh/docs/firewall#panel) has an **HTTP/2
 | **API, SDK, cipi-cli** | `protocols` in `GET /api/firewall`; `PUT` and `DELETE /api/firewall/http2` and `/api/firewall/http3` ([endpoints](https://cipi.sh/docs/api#endpoints-firewall)); `$cipi->protocols()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#server); `cipi-cli nginx http2` and `cipi-cli nginx http3` from your laptop ([cipi-cli](https://cipi.sh/docs/cli-client#nginx)) |
 
 ## Behind Cloudflare: the visitor's real IP
+
+> [!NOTE]
+> Behind something else — a load balancer, [a Cipi balancer](https://cipi.sh/docs/balancer), Fastly, bunny.net, CloudFront, a tunnel like ngrok or Tailscale Funnel, the PROXY protocol — there is a source for each: [the visitor's real IP](https://cipi.sh/docs/real-ip). What follows is Cloudflare's.
 
 A domain proxied by Cloudflare (the orange cloud) reaches Nginx from Cloudflare's addresses: the access log, Fail2ban, CrowdSec and your app all see Cloudflare instead of the visitor. One command fixes it for the whole server, or one button in the [panel](https://cipi.sh/docs/nginx#real-ip-panel):
 

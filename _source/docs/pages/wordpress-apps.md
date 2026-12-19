@@ -56,7 +56,8 @@ In the [panel](/docs/gui-overview): **Apps → New app → WordPress**, with the
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1558" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/create-app-wordpress-light.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app-wordpress.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database" loading="lazy" decoding="async">
 </div>
 <figcaption>Creating a WordPress app from the panel.</figcaption>
 </figure>
@@ -169,7 +170,8 @@ $ sudo cipi app run --commands blog        # the commands worth running in this 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-commands-wordpress.webp" width="1440" height="900" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-commands-wordpress-light.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-commands-wordpress.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
 </div>
 <figcaption>The panel's <strong>Commands</strong> for a WordPress app: WP-CLI one click away.</figcaption>
 </figure>
@@ -187,6 +189,8 @@ As the app's user, `wp` works on the live release from any folder, on the PHP ve
 
 On Radicle, `--type=app` also reads Acorn's log (`~/shared/storage/logs`), and a `WP_DEBUG_LOG=true` writes `public/content/debug.log` (`web/app/debug.log` on Bedrock).
 
+To see what has an update, update with a snapshot and an automatic way back, or sign in to wp-admin with a one-time link: [WordPress updates & login](/docs/wordpress-updates).
+
 ## Cron {#cron}
 
 WordPress's scheduled events run every minute from the app's crontab (`wp-cron.php`, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.
@@ -196,7 +200,7 @@ WordPress's scheduled events run every minute from the app's crontab (`wp-cron.p
 | Layer | Command |
 | --- | --- |
 | Pages, for anonymous visitors | [`sudo cipi cache blog on`](/docs/page-cache) |
-| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi refuses, and the `WP_REDIS_*` constants go in `config/application.php` (Bedrock) or `bedrock/application.php` (Radicle) |
+| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi [refuses](/docs/page-cache#object-cache-refused) and has no object cache for them yet |
 
 Step by step: [caching WordPress with Cipi](/guides/wordpress-cache).
 

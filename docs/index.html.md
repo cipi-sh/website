@@ -22,8 +22,10 @@ Laravel, WordPress, Symfony, Laravel Rust, any PHP app, Node frontends: each get
 - [Laravel Octane](https://cipi.sh/docs/octane): Run Laravel on Octane with FrankenPHP: create Octane apps, convert existing PHP-FPM apps, pin FrankenPHP builds and run both kinds side by side on one server.
 - [PHP JIT per app](https://cipi.sh/docs/php-jit): Turn PHP's OPcache JIT on or off for a single app, on PHP-FPM or Octane, with checks before and after, and learn when JIT actually helps a Laravel or PHP app.
 - [Page cache](https://cipi.sh/docs/page-cache): Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
+- [Optimizer](https://cipi.sh/docs/optimizer): Cipi Optimizer changes what an app answers without touching its code: titles and meta tags, redirect maps, any element by CSS selector, translations and lazy images.
 - [Node apps](https://cipi.sh/docs/node-apps): Build and serve SPA, static and SSR frontends (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) with releases, rollback, webhooks, SSL and immutable asset caching.
 - [WordPress apps](https://cipi.sh/docs/wordpress-apps): Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
+- [WordPress updates & login](https://cipi.sh/docs/wordpress-updates): Update WordPress core, plugins and themes with a snapshot first and an automatic rollback if the site stops answering, and sign in to wp-admin with a one-time link.
 - [Symfony apps](https://cipi.sh/docs/symfony-apps): Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 - [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 - [Laravel Go apps](https://cipi.sh/docs/laravel-go): Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
@@ -67,6 +69,8 @@ Domains, aliases, certificates, redirects and Nginx.
 - [Server domain](https://cipi.sh/docs/server-domain): Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 - [Redirects & proxies](https://cipi.sh/docs/redirects-proxies): Move pages or whole sites with redirects in one hop and route a path to another service with prefix reverse proxies, kept across every vhost change.
 - [Nginx](https://cipi.sh/docs/nginx): Nginx mainline from nginx.org on Cipi: security report, upgrades, the default server, HTTP/2 and HTTP/3, the visitor IP behind Cloudflare, per-app directives.
+- [The visitor's real IP](https://cipi.sh/docs/real-ip): Get the real visitor IP in Nginx behind Cloudflare, Fastly, bunny.net, CloudFront, a load balancer, a tunnel or the PROXY protocol — for logs, rate limits and bans.
+- [Load balancer](https://cipi.sh/docs/balancer): Balance one app across several servers with Nginx: health checks, sticky sessions, weights, canary releases, rolling deploys without downtime, and TCP balancing.
 
 ## [Server & runtime](https://cipi.sh/docs/infrastructure)
 
@@ -75,9 +79,15 @@ PHP, Node, databases and the services that run on the server.
 - [PHP versions & php.ini](https://cipi.sh/docs/php): Run several PHP versions side by side on one server, give each app its own, tune php.ini and keep every version patched from packages.sury.org.
 - [Node.js](https://cipi.sh/docs/nodejs): Official, checksum-verified Node.js LTS builds for Node apps and Laravel asset builds: pick a version per app and upgrade every app on a major at once.
 - [Databases](https://cipi.sh/docs/databases): Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
+- [Point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery): Recover a MariaDB or MySQL database to the minute before a bad migration or a DELETE without WHERE: nightly bases and the binary log, always into a new database.
+- [Slow queries](https://cipi.sh/docs/slow-queries): Turn on the slow query log without a restart and read a digest of the queries that cost the most time, by database and app, with missing-index hints.
 - [Valkey](https://cipi.sh/docs/valkey): Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
 - [Search (Meilisearch)](https://cipi.sh/docs/search): Opt-in, self-hosted Meilisearch for Laravel Scout: localhost only, one key per app that touches only its own indexes, no Algolia account, no per-record billing.
 - [Services](https://cipi.sh/docs/services): See, start, stop and restart every service Cipi runs on the server, such as Nginx, PHP-FPM, MariaDB, Valkey and Supervisor, from the CLI, the API or the panel.
+- [Docker services](https://cipi.sh/docs/docker-services): Run auxiliary services in Docker beside PHP and Node apps — Mailpit, Gotenberg, RabbitMQ, MongoDB or any image — with limits and ports on 127.0.0.1 only.
+- [Mailer (SMTP)](https://cipi.sh/docs/mailer): Cipi Mailer is a send-only SMTP service for your domains: DKIM signing, SPF, DMARC and reverse DNS checks, a custom port, daily limits, a relay when port 25 is blocked.
+- [Storage (S3)](https://cipi.sh/docs/storage): Cipi Storage is S3 object storage on your own server: one bucket for several apps, each with its own key, quotas, lifecycle rules, CORS, public buckets and backups.
+- [Swap](https://cipi.sh/docs/swap): See and resize the swap file of a Cipi server and set swappiness: how much swap a web and database server needs, and what it can and cannot do.
 - [Packages](https://cipi.sh/docs/packages): Tools some Laravel packages need on the host, from a closed allowlist: Browsershot, ffmpeg, LibreOffice, OCR and security scanners, pinned and verified.
 - [AWS: SES and S3](https://cipi.sh/docs/aws): Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
 - [Lambda (serverless)](https://cipi.sh/docs/serverless): Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.
@@ -95,9 +105,12 @@ Backups to S3 and SFTP, server-to-server sync, health checks, metrics and alerts
 - [Health checks](https://cipi.sh/docs/health-checks): HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
 - [Server monitor](https://cipi.sh/docs/monitor): The server checks itself every 5 minutes (disk, certificates, services, workers, 5xx errors) and alerts you on your notification channels. No agent, no SaaS.
 - [Metrics & uptime history](https://cipi.sh/docs/metrics): CPU, memory, requests, 5xx and uptime per app, recorded every minute for 7 days and in rollups for 30 days, with heartbeats and OpenMetrics.
+- [Traffic](https://cipi.sh/docs/traffic): See what is hitting each app from Nginx access logs: requests, bandwidth, top and heaviest URLs, 404s and 5xx, bots, client addresses and slow requests.
+- [Analytics](https://cipi.sh/docs/analytics): Cipi Analytics counts visits per app on your own server for up to 24 months: visitors new and returning, countries, pages and referrers, with no cookie or script.
 - [Disk usage](https://cipi.sh/docs/disk): Find out who is filling the disk: usage for the server, each app's files and each database, with soft per-app disk limits that alert before space runs out.
 - [Notifications](https://cipi.sh/docs/notifications): Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 - [Log retention](https://cipi.sh/docs/log-retention): Security, admin, HTTP and app logs rotate and expire on their own, kept for the days you set per class, with rotated logs sealed in a hash chain every night.
+- [Log forwarding](https://cipi.sh/docs/log-forwarding): Forward Nginx, app, deploy and system logs from a Cipi server to Graylog, Papertrail, Loki or a SIEM over syslog with TLS and a disk queue.
 
 ## [Security](https://cipi.sh/docs/security)
 
@@ -105,12 +118,16 @@ Isolation, firewall, bans, encryption and audits.
 
 - [Security model](https://cipi.sh/docs/security-model): What Cipi isolates, hardens and encrypts on a VPS, and why: per-app Linux users, SSH keys only, a firewall, encrypted secrets and a trace of privileged actions.
 - [Firewall & bans](https://cipi.sh/docs/firewall): UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
+- [Shield & WAF](https://cipi.sh/docs/shield): Cipi Shield protects each app in Nginx: rate limits on login forms, IP allow and deny rules, blocked paths, AI and SEO bots, and an OWASP Coraza WAF with the Core Rule Set.
 - [SSH keys](https://cipi.sh/docs/ssh-keys): The cipi admin user is key-only: no passwords, no root login. Add, list and remove SSH keys from the CLI, the API or the panel, with guards against lock-out.
+- [SSH port](https://cipi.sh/docs/ssh-port): Change the SSH port of a server at install or later: both ports answer until you confirm from the new one, and an unconfirmed change reverts by itself.
 - [Vault & encryption](https://cipi.sh/docs/vault): Every configuration file holding a secret (database passwords, API and Git tokens, SMTP and backup credentials) is encrypted at rest with AES-256.
+- [Encryption at rest](https://cipi.sh/docs/encryption): Encrypt apps, databases and logs at rest on a Cipi server with LUKS2 and AES: same paths and permissions, a key file or a passphrase, and almost no performance cost.
 - [CrowdSec](https://cipi.sh/docs/crowdsec): Opt-in CrowdSec: read Nginx logs, recognise scanners, credential stuffing and exploit probes, share a community blocklist and drop bad IPs at the firewall.
 - [Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust): Serve sites through a Cloudflare Tunnel, put Cloudflare Access in front of what is private, and leave no inbound port open on your server.
 - [Tailscale & NetBird](https://cipi.sh/docs/mesh-network): Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 - [Malware scan](https://cipi.sh/docs/malware-scan): A nightly check of each app: files changed outside a deploy, PHP isolation drift and ClamAV scans of upload folders, with alerts when something looks wrong.
+- [Security Scanner](https://cipi.sh/docs/security-scanner): Cipi's Security Scanner tests each app over HTTP and from the inside, with Trivy, Nuclei, Gitleaks, WPScan, Semgrep and ZAP: scheduled scans, reports and an issue register.
 - [Compliance evidence](https://cipi.sh/docs/compliance): Read-only evidence for ISO 27001, SOC 2 and NIS2 with one command: 23 controls, an SBOM per app, sealed logs and an incident timeline with its deadlines.
 - [SBOM](https://cipi.sh/docs/sbom): A software bill of materials of every app, read from what is deployed: Composer, Cargo, Go, npm and WordPress, as CycloneDX 1.6 or SPDX 2.3 documents.
 

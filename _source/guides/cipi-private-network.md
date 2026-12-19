@@ -163,10 +163,10 @@ From the panel, **Server → Certificates** shows where certificates come from a
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.internal.example.com</span></div>
-<img src="/img/gui/server-certificates-light.webp" width="1117" height="1144" alt="Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-certificates.webp" width="1117" height="1144" alt="Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-certificates-light.webp" width="768" height="1495" alt="Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-certificates.webp" width="768" height="1495" alt="Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Server → Certificates: your ACME CA and the CAs the server trusts.</figcaption>
+<figcaption>Server → Certificates: your ACME CA, and what changes on a private network.</figcaption>
 </figure>
 
 > [!note] One panel can manage many servers. It reaches each one's API from the server it runs on: if their certificates come from your CA, trust the CA on the panel's server too.

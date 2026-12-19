@@ -2,7 +2,7 @@
 
 > Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 
-URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-10 · Section: Security
+URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-19 · Section: Security
 
 Put the server on a private network — **Tailscale** or **NetBird** — and reach SSH, the panel, the API and the sites on an address only your own devices can route to. Then, if you like, close port 22 and 80/443 to the rest of the world. From the CLI, the [web panel](https://cipi.sh/docs/mesh-network#panel), the [API](https://cipi.sh/docs/mesh-network#api), `cipi-cli` and the PHP SDK. Off until you join a network.
 
@@ -173,7 +173,7 @@ The machine stays listed in the provider's console until you delete it there.
 
 The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Zero Trust** tab. Under Cloudflare's card, the **Mesh network** card does all of the above.
 
-![Mesh network card on a server with no mesh: network Tailscale, auth key, name on the network, tags, coordination server, direct connections, DNS, routes, Tailscale SSH, and the three steps beside it](https://cipi.sh/img/gui/mesh-join-light.webp)
+![Mesh network card on a server with no mesh: network Tailscale, auth key, More options, Join the network, and the three steps below it](https://cipi.sh/img/gui/mesh-join-light.webp)
 
 *A server on no mesh: choose the network, paste the key, **Join the network**. The options of `enable` are under *More options*.*
 
@@ -204,9 +204,9 @@ At the shell, `lock ssh` looks at your own session. A browser has no session to 
 
 The button is greyed out and the server's reason is written next to it, before you click. The page decides nothing: an action sent anyway gets the same refusal back.
 
-![Mesh network card right after joining Tailscale: connected, address 100.90.14.22, SSH and HTTP open; both Close buttons greyed out with the server's reasons — nobody has signed in over SSH through Tailscale yet, and the panel reaches the API on its public address](https://cipi.sh/img/gui/mesh-joined-light.webp)
+![Mesh network card of a server on Tailscale: connected, address 100.101.102.103, 4 of 6 peers online, SSH closed to the world with Reopen, HTTP 80/443 open with Close, Tailscale SSH off, Leave the network](https://cipi.sh/img/gui/mesh-joined-light.webp)
 
-*Right after joining: nobody has signed in over the mesh yet, and this panel calls the server on its public address — so neither port can be closed from here yet, and the card says why.*
+*A server on Tailscale: SSH closed to the world after a login over the mesh proved the way in; 80/443 still open, one button away.*
 
 The server's API token needs `zt-view` to show the card and **`zt-manage`** to change anything. A token made from a list of abilities before this feature does not have it: create it again with the command on the panel's Connections page (a `--full-access` token has every ability). On an older server the card says what to update: `sudo cipi self-update`, then `sudo cipi api update`.
 

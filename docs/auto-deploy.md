@@ -2,7 +2,7 @@
 
 > Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
 
-URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-04 · Section: Deploy
+URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-19 · Section: Deploy
 
 Push to your branch and the app is live a minute later. The Git provider calls a signed webhook; the deploy itself runs on the server as the app user. CI needs no SSH key and the server opens no extra port.
 

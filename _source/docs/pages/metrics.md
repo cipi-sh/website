@@ -83,8 +83,8 @@ The **Metrics** tab of each server and of each app: charts over 1 hour to 30 day
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-metrics-light.webp" width="1440" height="1880" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-metrics.webp" width="1440" height="1880" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-metrics-light.webp" width="752" height="900" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-metrics.webp" width="752" height="900" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The server's Metrics tab: blue markers are releases, red an incident, green the recovery.</figcaption>
 </figure>
@@ -92,8 +92,8 @@ The **Metrics** tab of each server and of each app: charts over 1 hour to 30 day
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-metrics-light.webp" width="1440" height="1631" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-metrics.webp" width="1440" height="1631" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-metrics-light.webp" width="752" height="900" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-metrics.webp" width="752" height="900" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>An app's Metrics tab: PHP-FPM children against pm.max_children, and the minutes the pool hit it.</figcaption>
 </figure>
@@ -105,8 +105,8 @@ Each chart draws the average of every point and, shaded behind it, the peak. Hov
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/metrics-hover-light.webp" width="1288" height="584" alt="CPU chart with the tooltip on 23 Nov 07:14: 47%, peak 59%, and event markers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/metrics-hover.webp" width="1288" height="584" alt="CPU chart with the tooltip on 23 Nov 07:14: 47%, peak 59%, and event markers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-hover-light.webp" width="540" height="314" alt="CPU chart with the tooltip on Dec 18, 23:12: 18%, peak 23%, and event markers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-hover.webp" width="540" height="314" alt="CPU chart with the tooltip on Dec 18, 23:12: 18%, peak 23%, and event markers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Hover: time, average and peak of the point. A gap is time with no data.</figcaption>
 </figure>
@@ -118,8 +118,8 @@ One bar per day per app: green all checks passed, yellow a few failed, red an in
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/metrics-uptime-light.webp" width="1256" height="586" alt="Uptime bars for 30 days for the apps shop, api and blog with 99.91%, 99.99% and 99.60%" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/metrics-uptime.webp" width="1256" height="586" alt="Uptime bars for 30 days for the apps shop, api and blog with 99.91%, 99.99% and 99.60%" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-uptime-light.webp" width="540" height="390" alt="Uptime bars for 30 days: shop and shopapi 99.99%, console 99.95%, blog 99.94%, and two previews of shop" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-uptime.webp" width="540" height="390" alt="Uptime bars for 30 days: shop and shopapi 99.99%, console 99.95%, blog 99.94%, and two previews of shop" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>30 days of uptime per app.</figcaption>
 </figure>
@@ -127,8 +127,8 @@ One bar per day per app: green all checks passed, yellow a few failed, red an in
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/metrics-events-light.webp" width="1256" height="586" alt="Events timeline: deploy, monitor load alert, healthcheck down and back up" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/metrics-events.webp" width="1256" height="586" alt="Events timeline: deploy, monitor load alert, healthcheck down and back up" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-events-light.webp" width="540" height="520" alt="Events timeline: releases, a disk alert and its recovery, backups, and an app down and back up" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-events.webp" width="540" height="520" alt="Events timeline: releases, a disk alert and its recovery, backups, and an app down and back up" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Releases, monitor alerts and incidents in one timeline.</figcaption>
 </figure>
@@ -140,8 +140,8 @@ Server managers see the settings card at the bottom of the server tab: how big t
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/metrics-settings-light.webp" width="1440" height="335" alt="Collection and retention card: 7 days of minutes, 15-minute rollups for 30 days, 90 days of events, probe on, heartbeat URL and interval to hc-ping.com" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/metrics-settings.webp" width="1440" height="335" alt="Collection and retention card: 7 days of minutes, 15-minute rollups for 30 days, 90 days of events, probe on, heartbeat URL and interval to hc-ping.com" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-settings-light.webp" width="752" height="622" alt="Collection and retention card: 7 days of minutes, 15-minute rollups for 30 days, 90 days of events, probe on, heartbeat URL and interval to hc-ping.com" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-settings.webp" width="752" height="622" alt="Collection and retention card: 7 days of minutes, 15-minute rollups for 30 days, 90 days of events, probe on, heartbeat URL and interval to hc-ping.com" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The settings card, with the defaults.</figcaption>
 </figure>

@@ -2,7 +2,7 @@
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-17 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-18 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -78,7 +78,7 @@ $ sudo cipi db install mariadb               # bring one back
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
 
-`--switch` follows the rule of [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql): only on a server with no databases on port 3306. The [panel](https://cipi.sh/docs/gui) has the same under **Server → Databases → Uninstall…**, and the [API](https://cipi.sh/docs/api#endpoints-data), [cipi-cli](https://cipi.sh/docs/cli-client#db) and the [PHP SDK](https://cipi.sh/docs/php-sdk#data) each have the plan and the action.
+`--switch` follows the rule of [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql): only on a server with no databases on port 3306. The [panel](https://cipi.sh/docs/gui) has the same under **Server → Databases → Uninstall…**, and the [API](https://cipi.sh/docs/api#endpoints-databases), [cipi-cli](https://cipi.sh/docs/cli-client#db) and the [PHP SDK](https://cipi.sh/docs/php-sdk#data) each have the plan and the action.
 
 ## Databases
 
@@ -105,6 +105,15 @@ Each database has its own user and password. Linking is a label: a linked databa
 | Empty dumps refused | A backup of nothing never wipes a database |
 | Newer `pg_dump` into older server | Unknown `SET` lines are dropped so it still restores |
 | Files from an app's home opened as that user | A malicious symlink can't make root read other files |
+
+## Back to a minute, and the slow queries
+
+Two things for MariaDB and MySQL, each one switch:
+
+| | |
+| --- | --- |
+| **[Point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery)** | `sudo cipi db pitr on` — then any database as it was at a minute of the last days, **into a new database beside it**: the migration that went wrong, the `DELETE` without its `WHERE` |
+| **[Slow queries](https://cipi.sh/docs/slow-queries)** | `sudo cipi db slowlog on` — then `sudo cipi db slowlog digest <app>`: which queries cost the time, how often, and where an index is probably missing |
 
 ## Upgrades
 

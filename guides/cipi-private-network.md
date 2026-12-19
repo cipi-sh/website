@@ -131,9 +131,9 @@ Later, `sudo cipi gui ssl --cert=… --key=…` and `sudo cipi api ssl --cert=�
 
 From the panel, **Server → Certificates** shows where certificates come from and the CAs the server trusts, and changes both.
 
-![Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry](https://cipi.sh/img/gui/server-certificates-light.webp)
+![Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network](https://cipi.sh/img/gui/server-certificates-light.webp)
 
-*Server → Certificates: your ACME CA and the CAs the server trusts.*
+*Server → Certificates: your ACME CA, and what changes on a private network.*
 
 > [!NOTE]
 > One panel can manage many servers. It reaches each one's API from the server it runs on: if their certificates come from your CA, trust the CA on the panel's server too.

@@ -2,7 +2,7 @@
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-04 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-19 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 

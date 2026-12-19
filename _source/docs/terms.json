@@ -5668,5 +5668,1899 @@
     "d": 600
    }
   ]
+ },
+ "shield": {
+  "title": "Shield and the WAF",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi shield shop harden"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'shop' has a start:",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "    rate limit: 10r/m on POST /login",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    rate limit: 10r/m on POST /register",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    rate limit: 5r/m on POST /forgot-password",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    user agents of scanners refused",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    WAF: detecting only",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi shield shop ip allow '/admin/*' 203.0.113.0/24"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'shop': /admin/* answers only 203.0.113.0/24 — everyone else gets a 403",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "c": "sudo cipi shield shop waf events --action=would-block"
+   },
+   {
+    "o": [
+     [
+      "  2026-12-18T14:02:11Z  would-block  198.51.100.7  GET /search?q=%27+OR+1%3D1--",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "      942100 SQL Injection Attack Detected via libinjection",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi shield shop waf block"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "The WAF of 'shop' blocks: a request the Core Rule Set reads as an attack gets a 403",
+      ""
+     ]
+    ],
+    "d": 700
+   }
+  ]
+ },
+ "real-ip": {
+  "title": "The visitor's real address",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi nginx real-ip sources"
+   },
+   {
+    "o": [
+     [
+      "What nginx can be told it is behind",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  cloudflare       CF-Connecting-IP   Cloudflare (proxy or tunnel)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  proxy            X-Forwarded-For    A proxy or load balancer of your own",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  tunnel           X-Forwarded-For    A tunnel's agent on this server (ngrok, Tailscale Funnel, frp)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  fastly           Fastly-Client-IP   Fastly",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  bunny            X-Real-IP          bunny.net",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  cloudfront       X-Forwarded-For    Amazon CloudFront",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  proxy-protocol   proxy_protocol     PROXY protocol (a tunnel or balancer that forwards TCP)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  One for the server. Tailscale and NetBird need none: a device of the mesh connects with its own address.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi nginx real-ip proxy 10.0.0.5"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "nginx takes the visitor's address from X-Forwarded-For, when the request comes from A proxy or load balancer of your own (1 address(es))",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "  Logs, rate limits, IP rules, fail2ban, CrowdSec and the apps see the visitor.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "secscan": {
+  "title": "Security Scanner",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi secscan shop on --schedule=weekly"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "The Security Scanner is on for 'shop' (Laravel): profile standard, weekly, Monday 03:17; its logs are read for errors every 5 minutes",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi secscan shop scan"
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 1200
+   },
+   {
+    "o": [
+     [
+      "Security scan of shop (Laravel, shop.example.com) — 2026-12-18T14:20:31Z",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  Grade C (73/100) · profile standard · 84.2s · report 20261218-141907",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Open: 0 critical, 1 high, 0 medium, 1 low — this scan: 2 new, 0 reopened, 0 fixed; 41 checks passed",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  HIGH     ",
+      "err"
+     ],
+     [
+      "SHOP-1    Laravel Telescope is public: requests, queries, jobs and mail of the app (new)",
+      ""
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  LOW      ",
+      "info"
+     ],
+     [
+      "SHOP-2    No rate limit on any path: a login form can be tried without end (new)",
+      ""
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "c": "sudo cipi secscan shop issue SHOP-2 ack --note='shield harden, this week'"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "SHOP-2: ack",
+      ""
+     ]
+    ],
+    "d": 500
+   }
+  ]
+ },
+ "balancer": {
+  "title": "A balancer",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi balancer create shop --domain=shop.example.com --backends=10.0.0.11,10.0.0.12 --health=/up"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Balancer 'shop' is up: http://shop.example.com → 10.0.0.11:80, 10.0.0.12:80",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi balancer ssl shop"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "https://shop.example.com is served by the balancer 'shop'",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi balancer drain shop 10.0.0.11"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Backend 10.0.0.11 gets no new request — the ones under way end on their own. Back with: cipi balancer undrain shop 10.0.0.11",
+      ""
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "o": [
+     [
+      "  deploy on 10.0.0.11, then:",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi balancer undrain shop 10.0.0.11"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Backend 10.0.0.11 takes traffic again",
+      ""
+     ]
+    ],
+    "d": 500
+   }
+  ]
+ },
+ "encryption": {
+  "title": "Encryption at rest",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi encryption check --size=40G"
+   },
+   {
+    "o": [
+     [
+      "Encryption at rest — what it takes",
+      "hl"
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "  ✓ ",
+      "ok"
+     ],
+     [
+      "The CPU has AES instructions: a few percent on disk-heavy work, nothing a visitor sees",
+      ""
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  apps   /home/shop                         6.1 GB",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  db     /var/lib/mysql                     3.1 GB",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  logs   /var/log/cipi-apps                 0.4 GB",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Data to move: 9.6 GB — the volume should be at least 13.5 GB (room to grow)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  ✓ ",
+      "ok"
+     ],
+     [
+      "40G as a file on this disk (61.2 GB free; the plain copies stay until cipi encryption finish)",
+      ""
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "  While it moves, the apps and the databases are stopped: about a minute per 5–10 GB on SSD.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi encryption enable --size=40G --yes"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "LUKS2, AES-XTS 512...",
+      ""
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Stopping what uses the data...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "/home/shop → the volume...",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Starting the services again...",
+      ""
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Encryption at rest is on: 3 places on /var/lib/cipi-encrypted.img",
+      ""
+     ]
+    ],
+    "d": 900
+   }
+  ]
+ },
+ "optimizer": {
+  "title": "Cipi Optimizer",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi optimizer shop init"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "/home/shop/optimizer.json written — two rules to start from. Then: cipi optimizer shop check, cipi optimizer shop apply",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "c": "sudo cipi optimizer shop preview /products/red-shoes"
+   },
+   {
+    "o": [
+     [
+      "--- the app's page",
+      "dim"
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "+++ what a visitor gets",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "-<title>Red shoes</title>",
+      "err"
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "o": [
+     [
+      "+<title>Red running shoes — free returns | Shop</title>",
+      "ok"
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "o": [
+     [
+      "+<link rel=\"canonical\" href=\"https://shop.example.com/products/red-shoes\">",
+      "ok"
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "c": "sudo cipi optimizer shop apply"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Optimizer of 'shop': 4 rule(s) · 2 redirect(s) · performance: lazy_images, preconnect",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "c": "sudo cipi optimizer shop rollback"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Optimizer of 'shop' is as it was at version 3 (applied again as a new version)",
+      ""
+     ]
+    ],
+    "d": 600
+   }
+  ]
+ },
+ "pitr": {
+  "title": "Point-in-time recovery",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi db pitr on --days=7 --yes"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Restarting MariaDB to start its binary log...",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Taking the first base of every database...",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Point-in-time recovery is on: 7 days",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "c": "sudo cipi db pitr recover shop --to='2026-12-18 11:41:00'"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Recovering 'shop' as it was at 2026-12-18 11:41:00 into 'shop_at_20261218_114100' (base of 2026-12-18 02:10:04)...",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Replaying the binary log (3 file(s))...",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'shop_at_20261218_114100' is 'shop' as it was at 2026-12-18 11:41:00 (42 tables, 18s)",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "  'shop' is as it was: nothing of it changed. Take from 'shop_at_20261218_114100' what you need.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "slowlog": {
+  "title": "Slow queries",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi db slowlog on --seconds=1"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "The slow query log is on: a query that takes more than 1s is written down — cipi db slowlog digest",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "c": "sudo cipi db slowlog digest shop --range=24h"
+   },
+   {
+    "o": [
+     [
+      "Slow queries of shop — 24h",
+      "hl"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "  1284 slow queries, 2472s in all, 3 different one(s)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      2282s   1108×  avg 2.06s, worst 9.8s, ~412000 rows read  [shop]",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      select * from orders where customer_email = ? order by created_at desc limit ?",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      reads 20600 rows for each one it returns: an index is probably missing",
+      "info"
+     ]
+    ],
+    "d": 300
+   }
+  ]
+ },
+ "analytics": {
+  "title": "Analytics",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi analytics shop on --retention=12 --ip-days=0"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Analytics is on for 'shop': counted from now, kept 12 months — cipi analytics shop",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "c": "sudo cipi analytics shop --range=30d --top=3"
+   },
+   {
+    "o": [
+     [
+      "Analytics of shop — 2026-11-19 to 2026-12-18",
+      "hl"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "  Requests    ",
+      "dim"
+     ],
+     [
+      "1204318 (+12%)  — 402117 pages seen by people, 251004 requests from bots",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Visitors    ",
+      "dim"
+     ],
+     [
+      "38902 (+8%)  — 27115 new, 11787 returning",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Bandwidth   ",
+      "dim"
+     ],
+     [
+      "41.6 GB",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Answers     ",
+      "dim"
+     ],
+     [
+      "2xx 1098338 · 3xx 61420 · 4xx 40947 · 5xx 3613",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Countries",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "     734634  IT",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "     108389  DE",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      84302  FR",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Most asked",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "     201877  /",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      96410  /products",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "      41208  /products/red-shoes",
+      ""
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "traffic": {
+  "title": "Traffic",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi traffic timing on"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Every app's access log now says how long each request took — cipi traffic <app> shows the slow ones from here on",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "c": "sudo cipi traffic shop --range=1h --top=3"
+   },
+   {
+    "o": [
+     [
+      "Traffic of shop — the last 1h",
+      "hl"
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "  Requests     ",
+      "dim"
+     ],
+     [
+      "18442  (1208 addresses, 21.4% from bots and scripts)",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Bandwidth    ",
+      "dim"
+     ],
+     [
+      "612 MB",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Answers      ",
+      "dim"
+     ],
+     [
+      "2xx 16901 · 3xx 804 · 4xx 702 · 5xx 35",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Time         ",
+      "dim"
+     ],
+     [
+      "half under 84 ms · 95% under 910 ms · 99% under 4200 ms · the slowest 9814 ms",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Slowest on average",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "   4812 ms     31×  /reports/export",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "   1904 ms    412×  /search",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Not found (404)",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "       311  /wp-login.php",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "       208  /.env",
+      ""
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "docker": {
+  "title": "Docker services",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi docker presets"
+   },
+   {
+    "o": [
+     [
+      "  mailpit     axllent/mailpit:latest       Mail catcher: every mail the app sends lands in a web inbox instead of being delivered",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "  gotenberg   gotenberg/gotenberg:8        PDF engine: HTML, Markdown and office documents to PDF, over HTTP",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  rabbitmq    rabbitmq:management          Message broker, with its management page",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  mongodb     mongo:latest                 Document database",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi docker add mail --preset=mailpit --app=staging"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'mail' is running: 127.0.0.1:20100 (its 8025), 127.0.0.1:20101 (its 1025) — reachable from this server only",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "  For the app's .env (cipi app env staging):",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    MAIL_MAILER=smtp",
+      "key"
+     ]
+    ],
+    "d": 100
+   },
+   {
+    "o": [
+     [
+      "    MAIL_HOST=127.0.0.1",
+      "key"
+     ]
+    ],
+    "d": 100
+   },
+   {
+    "o": [
+     [
+      "    MAIL_PORT=20101",
+      "key"
+     ]
+    ],
+    "d": 100
+   }
+  ]
+ },
+ "docker-project": {
+  "title": "A Compose project",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi docker stage tools < compose.yml"
+   },
+   {
+    "o": [
+     [
+      "[ERROR] ",
+      "err"
+     ],
+     [
+      "The compose file is not taken:",
+      ""
+     ]
+    ],
+    "d": 600
+   },
+   {
+    "o": [
+     [
+      "  - web: privileged — never",
+      "warn"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  - web: /var/run/docker.sock — a folder of the server: a project mounts its own folders (./data) or its volumes",
+      "warn"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  - worker: cap_add — not taken",
+      "warn"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi docker key stack"
+   },
+   {
+    "o": [
+     [
+      "  The deploy key of 'stack' — on GitHub: the repository → Settings → Deploy keys → Add (read access is enough):",
+      ""
+     ]
+    ],
+    "d": 400
+   },
+   {
+    "o": [
+     [
+      "  ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3q9vRcU8bX2mTz7pLw4dHs1yNfJ6oQe cipi-docker-stack@vps",
+      "key"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "c": "sudo cipi docker add stack --git=git@github.com:acme/stack.git --path=deploy --env=DB_PASSWORD=…"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Reading git@github.com:acme/stack.git...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Checking deploy/compose.yml...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Starting 'stack': app (built here), db (postgres:16-alpine), redis (redis:7-alpine)...",
+      ""
+     ]
+    ],
+    "d": 1400
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'stack' is running: app, db, redis — app 127.0.0.1:20104 → 8080, reachable from this server only",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi docker pull stack"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Reading git@github.com:acme/stack.git again...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Checking deploy/compose.yml...",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Pulling and building...",
+      ""
+     ]
+    ],
+    "d": 1200
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'stack' runs the repository as it is now, its images as they are now — app on 127.0.0.1:20104",
+      ""
+     ]
+    ],
+    "d": 700
+   }
+  ]
+ },
+ "mailer": {
+  "title": "Cipi Mailer",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi mailer install --hostname=mail.example.com"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Cipi Mailer is ready: mail.example.com, port 587 — a user name, a password and TLS, always",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi mailer domain add example.com"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'example.com' can send through this server — once these records are in its DNS:",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "    example.com.  TXT  v=spf1 ip4:203.0.113.5 ~all",
+      ""
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "o": [
+     [
+      "    cipi._domainkey.example.com.  TXT  v=DKIM1; k=rsa; p=MIIBIjANBgkqh…",
+      ""
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "o": [
+     [
+      "    _dmarc.example.com.  TXT  v=DMARC1; p=none; rua=mailto:postmaster@example.com",
+      ""
+     ]
+    ],
+    "d": 150
+   },
+   {
+    "c": "sudo cipi mailer test hello@example.com you@gmail.com"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Delivered to you@gmail.com's server: 250 2.0.0 OK",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "  Open it and look at its headers: dkim=pass, spf=pass, dmarc=pass is what a good setup shows.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "storage": {
+  "title": "Cipi Storage",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi storage install"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Cipi Storage is ready: S3 on http://127.0.0.1:3900, for the apps of this server",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "c": "sudo cipi storage bucket create media --quota=20G"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "Bucket 'media' is there, 20G at most — private: no key reaches it yet",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "c": "sudo cipi storage link media shop"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'shop' reaches bucket 'media' (read-write) with a key of its own",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "  Written between two marker lines of its .env. Laravel: FILESYSTEM_DISK=s3, then php artisan config:clear (or a deploy).",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi storage link media backoffice --scope=read"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'backoffice' reaches bucket 'media' (read) with a key of its own",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "c": "sudo cipi storage lifecycle media --expire-days=7 --prefix=tmp/"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'media': objects under tmp/ are deleted 7 days after they were written",
+      ""
+     ]
+    ],
+    "d": 500
+   },
+   {
+    "o": [
+     [
+      "  Deleted is deleted: Garage keeps no earlier version of an object.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "wp": {
+  "title": "WordPress updates",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi wp blog update"
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "A snapshot of 'blog' first (the database, and the files about to change)...",
+      ""
+     ]
+    ],
+    "d": 900
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "WordPress → 6.7.1...",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "o": [
+     [
+      "→ ",
+      "info"
+     ],
+     [
+      "Plugins: woocommerce wordpress-seo...",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "'blog' is updated, still loads, and its home page answers:",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "    WordPress  6.7 → 6.7.1",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    plugin     woocommerce  9.4.2 → 9.4.3",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "    plugin     wordpress-seo  23.9 → 24.0",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  To go back: cipi wp blog rollback 20261218-031204",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi wp blog login"
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 300
+   },
+   {
+    "o": [
+     [
+      "  https://blog.example.com/?cipi-login=4f1c…",
+      "hl"
+     ]
+    ],
+    "d": 200
+   },
+   {
+    "o": [
+     [
+      "",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Signs in as admin, once, within a minute. No password was read or changed.",
+      ""
+     ]
+    ],
+    "d": 120
+   }
+  ]
+ },
+ "ssh-port": {
+  "title": "The SSH port, in two steps",
+  "prompt": "cipi@vps:~$",
+  "script": [
+   {
+    "c": "sudo cipi ssh port 2222"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "SSH answers port 2222 too — port 22 still works",
+      ""
+     ]
+    ],
+    "d": 800
+   },
+   {
+    "o": [
+     [
+      "  1. Keep this session. In another terminal:  ssh -p 2222 cipi@<this server>",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  2. From that session:  cipi ssh port confirm   — port 22 is closed then",
+      ""
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "o": [
+     [
+      "  Not confirmed within 10 minutes, it goes back to 22 alone by itself.",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi ssh port confirm"
+   },
+   {
+    "o": [
+     [
+      "[ERROR] ",
+      "err"
+     ],
+     [
+      "This session did not come in through port 2222 (it came through 22)",
+      ""
+     ]
+    ],
+    "d": 700
+   },
+   {
+    "o": [
+     [
+      "  — from the new session:",
+      "dim"
+     ]
+    ],
+    "d": 120
+   },
+   {
+    "c": "sudo cipi ssh port confirm"
+   },
+   {
+    "o": [
+     [
+      "✓ ",
+      "ok"
+     ],
+     [
+      "SSH answers port 2222 — port 22 is closed",
+      ""
+     ]
+    ],
+    "d": 700
+   }
+  ]
  }
 }

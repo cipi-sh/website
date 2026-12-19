@@ -99,7 +99,7 @@ A real terminal session: install Cipi, create an app, deploy it and turn on HTTP
 
 [Video: From a fresh VPS to production (0:36)](https://cipi.sh/video/explainers/demo-first-app.mp4). The terminal on a fresh Ubuntu server. First the installer: one command, an SSH key pasted in, the stack installed. Then the app wizard: type, domain and repository, with the deploy key added to the Git provider. Then the first deploy, built beside the live release and switched in one step. Last, a Let’s Encrypt certificate, renewed automatically.
 
-Demo · Web panel · 0:52
+Demo · Web panel · 0:53
 
 #### Create and ship an app in the panel
 
@@ -109,7 +109,7 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 2. Deploy and audit
 3. Domains and HTTPS
 
-[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+[Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
 
 Features
 

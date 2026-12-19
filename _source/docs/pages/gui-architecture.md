@@ -6,7 +6,7 @@ The panel is a standard **Laravel** application distributed as the `cipi/gui` pa
 
 | Aspect | Detail |
 | --- | --- |
-| Framework | Laravel 12 or 13, Livewire 3.6+ or 4, no asset build step |
+| Framework | Laravel 12 or 13. Since panel 5 (for Cipi 6) the pages are React 19 with shadcn/ui and Tailwind 4, served through Inertia; a page's state is kept on the server, signed, and React draws it. The built assets ship in the package: nothing to build on the server |
 | Package | `cipi/gui` from GitHub, Composer VCS `dev-main` |
 | Install path | `/opt/cipi/gui` |
 | Config | `/etc/cipi/gui.json` |
@@ -38,6 +38,7 @@ cipi CLI via sudoers | the same code path as SSH
 | Backups | `/api/backups…` profiles, runs, destinations test |
 | Firewall | `/api/firewall…`: rules, blocks, bans, the SSH login threshold, CrowdSec on/off and allowlist ([firewall](/docs/firewall#panel)), Cloudflare real IP (`/api/firewall/real-ip`), HTTP/2 and HTTP/3 (`/api/firewall/http2`, `/api/firewall/http3`) |
 | Jobs | Status, output and parsed `result` (credentials, backup file, webhook token) |
+| Cipi 6 | One table of the API's own (`CipiOps`, 174 operations), mirrored in the panel: Shield and the WAF, the Security Scanner, encryption's state, the SSH port, the visitor's real address, balancers, the Optimizer, traffic, analytics, point-in-time recovery, the slow log, WordPress, Docker (presets, images, Compose projects checked by the server, registries), the mail service, the storage, swap, log forwarding. A server below Cipi 6 keeps every other page; each new one says what it needs |
 
 A server with an older API keeps every page it supports; a missing tab says what it needs. Disk sizes are measured when the tab opens, with their own timeout (`CIPI_GUI_HTTP_DISK_TIMEOUT`, 180 s). `sudo cipi ssh apps`, `sudo cipi firewall deny`, the CrowdSec rescue, disk limits and DNS accounts are changed on the host.
 

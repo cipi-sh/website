@@ -2,7 +2,7 @@
 
 > For hosting providers: sell Laravel and PHP hosting on servers you control. The WHMCS module creates, suspends and terminates isolated apps with auto-SSL; the REST API and PHP SDK let you build your own panel. MIT licensed, no per-account fees.
 
-URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-11
+URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-18
 
 Solutions · Web hosters
 
@@ -69,7 +69,7 @@ Create an app, deploy it with its audit trail, and manage its domains and certif
 
 [All videos](https://cipi.sh/help#videos)
 
-Demo · Web panel · 0:52
+Demo · Web panel · 0:53
 
 #### Create and ship an app in the panel
 
@@ -79,7 +79,7 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 2. Deploy and audit
 3. Domains and HTTPS
 
-[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+[Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
 
 How it works
 
@@ -142,6 +142,8 @@ Every server in one panel with 28 connectors for your providers, DNS and monitor
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits
+- A balancer in front of several servers, HTTP and TCP
+- Mail and S3 storage per customer, from the API
 - Server sync to move customers between servers
 
 [Web panel](https://cipi.sh/features/web-panel) [Connectors](https://cipi.sh/docs/gui-connectors)
@@ -184,7 +186,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **WHMCS module** Requirements, abilities, configuration.](https://cipi.sh/docs/whmcs) [Docs **REST API** Every endpoint, tokens and jobs.](https://cipi.sh/docs/api) [Guide **Laravel hosting with WHMCS** For hosting providers, step by step.](https://cipi.sh/guides/hosting-providers-laravel-whmcs) [Docs **Limits & suspension** CPU, memory and disk per app.](https://cipi.sh/docs/limits) [Compare **Cipi vs cPanel** For PHP and Laravel hosting.](https://cipi.sh/alternatives/cpanel) [Compare **Cipi vs Plesk** Price, isolation, Laravel support.](https://cipi.sh/alternatives/plesk)
+[Guide **SMTP for your customers** DKIM, SPF and DMARC per domain, on your servers.](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc) [Guide **S3 storage as a service** Buckets, keys and quotas through the API.](https://cipi.sh/guides/self-hosted-s3-storage-laravel) [Guide **Balance across servers** One name, several servers, rolling deploys.](https://cipi.sh/guides/load-balance-laravel-two-servers) [Docs **WHMCS module** Requirements, abilities, configuration.](https://cipi.sh/docs/whmcs) [Docs **REST API** Every endpoint, tokens and jobs.](https://cipi.sh/docs/api) [Guide **Laravel hosting with WHMCS** For hosting providers, step by step.](https://cipi.sh/guides/hosting-providers-laravel-whmcs) [Docs **Limits & suspension** CPU, memory and disk per app.](https://cipi.sh/docs/limits) [Compare **Cipi vs cPanel** For PHP and Laravel hosting.](https://cipi.sh/alternatives/cpanel) [Compare **Cipi vs Plesk** Price, isolation, Laravel support.](https://cipi.sh/alternatives/plesk)
 
 FAQ
 

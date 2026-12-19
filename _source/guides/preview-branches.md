@@ -92,10 +92,10 @@ Cipi checks that the record really is a wildcard and really points here before i
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-domain-light.webp" width="1440" height="928" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API — and the three previews that live under the domain" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-domain.webp" width="1440" height="928" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API — and the three previews that live under the domain" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-domain-light.webp" width="768" height="966" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-domain.webp" width="768" height="966" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Server → <strong>Domain</strong>: the wildcard record, the webhook address with its certificate, and the previews under it.</figcaption>
+<figcaption>Server → <strong>Domain</strong>: the wildcard record, and the webhook address with its certificate.</figcaption>
 </figure>
 
 ## 2. Create a preview {#create}
@@ -197,8 +197,8 @@ Every app that can have previews has a **Previews** section: type a branch, pick
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-previews-light.webp" width="1440" height="900" alt="The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/invoice-rounding, each with its address under example.com, its own database and On push; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-previews.webp" width="1440" height="900" alt="The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/invoice-rounding, each with its address under example.com, its own database and On push; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-previews-light.webp" width="768" height="816" alt="The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/checkout-tax, each with its address under example.com, its own database and On push, the second one kept; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-previews.webp" width="768" height="816" alt="The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/checkout-tax, each with its address under example.com, its own database and On push, the second one kept; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>An app's <strong>Previews</strong>: the branches that have one, and the form for the next.</figcaption>
 </figure>
@@ -208,8 +208,8 @@ In the **Apps** list, previews sit under the app they come from, called by their
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/apps-light.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/invoice-rounding, and under shopapi the preview feature/v2-endpoints, each with its own address" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/apps.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/invoice-rounding, and under shopapi the preview feature/v2-endpoints, each with its own address" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/apps-light.webp" width="856" height="1454" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/checkout-tax, each with its own address" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/apps.webp" width="856" height="1454" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/checkout-tax, each with its own address" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Apps: each preview is a row of its app, with its own Deploy and Manage.</figcaption>
 </figure>

@@ -2,7 +2,7 @@
 
 > Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 
-URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-17 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 Cipi tells you when something happens that you should know about: failed deploys and backups, health and monitor alerts, security events (SSH logins, sudo, key changes), patches applied. One command manages where messages go: an enabled trigger reaches every enabled channel — or only the channels that take it ([what each channel receives](https://cipi.sh/docs/notifications#events)): every notification to one, the alarms alone to another, the deploys to a third.
 
@@ -144,9 +144,9 @@ In the [panel](https://cipi.sh/docs/notifications#panel) it is the **Written as*
 
 The **Notifications** tab of each server manages all of the above: add a channel with a type picker that shows only its fields, edit it — secrets are never sent back to the panel, and an empty secret keeps the stored one — pause, test (a refused test shows the channel's reason on its row) or remove it. The list says what each channel **receives**, and the channel's form chooses it — *Everything* or *Only some events*: **Urgent** and the categories of the server. Below, every trigger by category with a switch, a filter, *all* / *none* per category, and one **Save** for every change.
 
-![Notifications tab: channels SMTP, Slack, Telegram, ntfy and webhook with a test result each and what each receives, and the triggers by category with switches](https://cipi.sh/img/gui/notifications-light.webp)
+![Notifications tab: the channels smtp, ops on Slack, oncall on Telegram and a paused webhook, with where each sends, and the triggers by category with switches](https://cipi.sh/img/gui/notifications-light.webp)
 
-*Channels with where they send, what they receive and the last test; triggers by category, saved together.*
+*Channels with where they send — on a wider screen, what they receive too; triggers by category, saved together.*
 
 ![Add a notification channel: type picker with eleven channel types, the Telegram fields and what the channel receives](https://cipi.sh/img/gui/notifications-add-light.webp)
 

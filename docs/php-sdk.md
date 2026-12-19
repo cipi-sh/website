@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-17 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-19 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -107,6 +107,7 @@ Create accepts the fields of `POST /api/apps`: `user` and `domain` required, plu
 | `node_build` | Starts with `npm`, `npx`, `yarn`, `pnpm`, `bun` or `node`; `&&` and `;` allowed; no pipes, redirects or substitutions; max 200 characters |
 | `limits()` | FPM children, `memory_limit`, Octane workers, queue workers, `disk_limit_gb` (soft, `null` removes it) |
 | `disableFunctions()` | [PHP functions disabled for one app](https://cipi.sh/docs/php#disable-functions): `list`, `add` (a job); taking one off is the server's shell |
+| `phpIni()` | [PHP settings](https://cipi.sh/docs/php#ini-panel) of the server and of each app: `server()`, `app()`, `keys()`, `setServer()`, `setApp()`, `unsetServer()`, `unsetApp()` (jobs). Only the settings `keys()` lists; `sudo cipi ini reset` is the server's shell |
 | `shared_dirs` | [Folders kept between releases](https://cipi.sh/docs/shared-directories): a list or a string with commas, inside the repository, at most 10; not for a custom app. `[]` on `update()` for only what the type shares |
 | `switch` | `bluegreen` or `recreate`, for Node SSR, Laravel Rust and Laravel Go ([stop, then start](https://cipi.sh/docs/node-apps#recreate)) |
 | `clone()` | `domain` required; `name`, `branch` (Laravel apps), `env`, `with_db`. A Laravel or a custom app; the result lists the clone's `databases` and `warnings` |
@@ -282,6 +283,7 @@ $cipi->cache()->enable('blog', ttl: '1h', size: '1g');   // nginx's page cache: 
 $cipi->cache()->enable('blog', storage: 'memory');       // the pages in a tmpfs of its own ('disk' to go back)
 $cipi->cache()->show('blog')['data'];                    // enabled, ttl, files, bytes, storage, memory, clear_command, …
 $cipi->cache()->exclude('blog', ['/wishlist*', '/feed']);  // its own paths never cached: the whole list, [] for none
+$cipi->cache()->cookies('shop', ['wmc_current_currency', 'pll_*']);  // its own cookies that skip the cache: the whole list, [] for none
 $cipi->cache()->purge('blog', ['/hello-world/', '/category/news/*'])['data']['purged'];   // only those pages
 $cipi->cache()->clear('blog')['data']['cleared'];        // pages deleted
 $cipi->cache()->disable('blog');
@@ -393,6 +395,10 @@ $cipi->apps()->create(['user' => 'docs', 'domain' => 'docs.example.com',
 ```php
 $cipi->server()->status();
 $cipi->php()->install('8.6');
+$cipi->phpIni()->server()['data']['settings'];           // every setting: key, type, value, source, set
+$cipi->phpIni()->setServer(['upload_max_filesize' => '64M', 'max_input_vars' => 5000]);   // a job: PHP-FPM restarts once
+$cipi->phpIni()->setApp('shop', ['memory_limit' => '512M']);   // one app only (wins)
+$cipi->phpIni()->unsetApp('shop', ['memory_limit']);     // it follows the server again
 $cipi->ssh()->add($publicKey);
 $cipi->services()->restart('php8.6-fpm');
 $cipi->health()->update('shop', 'https://shop.example.com/up', 200);
@@ -495,6 +501,155 @@ $cipi->zeroTrust()->leaveMesh();
 Options of `joinMesh()`: `hostname`, `control_url`, `direct`, `accept_dns`, `accept_routes`, and for Tailscale `tags`, `ssh`, `reauth`. The key is sent once and is neither stored nor returned; without one, a client already connected on the server is adopted.
 
 The server [refuses what would lock people out](https://cipi.sh/docs/mesh-network#panel-guards): a `ValidationException` whose message is the reason — nobody has signed in over the mesh yet, the node key can expire, your call reaches the API on the address the lock would close. Nothing is retried. The tunnel itself is changed with `sudo cipi zt` on the server.
+
+## Cipi 6: security in front of an app
+
+[Shield and the WAF](https://cipi.sh/docs/shield) and [the Security Scanner](https://cipi.sh/docs/security-scanner). Changes are jobs: `wait()` for them.
+
+```php
+// Shield: what stands in front of an app, inside Nginx. A part left out stays as it is.
+$job = $cipi->shield()->apply('shop', [
+    'rate' => [['path' => '/login', 'rate' => '10r/m', 'method' => 'POST']],
+    'ip' => [['path' => '/admin', 'allow' => ['203.0.113.0/24']]],
+    'block' => ['/xmlrpc.php', '/.env'],
+    'bots' => ['lists' => ['ai', 'scanners']],
+    'waf' => ['mode' => 'detect'],          // look first; 'block' once the events are clean
+]);
+$cipi->wait($job['job_id']);
+
+$cipi->shield()->wafEvents('shop', 50, 'would-block');   // what the WAF would have stopped
+$cipi->shield()->wafTest('shop', '/search?q=<script>');  // try a request without sending it from outside
+$cipi->shield()->harden('shop');                         // the rules that fit the kind of app
+
+// The Security Scanner: a scan is a job, its report is JSON.
+$cipi->securityScanner()->enable('shop', profile: 'standard', schedule: 'weekly', at: '03:30', notify: 'issues');
+$job = $cipi->securityScanner()->scan('shop', 'deep');
+$cipi->wait($job, timeoutSeconds: 1800);
+$report = $cipi->securityScanner()->latestReport('shop')['data'];
+
+foreach ($cipi->securityScanner()->issues('shop', severity: 'high')['data']['issues'] as $issue) {
+    // SHOP-12 keeps its code from scan to scan
+}
+$cipi->securityScanner()->markIssue('shop', 'SHOP-12', 'false-positive', 'a test fixture');
+$html = $cipi->securityScanner()->reportPage('shop', $report['id'], 'html')['data']['output'];   // prints to PDF
+```
+
+Rules Nginx refuses change nothing: the configuration is tested before it is reloaded. The scanner reaches only the server's own apps; the `pentest` profile, which submits forms, runs only with `scan('shop', 'pentest', pentestConfirmed: true)`.
+
+`$cipi->encryption()->status()` reads [encryption at rest](https://cipi.sh/docs/encryption) — and only reads: a disk's key is the server's shell.
+
+## Cipi 6: a balancer, and a deploy without a gap
+
+[Balancers](https://cipi.sh/docs/balancer): one name, several servers behind it.
+
+```php
+$job = $cipi->balancers()->create('shoplb', ['10.0.0.11', '10.0.0.12'], domain: 'shop.example.com', method: 'least-conn', health: '/up');
+$cipi->wait($job['job_id']);
+$cipi->wait($cipi->balancers()->ssl('shoplb', 'on')['job_id']);
+
+// One backend at a time: out, deploy, back.
+foreach (['10.0.0.11' => $web1, '10.0.0.12' => $web2] as $backend => $server) {     // $web1 = Cipi::connect(…) of that server
+    $cipi->wait($cipi->balancers()->drain('shoplb', $backend)['job_id']);
+    $server->wait($server->deploys()->start('shop'));
+    $cipi->wait($cipi->balancers()->undrain('shoplb', $backend)['job_id']);
+}
+
+$cipi->balancers()->apply('shoplb', ['canary' => ['backend' => '10.0.0.12', 'percent' => 10]]);
+$cipi->balancers()->maintenance('shoplb', true);
+$cipi->balancers()->stats('shoplb');
+```
+
+A TCP balancer takes `tcp: true` and a `port` instead of a domain: `create('dblb', ['10.0.0.21:3306'], port: 3307, tcp: true, healthTcp: true, allow: ['10.0.0.0/8'])`. On each backend, `$server->realIp()->proxy(['10.0.0.5'])` gives it [the visitor's address](https://cipi.sh/docs/real-ip) back.
+
+## Cipi 6: mail and storage for the apps
+
+[Cipi Mailer](https://cipi.sh/docs/mailer) and [Cipi Storage](https://cipi.sh/docs/storage).
+
+```php
+// Cipi Mailer: an SMTP service of your own, for any number of domains.
+$cipi->wait($cipi->mailer()->install('mail.example.com', 587)['job_id']);
+$check = $cipi->mailer()->check()['data'];              // can this server deliver? port 25, reverse DNS, blocklists
+
+$added = $cipi->mailer()->addDomain('shop.example.com', limit: 5000)['data'];
+$added['records'];                                       // SPF, DKIM, DMARC: what to publish in the DNS
+$added['user'];                                          // user, password, host, port — the password is shown this once
+
+$cipi->mailer()->domain('shop.example.com')['data']['ready'];   // true once the records are there
+$cipi->mailer()->test('hello@shop.example.com', 'you@example.net');
+$cipi->mailer()->log(hours: 24)['data']['totals'];       // sent, deferred, bounced
+
+// The provider blocks outbound port 25? Send through a relay — its password travels on standard input.
+$cipi->mailer()->relay('smtp.provider.example', 'apikey', $relayPassword, 2525);
+
+// Cipi Storage: S3 beside the apps. One bucket, several apps, each with a key of its own.
+$cipi->wait($cipi->storage()->install()['job_id']);
+$cipi->storage()->createBucket('media', '20G');
+$cipi->storage()->link('media', 'shop');                 // AWS_* written in shop's .env
+$cipi->storage()->link('media', 'backoffice', 'read');   // the same bucket, read only
+$cipi->storage()->lifecycle('media', expireDays: 30, prefix: 'tmp/', abortDays: 7);
+$cipi->storage()->cors('media', ['https://shop.example.com']);          // uploads straight from the browser
+$cipi->wait($cipi->storage()->makePublic('media', 'media.example.com')['job_id']);   // read by anyone, as a site
+
+// Something that is not an app of this server: a key, and what it may do.
+$key = $cipi->storage()->createKey('reports-job')['data'];   // id, secret — the secret is shown this once
+$cipi->storage()->allow('media', 'reports-job', 'write');
+$cipi->wait($cipi->storage()->endpoint('s3.example.com')['job_id']);    // the S3 API on a domain, with HTTPS
+```
+
+A password or a key's secret is in the answer that made it, **once**: keep it then. Delivery to the recipients is always their port 25 — the port chosen here is the one clients sign in on.
+
+## Cipi 6: what an app answers, and what it is doing
+
+[The Optimizer](https://cipi.sh/docs/optimizer), [traffic](https://cipi.sh/docs/traffic) and [analytics](https://cipi.sh/docs/analytics), [point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery), [slow queries](https://cipi.sh/docs/slow-queries), [WordPress](https://cipi.sh/docs/wordpress-updates), [Docker services](https://cipi.sh/docs/docker-services), [the SSH port](https://cipi.sh/docs/ssh-port).
+
+```php
+// The Optimizer: try rules on a page, then apply them. Every apply is a version.
+$rules = $cipi->optimizer()->rules('shop')['data'];
+$rules['rules'][] = ['id' => 'home-title', 'match' => '/', 'set' => ['title' => 'Shop — free delivery', 'meta.description' => 'Delivered in 24 hours.']];
+$cipi->optimizer()->preview('shop', '/', $rules);        // before and after, nothing applied
+$cipi->wait($cipi->optimizer()->apply('shop', $rules)['job_id']);
+$cipi->optimizer()->rollback('shop');                    // back to the version before
+
+$cipi->traffic()->app('shop', '24h');                    // from Nginx's log: nothing stored
+$cipi->analytics()->enable('shop', retention: 12, anonymize: true);
+$cipi->analytics()->get('shop', '30d');                  // visitors new and returning, countries, paths
+$cipi->analytics()->get('shop', from: '2026-11-01', to: '2026-11-30');
+
+// A database back to a moment — always into a new one.
+$cipi->wait($cipi->pitr()->enable(7)['job_id']);
+$job = $cipi->pitr()->recover('shop_db', ago: '15m');
+$cipi->wait($job['job_id']);                             // its result: the new database's name and password
+$cipi->slowQueries()->digest(app: 'shop', range: '24h');
+
+$cipi->wait($cipi->wordpress()->update('blog', 'plugins')['job_id']);   // a snapshot first
+$cipi->wordpress()->rollback('blog');
+$cipi->docker()->add('mail', 'mailpit', app: 'shop');    // a preset, on 127.0.0.1 only
+$plan = $cipi->docker()->stage('tools', file_get_contents('compose.yml'));
+if ($plan['ok']) $cipi->docker()->addStaged('tools');   // checked by the server first; else $plan['errors']
+
+// The SSH port, in two steps: the old one stays open until confirm().
+$cipi->sshPort()->move(2222);
+$cipi->sshPort()->confirm();                             // after signing in on 2222
+$cipi->realIp()->cdn('bunny');                           // the visitor's address behind a CDN
+$cipi->swap()->resize('4G');
+$cipi->logForwarding()->status();                        // where the logs are copied; test() sends a line
+```
+
+| Accessor | Covers |
+| --- | --- |
+| `shield()`, `waf()` | Rules per app, the WAF's events and tests; the engine |
+| `securityScanner()` | On and off, settings, scans, issues, reports, errors, the engines |
+| `balancers()` | Create, change, drain, canary, certificate, stats |
+| `optimizer()` | Rules, preview, versions, translations, images, the engine |
+| `traffic()`, `analytics()` | The access log now; visits over time |
+| `pitr()`, `slowQueries()` | A database back to a minute; the queries that cost the time |
+| `wordpress()` | Status, updates with a snapshot, rollback, a login link |
+| `docker()` | Presets, any image, Compose projects from Git or a checked compose file, private registries |
+| `mailer()`, `storage()` | The SMTP service; S3 buckets, keys, links to apps |
+| `encryption()`, `sshPort()`, `realIp()`, `swap()`, `logForwarding()` | The server itself |
+| `cache()->params()`, `->warm()`, `->warmNow()` | [Tracking parameters of the app's own](https://cipi.sh/docs/page-cache#params), [warming](https://cipi.sh/docs/page-cache#warm) |
+
+All of it needs Cipi 6.0.0 and cipi/api 1.63.0 on the server; an older one answers `503` and says so.
 
 ## Security
 

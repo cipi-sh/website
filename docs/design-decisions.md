@@ -2,7 +2,7 @@
 
 > Why Cipi provisions real servers instead of Docker, keeps a closed package catalog, defaults to MariaDB, offers PostgreSQL and Valkey, and puts Laravel first.
 
-URL: https://cipi.sh/docs/design-decisions · Last updated: 2026-12-11 · Section: About
+URL: https://cipi.sh/docs/design-decisions · Last updated: 2026-12-18 · Section: About
 
 ## Why not local?
 
@@ -23,7 +23,7 @@ Every production provisioner has the same constraint. What Cipi doesn't ask for 
 
 ## Why no Docker?
 
-Cipi installs Nginx, PHP-FPM, MariaDB or PostgreSQL, Valkey and Supervisor **as native Ubuntu packages**, managed by systemd, and seals apps off from each other with Linux users. There are no containers, no images and no Docker daemon on a Cipi server. That's deliberate: for one server running Laravel and PHP apps, Docker adds a layer that has to be secured, patched and debugged, without giving anything the OS doesn't already provide.
+Cipi installs Nginx, PHP-FPM, MariaDB or PostgreSQL, Valkey and Supervisor **as native Ubuntu packages**, managed by systemd, and seals apps off from each other with Linux users. Your apps never run in containers: there are no images to build and, unless you ask for one, no Docker daemon on a Cipi server. That's deliberate: for one server running Laravel and PHP apps, Docker adds a layer that has to be secured, patched and debugged, without giving anything the OS doesn't already provide.
 
 | | With Docker | On a Cipi server |
 | --- | --- | --- |
@@ -49,6 +49,25 @@ Cipi installs Nginx, PHP-FPM, MariaDB or PostgreSQL, Valkey and Supervisor **as 
 **What you don't lose.** The things people use Docker for on a server are already there: per-app isolation, one version of PHP per app ([8.3 to 8.6](https://cipi.sh/docs/php) side by side), a database per app, reproducible settings in [`cipi.yml`](https://cipi.sh/docs/yml) committed to the repository, and zero-downtime deploys with rollback.
 
 **When Docker is the better fit.** Many stacks on one host (Go, Python, Rails next to PHP), images built once in CI and shipped unchanged, or a team that already thinks in containers. Then a Docker PaaS such as [Coolify](https://cipi.sh/alternatives/coolify) or [Dokku](https://cipi.sh/alternatives/dokku) suits you better: see the [comparison](https://cipi.sh/docs/vs-alternatives#docker). **Locally**, Docker is great: [Sail](https://laravel.com/docs/sail) on your laptop, Cipi on the server. Cipi itself doesn't install inside a container: the installer detects Docker, LXC, OpenVZ or WSL and stops.
+
+**The one place Docker is welcome.** Some things an app needs beside itself only ship as an image: a mail catcher for staging, a PDF engine, a message broker. For those there is [`sudo cipi docker`](https://cipi.sh/docs/docker-services) — optional, off until installed, and built around the points above: every port published on `127.0.0.1` only (so the firewall still means what it says), memory, CPU and process limits on every service, never privileged, never the host's network or Docker's socket. The apps stay native; Docker runs what stands next to them.
+
+## Why Nginx, and not Caddy?
+
+Caddy is a fine web server, and its automatic HTTPS is the reason people ask. On a Cipi server that part is already automatic — certificates are requested, renewed and reloaded without you — so the question is what else would change.
+
+| | Nginx on a Cipi server | With Caddy |
+| --- | --- | --- |
+| **Certificates** | Let's Encrypt, wildcard through DNS, renewed by themselves — and [a certificate of your own](https://cipi.sh/docs/ssl) when you need one | Built in and excellent. The one clear point in its favour |
+| **The page cache** | `fastcgi_cache` and `proxy_cache` are part of Nginx: [the page cache](https://cipi.sh/docs/page-cache) with its purges, its tracking parameters and its stale pages on errors is built on them | Not in the standard build: a cache is a separate module to compile in and keep up |
+| **Rate limits** | `limit_req`, part of Nginx: [Shield](https://cipi.sh/docs/shield)'s limits per path | A separate module too |
+| **Rewriting pages** | Nginx's JavaScript module, from the same publisher: [the Optimizer](https://cipi.sh/docs/optimizer) | A plugin to write and maintain in Go |
+| **TCP** | The `stream` module: [a balancer](https://cipi.sh/docs/balancer#tcp) for a database or a broker | A separate module |
+| **PHP** | PHP-FPM over a Unix socket, a pool and a user per app | The same PHP-FPM — or FrankenPHP, which Cipi already runs [behind Nginx for Octane](https://cipi.sh/docs/octane) |
+| **Speed** | For the same PHP behind it, the web server is not what a visitor waits for | The same |
+| **What you can read** | Every tutorial, every Stack Overflow answer, every sysadmin's memory | A smaller body of answers |
+
+So moving would trade one real convenience — which Cipi already gives — for a rewrite of everything built on Nginx's own modules, with a custom Caddy build to maintain in exchange. Cipi stays on Nginx, from nginx.org's packages, patched every night.
 
 ## Why a closed package catalog?
 

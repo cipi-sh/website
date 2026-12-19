@@ -2,7 +2,7 @@
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-11
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
 
 Runtimes
 
@@ -147,11 +147,13 @@ A plugin that gets hacked can't read the site next door. Deploy WordPress from G
 - Page cache on disk or in memory, purged by the Cipi plugin
 - Object cache on the app's own Valkey
 - WP-CLI on the app's own PHP version
+- Updates with a snapshot, and back by themselves if the site stops answering
+- A one-time link into wp-admin: no shared passwords
 - Nightly malware scans
 
 [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) [WooCommerce](https://cipi.sh/guides/woocommerce-vps)
 
-![Creating a WordPress app in the Cipi web panel](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![Creating a WordPress app in the Cipi web panel](https://cipi.sh/img/gui/create-app-wordpress-light.webp)
 
 Symfony & any PHP
 
@@ -165,7 +167,71 @@ Symfony gets an app type of its own: Composer, AssetMapper, a warm cache, Doctri
 
 [Deploy Symfony](https://cipi.sh/guides/deploy-symfony) [Custom apps](https://cipi.sh/docs/custom-apps)
 
-![Creating a Symfony app in the Cipi web panel](https://cipi.sh/img/gui/create-app-symfony.webp)
+![Creating a Symfony app in the Cipi web panel](https://cipi.sh/img/gui/create-app-symfony-light.webp)
+
+Beside the apps
+
+### Mail, storage and services of your own
+
+What an app needs next to it usually means another subscription and another company holding your customers’ data. Three of them can live on the server you already have.
+
+Cipi Mailer
+
+#### Send from your own server, signed
+
+A send-only SMTP service for any number of domains. Every message is signed with the domain’s DKIM key; one command tells you which DNS records to publish and whether each one is right, and checks what decides delivery before you start — outbound port 25, reverse DNS, blocklists. A custom port for apps whose provider blocks 587, and a relay when yours blocks 25.
+
+[Mailer](https://cipi.sh/docs/mailer) [SMTP with DKIM, SPF and DMARC](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc)
+
+```
+$ sudo cipi mailer install --hostname=mail.example.com
+$ sudo cipi mailer domain add example.com
+$ sudo cipi mailer test hello@example.com you@gmail.com
+```
+
+Cipi Storage
+
+#### One bucket, several apps, a key each
+
+S3 object storage on the server, reached by your apps without leaving it. A shop, its back office and its workers — or every tenant of a multi-tenant project — share a bucket, each with a key of its own that can be taken back alone. Quotas, lifecycle rules for temporary files, uploads straight from the browser, a public media domain, and the buckets in your backups.
+
+[Storage](https://cipi.sh/docs/storage) [S3 shared between apps](https://cipi.sh/guides/self-hosted-s3-storage-laravel)
+
+```
+$ sudo cipi storage install
+$ sudo cipi storage bucket create media --quota=20G
+$ sudo cipi storage link media shop
+$ sudo cipi storage link media backoffice --scope=read
+$ sudo cipi storage lifecycle media --expire-days=7 --prefix=tmp/
+```
+
+Docker services
+
+#### What only ships as an image
+
+Your apps stay native. A mail catcher for staging, a PDF engine, any image — a private registry's too — or a whole Compose project of your own, from Git or a file, run next to them as containers. A project's file is read and checked before anything runs: no privileged container, no host network, nothing mounted from outside its folder. Every port on 127.0.0.1 only, so the firewall still means what it says, with a memory, CPU and process limit on each.
+
+[Docker services](https://cipi.sh/docs/docker-services) [Your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel)
+
+```
+$ sudo cipi docker presets
+$ sudo cipi docker add mail --preset=mailpit --app=staging
+```
+
+Optimizer
+
+#### Change what a site answers, without touching the site
+
+A title and a description for a page the CMS won’t let you edit, three hundred redirects for a migration, a canonical tag, a banner, a dead script removed, lazy images — and a whole site served in another language from a translation memory. Rules in one JSON file in the app’s home, a preview that shows the difference before anyone sees it, every apply a version you can roll back.
+
+[Optimizer](https://cipi.sh/docs/optimizer) [Fix SEO without code](https://cipi.sh/guides/fix-seo-translate-site-without-code)
+
+```
+$ sudo cipi optimizer shop init
+$ sudo cipi optimizer shop preview /products/red-shoes
+$ sudo cipi optimizer shop apply
+$ sudo cipi optimizer shop rollback
+```
 
 The stack
 

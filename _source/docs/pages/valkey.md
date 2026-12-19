@@ -60,8 +60,8 @@ The same, for one app, is on the app's own page: the **Cache** tab of a Laravel 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-valkey-light.webp" width="711" height="297" alt="Valkey card on the Cache tab of a Laravel app: Shared — on the server's shared instance with every other app; the button Give it a Valkey of its own, and the command sudo cipi valkey isolate shop" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-valkey.webp" width="711" height="297" alt="Valkey card on the Cache tab of a Laravel app: Shared — on the server's shared instance with every other app; the button Give it a Valkey of its own, and the command sudo cipi valkey isolate shop" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-valkey-light.webp" width="752" height="320" alt="Valkey card on the Cache tab of a Laravel app: Shared — on the server's shared instance with every other app; the button Give it a Valkey of its own, and the command sudo cipi valkey isolate shop" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-valkey.webp" width="752" height="320" alt="Valkey card on the Cache tab of a Laravel app: Shared — on the server's shared instance with every other app; the button Give it a Valkey of its own, and the command sudo cipi valkey isolate shop" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>A Laravel app still on the shared instance: <strong>Give it a Valkey of its own</strong>, from its own page.</figcaption>
 </figure>
