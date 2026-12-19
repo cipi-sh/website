@@ -11043,7 +11043,7 @@ $ ufw disable && ufw reset
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-12-18 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -11226,6 +11226,7 @@ $ sudo cipi backup prune [--profile=nightly] [--dry-run]  # apply the retention 
 $ sudo cipi backup fetch nightly 2026-11-02_020000 --dest=/root/restore
 $ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz
 $ tar -xzf /root/restore/apps/myapp/files.tar.gz -C /tmp/restore-files
+$ sudo cipi storage import media /root/restore/storage/media.tar.gz   # a bucket of Cipi Storage, objects and settings
 ```
 
 | Honesty check | Effect |
@@ -11245,7 +11246,7 @@ Everything above but downloading a run is in the [web panel](https://cipi.sh/doc
 | **S3 buckets and SFTP servers** | *Add an S3 bucket* — a provider fills in the endpoint and the region — and *Add an SFTP server* — a Storage Box preset; the key shown with how to install it. Each asks which profiles to send there too (the ones that keep their runs on the server only are ticked). *Test*, *Edit* (an empty key or secret keeps the one the server has), *Remove*, the same for both |
 | **Encryption key** | *Show the key* (asked first; logged and notified on the server), *Rotate* |
 | **Retention** | *Preview the retention*, *Apply the retention* |
-| **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify |
+| **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify. On a server with [Cipi Storage](https://cipi.sh/docs/storage) a profile can also keep **buckets** — *Buckets only*, or named beside the files and databases (`*` for every one) |
 
 **A secret key never rides a command line.** The panel sends it to the API once; the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered back — and the form clears it. From the panel the CLI refuses `--secret=`, and refuses to move the local or temp folder (root creates the local one and makes it 0700: a path from the panel could be any directory). `sudo cipi backup fetch` is not in the panel's sudoers: a run is downloaded and decrypted at the server's shell.
 
@@ -12954,7 +12955,7 @@ New servers create apps **disabled** (safer for agencies handing out SFTP rarely
 
 > Change the SSH port of a server at install or later: both ports answer until you confirm from the new one, and an unconfirmed change reverts by itself.
 
-URL: https://cipi.sh/docs/ssh-port · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/ssh-port · Last updated: 2026-12-19 · Section: Security
 
 SSH answers on port 22 unless you say otherwise — at install, or any time after. Moving the port of the one door into a server is how people lock themselves out, so Cipi does it **in two steps**: both ports answer until you've come in through the new one and said so.
 
@@ -13057,7 +13058,7 @@ Only the two-step form exists outside the shell: nothing remote can close the po
 
 | | |
 | --- | --- |
-| **[REST API](https://cipi.sh/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
+| **[REST API](https://cipi.sh/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one — on the server, `cipi ssh port move <n>`: the two-step change and nothing else, so the panel's sudoers line can end in a plain `*` that sudo-rs on Ubuntu 26.04 matches, and still never reach `--now`); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
 | **[PHP SDK](https://cipi.sh/docs/php-sdk)** | `$cipi->sshPort()->get()`, `->move(2222)`, `->confirm()`, `->revert()` |
 | **[cipi-cli](https://cipi.sh/docs/cli-client)** | `cipi-cli ssh-port show`, `ssh-port move 2222`, `ssh-port confirm`, `ssh-port revert` |
 
@@ -17305,7 +17306,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-19 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -17647,7 +17648,7 @@ Flags: `--email`, `--url` (when the app redirects, redirects are never followed)
 | `backup`, `backup status` | Destinations, profiles, last runs, what no profile covers |
 | `backup runs [--profile P]` | Runs each destination holds |
 | `backup run [profile]`, `backup verify [profile]` | Start a run in the background; check that the newest run opens |
-| `backup profile add <name> --dest local,s3 [flags]`, `edit <name> [flags]` | `--scope`, `--apps`, `--databases`, `--exclude-databases`, `--exclude-tables`, `--exclude-paths`, `--every` or `--cron`, `--keep`, `--keep-days`, `--keep-weeks`, `--encrypt` |
+| `backup profile add <name> --dest local,s3 [flags]`, `edit <name> [flags]` | `--scope` (`all`, `files`, `db`, `storage`), `--apps`, `--databases`, `--exclude-databases`, `--exclude-tables`, `--exclude-paths`, `--buckets` (Cipi Storage's buckets; Cipi 6), `--every` or `--cron`, `--keep`, `--keep-days`, `--keep-weeks`, `--encrypt` |
 | `backup profile enable\|disable\|remove <name>` | |
 | `backup configure` | [Set backups up on the server](https://cipi.sh/docs/backups#setup): the local folder and a nightly profile kept there |
 | `backup destination test [name]` | Reach each remote destination: an S3 bucket with its credentials, an SFTP server with its key |

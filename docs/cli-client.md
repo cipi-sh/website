@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-19 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -344,7 +344,7 @@ Flags: `--email`, `--url` (when the app redirects, redirects are never followed)
 | `backup`, `backup status` | Destinations, profiles, last runs, what no profile covers |
 | `backup runs [--profile P]` | Runs each destination holds |
 | `backup run [profile]`, `backup verify [profile]` | Start a run in the background; check that the newest run opens |
-| `backup profile add <name> --dest local,s3 [flags]`, `edit <name> [flags]` | `--scope`, `--apps`, `--databases`, `--exclude-databases`, `--exclude-tables`, `--exclude-paths`, `--every` or `--cron`, `--keep`, `--keep-days`, `--keep-weeks`, `--encrypt` |
+| `backup profile add <name> --dest local,s3 [flags]`, `edit <name> [flags]` | `--scope` (`all`, `files`, `db`, `storage`), `--apps`, `--databases`, `--exclude-databases`, `--exclude-tables`, `--exclude-paths`, `--buckets` (Cipi Storage's buckets; Cipi 6), `--every` or `--cron`, `--keep`, `--keep-days`, `--keep-weeks`, `--encrypt` |
 | `backup profile enable\|disable\|remove <name>` | |
 | `backup configure` | [Set backups up on the server](https://cipi.sh/docs/backups#setup): the local folder and a nightly profile kept there |
 | `backup destination test [name]` | Reach each remote destination: an S3 bucket with its credentials, an SFTP server with its key |

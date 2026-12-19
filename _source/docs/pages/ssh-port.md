@@ -88,7 +88,7 @@ Only the two-step form exists outside the shell: nothing remote can close the po
 
 | | |
 | --- | --- |
-| **[REST API](/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
+| **[REST API](/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one — on the server, `cipi ssh port move <n>`: the two-step change and nothing else, so the panel's sudoers line can end in a plain `*` that sudo-rs on Ubuntu 26.04 matches, and still never reach `--now`); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
 | **[PHP SDK](/docs/php-sdk)** | `$cipi->sshPort()->get()`, `->move(2222)`, `->confirm()`, `->revert()` |
 | **[cipi-cli](/docs/cli-client)** | `cipi-cli ssh-port show`, `ssh-port move 2222`, `ssh-port confirm`, `ssh-port revert` |
 

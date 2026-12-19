@@ -2,7 +2,7 @@
 
 > Change the SSH port of a server at install or later: both ports answer until you confirm from the new one, and an unconfirmed change reverts by itself.
 
-URL: https://cipi.sh/docs/ssh-port · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/ssh-port · Last updated: 2026-12-19 · Section: Security
 
 SSH answers on port 22 unless you say otherwise — at install, or any time after. Moving the port of the one door into a server is how people lock themselves out, so Cipi does it **in two steps**: both ports answer until you've come in through the new one and said so.
 
@@ -105,7 +105,7 @@ Only the two-step form exists outside the shell: nothing remote can close the po
 
 | | |
 | --- | --- |
-| **[REST API](https://cipi.sh/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
+| **[REST API](https://cipi.sh/docs/api)** | `GET /api/ssh/port`; `PUT /api/ssh/port` `{port}` (step one — on the server, `cipi ssh port move <n>`: the two-step change and nothing else, so the panel's sudoers line can end in a plain `*` that sudo-rs on Ubuntu 26.04 matches, and still never reach `--now`); `POST /api/ssh/port/confirm`; `POST /api/ssh/port/revert`. Abilities `ssh-view`, `ssh-manage` |
 | **[PHP SDK](https://cipi.sh/docs/php-sdk)** | `$cipi->sshPort()->get()`, `->move(2222)`, `->confirm()`, `->revert()` |
 | **[cipi-cli](https://cipi.sh/docs/cli-client)** | `cipi-cli ssh-port show`, `ssh-port move 2222`, `ssh-port confirm`, `ssh-port revert` |
 
