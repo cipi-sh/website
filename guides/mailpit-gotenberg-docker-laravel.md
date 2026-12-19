@@ -2,7 +2,7 @@
 
 > Some things an app needs only ship as a Docker image: a mail catcher so staging never emails a real customer, an engine that turns a Blade view into a PDF, a message broker. How to run them next to native PHP apps without the classic Docker-on-a-web-server mistakes — ports that bypass the firewall, containers that eat the server's memory — with the Laravel configuration and code for Mailpit and Gotenberg.
 
-URL: https://cipi.sh/guides/mailpit-gotenberg-docker-laravel · Last updated: 2026-12-18 · By Andrea Pollastri · 2 min read · Category: Laravel
+URL: https://cipi.sh/guides/mailpit-gotenberg-docker-laravel · Last updated: 2026-12-19 · By Andrea Pollastri · 2 min read · Category: Laravel
 
 ## The mistake to avoid
 
@@ -157,7 +157,7 @@ Through an SSH tunnel, or behind an app's domain with a reverse proxy and basic 
 
 ### Can I use an image that isn't a preset?
 
-Yes, at the server's shell: `--image=vendor/name:tag --port=…`. From the panel and the API, services are presets only.
+Yes: `--image=vendor/name:tag --port=…`, from the shell, the panel or the API — a private registry's too, after `cipi docker login`. A whole Compose project works as well, from Git or a file: see [the guide to your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel).
 
 ### Is the service's data backed up?
 

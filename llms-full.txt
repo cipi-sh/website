@@ -1501,7 +1501,7 @@ Next to the page cache, the tab has the cache that fits the app:
 
 > Cipi Optimizer changes what an app answers without touching its code: titles and meta tags, redirect maps, any element by CSS selector, translations and lazy images.
 
-URL: https://cipi.sh/docs/optimizer · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/optimizer · Last updated: 2026-12-19 · Section: Apps
 
 Cipi Optimizer **changes what an app answers, without touching the app**. A title and a description for a page the CMS won't let you edit, a redirect map for a migration, a canonical tag, a banner, a script removed, a whole site served in another language from a translation memory, images that load lazily — written as rules in one JSON file, applied by Nginx on the way out.
 
@@ -1709,6 +1709,10 @@ Changing a site from in front of it is powerful, and it has an honest cost.
 - **Only what Nginx sees.** A page drawn by JavaScript in the browser (a single-page app without server rendering) has little HTML to rewrite.
 - **A little CPU on every page.** Parsing and rewriting HTML costs a few milliseconds per page on Nginx's side. On a busy site, count it.
 - **It's your site's content.** Rewriting pages for search engines is fine when the visitor and the crawler get the same page — which is what this does. It doesn't serve crawlers something different, and shouldn't.
+
+![The Optimizer tab of an app in the panel: on, version 7 applied three days ago, five page rules, three redirects, two languages; page rules nested by path — site on every page, home on / with title, meta description and canonical, products with an image attribute, old-brand with two replacements, checkout-noindex off — and redirects from /negozio, /old-blog/* and /promo with 301, 308 and 302](https://cipi.sh/img/gui/app-optimizer-light.webp)
+
+*An app's **Optimizer** tab: page rules nested by path, edited in the page or as JSON, and the redirects nginx answers before the app is asked.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -2135,7 +2139,7 @@ Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cac
 
 > Update WordPress core, plugins and themes with a snapshot first and an automatic rollback if the site stops answering, and sign in to wp-admin with a one-time link.
 
-URL: https://cipi.sh/docs/wordpress-updates · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-updates · Last updated: 2026-12-19 · Section: Apps
 
 `cipi wp` looks after the WordPress sites of a server: **what is installed and what has an update**, updates that take a snapshot first and **undo themselves if the site stops answering**, and a link that signs an administrator in without a password.
 
@@ -2238,6 +2242,10 @@ $ sudo cipi wp
 ```
 
 One line per WordPress app: its version, how many updates are waiting, and where its code comes from — `files` (updated here) or `git` (updated in the repository). For the security side — vulnerable plugins by name and version, `xmlrpc.php`, users that can be listed — turn on [the Security Scanner](https://cipi.sh/docs/security-scanner) for the app.
+
+![The WordPress tab of a site in the panel: WordPress 6.7.1 installed and 6.7.2 out, five updates waiting, six plugins of which four active, two snapshots to go back to; Sign in to wp-admin and Update everything; plugins with their state and the version each would update to — woocommerce 9.4.2 to 9.5.1, wordpress-seo 23.9 to 24.0, classic-editor 1.6.5 to 1.6.7](https://cipi.sh/img/gui/app-wordpress-light.webp)
+
+*A site's **WordPress** tab: the core, the plugins and the themes with what is waiting — an update takes a snapshot first, and puts it back by itself if the site doesn't answer.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -8109,7 +8117,7 @@ Behind Cloudflare, someone who knows the server's address can go around it. `loc
 
 > Balance one app across several servers with Nginx: health checks, sticky sessions, weights, canary releases, rolling deploys without downtime, and TCP balancing.
 
-URL: https://cipi.sh/docs/balancer · Last updated: 2026-12-18 · Section: Domains & SSL
+URL: https://cipi.sh/docs/balancer · Last updated: 2026-12-19 · Section: Domains & SSL
 
 A balancer is **one name with several servers behind it**. Visitors reach `shop.example.com`; the balancer hands each request to one of the servers that run the shop, leaves out the ones that don't answer, and lets you take one out for a deploy without anyone noticing. It balances HTTP — and plain TCP, for a database's replicas or a broker.
 
@@ -8293,6 +8301,10 @@ $ sudo cipi balancer apply shop '{"method":"least-conn","health":{"path":"/up","
 ```
 
 `apply` takes any part of a balancer as JSON and leaves the rest as it is; `nginx -t` runs before the reload, and a configuration Nginx refuses changes nothing.
+
+![Server Balancers in the panel: two balancers, one HTTP and one TCP, five of six backends serving, one down; shoplb for https://www.shop-example.com with least-conn, checked, three of four backends serving, degraded; dblb on TCP port 3307 with least-conn, two of two serving](https://cipi.sh/img/gui/server-balancers-light.webp)
+
+***Server → Balancers**: each balancer, its method, how many backends serve and which fail their check.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -8718,7 +8730,7 @@ Every database on every server, with backup, restore and password rotation. The 
 
 > Recover a MariaDB or MySQL database to the minute before a bad migration or a DELETE without WHERE: nightly bases and the binary log, always into a new database.
 
-URL: https://cipi.sh/docs/point-in-time-recovery · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/point-in-time-recovery · Last updated: 2026-12-19 · Section: Server & runtime
 
 A backup brings a database back to the night it was made. Point-in-time recovery brings it back to **a minute**: the one before the migration that went wrong, the `DELETE` without its `WHERE`, the `DROP TABLE` at 11:42. For MariaDB and MySQL, on the server, with one switch.
 
@@ -8834,6 +8846,10 @@ One more limit: a change made by a session that had **no database selected** —
 Point-in-time recovery lives **on the same server** as the database. It answers "I broke the data"; it does not answer "I lost the server". Keep [backups](https://cipi.sh/docs/backups) off the server too — the two work together: the backup for the disaster, this for the mistake.
 
 PostgreSQL has its own mechanism for this (WAL archiving); Cipi doesn't manage it.
+
+![Point-in-time recovery and the slow query log in the panel: recovery on for seven days since last month, binary log in ROW format, 41 files and 1.8 GB, bases 1.2 GB; Take a base now and Turn off; the databases shop, blog and analytics each recoverable from 13 December with seven bases; the slow query log over one second, 3.4 MB logged, with the slowest of the last 24 hours](https://cipi.sh/img/gui/server-pitr-light.webp)
+
+***Server → Databases**: point-in-time recovery — how far back each database goes, *Recover…* into a new one — and the slow query log beside it.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -9185,9 +9201,9 @@ Prefer the narrowest restart: one app's workers before Supervisor, one PHP versi
 
 > Run auxiliary services in Docker beside PHP and Node apps — Mailpit, Gotenberg, RabbitMQ, MongoDB or any image — with limits and ports on 127.0.0.1 only.
 
-URL: https://cipi.sh/docs/docker-services · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/docker-services · Last updated: 2026-12-19 · Section: Server & runtime
 
-Your apps stay what they are — PHP-FPM, Node, a Rust or Go binary, under Nginx. But sometimes an app needs **something beside it** that Cipi doesn't run natively: a mail catcher on staging, an engine that turns HTML into PDFs, a message broker, a document database. `cipi docker` runs those as containers, with limits, and reachable by your apps only.
+Your apps stay what they are — PHP-FPM, Node, a Rust or Go binary, under Nginx. But sometimes an app needs **something beside it** that Cipi doesn't run natively: a mail catcher on staging, an engine that turns HTML into PDFs, a message broker, a self-hosted tool your team uses. `cipi docker` runs those as containers — **a preset, any image, or a whole Compose project of your own** — with limits, and reachable by your apps only.
 
 Docker services:
 
@@ -9209,12 +9225,20 @@ $ sudo cipi docker add mail --preset=mailpit --app=staging
 $ sudo cipi docker install                        # Docker, from Ubuntu's own packages
 $ sudo cipi docker presets                        # the services ready to add
 $ sudo cipi docker add mail --preset=mailpit --app=staging
-$ sudo cipi docker add pdf --preset=gotenberg --memory=1g
+$ sudo cipi docker add thumbs --image=ghcr.io/acme/thumbs:1.4 --port=8080
+$ sudo cipi docker add analytics --git=https://github.com/acme/analytics-stack.git --path=deploy
 $ sudo cipi docker show mail                      # its ports, limits, and the lines for the app's .env
-$ sudo cipi docker logs mail --lines=200
-$ sudo cipi docker restart mail
+$ sudo cipi docker logs analytics --service=db --lines=200
 $ sudo cipi docker                                # every service and its state   (--json)
 ```
+
+Three ways to add one, the same rules for all of them:
+
+| | What it is | Cipi writes |
+| --- | --- | --- |
+| [**A preset**](https://cipi.sh/docs/docker-services#presets) | Mailpit, Gotenberg, RabbitMQ, MongoDB — with the lines for the app's `.env` | its compose file |
+| [**Any image**](https://cipi.sh/docs/docker-services#image) | One container: an image, the port it listens on, the folder it keeps | its compose file |
+| [**A Compose project**](https://cipi.sh/docs/docker-services#projects) | Several containers — a web front, a worker, their database — from a Git repository or a compose file | nothing: **it reads yours, checks it**, and runs a copy with Cipi's limits |
 
 ## Presets
 
@@ -9238,17 +9262,112 @@ $ sudo cipi docker add mail --preset=mailpit --app=staging
 
 `--tag=` pins a version (`--preset=mongodb --tag=8`): do it for anything that holds data, so a `pull` never jumps a major version by surprise. Cipi says so itself when an image's tag is one that moves, like `latest`.
 
-## Any other image
+## Any image
 
 ```bash
 $ sudo cipi docker add thumbs --image=vendor/thumbnailer:1.4.2 --port=8080 --env=MAX_SIZE=4000 --memory=512m
 $ sudo cipi docker add ocr --image=vendor/ocr-server:2.1 --port=9998 --cpus=2
 $ sudo cipi docker add graph --image=vendor/graphdb:5.3 --port=7474,7687 --volume=/data --env=DB_PASSWORD=…
+$ sudo cipi docker add worker --image=ghcr.io/acme/pdf-worker:2.3.1 --port=9000 --command='worker --queue=pdf'
 ```
 
-`--image` and `--port` (the port the service listens on **inside** its container; several with commas), optionally `--volume` (the one path in the container that holds its data), `--env`, `--command`. Cipi picks a free port on the server for each and tells you.
+`--image` and `--port` (the port the service listens on **inside** its container; several with commas), optionally `--volume` (the one path in the container that holds its data), `--env`, `--command`. Cipi picks a free port on the server for each and tells you. From the panel and the API too: whatever the image, the compose file is Cipi's — `127.0.0.1`, limits, its own folder.
 
-An image of your own is **root's, at the shell**: from the panel and the API a service is one of the presets.
+## Your own Compose project
+
+A stack that is more than one container — an analytics tool with its Postgres, a search engine with its worker, the internal tool your team wrote — comes as a compose file. Cipi takes it **from a Git repository** or **from a file**, reads it, checks it, and runs it beside the apps:
+
+```bash
+# From Git: a public repository over https, a private one over SSH with a deploy key
+$ sudo cipi docker add analytics --git=https://github.com/acme/analytics-stack.git --branch=main --path=deploy
+$ sudo cipi docker key stack                      # the deploy key: add it to the repository, read access
+$ sudo cipi docker add stack --git=git@github.com:acme/stack.git --env=DB_PASSWORD=… --env=APP_SECRET=…
+
+# From a file, or a folder, of the server
+$ sudo cipi docker add tools --compose=/home/cipi/tools/compose.yml
+$ sudo cipi docker add tools --compose=- < compose.yml
+
+# Check first, run later (the panel's way)
+$ sudo cipi docker stage tools < compose.yml      # what it would run, or each reason it will not
+$ sudo cipi docker add tools --compose=staged
+```
+
+A Compose project:
+
+```console
+$ sudo cipi docker stage tools < compose.yml
+[ERROR] The compose file is not taken:
+  - web: privileged — never
+  - web: /var/run/docker.sock — a folder of the server: a project mounts its own folders (./data) or its volumes
+  - worker: cap_add — not taken
+$ sudo cipi docker key stack
+  The deploy key of 'stack' — on GitHub: the repository → Settings → Deploy keys → Add (read access is enough):
+  ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK3q9vRcU8bX2mTz7pLw4dHs1yNfJ6oQe cipi-docker-stack@vps
+$ sudo cipi docker add stack --git=git@github.com:acme/stack.git --path=deploy --env=DB_PASSWORD=…
+→ Reading git@github.com:acme/stack.git...
+→ Checking deploy/compose.yml...
+→ Starting 'stack': app (built here), db (postgres:16-alpine), redis (redis:7-alpine)...
+✓ 'stack' is running: app, db, redis — app 127.0.0.1:20104 → 8080, reachable from this server only
+$ sudo cipi docker pull stack
+→ Reading git@github.com:acme/stack.git again...
+→ Checking deploy/compose.yml...
+→ Pulling and building...
+✓ 'stack' runs the repository as it is now, its images as they are now — app on 127.0.0.1:20104
+```
+
+- **`--path`** is the compose file in the repository, or its folder (`compose.yml`, `compose.yaml`, `docker-compose.yml` are looked for). The project's folder is `/var/lib/cipi/docker/<name>/project`: its `./folders` are there, and what the containers keep in them stays.
+- **`--env=NAME=value`** feeds the file's `${VARIABLES}` — a password, a secret. The values stay in `/opt/cipi/docker/<name>/.env`, which only root reads; never in Cipi's records or logs.
+- **`build:`** works: what a project builds is built here, under Cipi's name for it — the `umami` service of the project `analytics` is `cipi-analytics-umami:local` — and only from inside its folder.
+- **`--memory` and `--cpus`** are the limits of each container that sets none; a container that sets its own (`mem_limit`, `deploy.resources.limits`) keeps them.
+- **The ports it asks for are not the ones it gets.** `"8080:80"` becomes a port of Cipi's range on `127.0.0.1` — `show` and `add` say which — and the same one after every update.
+
+### What a project's file may not do
+
+Before anything runs, the file is read by Compose **as the user `nobody`** — so an `env_file` or an `include` that names one of root's files (`/etc/shadow`, another app's `.env`) is not read at all — and then **checked against a list**. The keys a container may set are named; a key that is not on the list is refused, so a key Compose adds one day is refused until it has been looked at. What is refused is said line by line, and nothing runs until the whole file is taken:
+
+| Refused | Why |
+| --- | --- |
+| `privileged`, `cap_add`, `devices`, a GPU, `security_opt` other than `no-new-privileges`, a privileged `post_start` | Each one is a way out of the container, onto the server |
+| `network_mode: host`, `pid`, `ipc: host`, `userns_mode`, `cgroup` | The server's own network, processes and memory |
+| A bind mount outside the project's folder — `/var/run/docker.sock`, `/etc`, `../../` — or a link in it that leaves it | The containers see their own folder and nothing else of the server |
+| A volume or a network of another project, `external`, `driver_opts`, a driver other than `local`/`bridge` | A volume with `driver_opts` can mount any folder; another project's network reaches its containers |
+| A `build` whose context, Dockerfile, network, SSH agent or secrets reach past the folder | A build runs as root |
+| A secret or a config read from a file of the server, or from root's environment | — |
+
+```bash
+$ sudo cipi docker stage tools < compose.yml
+[ERROR] The compose file is not taken:
+  - web: privileged — never
+  - web: /var/run/docker.sock — a folder of the server: a project mounts its own folders (./data) or its volumes
+  - worker: cap_add — not taken
+```
+
+To every container Cipi adds what it adds to a service: its ports on `127.0.0.1`, a memory, CPU and process limit, `no-new-privileges`, logs capped, `restart: unless-stopped` unless it says otherwise. The file Cipi runs is written to `/opt/cipi/docker/<name>/compose.yml` — readable, if you want to see exactly what runs.
+
+### Updates
+
+```bash
+$ sudo cipi docker pull analytics
+→ Reading https://github.com/acme/analytics-stack.git (main) again...
+→ Checking deploy/compose.yml...
+→ Pulling and building...
+✓ 'analytics' runs the repository as it is now, its images as they are now
+```
+
+`pull` reads the repository again, **checks the file again**, pulls the images and builds what it builds. A file that now asks for something refused, or a build that fails, leaves the project **running as it was**.
+
+## Private images
+
+An image from a private registry — GitHub's, GitLab's, a cloud's — needs Docker signed in to it, once:
+
+```bash
+$ printf '%s' "$GHCR_TOKEN" | sudo cipi docker login ghcr.io --username=acme
+✓ Signed in to ghcr.io as acme: its private images can be added (--image=ghcr.io/…, or in a project's compose file)
+$ sudo cipi docker registries
+$ sudo cipi docker logout ghcr.io
+```
+
+The password or token goes on **standard input** to `docker login --password-stdin` (asked for, at a terminal), never on a command line; it stays in root's Docker configuration (`/root/.docker/config.json`). A token that only reads packages is enough.
 
 ## How it stays out of the server's way
 
@@ -9256,14 +9375,14 @@ Docker on a server that already runs sites is easy to get wrong. These are fixed
 
 | | |
 | --- | --- |
-| **Ports on `127.0.0.1` only** | Docker writes its own firewall rules, and they are read *before* ufw's: a port published on every address is open to the world **whatever your firewall says**. Cipi never publishes one. The app reaches the service on `127.0.0.1:<port>`; nobody else does |
-| **Limits on everything** | Memory (`512m` unless you say), CPU (`1`), and a limit of processes — a service that goes wrong can't take the sites down with it |
-| **No way up** | `no-new-privileges`; never privileged, never the host's network, never Docker's socket |
-| **One folder** | A service sees its own data folder (`/var/lib/cipi/docker/<name>/data`) and no other folder of the server |
-| **Secrets** | The passwords a preset makes are in a file only root reads. `show` names the variables, not their values, unless you ask with `--secrets` |
-| **Logs capped** | 10 MB, three files, per service |
+| **Ports on `127.0.0.1` only** | Docker writes its own firewall rules, and they are read *before* ufw's: a port published on every address is open to the world **whatever your firewall says**. Cipi never publishes one — not for a preset, an image or a project. The app reaches the service on `127.0.0.1:<port>`; nobody else does |
+| **Limits on everything** | Memory (`512m` unless you say), CPU (`1`), and a limit of processes — a container that goes wrong can't take the sites down with it |
+| **No way up** | `no-new-privileges`; never privileged, never the host's network, never Docker's socket — for a project, [checked](https://cipi.sh/docs/docker-services#checks) before it runs |
+| **One folder** | A service sees its own data folder (`/var/lib/cipi/docker/<name>/data`), a project its own (`…/<name>/project`), and no other folder of the server |
+| **Secrets** | Passwords a preset makes, values given with `--env`, a registry's token: in files only root reads. `show` names the variables, not their values, unless you ask with `--secrets` |
+| **Logs capped** | 10 MB, three files, per container |
 
-To reach a service's web page from outside — Mailpit's inbox, RabbitMQ's management — don't open its port: put it behind an app's domain with [`cipi proxy`](https://cipi.sh/docs/redirects-proxies) and [basic auth](https://cipi.sh/docs/basic-auth), or use an SSH tunnel:
+To reach a service's web page from outside — Mailpit's inbox, RabbitMQ's management, a project's dashboard — don't open its port: put it behind an app's domain with [`cipi proxy`](https://cipi.sh/docs/redirects-proxies) and [basic auth](https://cipi.sh/docs/basic-auth), or use an SSH tunnel:
 
 ```bash
 $ ssh -L 8025:127.0.0.1:20100 cipi@your-server     # then open http://localhost:8025
@@ -9273,35 +9392,50 @@ $ ssh -L 8025:127.0.0.1:20100 cipi@your-server     # then open http://localhost:
 
 ```bash
 $ sudo cipi docker show pdf              # state, image, ports, limits, where its data is
-$ sudo cipi docker pull pdf              # pull its image again and restart on it
+$ sudo cipi docker pull pdf              # its image again (a project: its repository again, checked again)
+$ sudo cipi docker logs analytics --service=db
 $ sudo cipi docker stop pdf
-$ sudo cipi docker remove pdf            # the container goes, its data stays
-$ sudo cipi docker remove pdf --purge    # and its data
+$ sudo cipi docker remove pdf            # the containers go, the data stays
+$ sudo cipi docker remove pdf --purge    # and the data — a project's folder, its volumes, its deploy key
 ```
 
-A service restarts by itself after a crash and after a reboot. Each one is a small compose file of its own in `/opt/cipi/docker/<name>` — readable, if you want to see exactly what runs.
+A service restarts by itself after a crash and after a reboot.
 
 **Its data is not in Cipi's backups.** A database in a container is yours to dump: for anything you'd miss, prefer the databases Cipi runs natively ([MariaDB, MySQL, PostgreSQL](https://cipi.sh/docs/databases), [Valkey](https://cipi.sh/docs/valkey), [Meilisearch](https://cipi.sh/docs/search)) — they are backed up, monitored and upgraded with the server.
 
 ## Why not the apps in Docker?
 
-Because for PHP and Node apps on one server it buys little and costs a layer: Cipi's apps are already isolated — a Linux user, a PHP pool, a database each — and deploy in seconds with releases and a symlink. Docker is here for what *isn't* an app: the tool that only ships as an image.
+Because for PHP and Node apps on one server it buys little and costs a layer: Cipi's apps are already isolated — a Linux user, a PHP pool, a database each — and deploy in seconds with releases and a symlink. Docker is here for what *isn't* an app: the tool that only ships as an image, the stack someone else wrote.
+
+## From the panel
+
+**Server → Docker** lists every service — a project with its containers and the state of each — and **Add a service** has four tabs: *Preset*, *Image*, *Compose file* (pasted or loaded; **Check** sends it to the server, which says what it would run or each thing it will not take, and *Add* opens only for what was checked) and *Git repository* (with the deploy key of a private one). A project's logs are read all together or one container at a time; *Update from the repository* is `pull`. **Private registries**, below the services, signs Docker in and out: the token is typed once and never shown again. A compose file or a folder *of the server* stays the shell's.
+
+![Server Docker in the panel: five services, four running, six containers, each with its limits, Docker 27.4.1 with its ports on 127.0.0.1 only; pdf from gotenberg, mail from mailpit, queue from rabbitmq exited, the Compose project umami from github.com/acme/analytics-stack on main with its containers db and umami, and worker from ghcr.io/acme/pdf-worker; each with its addresses on 127.0.0.1 and its memory and CPU; Private registries with ghcr.io signed in](https://cipi.sh/img/gui/server-docker-light.webp)
+
+***Server → Docker**: presets, an image of a private registry and a Compose project with its containers — every address on 127.0.0.1 — and the registries Docker is signed in to.*
+
+![The Add a service dialog of the panel on its Compose file tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1](https://cipi.sh/img/gui/server-docker-compose-light.webp)
+
+**Add a service → Compose file*: **Check** sends the file to the server, which reads it as `nobody` and says what it would run — or each thing it won't take. *Add* opens only for what was checked.*
 
 ## From the API, the SDK and cipi-cli
 
 | | |
 | --- | --- |
-| **[REST API](https://cipi.sh/docs/api)** | `GET /api/docker`, `GET /api/docker/presets`, `POST /api/docker/install`; `POST /api/docker/services` `{name, preset, tag, memory, cpus, app, env}`; `GET|DELETE /api/docker/services/{service}`; `POST …/start`, `/stop`, `/restart`, `/pull`; `GET …/logs`; `GET …/env` (the values — ability `docker-manage`). Abilities `docker-view`, `docker-manage` |
-| **[PHP SDK](https://cipi.sh/docs/php-sdk)** | `$cipi->docker()->add('mail', 'mailpit', app: 'staging')`, `->env('mail')`, `->get('mail')`, `->logs('mail', 200)`, `->restart('mail')` |
-| **[cipi-cli](https://cipi.sh/docs/cli-client)** | `cipi-cli docker add mail --preset mailpit`, `docker list`, `docker logs mail`, `docker restart mail` |
-| **[MCP](https://cipi.sh/docs/mcp)** | An agent can list the services and add one from a preset |
+| **[REST API](https://cipi.sh/docs/api)** | `POST /api/docker/services` with one of `{preset}`, `{image, port, volume?, command?}`, `{git, branch?, path?}`, `{staged: true}` — and `name`, `memory`, `cpus`, `app`, `env`; `PUT /api/docker/staged/{service}` `{compose, env?}` (the file's text: `{ok, containers}` or `{ok: false, errors}`); `POST /api/docker/keys/{service}`; `PUT\|DELETE /api/docker/registries/{registry}` `{username, password}`; `GET …/logs?container=`. Abilities `docker-view`, `docker-manage` |
+| **[PHP SDK](https://cipi.sh/docs/php-sdk)** | `->add('mail', 'mailpit')`, `->addImage('worker', 'ghcr.io/acme/worker:1.4', 9000)`, `->stage('tools', $yml)` then `->addStaged('tools')`, `->addFromGit('stack', 'git@github.com:acme/stack.git')`, `->deployKey('stack')`, `->login('ghcr.io', 'acme', $token)` |
+| **[cipi-cli](https://cipi.sh/docs/cli-client)** | `cipi-cli docker add worker --image=… --port=9000`, `docker stage tools compose.yml`, `docker add tools --staged`, `docker add stack --git=…`, `docker key stack`, `docker login ghcr.io --username=acme --password-stdin` |
+| **[MCP](https://cipi.sh/docs/mcp)** | An agent can list the services and add a preset or one image with its port — not a project, a command, variables or a registry |
+
+Step by step: [Your own Docker images and Compose projects beside Laravel](https://cipi.sh/guides/docker-compose-projects-beside-laravel).
 
 
 # Mailer (SMTP)
 
 > Cipi Mailer is a send-only SMTP service for your domains: DKIM signing, SPF, DMARC and reverse DNS checks, a custom port, daily limits, a relay when port 25 is blocked.
 
-URL: https://cipi.sh/docs/mailer · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/mailer · Last updated: 2026-12-19 · Section: Server & runtime
 
 Cipi Mailer is **an SMTP service of your own to send mail through** — for the apps of this server and of any other, for as many domains as you like. It signs every message with the domain's DKIM key, tells you exactly which DNS records to publish and whether each one is there, and checks the things that decide whether mail arrives: reverse DNS, the certificate, the blocklists.
 
@@ -9497,6 +9631,10 @@ Removing it altogether (`sudo cipi mailer uninstall`) is the server's shell only
 
 `cipi smtp` is something else: it's where **Cipi's own notifications** are sent ([notifications](https://cipi.sh/docs/notifications)).
 
+![Server Mailer in the panel: on for mail.shop-example.com, 449 messages sent today for two domains and three users, one waiting to be tried again, sign-in on port 587 open to everyone with a password; the lines for a Laravel app's .env; domains shop-example.com and example.org with their DKIM selector and today's count against their limit; users orders, news and hello with what each sent today](https://cipi.sh/img/gui/server-mailer-light.webp)
+
+***Server → Mailer**: the domains mail is signed for, the users apps sign in as, and the lines a Laravel app needs — a password is shown once, when it is made.*
+
 ## From the API, the SDK and cipi-cli
 
 | | |
@@ -9513,7 +9651,7 @@ A password — a new user's, a reset one — is in the answer that made it, **on
 
 > Cipi Storage is S3 object storage on your own server: one bucket for several apps, each with its own key, quotas, lifecycle rules, CORS, public buckets and backups.
 
-URL: https://cipi.sh/docs/storage · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/storage · Last updated: 2026-12-19 · Section: Server & runtime
 
 Cipi Storage is **S3 object storage on your own server**, beside the apps and shared between them. Several apps — a shop, its back office, its workers, every tenant of a multi-tenant project — read and write the same bucket, each with a key of its own. Buckets have quotas and lifecycles, can be opened to the browser or to the world when you say so, and go into your backups like the files and the databases do.
 
@@ -9746,6 +9884,10 @@ Garage is deliberately small. It does **not** have: IAM policies, ACLs on single
 It's also **one node on one server**: the storage is as durable as that server's disk and your backups. For a few apps that need to share files, that is exactly enough, and it costs no extra machine. For storage that must survive the loss of a server, or many terabytes, use a storage service — every command of your app stays the same, only the `AWS_*` values change.
 
 A storage server of its own, with a web file browser, sharing and scheduled transfers, is [Johnny](https://cipi.sh/guides/johnny-s3-storage).
+
+![Server Storage in the panel: two buckets and two keys, 18,754 objects, 25.3 GB stored in /var/lib/cipi/storage, Garage v2.1.0 healthy; the bucket media, public on media.shop-example.com with CORS, shared by shop and console, 23.4 GB of a 53.7 GB quota; exports for console, expiring after 30 days; keys uploads, writing to media, and partner-acme, reaching no bucket yet](https://cipi.sh/img/gui/server-storage-light.webp)
+
+***Server → Storage**: buckets with the apps that share them, quota, lifecycle and public address, and keys for what is not an app of this server.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -11947,7 +12089,7 @@ For history — months, new and returning visitors, countries — turn on [Analy
 
 > Cipi Analytics counts visits per app on your own server for up to 24 months: visitors new and returning, countries, pages and referrers, with no cookie or script.
 
-URL: https://cipi.sh/docs/analytics · Last updated: 2026-12-18 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/analytics · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 Cipi Analytics counts each app's visits **on your own server**: requests, visitors — new and returning — bandwidth, answers by status, countries, pages, referrers, browsers and devices, for any period up to two years. No script in your pages, no cookie, no third party: it reads what Nginx already logs.
 
@@ -12061,6 +12203,10 @@ Cipi has two views of the same log.
 | **Kept** | Nothing more than the log | Counts, in a file per app |
 
 It isn't a marketing suite: no funnels, no events, no campaigns. For those, with the same no-cookie approach, there's [IndieStats](https://cipi.sh/guides/indiestats-privacy-analytics).
+
+![The Analytics tab of an app in the panel over seven days: 9,292 visitors, 5,761 new and 3,531 returning, 39,076 pages seen by people, 160,208 requests of which 35,241 from bots, 5 GB sent, 29 failed, pages answered in 128 ms on average, each compared with the week before; charts of visitors day by day, new and returning, and of requests with bots, 4xx and 5xx](https://cipi.sh/img/gui/app-analytics-light.webp)
+
+*An app's **Analytics** tab: visitors, pages and requests from nginx's own log, compared with the period before — from today to 24 months, or dates of your own.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -12674,7 +12820,7 @@ The server's API token needs `firewall-view` and `firewall-manage` (a `--full-ac
 
 > Cipi Shield protects each app in Nginx: rate limits on login forms, IP allow and deny rules, blocked paths, AI and SEO bots, and an OWASP Coraza WAF with the Core Rule Set.
 
-URL: https://cipi.sh/docs/shield · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/shield · Last updated: 2026-12-19 · Section: Security
 
 Shield is what an app **refuses before PHP runs**: too many requests on a login form, an address that has no business on `/admin`, a path nobody should reach, crawlers you never asked for — and, when you turn it on, a **web application firewall** that reads each request and stops the ones that carry an attack. It's per app, it's off until you ask, and one command gives an app a sensible start.
 
@@ -12873,6 +13019,10 @@ $ sudo cipi shield shop off          # every rule gone, the WAF off (its exclusi
 ```
 
 `--json` also says how things are — is the engine running, what it met in the last day — which `apply` doesn't take: pick the parts.
+
+![The Shield tab of an app in the panel: 11 rules, 60 requests blocked by the WAF in 24 hours, 0 that it would have blocked while detecting, 7 flagged below the threshold; the web application firewall set to Block with paranoia 2 and threshold 5, /webhooks/stripe not read, rule 942100 turned off under /admin/pages/* for the field content](https://cipi.sh/img/gui/app-shield-light.webp)
+
+*An app's **Shield** tab: the WAF in *Block*, paranoia and threshold, paths it doesn't read and rules turned off where they misread — then rate limits, IP rules, blocked paths and bots below.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -13885,7 +14035,7 @@ Alerts: `scan_integrity` (changed or extra files, plus PHP isolation drift) and 
 
 > Cipi's Security Scanner tests each app over HTTP and from the inside, with Trivy, Nuclei, Gitleaks, WPScan, Semgrep and ZAP: scheduled scans, reports and an issue register.
 
-URL: https://cipi.sh/docs/security-scanner · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/security-scanner · Last updated: 2026-12-19 · Section: Security
 
 The Security Scanner tests each app **the way an attacker would** — over HTTP, from the outside — and **the way only its host can**: its settings, its PHP, its files, its dependencies. Findings land in one register per app, with a code, a severity and a state that outlives the scans. You turn it on app by app, run it by hand or on a schedule, and get told when something new turns up.
 
@@ -14038,6 +14188,10 @@ So it is asked for **by hand, with `--yes`**, and it can't be put on a schedule.
 An automated scan finds the common mistakes and the known vulnerabilities. It doesn't find a flaw in your business logic — a discount applied twice, another customer's invoice behind a guessable number — and it doesn't replace a review of the code or a penetration test by a person. Every report says so.
 
 It's also not [`cipi scan`](https://cipi.sh/docs/malware-scan): that one is the nightly malware scan of the uploads and the integrity check of the release's files.
+
+![The Security scanner tab of an app in the panel: grade D, 53 of 100 at the last scan two days ago, one high issue open, two medium and three low, one kind of error from the app's logs; a deep scan every week on Monday at 03:30, a notification when something new is found, the app's own errors read too; Scan now with the engines nuclei, testssl and trivy; the register of issues starting with SHOP-1, high](https://cipi.sh/img/gui/app-scanner-light.webp)
+
+*An app's **Security scanner** tab: the grade, the schedule and what is notified, a scan now, and the register of issues — each with its code, kept until a scan no longer finds it.*
 
 ## From the API, the SDK and cipi-cli
 
@@ -14992,6 +15146,9 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Firewall | UFW rules in order, open a port or a range, remove what may be removed, block and unblock addresses, Fail2ban and CrowdSec bans with what is left of each, lifted one at a time (×) or all at once (*Lift all*), the SSH login threshold, CrowdSec on or off — [with or without its rescue listener](https://cipi.sh/docs/crowdsec#no-rescue) — and its allowlist, [Cloudflare real IP](https://cipi.sh/docs/nginx#real-ip-panel) on, refreshed or off; [HTTP/2 and HTTP/3](https://cipi.sh/docs/nginx#protocols-panel), each on or off for the whole server; the [names held under another app's wildcard](https://cipi.sh/docs/wildcard-domains#exact-names), each with a link to the app whose certificate ends it; SSH, 80 and 443 always stay open ([firewall](https://cipi.sh/docs/firewall#panel)) |
 | AWS | On a server on EC2, **Server → AWS** (Stack) shows the account, the role and whether only root may use it. Before the set-up it gives the steps and the IAM policies to copy (the third for Lambda, the fourth for RDS, ElastiCache and SQS), and **Set up AWS** runs the set-up. It lists the RDS and ElastiCache instances with the apps on each. **App → AWS** (Laravel, Symfony, WordPress) turns [mail through SES and files on S3](https://cipi.sh/docs/aws#panel) on and off, shows the DKIM records to copy and the SES sandbox, sets the public prefixes of the bucket, copies existing files, runs the checks of the app's code and rotates its key. It also moves [the database to RDS](https://cipi.sh/docs/aws#rds), on the server's shared instance or one of the app's own, copied or not, and back. For Laravel and Symfony it does the same for [the cache on ElastiCache](https://cipi.sh/docs/aws#elasticache), with the sessions, and [the jobs on SQS](https://cipi.sh/docs/aws#sqs), showing the jobs waiting on each queue. It never deletes |
 | Lambda | **Server → Lambda** (Stack) shows what the server set up for [Lambda](https://cipi.sh/docs/serverless#panel): the functions' subnet, their way out to the internet, the proxy, the ports open to the functions alone and the apps on Lambda; **Set up Lambda** runs the set-up. **App → Lambda** (Laravel) turns Lambda on, in offload mode (the prefixes nginx sends to the function) or primary mode (the whole app behind CloudFront), and changes its settings, each field checked as the server checks it. It shows the version live, a release that did not reach Lambda, the certificate's DNS records and the CloudFront address to try. **Cutover** and **Failback** give the DNS records to change. It also deploys on Lambda, syncs the environment, runs the doctor's checks, reads the function's logs, shows the `serverless.yml` for plain Bref, and turns Lambda off |
+| Shield and the scanner | An app's **Shield** tab: [rate limits, IP rules, blocked paths, bots and the WAF](https://cipi.sh/docs/shield) in detect or block, its events; **Security scanner**: [scans, reports, the register of issues](https://cipi.sh/docs/security-scanner), the app's errors. **Server → Shield**, **Security scanner**, **Encryption** (its state — a disk's key stays at the shell), **SSH** (the port moved in two steps), **Firewall** (the visitor's [real address](https://cipi.sh/docs/real-ip) behind any proxy) |
+| Traffic | An app's **Traffic**, **Analytics** and **Optimizer** tabs — rules edited in the page, a preview, versions, translations; **Server → Balancers**: HTTP and TCP, backends, drain, canary |
+| Data and services | **Server → Databases**: [point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery) and the slow log; an app's **WordPress** tab: updates with a snapshot, rollback. **Server → Docker**: [presets, any image, a Compose project](https://cipi.sh/docs/docker-services#panel) from Git or a compose file the server checks first (*Check*), a private repository's deploy key, private registries. **Server → Mailer**, **Storage**; **Services**: swap and log forwarding (its state and a test line) |
 | Audit trail | **Server → Audit trail** (Security): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
@@ -14999,7 +15156,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](https://cipi.sh/docs/gui-install#two-factor-required); [passkeys](https://cipi.sh/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](https://cipi.sh/docs/gui-sso) over OpenID Connect |
 
-Light and dark themes, a time zone per account, and a layout that follows the window: under 1024px the sidebar is a drawer, a table gives up its less important columns as its room shrinks, and on a phone it is a stack of rows with each value named. A server with an older API or a narrower token keeps working for everything it supports; where it lacks something, the panel says to update Cipi on it (`sudo cipi self-update && sudo cipi api update`) and which abilities the token needs.
+Light and dark themes, a time zone and a language per account, and a layout that follows the window: under 1024px the sidebar is a drawer, a table gives up its less important columns as its room shrinks, and on a phone it is a stack of rows with each value named. A server with an older API or a narrower token keeps working for everything it supports; where it lacks something, the panel says to update Cipi on it (`sudo cipi self-update && sudo cipi api update`) and which abilities the token needs.
 
 > [!IMPORTANT]
 > Permissions are checked on every request, server-side, against the app, server and job the page works on. Installing software outside the [closed package catalog](https://cipi.sh/docs/design-decisions#packages), monitor thresholds, changes to the Cloudflare tunnel, downloading a backup run, starting a self-update and the CrowdSec rescue stay on the CLI by design, and the server refuses to close its own SSH, 80 and 443 to the panel.
@@ -16099,7 +16256,7 @@ Removes the vhost, FPM pool, scheduler, app, config and the panel's certificate 
 
 > How the panel works: a Laravel app (cipi/gui) that holds no state about your servers, authenticates to each server's API, submits jobs and polls them.
 
-URL: https://cipi.sh/docs/gui-architecture · Last updated: 2026-11-29 · Section: Web panel
+URL: https://cipi.sh/docs/gui-architecture · Last updated: 2026-12-19 · Section: Web panel
 
 The panel is a standard **Laravel** application distributed as the `cipi/gui` package ([cipi-sh/gui](https://github.com/cipi-sh/gui)). It holds **no state about your servers**: it authenticates to each server's API, submits jobs and polls them. Tear it down and rebuild it elsewhere without touching a managed server. What it keeps of its own are accounts, roles, server connections and, for admins who use them, the credentials of [connectors](https://cipi.sh/docs/gui-connectors).
 
@@ -16107,7 +16264,7 @@ The panel is a standard **Laravel** application distributed as the `cipi/gui` pa
 
 | Aspect | Detail |
 | --- | --- |
-| Framework | Laravel 12 or 13, Livewire 3.6+ or 4, no asset build step |
+| Framework | Laravel 12 or 13. Since panel 5 (for Cipi 6) the pages are React 19 with shadcn/ui and Tailwind 4, served through Inertia; a page's state is kept on the server, signed, and React draws it. The built assets ship in the package: nothing to build on the server |
 | Package | `cipi/gui` from GitHub, Composer VCS `dev-main` |
 | Install path | `/opt/cipi/gui` |
 | Config | `/etc/cipi/gui.json` |
@@ -16137,6 +16294,7 @@ The panel is a standard **Laravel** application distributed as the `cipi/gui` pa
 | Backups | `/api/backups…` profiles, runs, destinations test |
 | Firewall | `/api/firewall…`: rules, blocks, bans, the SSH login threshold, CrowdSec on/off and allowlist ([firewall](https://cipi.sh/docs/firewall#panel)), Cloudflare real IP (`/api/firewall/real-ip`), HTTP/2 and HTTP/3 (`/api/firewall/http2`, `/api/firewall/http3`) |
 | Jobs | Status, output and parsed `result` (credentials, backup file, webhook token) |
+| Cipi 6 | One table of the API's own (`CipiOps`, 174 operations), mirrored in the panel: Shield and the WAF, the Security Scanner, encryption's state, the SSH port, the visitor's real address, balancers, the Optimizer, traffic, analytics, point-in-time recovery, the slow log, WordPress, Docker (presets, images, Compose projects checked by the server, registries), the mail service, the storage, swap, log forwarding. A server below Cipi 6 keeps every other page; each new one says what it needs |
 
 A server with an older API keeps every page it supports; a missing tab says what it needs. Disk sizes are measured when the tab opens, with their own timeout (`CIPI_GUI_HTTP_DISK_TIMEOUT`, 180 s). `sudo cipi ssh apps`, `sudo cipi firewall deny`, the CrowdSec rescue, disk limits and DNS accounts are changed on the host.
 
@@ -16156,7 +16314,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-19 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -16264,7 +16422,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Optimizer | `optimizer-view` (rules, versions, previews, translations), `optimizer-manage` (apply, on and off, rollback, translations, images, the engine) |
 | Analytics | `analytics-view`, `analytics-manage` (on, off, settings, purge, the country list) — [traffic](https://cipi.sh/docs/traffic) is under `metrics-view` / `metrics-manage` |
 | WordPress | `wordpress-view` (versions and updates), `wordpress-manage` (update, rollback, a login link) |
-| Docker services | `docker-view`, `docker-manage` (presets only; the values of a service's variables) |
+| Docker services | `docker-view`, `docker-manage` (adding a preset, an image or a project; a registry's sign-in; the values of a service's variables) |
 | Mailer | `mailer-view` (state, checks, domains, users, queue, log), `mailer-manage` (install, port, domains, users and their passwords, relay, test, queue) |
 | Storage | `storage-view`, `storage-manage` (buckets, keys, links to apps, lifecycle, CORS, public, the endpoint) |
 | MCP | `mcp-access` (covers every MCP tool) |
@@ -17047,25 +17205,29 @@ Rules sent with `PUT …/optimizer/rules` are checked, compiled, applied, and wr
 
 ### Docker services
 
-[Docker services](https://cipi.sh/docs/docker-services) beside the apps, from presets, published on `127.0.0.1` only.
+[Docker services](https://cipi.sh/docs/docker-services) beside the apps — a preset, any image, a Compose project from Git or from a compose file the server checks — published on `127.0.0.1` only.
 
 | Method | Path | Ability |
 | --- | --- | --- |
 | `GET` | `/api/docker` | `docker-view` |
 | `GET` | `/api/docker/presets` | `docker-view` |
 | `POST` | `/api/docker/install` *(job)* | `docker-manage` |
-| `POST` | `/api/docker/services` — `{name, preset, tag?, memory?, cpus?, app?, env?}` *(job)* | `docker-manage` |
+| `POST` | `/api/docker/services` — `{name, memory?, cpus?, app?, env?}` and one of `{preset, tag?}`, `{image, port, volume?, command?}`, `{git, branch?, path?}`, `{staged: true}` *(job)* | `docker-manage` |
+| `PUT` | `/api/docker/staged/{service}` — `{compose, env?}`: the compose file's text, read and checked; `{ok, containers}` or `{ok: false, errors}` | `docker-manage` |
+| `POST` | `/api/docker/keys/{service}` — the deploy key of a private repository | `docker-manage` |
+| `PUT` | `/api/docker/registries/{registry}` — `{username, password}` | `docker-manage` |
+| `DELETE` | `/api/docker/registries/{registry}` | `docker-manage` |
 | `GET` | `/api/docker/services/{service}` | `docker-view` |
 | `GET` | `/api/docker/services/{service}/env` | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/start` *(job)* | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/stop` *(job)* | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/restart` *(job)* | `docker-manage` |
-| `GET` | `/api/docker/services/{service}/logs` — `?lines=` | `docker-view` |
+| `GET` | `/api/docker/services/{service}/logs` — `?lines=&container=` | `docker-view` |
 | `POST` | `/api/docker/services/{service}/pull` *(job)* | `docker-manage` |
 | `DELETE` | `/api/docker/services/{service}` — `{purge?}` *(job)* | `docker-manage` |
 
 > [!IMPORTANT]
-> **Presets only.** An image of your own, its ports, its volume and its command are for the server's shell. `GET …/env` answers the values of a service's variables — the passwords a preset made — and asks for `docker-manage`.
+> **The compose file that runs is Cipi's, whatever is asked.** An image gets the file Cipi writes — `127.0.0.1`, limits, its own folder; a project's file is read as `nobody` and [checked](https://cipi.sh/docs/docker-services#checks) by the core before anything runs. A compose file goes to the command's standard input with every line, a registry's password on standard input too — never on a command line or in a job. A compose file or a folder *of the server* stays the shell's. `GET …/env` answers the values of a service's variables and asks for `docker-manage`.
 
 ### Mailer
 
@@ -17272,7 +17434,7 @@ With Cipi 6 an assistant also gets, each under the abilities of its area:
 | [Traffic](https://cipi.sh/docs/traffic), [analytics](https://cipi.sh/docs/analytics) | `TrafficList`, `TrafficShow`, `AnalyticsList`, `AnalyticsShow` | Turning analytics on or off, deleting what was counted |
 | Databases | `DbPitrStatus`, `DbPitrRecover` (always into a new database), `DbSlowlogDigest` | Turning [recovery](https://cipi.sh/docs/point-in-time-recovery) or [the slow log](https://cipi.sh/docs/slow-queries) on or off |
 | [WordPress](https://cipi.sh/docs/wordpress-updates) | `WordpressList`, `WordpressStatus`, `WordpressUpdate`, `WordpressRollback` | A login link into wp-admin |
-| [Docker services](https://cipi.sh/docs/docker-services) | `DockerList`, `DockerAdd` (presets) | A service's secrets; removing one |
+| [Docker services](https://cipi.sh/docs/docker-services) | `DockerList`, `DockerAdd` (a preset, or one image with its port) | A Compose project, a command, variables, a registry; a service's secrets; removing one |
 | [Mailer](https://cipi.sh/docs/mailer) | `MailerStatus`, `MailerCheck`, `MailerDomains`, `MailerDomainShow`, `MailerQueue`, `MailerLog` | Anything that sends mail or makes a password |
 | [Storage](https://cipi.sh/docs/storage) | `StorageStatus`, `StorageBuckets`, `StorageBucketShow`, `StorageBucketCreate`, `StorageLink` | A key and its secret; deleting a bucket; opening it to the world |
 | [Encryption](https://cipi.sh/docs/encryption) | `EncryptionStatus` | Everything else: a disk's key is the server's shell |
@@ -18169,6 +18331,9 @@ cipi-cli db slowlog [on --seconds=0.5 | off | clear] · db slowlog digest [--app
 
 cipi-cli wp · wp status <app> · wp update <app> [--what=plugins] [--only=a,b] · wp rollback <app> [snapshot] · wp login <app>
 cipi-cli docker add <name> --preset=mailpit|gotenberg|rabbitmq|mongodb [--app=<app>] [--env NAME=value] · docker show|env|logs|remove <name>
+cipi-cli docker add <name> --image=vendor/name:tag --port=8080 [--volume=/data] [--command='…']
+cipi-cli docker stage <name> compose.yml|- [--env NAME=value] · docker add <name> --staged · docker add <name> --git=<repository> [--branch=] [--path=] · docker key <name>
+printf '%s' "$TOKEN" | cipi-cli docker login <registry> --username=<user> --password-stdin · docker logout <registry>
 cipi-cli swap [resize 2G | on | off | swappiness 10]
 cipi-cli ssh-port move <port> · ssh-port confirm · ssh-port revert
 cipi-cli real-ip [cdn bunny | proxy <address>... | tunnel | url <https://…> | proxy-protocol <address>...]
@@ -18176,7 +18341,7 @@ cipi-cli cache params <app> [param...] · cache warm <app> on|off [--max=50] · 
 cipi-cli log-forward [test]
 ```
 
-A recovery never writes over the database that is there: it makes a new one, with a user of its own, and the command prints its name and password. `ssh-port move` opens the new port beside the old one; without `ssh-port confirm` the server goes back by itself. A Docker service is a preset, published on 127.0.0.1 only. Each of these checks its values before a request is made, with the patterns the API itself uses, and `--json` prints the API's answer as it is.
+A recovery never writes over the database that is there: it makes a new one, with a user of its own, and the command prints its name and password. `ssh-port move` opens the new port beside the old one; without `ssh-port confirm` the server goes back by itself. A Docker service — a preset, an image, or a Compose project whose file the server reads and checks before anything runs — is published on 127.0.0.1 only. Each of these checks its values before a request is made, with the patterns the API itself uses, and `--json` prints the API's answer as it is.
 
 ## Global flags
 
@@ -18228,7 +18393,7 @@ Simplest: `sudo cipi api token create --name=laptop --full-access`. Keep server 
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-19 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -18850,6 +19015,8 @@ $cipi->slowQueries()->digest(app: 'shop', range: '24h');
 $cipi->wait($cipi->wordpress()->update('blog', 'plugins')['job_id']);   // a snapshot first
 $cipi->wordpress()->rollback('blog');
 $cipi->docker()->add('mail', 'mailpit', app: 'shop');    // a preset, on 127.0.0.1 only
+$plan = $cipi->docker()->stage('tools', file_get_contents('compose.yml'));
+if ($plan['ok']) $cipi->docker()->addStaged('tools');   // checked by the server first; else $plan['errors']
 
 // The SSH port, in two steps: the old one stays open until confirm().
 $cipi->sshPort()->move(2222);
@@ -18868,7 +19035,7 @@ $cipi->logForwarding()->status();                        // where the logs are c
 | `traffic()`, `analytics()` | The access log now; visits over time |
 | `pitr()`, `slowQueries()` | A database back to a minute; the queries that cost the time |
 | `wordpress()` | Status, updates with a snapshot, rollback, a login link |
-| `docker()` | Services from presets |
+| `docker()` | Presets, any image, Compose projects from Git or a checked compose file, private registries |
 | `mailer()`, `storage()` | The SMTP service; S3 buckets, keys, links to apps |
 | `encryption()`, `sshPort()`, `realIp()`, `swap()`, `logForwarding()` | The server itself |
 | `cache()->params()`, `->warm()`, `->warmNow()` | [Tracking parameters of the app's own](https://cipi.sh/docs/page-cache#params), [warming](https://cipi.sh/docs/page-cache#warm) |
@@ -19981,6 +20148,147 @@ Containers and Kubernetes (by design: native packages, one firewall), mail hosti
 ### Where do I start?
 
 One command on a fresh Ubuntu 24.04 or 26.04 VPS, then the [quickstart](https://cipi.sh/docs/quickstart) — or [Laravel on a VPS in 15 minutes](https://cipi.sh/guides/deploy-laravel-ubuntu-vps).
+
+
+# Cipi 6: what's new, and how to upgrade a server and its panel
+
+> Cipi 6 adds what a server in front of the public needs and used to take another product: a firewall and a WAF per app, a security scanner with a register of issues, encryption at rest, balancers across servers, the Optimizer, analytics, point-in-time recovery, an SMTP service, S3 storage, Docker services with your own Compose projects — and a new panel in React. What each one is for, what changes when a server updates (nothing, until you ask), and the order to update servers, the panel and API tokens.
+
+URL: https://cipi.sh/guides/cipi-6-whats-new-upgrade · Last updated: 2026-12-19 · By Andrea Pollastri · 5 min read · Category: Get started
+
+## Nothing changes until you ask
+
+A Cipi server updates itself every night (03:50), so most servers will be on 6 without anyone logging in. That's safe because **every feature of Cipi 6 is off until it's asked for** — for the server, or for one app. The update installs the commands, extends the panel API's whitelist, and writes one thing: a page-cache rule so that WordPress kept in `/wp/` (Bedrock, Radicle) never has its back office cached ([#646](https://github.com/cipi-sh/cipi/issues/646)).
+
+To see where a server is, or to update one now:
+
+```bash
+$ cipi version
+$ sudo cipi self-update                       # now, instead of tonight
+$ sudo cipi self-update policy --delay=12h    # or: new releases wait 12 hours on this server
+```
+
+## What's in it
+
+### In front of the apps
+
+| | What it does | Start with |
+| --- | --- | --- |
+| [**Shield**](https://cipi.sh/docs/shield) | Rate limits by path, IP rules, blocked paths, refused bots — per app, inside nginx, before PHP runs | [WAF and rate limiting](https://cipi.sh/guides/waf-rate-limiting-laravel-wordpress) |
+| [**The WAF**](https://cipi.sh/docs/shield) | OWASP Coraza with the Core Rule Set, per app, in `detect` (it writes down what it would block) or `block` | `sudo cipi shield shop waf detect` |
+| [**Security Scanner**](https://cipi.sh/docs/security-scanner) | Checks written for the kind of app (Laravel, WordPress, Symfony, Node, Rust, Go), Trivy, Gitleaks, Nuclei, WPScan, ZAP on request; reports, a register of issues, the app's errors from its logs | [Scan your apps](https://cipi.sh/guides/security-scan-laravel-wordpress-apps) |
+| [**Encryption at rest**](https://cipi.sh/docs/encryption) | The apps, the databases and the logs on a LUKS2 volume | [Encrypt a VPS disk](https://cipi.sh/guides/encrypt-vps-disk-at-rest) |
+| [**SSH port**](https://cipi.sh/docs/ssh-port) | Moved in two steps: both ports answer until you confirm from the new one | [Change the SSH port](https://cipi.sh/guides/change-ssh-port-safely) |
+| [**The visitor's real address**](https://cipi.sh/docs/real-ip) | Behind Cloudflare, another CDN, a load balancer, a tunnel, Tailscale or NetBird | [Real visitor IP](https://cipi.sh/guides/real-visitor-ip-behind-cdn-load-balancer) |
+
+### Traffic
+
+| | | |
+| --- | --- | --- |
+| [**Balancer**](https://cipi.sh/docs/balancer) | One name, several Cipi servers (or any backend) behind it — HTTP and TCP, health checks, drain, canary | [Two servers behind one name](https://cipi.sh/guides/load-balance-laravel-two-servers) |
+| [**Optimizer**](https://cipi.sh/docs/optimizer) | Redirects, SEO tags, any element of a page, translations, performance rules — applied by nginx, without touching the code | [Fix SEO and translate without code](https://cipi.sh/guides/fix-seo-translate-site-without-code) |
+| [**Traffic and analytics**](https://cipi.sh/docs/analytics) | What nginx served, now and for up to 24 months, per app — no cookie, no script | [Cookieless analytics](https://cipi.sh/guides/cookieless-analytics-nginx-logs) |
+
+### Data, mail, storage, containers
+
+| | | |
+| --- | --- | --- |
+| [**Point-in-time recovery**](https://cipi.sh/docs/point-in-time-recovery) and [**slow queries**](https://cipi.sh/docs/slow-queries) | A MariaDB or MySQL database as it was at any minute of the last days, into a new one beside it; the queries that cost the time | [Undo a bad migration](https://cipi.sh/guides/mysql-point-in-time-recovery-slow-queries) |
+| [**WordPress updates**](https://cipi.sh/docs/wordpress-updates) | Core, plugins and themes with a snapshot first, and a way back | [Updates with rollback](https://cipi.sh/guides/wordpress-updates-rollback-agencies) |
+| [**Cipi Mailer**](https://cipi.sh/docs/mailer) | An SMTP service for your domains: DKIM, the checks a recipient makes, a port of your choice | [SMTP with DKIM, SPF, DMARC](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc) |
+| [**Cipi Storage**](https://cipi.sh/docs/storage) | S3 object storage beside the apps (Garage), one bucket shared by several apps, buckets in a backup profile | [Self-hosted S3 for Laravel](https://cipi.sh/guides/self-hosted-s3-storage-laravel) |
+| [**Docker services**](https://cipi.sh/docs/docker-services) | Presets, any image, or a Compose project of your own from Git or a file — checked before it runs, on `127.0.0.1` only | [Your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel) |
+| [**Log forwarding**](https://cipi.sh/docs/log-forwarding) | Every app's logs and the server's, copied to a syslog server or a SIEM as they're written | [Logs to your SIEM](https://cipi.sh/guides/send-server-logs-to-siem) |
+| [**PHP settings**](https://cipi.sh/docs/php#ini) | `php.ini` per server and per app, from the shell and the panel | [Upload size and memory per app](https://cipi.sh/guides/php-ini-upload-size-memory-per-app) |
+
+### The panel
+
+The [web panel](https://cipi.sh/docs/gui-overview) is rewritten in React (Inertia, shadcn/ui), with every feature above in it, as far as a panel should reach: what can't be undone or would hand a server to someone else — a disk's key, the WAF's removal, where logs are sent — stays at the server's shell. Each person picks their own time zone and language. The panel works with Cipi 5 servers too: a new page says what a server needs to show it.
+
+## Upgrading, in order
+
+**1. The servers.** They update themselves tonight; to do one now, `sudo cipi self-update`. Nothing of your apps changes. To keep a few servers back while you look at one, set a delay on them (`sudo cipi self-update policy --delay=24h`) or update that one by hand first.
+
+**2. Each server's API**, if you use the panel, an SDK or an agent — it's what the new features are reached through:
+
+```bash
+$ sudo cipi api update
+```
+
+**3. The panel**, on the server that hosts it:
+
+```bash
+$ sudo cipi gui update            # the panel 5 and its migrations
+$ sudo cipi gui upgrade           # instead, if anything looks off: rebuilt from scratch
+```
+
+**4. API tokens made from a list.** A token created with `--full-access` gets the abilities of a new release by itself. A token made from a list has exactly that list, so it gets `403` on the new routes until you add what it should reach:
+
+| Area | Abilities |
+| --- | --- |
+| Shield and the WAF, the Security Scanner, balancers, the Optimizer, analytics | `shield-view` `shield-manage`, `secscan-view` `secscan-manage`, `balancer-view` `balancer-manage`, `optimizer-view` `optimizer-manage`, `analytics-view` `analytics-manage` |
+| WordPress, Docker, the mail service, the storage | `wordpress-view` `wordpress-manage`, `docker-view` `docker-manage`, `mailer-view` `mailer-manage`, `storage-view` `storage-manage` |
+
+The panel's own tokens are made by the panel; this is for the ones you made for scripts, CI and agents (`sudo cipi api token list`).
+
+**5. cipi-cli and the PHP SDK**, if you use them: the new commands and methods need cipi-cli and `cipi/sdk` releases for Cipi 6, against an API 1.63 or later.
+
+## Turning things on, a sensible first week
+
+None of this is required; it's an order that pays for itself quickly on a server with public sites:
+
+```bash
+$ sudo cipi shield shop harden                    # the rules that fit the kind of app
+$ sudo cipi waf install && sudo cipi shield shop waf detect   # watch what it would block for a few days
+$ sudo cipi secscan shop on --profile=standard --schedule=weekly
+$ sudo cipi db pitr on --days=7                    # a bad migration becomes a 15-minute problem
+$ sudo cipi analytics shop on --retention=12 --anonymize
+```
+
+After a few days, `sudo cipi shield shop waf events` says what the WAF would have refused; when nothing in there is a real visitor, `waf block`.
+
+## What isn't in 6
+
+Said so you don't look for it: downloading a database dump from the panel; a database shared between the servers behind a balancer (each backend needs its own data — Cipi doesn't replicate one); log forwarding to anything but syslog; point-in-time recovery for PostgreSQL; in the storage, a file browser, users and roles (that's [Johnny](https://cipi.sh/guides/johnny-s3-storage), a storage server of its own). And nginx stays: Caddy was weighed, and everything above is written for nginx.
+
+## Reference docs
+
+- [Server commands & updates](https://cipi.sh/docs/server-commands)
+- [Safer self-updates](https://cipi.sh/docs/self-update)
+- [Update & remove](https://cipi.sh/docs/gui-maintenance)
+- [REST API](https://cipi.sh/docs/api)
+- [Shield & WAF](https://cipi.sh/docs/shield)
+- [Security Scanner](https://cipi.sh/docs/security-scanner)
+- [Encryption at rest](https://cipi.sh/docs/encryption)
+- [Load balancer](https://cipi.sh/docs/balancer)
+- [Optimizer](https://cipi.sh/docs/optimizer)
+- [Analytics](https://cipi.sh/docs/analytics)
+- [Point-in-time recovery](https://cipi.sh/docs/point-in-time-recovery)
+- [Mailer (SMTP)](https://cipi.sh/docs/mailer)
+- [Storage (S3)](https://cipi.sh/docs/storage)
+- [Docker services](https://cipi.sh/docs/docker-services)
+
+## Questions
+
+### Will updating to Cipi 6 change how my apps run?
+
+No. Every new feature is off until you turn it on, for the server or for one app. The only thing the update writes is a rule of the page cache, so that WordPress kept in /wp/ (Bedrock, Radicle) never has its back office cached.
+
+### Do I have to update the panel at the same time?
+
+No: the old panel keeps working with a Cipi 6 server, it just doesn't show the new features. The new panel works with Cipi 5 servers too, and says on each new page what a server needs to show it.
+
+### Why does my API token get 403 on the new routes?
+
+A token made from a list of abilities has exactly that list. Add the new ones (shield-view, secscan-manage, docker-manage…), or use a --full-access token, which gets the abilities of every new release by itself.
+
+### Is Cipi 6 on Caddy now?
+
+No, nginx stays. Caddy was weighed for this release: its automatic TLS is what Cipi already does with certbot, and the page cache, Shield, the WAF, the Optimizer and the balancer are written for nginx.
+
+### Can I hold a server back?
+
+Yes: sudo cipi self-update policy --delay=12h waits that long before installing a new release; servers that should stay put can be updated by hand only.
 
 
 # VPS, SSH and DNS for Laravel developers who never ran a server
@@ -21158,9 +21466,12 @@ Yes: the MP4 link is under the player. It plays offline in any video player, cap
 
 > A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
 
-URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-08 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
+URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-19 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
 
-Cipi GUI is the web control panel for Cipi: a Laravel and Livewire app that drives your servers through their [REST API](https://cipi.sh/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+Cipi GUI is the web control panel for Cipi: a Laravel app that drives your servers through their [REST API](https://cipi.sh/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+
+> [!NOTE]
+> **The video shows the panel before Cipi 6.** Panel 5 is rewritten in React and adds the pages of Cipi 6 — Shield and the WAF, the Security Scanner, balancers, the Optimizer, analytics, Docker services and your own Compose projects, the mail service, the storage — in the same places: an app's tabs and a server's sections. Everything in this tour is still where it says. What's new is in [Cipi 6: what's new](https://cipi.sh/guides/cipi-6-whats-new-upgrade) and the [panel overview](https://cipi.sh/docs/gui-overview).
 
 **Video: [Cipi Academy: the GUI tour](https://cipi.sh/video/cipi-academy-gui.mp4)** (29:53, English captions: https://cipi.sh/video/cipi-academy-gui.vtt)
 
@@ -30075,7 +30386,7 @@ PostgreSQL has its own mechanisms (WAL archiving, log_min_duration_statement). C
 
 > Some things an app needs only ship as a Docker image: a mail catcher so staging never emails a real customer, an engine that turns a Blade view into a PDF, a message broker. How to run them next to native PHP apps without the classic Docker-on-a-web-server mistakes — ports that bypass the firewall, containers that eat the server's memory — with the Laravel configuration and code for Mailpit and Gotenberg.
 
-URL: https://cipi.sh/guides/mailpit-gotenberg-docker-laravel · Last updated: 2026-12-18 · By Andrea Pollastri · 2 min read · Category: Laravel
+URL: https://cipi.sh/guides/mailpit-gotenberg-docker-laravel · Last updated: 2026-12-19 · By Andrea Pollastri · 2 min read · Category: Laravel
 
 ## The mistake to avoid
 
@@ -30230,7 +30541,7 @@ Through an SSH tunnel, or behind an app's domain with a reverse proxy and basic 
 
 ### Can I use an image that isn't a preset?
 
-Yes, at the server's shell: `--image=vendor/name:tag --port=…`. From the panel and the API, services are presets only.
+Yes: `--image=vendor/name:tag --port=…`, from the shell, the panel or the API — a private registry's too, after `cipi docker login`. A whole Compose project works as well, from Git or a file: see [the guide to your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel).
 
 ### Is the service's data backed up?
 
@@ -30239,6 +30550,239 @@ Not by Cipi's backups. Treat a containerised database as yours to dump — and p
 ### What happens when the server reboots?
 
 Services start again by themselves, as they do after a crash.
+
+
+# Your own Docker images and Compose projects beside Laravel, without opening the server
+
+> Self-hosted tools — an analytics dashboard with its Postgres, a search engine with its worker, the internal tool your team wrote — usually come as a compose file. How to run one next to your PHP apps from a Git repository or a file, with a private registry's images, without the ways Docker on a web server goes wrong: ports that bypass the firewall, a container that mounts the server, a compose file that asks for more than it should. What Cipi changes in your file, what it refuses and how to fix each, updates, data and backups.
+
+URL: https://cipi.sh/guides/docker-compose-projects-beside-laravel · Last updated: 2026-12-19 · By Andrea Pollastri · 6 min read · Category: Laravel
+
+## When a container, when an app
+
+Cipi runs your apps natively — a Linux user, a PHP pool, a database each, releases with a symlink. Docker is for what isn't one of your apps:
+
+| It is… | Run it as |
+| --- | --- |
+| Your Laravel, Symfony, WordPress, Node app | [A Cipi app](https://cipi.sh/docs/create-app): deploys on push, rollback, certificates, backups |
+| A database, a cache, a search engine your app uses | What Cipi runs natively — [MariaDB, MySQL, PostgreSQL](https://cipi.sh/docs/databases), [Valkey](https://cipi.sh/docs/valkey), [Meilisearch](https://cipi.sh/docs/search) — backed up and upgraded with the server |
+| A mail catcher, a PDF engine, a message broker | [A preset](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel) |
+| One tool that ships as an image | [An image](https://cipi.sh/guides/docker-compose-projects-beside-laravel#image) |
+| **A tool that ships as a compose file** — an analytics dashboard with its Postgres, a search UI with its worker, your team's internal tool | **[A Compose project](https://cipi.sh/guides/docker-compose-projects-beside-laravel#git)** — this guide |
+
+Docker first, if it isn't there yet. It changes nothing for the apps; every port it opens for Cipi is bound to `127.0.0.1`:
+
+```bash
+$ sudo cipi docker install
+```
+
+## One image, a private one too
+
+The simplest case: one container, its port, maybe a folder it keeps.
+
+```bash
+$ sudo cipi docker add thumbs --image=ghcr.io/acme/thumbs:1.4.2 --port=8080 --volume=/cache --memory=512m --app=shop
+✓ 'thumbs' is running: 127.0.0.1:20104 (its 8080) — reachable from this server only
+```
+
+If the image is private, sign Docker in to its registry once. On GitHub, a classic token with only `read:packages` is enough; give it on standard input, never as an argument:
+
+```bash
+$ printf '%s' "$GHCR_TOKEN" | sudo cipi docker login ghcr.io --username=acme
+✓ Signed in to ghcr.io as acme: its private images can be added (--image=ghcr.io/…, or in a project's compose file)
+```
+
+GitLab (`registry.gitlab.com`, a deploy token with `read_registry`), Docker Hub (`docker.io`, an access token), a cloud's registry: the same command with its host. The token stays in root's Docker configuration on the server; `sudo cipi docker logout ghcr.io` takes it away.
+
+Cipi writes the compose file of an image itself — the port on `127.0.0.1`, the limits, the folder `/var/lib/cipi/docker/thumbs/data` mounted on `/cache` — so whatever the image is, it runs inside the same rules.
+
+## A Compose project from Git
+
+Say the team wants [Umami](https://umami.is), a privacy-friendly analytics tool, with its Postgres. Keep its compose file in a repository of yours — with the secrets as variables, not values:
+
+```yaml
+# deploy/compose.yml in github.com/acme/analytics-stack
+services:
+  umami:
+    image: ghcr.io/umami-software/umami:postgresql-latest   # a release tag, once you have picked one
+    ports: ["3000"]
+    environment:
+      DATABASE_URL: postgresql://umami:${DB_PASSWORD}@db:5432/umami
+      APP_SECRET: ${APP_SECRET}
+    depends_on: [db]
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+    volumes: ["db:/var/lib/postgresql/data"]
+volumes:
+  db: {}
+```
+
+A public repository is read over https. A private one over SSH, with a deploy key Cipi makes for the project — add it to the repository first (GitHub: *Settings → Deploy keys → Add*, read access):
+
+```bash
+$ sudo cipi docker key analytics
+  ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… cipi-docker-analytics@vps
+```
+
+Then add it, with the values of its variables:
+
+```bash
+$ sudo cipi docker add analytics --git=git@github.com:acme/analytics-stack.git --branch=main --path=deploy \
+    --env=DB_PASSWORD="$(openssl rand -hex 16)" --env=APP_SECRET="$(openssl rand -hex 32)" --app=shop
+→ Reading git@github.com:acme/analytics-stack.git (main)...
+→ Checking deploy/compose.yml...
+→ Starting 'analytics': db (postgres:16-alpine), umami (ghcr.io/umami-software/umami:postgresql-latest)...
+✓ 'analytics' is running: db, umami — umami 127.0.0.1:20105 → 3000, reachable from this server only
+```
+
+`--path` is the compose file in the repository or its folder; without it, `compose.yml` (or `compose.yaml`, `docker-compose.yml`) at the top. The values given with `--env` fill `${DB_PASSWORD}` and `${APP_SECRET}`: they are kept in `/opt/cipi/docker/analytics/.env`, which only root reads, and appear nowhere else — not in Cipi's records, its log or the panel's jobs. `${DB_PASSWORD:?}` makes Compose refuse the file if the value is missing, which is what you want.
+
+A compose file that isn't in a repository works too, from the server's shell:
+
+```bash
+$ sudo cipi docker add tools --compose=/home/cipi/tools/compose.yml    # its folder is copied as the project's
+$ sudo cipi docker add tools --compose=- < compose.yml
+```
+
+## What Cipi changes in your file
+
+Your file is read by Compose itself, then run as a copy with Cipi's additions. It's in `/opt/cipi/docker/<name>/compose.yml` if you want to see it:
+
+| You wrote | What runs | Why |
+| --- | --- | --- |
+| `ports: ["3000"]`, `"8080:80"`, `"0.0.0.0:80:80"` | A port of Cipi's range on `127.0.0.1`: `127.0.0.1:20105:3000` — the same after every update | Docker's port rules are read before ufw's: a port on every address is public, whatever the firewall says |
+| Nothing about limits | `mem_limit` (512 MB unless `--memory`), `cpus` (1 unless `--cpus`), a limit of processes | A container that goes wrong can't take the sites down. One that sets its own limits keeps them |
+| `./data:/data` | `/var/lib/cipi/docker/analytics/project/deploy/data:/data` | Everything of the project lives in its folder |
+| `build: .` | Built here, named `cipi-analytics-umami:local` | Images it builds don't collide with anyone else's |
+| `container_name:`, `profiles:` | Left out | Names are the project's; profiles nobody asked for don't run |
+| — | `no-new-privileges`, logs capped at 10 MB × 3, `restart: unless-stopped` unless it says otherwise | The same for every container on the server |
+
+## What it refuses, and how to fix each
+
+Before anything starts, the file is read by Compose **as the user `nobody`** — so an `env_file` or `include` that points at one of root's files isn't read at all — and checked against a list of what a container may set. Everything refused is said, line by line, and nothing runs until the whole file is taken:
+
+```bash
+$ sudo cipi docker add tools --compose=compose.yml
+→ Checking compose.yml...
+  - web: privileged — never
+  - web: /var/run/docker.sock — a folder of the server: a project mounts its own folders (./data) or its volumes
+  - worker: cap_add — not taken
+  - volume uploads: driver_opts — not taken
+[ERROR] 'tools' is not added — what its compose file asks is above
+```
+
+| Refused | What to do instead |
+| --- | --- |
+| A bind mount outside the project — `/srv/uploads:/data`, `../shared:/x` | A folder of the project (`./uploads:/data`) or a named volume |
+| `/var/run/docker.sock` | Nothing: a container with Docker's socket is root on the server. A tool that wants it (Portainer, Watchtower, Traefik's Docker provider) doesn't belong on a shared server |
+| `privileged`, `cap_add`, `devices`, a GPU | Most images that ask for `NET_ADMIN` or `SYS_ADMIN` don't need it for what you use them for: try without. If they really do, they don't belong beside your sites |
+| `network_mode: host` | Publish its ports (`ports: ["8080"]`); containers of the same project reach each other by service name |
+| `pid: host`, `ipc: host`, `security_opt: seccomp=unconfined` | Leave them out |
+| A volume with `driver_opts`, `external`, another project's network | Volumes and networks of the project's own (`volumes: {db: {}}`) |
+| `build` with a context outside the project, `network: host`, `ssh`, build secrets | Build from the project's folder; put what the build needs in it |
+
+A key Cipi doesn't know yet — Compose adds some every year — is refused too, until it has been looked at. It's the safe default for a file that comes from a repository more people can write to.
+
+## Check before it runs
+
+To see what a file would do without running anything — before merging a change to the repository, or from the panel:
+
+```bash
+$ sudo cipi docker stage tools --env=APP_KEY=… < compose.yml
+✓ The compose file is taken: web (nginx:1.27), cache (redis:7-alpine)
+  cipi docker add tools --compose=staged [--memory=…] [--cpus=…] [--app=…] [--env=…]
+```
+
+In the panel it's the **Compose file** tab of **Server → Docker → Add a service**: paste the file or load it, press **Check**, and the server answers with what it would run or each thing it won't take. **Add** opens only for what was checked — change one character, and it asks for a check again.
+
+## Reaching it
+
+From an app on the same server, the project is at `127.0.0.1:<port>` — put it in the app's `.env` once; the port doesn't change across updates:
+
+```bash
+$ sudo cipi docker show analytics
+analytics — running
+  From        git@github.com:acme/analytics-stack.git (main), deploy/compose.yml
+  db          running      postgres:16-alpine
+  umami       running      ghcr.io/umami-software/umami:postgresql-latest
+  Ports       umami 127.0.0.1:20105 → 3000 (this server only)
+```
+
+From your browser, don't open its port. Either an SSH tunnel for yourself:
+
+```bash
+$ ssh -L 3000:127.0.0.1:20105 cipi@your-server     # then http://localhost:3000
+```
+
+or, for the team, behind an app's domain with [a proxy](https://cipi.sh/docs/redirects-proxies) and [basic auth](https://cipi.sh/docs/basic-auth) — the certificate, Shield and the WAF of that app come with it.
+
+## Updates and pinned versions
+
+```bash
+$ sudo cipi docker pull analytics
+→ Reading git@github.com:acme/analytics-stack.git (main) again...
+→ Checking deploy/compose.yml...
+→ Pulling and building...
+✓ 'analytics' runs the repository as it is now, its images as they are now
+```
+
+`pull` reads the repository again, **checks the file again**, pulls the images and rebuilds. If the new file asks for something refused, or a build fails, the project keeps running as it was — the old compose file is put back. So the repository is where versions are decided: pin images to a version (`postgres:16-alpine`, a release tag of the tool rather than `latest`), change the tag in a commit, and `pull`. From the panel it's *Update from the repository*.
+
+## Data and backups
+
+A project's named volumes and its folder stay when it's removed (`sudo cipi docker remove analytics`), and come back if it's added again with the same name; `--purge` deletes them, with its deploy key. They are **not in Cipi's backups**. For a database that matters, dump it on a schedule of your own:
+
+```bash
+$ sudo docker exec cipi-analytics-db-1 pg_dump -U umami umami | gzip > /home/cipi/backups/umami-$(date +%F).sql.gz
+```
+
+— or let the tool use a database Cipi runs natively, which is backed up with the server.
+
+## From the panel, the API, cipi-cli
+
+Everything above is in **Server → Docker**: the four tabs of *Add a service* (Preset, Image, Compose file, Git repository with its deploy key), a project's containers and the state of each, its logs all together or one container at a time, **Private registries** to sign in and out. Through [the API](https://cipi.sh/docs/api#endpoints-docker) it's `POST /api/docker/services` with `git` or `staged`, `PUT /api/docker/staged/{name}` for the check; in [cipi-cli](https://cipi.sh/docs/cli-client), `docker stage`, `docker add --git=`, `docker key`, `docker login --password-stdin`. A compose file or a folder *of the server* is the shell's only: from outside, a project comes from a repository or from the file that was sent and checked.
+
+## Reference docs
+
+- [Docker services](https://cipi.sh/docs/docker-services)
+- [Redirects & proxies](https://cipi.sh/docs/redirects-proxies)
+- [Basic auth](https://cipi.sh/docs/basic-auth)
+- [Firewall & bans](https://cipi.sh/docs/firewall)
+- [Environment variables](https://cipi.sh/docs/environment)
+
+## Questions
+
+### Can I run my Laravel app itself this way?
+
+You can run anything that has a compose file, but for a Laravel, Symfony, WordPress or Node app it gives you less than a Cipi app does — releases with a rollback, a PHP pool and a database of its own, certificates, backups, deploys on push. Containers are for what isn't one of your apps.
+
+### Why does Cipi refuse a file that works on my laptop?
+
+Because on your laptop privileged, the Docker socket or the host's network reach your laptop; on a server they reach every other site on it. Each refusal says what to change — usually a bind mount outside the project's folder, or a capability the container doesn't really need.
+
+### Which port do I use from my app?
+
+The one Cipi gives: `add`, `show` and the panel say it (127.0.0.1:20104 → app:8080). It stays the same across updates, so it can go in an app's .env once.
+
+### Can I see the compose file that actually runs?
+
+Yes: /opt/cipi/docker/<name>/compose.yml, readable by root. It is your file as Compose read it, with Cipi's ports, limits and names added.
+
+### Is a private repository's token stored?
+
+There is none: a private repository is read over SSH with a deploy key made for the project (cipi docker key). A private registry's token is stored in root's Docker configuration, given once on standard input.
+
+### What about secrets in the compose file?
+
+Leave them as ${VARIABLES} in the repository and give the values with --env (or in the panel): they stay in a file only root reads, never in Cipi's records, logs or the panel's jobs.
+
+### Are the containers' data backed up?
+
+Not by Cipi's backups. Dump a database that matters on a schedule of your own — or use the databases Cipi runs natively, which are backed up.
 
 
 # cipi.yml: keep your server settings in the repository
@@ -38426,6 +38970,128 @@ Not with this. It knows what Nginx knows: requests. For events and funnels use a
 In one file per app in /var/lib/cipi-analytics, on your server. Copy it, query it, delete it.
 
 
+# Send every app's logs to your SIEM, over TLS, as they are written
+
+> Logs that only live on a server can be erased by whoever takes it over, and are scattered across every server you run. How to copy every app's logs — nginx, PHP, Laravel's and Symfony's own, workers, deploys — and the server's — logins, sudo, the firewall, Cipi's audit trail — to Graylog, Wazuh, Splunk, Elastic, Sentinel or Papertrail as they are written: over syslog with TLS, a queue on disk for when the collector is away, one program name per app to filter on, and a test line to prove it arrives.
+
+URL: https://cipi.sh/guides/send-server-logs-to-siem · Last updated: 2026-12-19 · By Andrea Pollastri · 4 min read · Category: Operations
+
+## What leaves, and how it looks
+
+One command copies, as they are written:
+
+| | |
+| --- | --- |
+| **Every app's logs** | nginx access and error, PHP's errors, workers, deploys — and the framework's own: Laravel's `storage/logs`, Symfony's `var/log`. All the apps, or the ones you name |
+| **The server's own** | Logins and SSH keys used, `sudo`, the firewall's refusals, and [Cipi's audit trail](https://cipi.sh/docs/log-retention#audit-trail): who changed what, from where |
+
+Each line arrives as **RFC 5424 syslog with the app's name as the program** — `cipi-shop`, `cipi-blog` — and the file it came from. On the SIEM you filter by app without writing a parser.
+
+Nothing is installed: rsyslog is already on every Ubuntu server, and it follows the files. The apps don't change, and their logs stay on disk with [the retention you set](https://cipi.sh/docs/log-retention): this is a copy.
+
+## On the SIEM's side
+
+Every log system takes syslog; ask yours for **a host and a port**, with TLS if it's not on a private network:
+
+| Service | What to create | Usually |
+| --- | --- | --- |
+| **Graylog** | A *Syslog TCP* input, with TLS | the input's port |
+| **Wazuh** | A `<remote>` block with `<connection>syslog</connection>`, `<protocol>tcp</protocol>` and `allowed-ips` set to the server — plain syslog: over a private network, or through a relay that takes TLS | 514 |
+| **Splunk**, **Elastic**, **Microsoft Sentinel** | Their syslog collector (a heavy forwarder, Logstash or Elastic Agent's syslog input, the Azure Monitor agent) | 6514 with TLS |
+| **Papertrail** | A log destination: `logsN.papertrailapp.com:PORT` | its port, TLS |
+| **Grafana Loki** | A syslog receiver in Alloy | the receiver's |
+
+Allow the server's address in the collector's firewall, and nothing else.
+
+## Send them
+
+```bash
+$ sudo cipi logs forward syslog siem.example.com --port=6514 --tls
+$ sudo cipi logs forward test
+✓ Sent: look for "cipi-test-7f3a91c2" (program cipi-test) on siem.example.com:6514
+```
+
+Look for that line on the other side. Then the options:
+
+| | |
+| --- | --- |
+| `--tls` | Encrypts, and checks the collector's certificate against the authorities the server trusts **and its name against the host you gave**. Always, outside a private network: what travels are visitors' addresses, paths and errors |
+| `--protocol=tcp` (default) \| `udp` | Over TCP a **queue on disk** keeps what couldn't be sent while the collector was away (up to 256 MB) and sends it when it answers again. Over UDP lines are lost silently |
+| `--apps=all` \| `shop,blog` | Which apps |
+| `--system=on` \| `off` | The server's own syslog and the audit trail too (on, unless you say) |
+| `--port=` | 514 plain, 6514 with TLS, or what the collector gives you |
+
+A collector whose certificate comes from **your company's own CA**: trust the CA on the server first, and `--tls` accepts it.
+
+```bash
+$ sudo cipi ssl trust add acme-root-ca.pem
+$ sudo cipi logs forward syslog siem.internal.acme.com --port=6514 --tls
+```
+
+On a [private network](https://cipi.sh/guides/cipi-private-network) — a mesh, a VPC — TLS is less pressing, but the same command works with it.
+
+## Check it, day to day
+
+```bash
+$ sudo cipi logs forward              # where they go, what is followed   (--json)
+$ sudo cipi logs forward test         # one line, to see it arrive
+$ sudo cipi logs forward off          # stop; the queue and the server's own logs stay
+```
+
+In the panel, the *Log forwarding* card of **Server → Services** shows the same and sends the test line. The API (`GET /api/logs/forward`, `POST /api/logs/forward/test`), the PHP SDK and `cipi-cli log-forward` do too.
+
+**Where they go is set at the shell only.** It's the server's logs — who visited, what they asked for, what failed. A panel session, an API token or an AI agent can look and test, but can't point them somewhere else: someone who steals a session must not be able to send your logs to their own server.
+
+## On the SIEM, a few rules worth having
+
+Once the lines arrive, the useful alerts are short to write because every line says which app it is:
+
+| Alert on | Where it comes from |
+| --- | --- |
+| A `sudo` or an SSH login outside working hours | The server's own (`--system=on`) |
+| A change you didn't make — an app created, a firewall rule, a domain | The audit trail: programs `cipi-cli` (the shell), `cipi-api` (the panel and tokens), `cipi-deploy` |
+| A burst of `403` from one address on one app | nginx access, program `cipi-shop` — Shield or the WAF refusing it |
+| A `local.ERROR` that never appeared before | Laravel's log, program `cipi-shop` |
+| Nothing at all from a server for 15 minutes | Any: a server that stopped sending is worth a look |
+
+## Compliance
+
+For NIS2 and the national rules that follow it, logs sent **off the server, as they are written** are what an auditor asks for when they ask how you'd reconstruct an incident on a compromised machine. `sudo cipi compliance` lists log forwarding among the measures it checks; the [compliance guide](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance) has the rest. The logs hold personal data (addresses, paths): the SIEM's retention belongs in your records of processing, like the server's.
+
+## Reference docs
+
+- [Log forwarding](https://cipi.sh/docs/log-forwarding)
+- [Log retention](https://cipi.sh/docs/log-retention)
+- [Compliance evidence](https://cipi.sh/docs/compliance)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+
+## Questions
+
+### Does it slow the apps down?
+
+No. rsyslog, already on the server, follows the log files and sends what is appended. The apps write their logs exactly as before; nothing is in the path of a request.
+
+### What happens when the SIEM is down?
+
+Over TCP, the lines wait in a queue on disk (up to 256 MB) and are sent when the collector answers again. Over UDP they are lost without a word — use it only for a collector that takes nothing else.
+
+### Are the logs still kept on the server?
+
+Yes. Forwarding is a copy; the server's own retention still applies.
+
+### Can I send them from the panel?
+
+You can see where they go and send a test line. Where they go is set at the server's shell only: a stolen panel session must not be able to send your logs to someone else's server.
+
+### My collector only takes HTTP or its own agent.
+
+Cipi sends syslog and only syslog. Put a small syslog-to-HTTP collector in between (Vector, Fluent Bit, the vendor's syslog input), or run the vendor's agent.
+
+### Is there personal data in them?
+
+Yes: visitors' IP addresses and the paths they asked for. That is why TLS matters outside a private network, and why the SIEM's own retention is part of your GDPR records.
+
+
 # WordPress from Git with zero-downtime deploys on your own VPS
 
 > Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.
@@ -41859,6 +42525,149 @@ It works once, within a minute, for one administrator. WordPress stores only a h
 ### Can I schedule the updates?
 
 Yes, with cron on the server or from your own scripts through the API: the same command, the same snapshot and check. Start by hand on the sites you know least.
+
+
+# Upload size, memory, timeouts: PHP settings per server and per app, without hunting for php.ini
+
+> An upload limit too small for a video, a memory_limit that a report outgrows, a timeout on an import: the php.ini values every site changes sooner or later. Where PHP actually reads them (FPM pools, php.ini, the command line, .user.ini), why changing one file often does nothing, and how to set them for the whole server or one app — from the shell, the panel or the API — with the upload chain (upload_max_filesize, post_max_size, memory_limit, nginx's client_max_body_size) kept consistent and nothing an app's isolation depends on touchable.
+
+URL: https://cipi.sh/guides/php-ini-upload-size-memory-per-app · Last updated: 2026-12-19 · By Andrea Pollastri · 4 min read · Category: PHP, WordPress & e-commerce
+
+## Where PHP reads its settings
+
+On an Ubuntu server with several sites, "php.ini" is half a dozen files:
+
+| | Read by | When |
+| --- | --- | --- |
+| `/etc/php/8.4/fpm/php.ini` (and `conf.d/`) | Web requests, for every app on PHP 8.4 | When PHP-FPM starts |
+| `/etc/php/8.4/cli/php.ini` | Workers, Artisan, cron, Composer | At every command |
+| The app's pool, `php_admin_value[...]` | That app's web requests, and they win | When PHP-FPM starts |
+| A `.user.ini` in the app | That app's requests, for the settings PHP allows there | Every few minutes |
+
+So the usual surprises: the web limit was raised and the queue worker still dies (the CLI file), the file was edited and nothing changed (no restart), or it changed for every site when only one needed it (the global file). `cipi ini` writes the right place for what you ask, and restarts once.
+
+## For the whole server
+
+```bash
+$ sudo cipi ini list                                   # every value, and who set it: here, Cipi, or PHP's default
+$ sudo cipi ini set upload_max_filesize=64M
+$ sudo cipi ini set memory_limit=512M max_execution_time=120 max_input_vars=5000   # several: one restart
+$ sudo cipi ini unset max_execution_time                # back to what it was
+```
+
+A server-wide value reaches **PHP-FPM and the command line, for every PHP installed** — web requests, workers, Artisan and cron agree. All the values of one command are checked before any is written: a value that isn't one, or a key that can't be set, and nothing has changed.
+
+## For one app
+
+```bash
+$ sudo cipi ini set memory_limit=1G --app=reports
+$ sudo cipi ini list --app=reports                     # its own, and the server's beside each
+$ sudo cipi ini unset memory_limit --app=reports       # it follows the server's again
+```
+
+An app's values go in its PHP-FPM pool as `php_admin_value` — the app can't change them back with `ini_set()` or a `.user.ini` — and apply to **its web requests**. Its queue workers, Artisan and the scheduler run on the command line with the server's values: if a nightly export needs 1 GB, that's a server value, or `php -d memory_limit=1G` in the command.
+
+An app served by Octane (FrankenPHP) isn't served by PHP-FPM: a value in its pool wouldn't reach it, and Cipi says so.
+
+They can also live in the app's repository, in [`cipi.yml`](https://cipi.sh/docs/yml) as `app.ini`, so they travel with the code.
+
+## The upload chain
+
+An upload goes through four limits, and the smallest wins:
+
+| Limit | What it caps | When it's too small |
+| --- | --- | --- |
+| nginx `client_max_body_size` | The whole request, before PHP sees it | `413 Request Entity Too Large`, from nginx |
+| `post_max_size` | The whole POST, in PHP | `$_POST` and `$_FILES` arrive empty, no error |
+| `upload_max_filesize` | One file | `UPLOAD_ERR_INI_SIZE`; WordPress: "exceeds the maximum upload size" |
+| `memory_limit` | What the request may use | Fatal error, when the file is processed in memory |
+
+So Cipi raises them together:
+
+```bash
+$ sudo cipi ini set upload_max_filesize=1G --app=media
+✓ upload_max_filesize = 1G  (app 'media')
+[WARN] post_max_size was 256M, below upload_max_filesize=1G — raising it to 1G as well.
+[WARN] memory_limit was 256M, below upload_max_filesize=1G — raising it to 1G as well.
+[WARN] nginx caps request bodies at 256M (client_max_body_size in /etc/nginx/nginx.conf).
+[WARN] Uploads larger than that are rejected by nginx before PHP sees them.
+[WARN] To raise it for 'media': cipi nginx edit media — a line such as: client_max_body_size 1G;
+```
+
+`post_max_size` and `memory_limit` go up when they'd cap the file; nginx's limit is the server's own or [the app's nginx directives](https://cipi.sh/docs/nginx#custom), and Cipi says which one is in the way and what to write.
+
+## The values worth knowing
+
+| Setting | A Cipi server starts with | PHP's own | Change it for |
+| --- | --- | --- | --- |
+| `upload_max_filesize`, `post_max_size` | 256M | 2M, 8M | Video and big imports (up); a public form that should never take more (down, per app) |
+| `memory_limit` | 256M | 128M | Reports, PDF generation, image processing, big imports |
+| `max_execution_time`, `max_input_time` | 300 s | 30 s, 60 s | Rarely up — a long job belongs in a queue; down per app, to cut a slow page off sooner |
+| `max_input_vars` | 1000 | 1000 | WordPress menus and WooCommerce variations with hundreds of fields (they get silently cut) |
+| `date.timezone` | UTC | UTC | Rarely: apps should store UTC and convert when showing |
+| nginx `client_max_body_size` | 256M | 1M | With the upload size, in [the app's nginx directives](https://cipi.sh/docs/nginx#custom) |
+
+So the usual case on Cipi is the other way round from a stock server: the defaults are generous, and the reason to touch them is one app that needs more — or one that should take less.
+
+A longer `max_execution_time` alone isn't enough for a web request: PHP-FPM stops it at the pool's request timeout, and nginx stops waiting just as long — 300 seconds by default. Cipi says so when you go past it, and what to run:
+
+```bash
+$ sudo cipi ini set max_execution_time=900 --app=reports
+✓ max_execution_time = 900  (app 'reports')
+[WARN] A request is stopped after 300s whatever PHP allows: by its PHP-FPM pool, and by nginx, which waits as long.
+[WARN] To give 'reports' as much: cipi app limits reports --request-timeout=900
+```
+
+What `sudo cipi ini keys` lists is what can be set — the same list for root, the panel and a token. `open_basedir`, `auto_prepend_file`, `extension` and the like are refused: they're part of how apps are kept apart. Functions an app may not call have their own command, per app:
+
+```bash
+$ sudo cipi ini disable add exec,shell_exec,system --app=shop
+```
+
+## From the panel and the API
+
+**Server → PHP → PHP settings** has the server's values; an app's **PHP** tab has its own, with the server's beside each. The common ones come first — upload size, memory, timeouts, the time zone — with errors, sessions and OPcache folded under them; each says who set it. *Save changes* sends only what changed, as one job (one restart); *Reset* takes a value back. Changing a server's values needs managing the server; an app's, the *Edit* ability on that app.
+
+| | |
+| --- | --- |
+| **API** | `GET\|PUT\|DELETE /api/php/ini` (`php-view`, `php-manage`), `GET\|PUT\|DELETE /api/apps/{name}/ini` (`apps-view`, `apps-edit`), `GET /api/php/ini/keys` |
+| **PHP SDK** | `$cipi->phpIni()->setServer(['upload_max_filesize' => '64M'])`, `->setApp('shop', ['memory_limit' => '512M'])`, `->unsetApp('shop', ['memory_limit'])` |
+| **cipi-cli** | `cipi-cli php ini set upload_max_filesize=64M`, `cipi-cli apps ini set shop memory_limit=512M` |
+
+Two things stay at the shell: `sudo cipi ini reset` (every value back at once) and removing a function from an app's disabled list — a token can tighten an app, never loosen it.
+
+## Reference docs
+
+- [PHP versions & php.ini](https://cipi.sh/docs/php)
+- [Nginx](https://cipi.sh/docs/nginx)
+- [cipi.yml](https://cipi.sh/docs/yml)
+- [Laravel Octane](https://cipi.sh/docs/octane)
+
+## Questions
+
+### I changed php.ini and nothing happened.
+
+There are several: one for PHP-FPM and one for the command line, per PHP version, plus each app's pool, which can override them — and PHP-FPM reads them only when it starts. cipi ini writes the right place for both FPM and CLI, and restarts PHP-FPM.
+
+### Why is my upload still refused after raising upload_max_filesize?
+
+Three other limits sit in front of it: post_max_size (the whole request), memory_limit, and nginx's client_max_body_size (that one answers 413 before PHP sees anything). Cipi raises the first two with it and says when nginx's would still cap it.
+
+### Do an app's settings apply to its queue workers and cron?
+
+No: an app's values are for its web requests, in its PHP-FPM pool. Workers, Artisan and the scheduler run on PHP's command line, with the server's values. Set the server's if a worker needs more memory.
+
+### Can a .user.ini or ini_set() in the app change these?
+
+Some of them — PHP allows it for many settings. What Cipi writes in an app's pool as php_admin_value cannot be changed by the app.
+
+### Why can't I set open_basedir or disable_functions with cipi ini set?
+
+open_basedir, auto_prepend_file and extensions are part of what keeps apps apart, and are Cipi's. disable_functions is per app and has its own command: sudo cipi ini disable add … --app=shop.
+
+### Does a change interrupt the sites?
+
+PHP-FPM of that version restarts: requests in flight finish, new ones wait a moment. Several values in one command or one save in the panel are one restart.
 
 
 
@@ -49944,7 +50753,7 @@ With [server sync](https://cipi.sh/docs/sync): encrypted archives of apps, datab
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-18
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
 
 Runtimes
 
@@ -50151,9 +50960,9 @@ Docker services
 
 #### What only ships as an image
 
-Your apps stay native. A mail catcher for staging, a PDF engine, a message broker run next to them as containers — every port on 127.0.0.1 only, so the firewall still means what it says, with a memory, CPU and process limit on each.
+Your apps stay native. A mail catcher for staging, a PDF engine, any image — a private registry's too — or a whole Compose project of your own, from Git or a file, run next to them as containers. A project's file is read and checked before anything runs: no privileged container, no host network, nothing mounted from outside its folder. Every port on 127.0.0.1 only, so the firewall still means what it says, with a memory, CPU and process limit on each.
 
-[Docker services](https://cipi.sh/docs/docker-services) [Mailpit and Gotenberg](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel)
+[Docker services](https://cipi.sh/docs/docker-services) [Your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel)
 
 ```
 $ sudo cipi docker presets

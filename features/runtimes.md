@@ -2,7 +2,7 @@
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-18
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
 
 Runtimes
 
@@ -209,9 +209,9 @@ Docker services
 
 #### What only ships as an image
 
-Your apps stay native. A mail catcher for staging, a PDF engine, a message broker run next to them as containers — every port on 127.0.0.1 only, so the firewall still means what it says, with a memory, CPU and process limit on each.
+Your apps stay native. A mail catcher for staging, a PDF engine, any image — a private registry's too — or a whole Compose project of your own, from Git or a file, run next to them as containers. A project's file is read and checked before anything runs: no privileged container, no host network, nothing mounted from outside its folder. Every port on 127.0.0.1 only, so the firewall still means what it says, with a memory, CPU and process limit on each.
 
-[Docker services](https://cipi.sh/docs/docker-services) [Mailpit and Gotenberg](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel)
+[Docker services](https://cipi.sh/docs/docker-services) [Your own Compose projects](https://cipi.sh/guides/docker-compose-projects-beside-laravel)
 
 ```
 $ sudo cipi docker presets

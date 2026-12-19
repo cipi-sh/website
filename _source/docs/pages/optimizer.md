@@ -192,6 +192,15 @@ Changing a site from in front of it is powerful, and it has an honest cost.
 - **A little CPU on every page.** Parsing and rewriting HTML costs a few milliseconds per page on Nginx's side. On a busy site, count it.
 - **It's your site's content.** Rewriting pages for search engines is fine when the visitor and the crawler get the same page — which is what this does. It doesn't serve crawlers something different, and shouldn't.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-optimizer-light.webp" width="768" height="1200" alt="The Optimizer tab of an app in the panel: on, version 7 applied three days ago, five page rules, three redirects, two languages; page rules nested by path — site on every page, home on / with title, meta description and canonical, products with an image attribute, old-brand with two replacements, checkout-noindex off — and redirects from /negozio, /old-blog/* and /promo with 301, 308 and 302" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-optimizer.webp" width="768" height="1200" alt="The Optimizer tab of an app in the panel: on, version 7 applied three days ago, five page rules, three redirects, two languages; page rules nested by path — site on every page, home on / with title, meta description and canonical, products with an image attribute, old-brand with two replacements, checkout-noindex off — and redirects from /negozio, /old-blog/* and /promo with 301, 308 and 302" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>An app's <strong>Optimizer</strong> tab: page rules nested by path, edited in the page or as JSON, and the redirects nginx answers before the app is asked.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

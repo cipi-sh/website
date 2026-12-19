@@ -94,6 +94,15 @@ Cipi has two views of the same log.
 
 It isn't a marketing suite: no funnels, no events, no campaigns. For those, with the same no-cookie approach, there's [IndieStats](/guides/indiestats-privacy-analytics).
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-analytics-light.webp" width="768" height="928" alt="The Analytics tab of an app in the panel over seven days: 9,292 visitors, 5,761 new and 3,531 returning, 39,076 pages seen by people, 160,208 requests of which 35,241 from bots, 5 GB sent, 29 failed, pages answered in 128 ms on average, each compared with the week before; charts of visitors day by day, new and returning, and of requests with bots, 4xx and 5xx" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-analytics.webp" width="768" height="928" alt="The Analytics tab of an app in the panel over seven days: 9,292 visitors, 5,761 new and 3,531 returning, 39,076 pages seen by people, 160,208 requests of which 35,241 from bots, 5 GB sent, 29 failed, pages answered in 128 ms on average, each compared with the week before; charts of visitors day by day, new and returning, and of requests with bots, 4xx and 5xx" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>An app's <strong>Analytics</strong> tab: visitors, pages and requests from nginx's own log, compared with the period before — from today to 24 months, or dates of your own.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

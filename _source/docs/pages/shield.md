@@ -181,6 +181,15 @@ $ sudo cipi shield shop off          # every rule gone, the WAF off (its exclusi
 
 `--json` also says how things are — is the engine running, what it met in the last day — which `apply` doesn't take: pick the parts.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-shield-light.webp" width="768" height="1100" alt="The Shield tab of an app in the panel: 11 rules, 60 requests blocked by the WAF in 24 hours, 0 that it would have blocked while detecting, 7 flagged below the threshold; the web application firewall set to Block with paranoia 2 and threshold 5, /webhooks/stripe not read, rule 942100 turned off under /admin/pages/* for the field content" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-shield.webp" width="768" height="1100" alt="The Shield tab of an app in the panel: 11 rules, 60 requests blocked by the WAF in 24 hours, 0 that it would have blocked while detecting, 7 flagged below the threshold; the web application firewall set to Block with paranoia 2 and threshold 5, /webhooks/stripe not read, rule 942100 turned off under /admin/pages/* for the field content" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>An app's <strong>Shield</strong> tab: the WAF in <em>Block</em>, paranoia and threshold, paths it doesn't read and rules turned off where they misread — then rate limits, IP rules, blocked paths and bots below.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

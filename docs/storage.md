@@ -2,7 +2,7 @@
 
 > Cipi Storage is S3 object storage on your own server: one bucket for several apps, each with its own key, quotas, lifecycle rules, CORS, public buckets and backups.
 
-URL: https://cipi.sh/docs/storage · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/storage · Last updated: 2026-12-19 · Section: Server & runtime
 
 Cipi Storage is **S3 object storage on your own server**, beside the apps and shared between them. Several apps — a shop, its back office, its workers, every tenant of a multi-tenant project — read and write the same bucket, each with a key of its own. Buckets have quotas and lifecycles, can be opened to the browser or to the world when you say so, and go into your backups like the files and the databases do.
 
@@ -235,6 +235,10 @@ Garage is deliberately small. It does **not** have: IAM policies, ACLs on single
 It's also **one node on one server**: the storage is as durable as that server's disk and your backups. For a few apps that need to share files, that is exactly enough, and it costs no extra machine. For storage that must survive the loss of a server, or many terabytes, use a storage service — every command of your app stays the same, only the `AWS_*` values change.
 
 A storage server of its own, with a web file browser, sharing and scheduled transfers, is [Johnny](https://cipi.sh/guides/johnny-s3-storage).
+
+![Server Storage in the panel: two buckets and two keys, 18,754 objects, 25.3 GB stored in /var/lib/cipi/storage, Garage v2.1.0 healthy; the bucket media, public on media.shop-example.com with CORS, shared by shop and console, 23.4 GB of a 53.7 GB quota; exports for console, expiring after 30 days; keys uploads, writing to media, and partner-acme, reaching no bucket yet](https://cipi.sh/img/gui/server-storage-light.webp)
+
+***Server → Storage**: buckets with the apps that share them, quota, lifecycle and public address, and keys for what is not an app of this server.*
 
 ## From the API, the SDK and cipi-cli
 

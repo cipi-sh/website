@@ -217,6 +217,15 @@ It's also **one node on one server**: the storage is as durable as that server's
 
 A storage server of its own, with a web file browser, sharing and scheduled transfers, is [Johnny](/guides/johnny-s3-storage).
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/server-storage-light.webp" width="768" height="1045" alt="Server Storage in the panel: two buckets and two keys, 18,754 objects, 25.3 GB stored in /var/lib/cipi/storage, Garage v2.1.0 healthy; the bucket media, public on media.shop-example.com with CORS, shared by shop and console, 23.4 GB of a 53.7 GB quota; exports for console, expiring after 30 days; keys uploads, writing to media, and partner-acme, reaching no bucket yet" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-storage.webp" width="768" height="1045" alt="Server Storage in the panel: two buckets and two keys, 18,754 objects, 25.3 GB stored in /var/lib/cipi/storage, Garage v2.1.0 healthy; the bucket media, public on media.shop-example.com with CORS, shared by shop and console, 23.4 GB of a 53.7 GB quota; exports for console, expiring after 30 days; keys uploads, writing to media, and partner-acme, reaching no bucket yet" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption><strong>Server → Storage</strong>: buckets with the apps that share them, quota, lifecycle and public address, and keys for what is not an app of this server.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

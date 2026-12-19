@@ -7,7 +7,7 @@ lead: "Your apps don't need Docker. But staging needs a mailbox that isn't your 
 category: laravel
 order: 30
 published: 2026-12-18
-updated: 2026-12-18
+updated: 2026-12-19
 howto: yes
 keywords: mailpit laravel staging, gotenberg laravel pdf, laravel pdf from blade chromium, docker on web server ufw bypass, mailhog alternative, docker published ports firewall, laravel staging email catch, rabbitmq laravel vps
 docs:
@@ -17,6 +17,7 @@ docs:
   - redirects-proxies
   - basic-auth
 related:
+  - docker-compose-projects-beside-laravel
   - laravel-preview-environments
   - laravel-horizon-queues
   - self-hosted-smtp-dkim-spf-dmarc
@@ -24,7 +25,7 @@ faq:
   - Why not run the whole app in Docker then? | For PHP and Node apps on one server it adds a layer without adding isolation you don't already have — each Cipi app is its own Linux user with its own PHP pool and database. Docker here is for the tools that only exist as images.
   - Is it true that Docker ignores the firewall? | Published ports are opened by Docker's own rules, which are evaluated before UFW's. A port published on every address is reachable from the internet whatever UFW says. Cipi only ever publishes on 127.0.0.1, so the firewall keeps meaning what it says.
   - How do I open Mailpit's inbox in my browser? | Through an SSH tunnel, or behind an app's domain with a reverse proxy and basic auth. Never by opening its port.
-  - Can I use an image that isn't a preset? | Yes, at the server's shell: `--image=vendor/name:tag --port=…`. From the panel and the API, services are presets only.
+  - Can I use an image that isn't a preset? | Yes: `--image=vendor/name:tag --port=…`, from the shell, the panel or the API — a private registry's too, after `cipi docker login`. A whole Compose project works as well, from Git or a file: see [the guide to your own Compose projects](/guides/docker-compose-projects-beside-laravel).
   - Is the service's data backed up? | Not by Cipi's backups. Treat a containerised database as yours to dump — and prefer the databases Cipi runs natively for anything that matters.
   - What happens when the server reboots? | Services start again by themselves, as they do after a crash.
 ---

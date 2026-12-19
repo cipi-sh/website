@@ -2,7 +2,7 @@
 
 > Update WordPress core, plugins and themes with a snapshot first and an automatic rollback if the site stops answering, and sign in to wp-admin with a one-time link.
 
-URL: https://cipi.sh/docs/wordpress-updates · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-updates · Last updated: 2026-12-19 · Section: Apps
 
 `cipi wp` looks after the WordPress sites of a server: **what is installed and what has an update**, updates that take a snapshot first and **undo themselves if the site stops answering**, and a link that signs an administrator in without a password.
 
@@ -105,6 +105,10 @@ $ sudo cipi wp
 ```
 
 One line per WordPress app: its version, how many updates are waiting, and where its code comes from — `files` (updated here) or `git` (updated in the repository). For the security side — vulnerable plugins by name and version, `xmlrpc.php`, users that can be listed — turn on [the Security Scanner](https://cipi.sh/docs/security-scanner) for the app.
+
+![The WordPress tab of a site in the panel: WordPress 6.7.1 installed and 6.7.2 out, five updates waiting, six plugins of which four active, two snapshots to go back to; Sign in to wp-admin and Update everything; plugins with their state and the version each would update to — woocommerce 9.4.2 to 9.5.1, wordpress-seo 23.9 to 24.0, classic-editor 1.6.5 to 1.6.7](https://cipi.sh/img/gui/app-wordpress-light.webp)
+
+*A site's **WordPress** tab: the core, the plugins and the themes with what is waiting — an update takes a snapshot first, and puts it back by itself if the site doesn't answer.*
 
 ## From the API, the SDK and cipi-cli
 

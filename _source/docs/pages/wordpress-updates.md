@@ -85,6 +85,15 @@ $ sudo cipi wp
 
 One line per WordPress app: its version, how many updates are waiting, and where its code comes from — `files` (updated here) or `git` (updated in the repository). For the security side — vulnerable plugins by name and version, `xmlrpc.php`, users that can be listed — turn on [the Security Scanner](/docs/security-scanner) for the app.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-wordpress-light.webp" width="768" height="917" alt="The WordPress tab of a site in the panel: WordPress 6.7.1 installed and 6.7.2 out, five updates waiting, six plugins of which four active, two snapshots to go back to; Sign in to wp-admin and Update everything; plugins with their state and the version each would update to — woocommerce 9.4.2 to 9.5.1, wordpress-seo 23.9 to 24.0, classic-editor 1.6.5 to 1.6.7" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-wordpress.webp" width="768" height="917" alt="The WordPress tab of a site in the panel: WordPress 6.7.1 installed and 6.7.2 out, five updates waiting, six plugins of which four active, two snapshots to go back to; Sign in to wp-admin and Update everything; plugins with their state and the version each would update to — woocommerce 9.4.2 to 9.5.1, wordpress-seo 23.9 to 24.0, classic-editor 1.6.5 to 1.6.7" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>A site's <strong>WordPress</strong> tab: the core, the plugins and the themes with what is waiting — an update takes a snapshot first, and puts it back by itself if the site doesn't answer.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

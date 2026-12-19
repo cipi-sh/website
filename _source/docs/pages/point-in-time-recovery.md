@@ -105,6 +105,15 @@ Point-in-time recovery lives **on the same server** as the database. It answers 
 
 PostgreSQL has its own mechanism for this (WAL archiving); Cipi doesn't manage it.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/server-pitr-light.webp" width="752" height="811" alt="Point-in-time recovery and the slow query log in the panel: recovery on for seven days since last month, binary log in ROW format, 41 files and 1.8 GB, bases 1.2 GB; Take a base now and Turn off; the databases shop, blog and analytics each recoverable from 13 December with seven bases; the slow query log over one second, 3.4 MB logged, with the slowest of the last 24 hours" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-pitr.webp" width="752" height="811" alt="Point-in-time recovery and the slow query log in the panel: recovery on for seven days since last month, binary log in ROW format, 41 files and 1.8 GB, bases 1.2 GB; Take a base now and Turn off; the databases shop, blog and analytics each recoverable from 13 December with seven bases; the slow query log over one second, 3.4 MB logged, with the slowest of the last 24 hours" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption><strong>Server → Databases</strong>: point-in-time recovery — how far back each database goes, <em>Recover…</em> into a new one — and the slow query log beside it.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

@@ -181,6 +181,15 @@ Removing it altogether (`sudo cipi mailer uninstall`) is the server's shell only
 
 `cipi smtp` is something else: it's where **Cipi's own notifications** are sent ([notifications](/docs/notifications)).
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/server-mailer-light.webp" width="768" height="862" alt="Server Mailer in the panel: on for mail.shop-example.com, 449 messages sent today for two domains and three users, one waiting to be tried again, sign-in on port 587 open to everyone with a password; the lines for a Laravel app's .env; domains shop-example.com and example.org with their DKIM selector and today's count against their limit; users orders, news and hello with what each sent today" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-mailer.webp" width="768" height="862" alt="Server Mailer in the panel: on for mail.shop-example.com, 449 messages sent today for two domains and three users, one waiting to be tried again, sign-in on port 587 open to everyone with a password; the lines for a Laravel app's .env; domains shop-example.com and example.org with their DKIM selector and today's count against their limit; users orders, news and hello with what each sent today" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption><strong>Server → Mailer</strong>: the domains mail is signed for, the users apps sign in as, and the lines a Laravel app needs — a password is shown once, when it is made.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

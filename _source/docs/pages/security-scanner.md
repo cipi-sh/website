@@ -137,6 +137,15 @@ An automated scan finds the common mistakes and the known vulnerabilities. It do
 
 It's also not [`cipi scan`](/docs/malware-scan): that one is the nightly malware scan of the uploads and the integrity check of the release's files.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/app-scanner-light.webp" width="768" height="1300" alt="The Security scanner tab of an app in the panel: grade D, 53 of 100 at the last scan two days ago, one high issue open, two medium and three low, one kind of error from the app's logs; a deep scan every week on Monday at 03:30, a notification when something new is found, the app's own errors read too; Scan now with the engines nuclei, testssl and trivy; the register of issues starting with SHOP-1, high" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-scanner.webp" width="768" height="1300" alt="The Security scanner tab of an app in the panel: grade D, 53 of 100 at the last scan two days ago, one high issue open, two medium and three low, one kind of error from the app's logs; a deep scan every week on Monday at 03:30, a notification when something new is found, the app's own errors read too; Scan now with the engines nuclei, testssl and trivy; the register of issues starting with SHOP-1, high" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>An app's <strong>Security scanner</strong> tab: the grade, the schedule and what is notified, a scan now, and the register of issues — each with its code, kept until a scan no longer finds it.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

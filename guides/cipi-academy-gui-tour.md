@@ -2,9 +2,12 @@
 
 > A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
 
-URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-08 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
+URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-19 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
 
-Cipi GUI is the web control panel for Cipi: a Laravel and Livewire app that drives your servers through their [REST API](https://cipi.sh/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+Cipi GUI is the web control panel for Cipi: a Laravel app that drives your servers through their [REST API](https://cipi.sh/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+
+> [!NOTE]
+> **The video shows the panel before Cipi 6.** Panel 5 is rewritten in React and adds the pages of Cipi 6 — Shield and the WAF, the Security Scanner, balancers, the Optimizer, analytics, Docker services and your own Compose projects, the mail service, the storage — in the same places: an app's tabs and a server's sections. Everything in this tour is still where it says. What's new is in [Cipi 6: what's new](https://cipi.sh/guides/cipi-6-whats-new-upgrade) and the [panel overview](https://cipi.sh/docs/gui-overview).
 
 **Video: [Cipi Academy: the GUI tour](https://cipi.sh/video/cipi-academy-gui.mp4)** (29:53, English captions: https://cipi.sh/video/cipi-academy-gui.vtt)
 

@@ -2,7 +2,7 @@
 
 > Cipi Analytics counts visits per app on your own server for up to 24 months: visitors new and returning, countries, pages and referrers, with no cookie or script.
 
-URL: https://cipi.sh/docs/analytics · Last updated: 2026-12-18 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/analytics · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 Cipi Analytics counts each app's visits **on your own server**: requests, visitors — new and returning — bandwidth, answers by status, countries, pages, referrers, browsers and devices, for any period up to two years. No script in your pages, no cookie, no third party: it reads what Nginx already logs.
 
@@ -116,6 +116,10 @@ Cipi has two views of the same log.
 | **Kept** | Nothing more than the log | Counts, in a file per app |
 
 It isn't a marketing suite: no funnels, no events, no campaigns. For those, with the same no-cookie approach, there's [IndieStats](https://cipi.sh/guides/indiestats-privacy-analytics).
+
+![The Analytics tab of an app in the panel over seven days: 9,292 visitors, 5,761 new and 3,531 returning, 39,076 pages seen by people, 160,208 requests of which 35,241 from bots, 5 GB sent, 29 failed, pages answered in 128 ms on average, each compared with the week before; charts of visitors day by day, new and returning, and of requests with bots, 4xx and 5xx](https://cipi.sh/img/gui/app-analytics-light.webp)
+
+*An app's **Analytics** tab: visitors, pages and requests from nginx's own log, compared with the period before — from today to 24 months, or dates of your own.*
 
 ## From the API, the SDK and cipi-cli
 

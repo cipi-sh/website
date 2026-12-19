@@ -2,7 +2,7 @@
 
 > Cipi Mailer is a send-only SMTP service for your domains: DKIM signing, SPF, DMARC and reverse DNS checks, a custom port, daily limits, a relay when port 25 is blocked.
 
-URL: https://cipi.sh/docs/mailer · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/mailer · Last updated: 2026-12-19 · Section: Server & runtime
 
 Cipi Mailer is **an SMTP service of your own to send mail through** — for the apps of this server and of any other, for as many domains as you like. It signs every message with the domain's DKIM key, tells you exactly which DNS records to publish and whether each one is there, and checks the things that decide whether mail arrives: reverse DNS, the certificate, the blocklists.
 
@@ -197,6 +197,10 @@ $ sudo cipi mailer on
 Removing it altogether (`sudo cipi mailer uninstall`) is the server's shell only.
 
 `cipi smtp` is something else: it's where **Cipi's own notifications** are sent ([notifications](https://cipi.sh/docs/notifications)).
+
+![Server Mailer in the panel: on for mail.shop-example.com, 449 messages sent today for two domains and three users, one waiting to be tried again, sign-in on port 587 open to everyone with a password; the lines for a Laravel app's .env; domains shop-example.com and example.org with their DKIM selector and today's count against their limit; users orders, news and hello with what each sent today](https://cipi.sh/img/gui/server-mailer-light.webp)
+
+***Server → Mailer**: the domains mail is signed for, the users apps sign in as, and the lines a Laravel app needs — a password is shown once, when it is made.*
 
 ## From the API, the SDK and cipi-cli
 

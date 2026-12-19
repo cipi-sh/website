@@ -173,6 +173,15 @@ $ sudo cipi balancer apply shop '{"method":"least-conn","health":{"path":"/up","
 
 `apply` takes any part of a balancer as JSON and leaves the rest as it is; `nginx -t` runs before the reload, and a configuration Nginx refuses changes nothing.
 
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img src="/img/gui/server-balancers-light.webp" width="768" height="534" alt="Server Balancers in the panel: two balancers, one HTTP and one TCP, five of six backends serving, one down; shoplb for https://www.shop-example.com with least-conn, checked, three of four backends serving, degraded; dblb on TCP port 3307 with least-conn, two of two serving" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-balancers.webp" width="768" height="534" alt="Server Balancers in the panel: two balancers, one HTTP and one TCP, five of six backends serving, one down; shoplb for https://www.shop-example.com with least-conn, checked, three of four backends serving, degraded; dblb on TCP port 3307 with least-conn, two of two serving" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption><strong>Server → Balancers</strong>: each balancer, its method, how many backends serve and which fail their check.</figcaption>
+</figure>
+
 ## From the API, the SDK and cipi-cli {#api}
 
 | | |

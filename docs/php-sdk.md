@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-19 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -624,6 +624,8 @@ $cipi->slowQueries()->digest(app: 'shop', range: '24h');
 $cipi->wait($cipi->wordpress()->update('blog', 'plugins')['job_id']);   // a snapshot first
 $cipi->wordpress()->rollback('blog');
 $cipi->docker()->add('mail', 'mailpit', app: 'shop');    // a preset, on 127.0.0.1 only
+$plan = $cipi->docker()->stage('tools', file_get_contents('compose.yml'));
+if ($plan['ok']) $cipi->docker()->addStaged('tools');   // checked by the server first; else $plan['errors']
 
 // The SSH port, in two steps: the old one stays open until confirm().
 $cipi->sshPort()->move(2222);
@@ -642,7 +644,7 @@ $cipi->logForwarding()->status();                        // where the logs are c
 | `traffic()`, `analytics()` | The access log now; visits over time |
 | `pitr()`, `slowQueries()` | A database back to a minute; the queries that cost the time |
 | `wordpress()` | Status, updates with a snapshot, rollback, a login link |
-| `docker()` | Services from presets |
+| `docker()` | Presets, any image, Compose projects from Git or a checked compose file, private registries |
 | `mailer()`, `storage()` | The SMTP service; S3 buckets, keys, links to apps |
 | `encryption()`, `sshPort()`, `realIp()`, `swap()`, `logForwarding()` | The server itself |
 | `cache()->params()`, `->warm()`, `->warmNow()` | [Tracking parameters of the app's own](https://cipi.sh/docs/page-cache#params), [warming](https://cipi.sh/docs/page-cache#warm) |

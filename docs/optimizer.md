@@ -2,7 +2,7 @@
 
 > Cipi Optimizer changes what an app answers without touching its code: titles and meta tags, redirect maps, any element by CSS selector, translations and lazy images.
 
-URL: https://cipi.sh/docs/optimizer · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/optimizer · Last updated: 2026-12-19 · Section: Apps
 
 Cipi Optimizer **changes what an app answers, without touching the app**. A title and a description for a page the CMS won't let you edit, a redirect map for a migration, a canonical tag, a banner, a script removed, a whole site served in another language from a translation memory, images that load lazily — written as rules in one JSON file, applied by Nginx on the way out.
 
@@ -210,6 +210,10 @@ Changing a site from in front of it is powerful, and it has an honest cost.
 - **Only what Nginx sees.** A page drawn by JavaScript in the browser (a single-page app without server rendering) has little HTML to rewrite.
 - **A little CPU on every page.** Parsing and rewriting HTML costs a few milliseconds per page on Nginx's side. On a busy site, count it.
 - **It's your site's content.** Rewriting pages for search engines is fine when the visitor and the crawler get the same page — which is what this does. It doesn't serve crawlers something different, and shouldn't.
+
+![The Optimizer tab of an app in the panel: on, version 7 applied three days ago, five page rules, three redirects, two languages; page rules nested by path — site on every page, home on / with title, meta description and canonical, products with an image attribute, old-brand with two replacements, checkout-noindex off — and redirects from /negozio, /old-blog/* and /promo with 301, 308 and 302](https://cipi.sh/img/gui/app-optimizer-light.webp)
+
+*An app's **Optimizer** tab: page rules nested by path, edited in the page or as JSON, and the redirects nginx answers before the app is asked.*
 
 ## From the API, the SDK and cipi-cli
 

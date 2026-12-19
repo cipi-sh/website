@@ -2,7 +2,7 @@
 
 > Cipi Shield protects each app in Nginx: rate limits on login forms, IP allow and deny rules, blocked paths, AI and SEO bots, and an OWASP Coraza WAF with the Core Rule Set.
 
-URL: https://cipi.sh/docs/shield · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/shield · Last updated: 2026-12-19 · Section: Security
 
 Shield is what an app **refuses before PHP runs**: too many requests on a login form, an address that has no business on `/admin`, a path nobody should reach, crawlers you never asked for — and, when you turn it on, a **web application firewall** that reads each request and stops the ones that carry an attack. It's per app, it's off until you ask, and one command gives an app a sensible start.
 
@@ -201,6 +201,10 @@ $ sudo cipi shield shop off          # every rule gone, the WAF off (its exclusi
 ```
 
 `--json` also says how things are — is the engine running, what it met in the last day — which `apply` doesn't take: pick the parts.
+
+![The Shield tab of an app in the panel: 11 rules, 60 requests blocked by the WAF in 24 hours, 0 that it would have blocked while detecting, 7 flagged below the threshold; the web application firewall set to Block with paranoia 2 and threshold 5, /webhooks/stripe not read, rule 942100 turned off under /admin/pages/* for the field content](https://cipi.sh/img/gui/app-shield-light.webp)
+
+*An app's **Shield** tab: the WAF in *Block*, paranoia and threshold, paths it doesn't read and rules turned off where they misread — then rate limits, IP rules, blocked paths and bots below.*
 
 ## From the API, the SDK and cipi-cli
 

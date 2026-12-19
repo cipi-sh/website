@@ -2,7 +2,7 @@
 
 > Balance one app across several servers with Nginx: health checks, sticky sessions, weights, canary releases, rolling deploys without downtime, and TCP balancing.
 
-URL: https://cipi.sh/docs/balancer · Last updated: 2026-12-18 · Section: Domains & SSL
+URL: https://cipi.sh/docs/balancer · Last updated: 2026-12-19 · Section: Domains & SSL
 
 A balancer is **one name with several servers behind it**. Visitors reach `shop.example.com`; the balancer hands each request to one of the servers that run the shop, leaves out the ones that don't answer, and lets you take one out for a deploy without anyone noticing. It balances HTTP — and plain TCP, for a database's replicas or a broker.
 
@@ -186,6 +186,10 @@ $ sudo cipi balancer apply shop '{"method":"least-conn","health":{"path":"/up","
 ```
 
 `apply` takes any part of a balancer as JSON and leaves the rest as it is; `nginx -t` runs before the reload, and a configuration Nginx refuses changes nothing.
+
+![Server Balancers in the panel: two balancers, one HTTP and one TCP, five of six backends serving, one down; shoplb for https://www.shop-example.com with least-conn, checked, three of four backends serving, degraded; dblb on TCP port 3307 with least-conn, two of two serving](https://cipi.sh/img/gui/server-balancers-light.webp)
+
+***Server → Balancers**: each balancer, its method, how many backends serve and which fail their check.*
 
 ## From the API, the SDK and cipi-cli
 

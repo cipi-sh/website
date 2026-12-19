@@ -2,7 +2,7 @@
 
 > Recover a MariaDB or MySQL database to the minute before a bad migration or a DELETE without WHERE: nightly bases and the binary log, always into a new database.
 
-URL: https://cipi.sh/docs/point-in-time-recovery · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/point-in-time-recovery · Last updated: 2026-12-19 · Section: Server & runtime
 
 A backup brings a database back to the night it was made. Point-in-time recovery brings it back to **a minute**: the one before the migration that went wrong, the `DELETE` without its `WHERE`, the `DROP TABLE` at 11:42. For MariaDB and MySQL, on the server, with one switch.
 
@@ -118,6 +118,10 @@ One more limit: a change made by a session that had **no database selected** —
 Point-in-time recovery lives **on the same server** as the database. It answers "I broke the data"; it does not answer "I lost the server". Keep [backups](https://cipi.sh/docs/backups) off the server too — the two work together: the backup for the disaster, this for the mistake.
 
 PostgreSQL has its own mechanism for this (WAL archiving); Cipi doesn't manage it.
+
+![Point-in-time recovery and the slow query log in the panel: recovery on for seven days since last month, binary log in ROW format, 41 files and 1.8 GB, bases 1.2 GB; Take a base now and Turn off; the databases shop, blog and analytics each recoverable from 13 December with seven bases; the slow query log over one second, 3.4 MB logged, with the slowest of the last 24 hours](https://cipi.sh/img/gui/server-pitr-light.webp)
+
+***Server → Databases**: point-in-time recovery — how far back each database goes, *Recover…* into a new one — and the slow query log beside it.*
 
 ## From the API, the SDK and cipi-cli
 

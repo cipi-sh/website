@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-18 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-19 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -110,7 +110,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Optimizer | `optimizer-view` (rules, versions, previews, translations), `optimizer-manage` (apply, on and off, rollback, translations, images, the engine) |
 | Analytics | `analytics-view`, `analytics-manage` (on, off, settings, purge, the country list) — [traffic](https://cipi.sh/docs/traffic) is under `metrics-view` / `metrics-manage` |
 | WordPress | `wordpress-view` (versions and updates), `wordpress-manage` (update, rollback, a login link) |
-| Docker services | `docker-view`, `docker-manage` (presets only; the values of a service's variables) |
+| Docker services | `docker-view`, `docker-manage` (adding a preset, an image or a project; a registry's sign-in; the values of a service's variables) |
 | Mailer | `mailer-view` (state, checks, domains, users, queue, log), `mailer-manage` (install, port, domains, users and their passwords, relay, test, queue) |
 | Storage | `storage-view`, `storage-manage` (buckets, keys, links to apps, lifecycle, CORS, public, the endpoint) |
 | MCP | `mcp-access` (covers every MCP tool) |
@@ -893,25 +893,29 @@ Rules sent with `PUT …/optimizer/rules` are checked, compiled, applied, and wr
 
 ### Docker services
 
-[Docker services](https://cipi.sh/docs/docker-services) beside the apps, from presets, published on `127.0.0.1` only.
+[Docker services](https://cipi.sh/docs/docker-services) beside the apps — a preset, any image, a Compose project from Git or from a compose file the server checks — published on `127.0.0.1` only.
 
 | Method | Path | Ability |
 | --- | --- | --- |
 | `GET` | `/api/docker` | `docker-view` |
 | `GET` | `/api/docker/presets` | `docker-view` |
 | `POST` | `/api/docker/install` *(job)* | `docker-manage` |
-| `POST` | `/api/docker/services` — `{name, preset, tag?, memory?, cpus?, app?, env?}` *(job)* | `docker-manage` |
+| `POST` | `/api/docker/services` — `{name, memory?, cpus?, app?, env?}` and one of `{preset, tag?}`, `{image, port, volume?, command?}`, `{git, branch?, path?}`, `{staged: true}` *(job)* | `docker-manage` |
+| `PUT` | `/api/docker/staged/{service}` — `{compose, env?}`: the compose file's text, read and checked; `{ok, containers}` or `{ok: false, errors}` | `docker-manage` |
+| `POST` | `/api/docker/keys/{service}` — the deploy key of a private repository | `docker-manage` |
+| `PUT` | `/api/docker/registries/{registry}` — `{username, password}` | `docker-manage` |
+| `DELETE` | `/api/docker/registries/{registry}` | `docker-manage` |
 | `GET` | `/api/docker/services/{service}` | `docker-view` |
 | `GET` | `/api/docker/services/{service}/env` | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/start` *(job)* | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/stop` *(job)* | `docker-manage` |
 | `POST` | `/api/docker/services/{service}/restart` *(job)* | `docker-manage` |
-| `GET` | `/api/docker/services/{service}/logs` — `?lines=` | `docker-view` |
+| `GET` | `/api/docker/services/{service}/logs` — `?lines=&container=` | `docker-view` |
 | `POST` | `/api/docker/services/{service}/pull` *(job)* | `docker-manage` |
 | `DELETE` | `/api/docker/services/{service}` — `{purge?}` *(job)* | `docker-manage` |
 
 > [!IMPORTANT]
-> **Presets only.** An image of your own, its ports, its volume and its command are for the server's shell. `GET …/env` answers the values of a service's variables — the passwords a preset made — and asks for `docker-manage`.
+> **The compose file that runs is Cipi's, whatever is asked.** An image gets the file Cipi writes — `127.0.0.1`, limits, its own folder; a project's file is read as `nobody` and [checked](https://cipi.sh/docs/docker-services#checks) by the core before anything runs. A compose file goes to the command's standard input with every line, a registry's password on standard input too — never on a command line or in a job. A compose file or a folder *of the server* stays the shell's. `GET …/env` answers the values of a service's variables and asks for `docker-manage`.
 
 ### Mailer
 
@@ -1118,7 +1122,7 @@ With Cipi 6 an assistant also gets, each under the abilities of its area:
 | [Traffic](https://cipi.sh/docs/traffic), [analytics](https://cipi.sh/docs/analytics) | `TrafficList`, `TrafficShow`, `AnalyticsList`, `AnalyticsShow` | Turning analytics on or off, deleting what was counted |
 | Databases | `DbPitrStatus`, `DbPitrRecover` (always into a new database), `DbSlowlogDigest` | Turning [recovery](https://cipi.sh/docs/point-in-time-recovery) or [the slow log](https://cipi.sh/docs/slow-queries) on or off |
 | [WordPress](https://cipi.sh/docs/wordpress-updates) | `WordpressList`, `WordpressStatus`, `WordpressUpdate`, `WordpressRollback` | A login link into wp-admin |
-| [Docker services](https://cipi.sh/docs/docker-services) | `DockerList`, `DockerAdd` (presets) | A service's secrets; removing one |
+| [Docker services](https://cipi.sh/docs/docker-services) | `DockerList`, `DockerAdd` (a preset, or one image with its port) | A Compose project, a command, variables, a registry; a service's secrets; removing one |
 | [Mailer](https://cipi.sh/docs/mailer) | `MailerStatus`, `MailerCheck`, `MailerDomains`, `MailerDomainShow`, `MailerQueue`, `MailerLog` | Anything that sends mail or makes a password |
 | [Storage](https://cipi.sh/docs/storage) | `StorageStatus`, `StorageBuckets`, `StorageBucketShow`, `StorageBucketCreate`, `StorageLink` | A key and its secret; deleting a bucket; opening it to the world |
 | [Encryption](https://cipi.sh/docs/encryption) | `EncryptionStatus` | Everything else: a disk's key is the server's shell |

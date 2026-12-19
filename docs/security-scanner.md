@@ -2,7 +2,7 @@
 
 > Cipi's Security Scanner tests each app over HTTP and from the inside, with Trivy, Nuclei, Gitleaks, WPScan, Semgrep and ZAP: scheduled scans, reports and an issue register.
 
-URL: https://cipi.sh/docs/security-scanner · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/security-scanner · Last updated: 2026-12-19 · Section: Security
 
 The Security Scanner tests each app **the way an attacker would** — over HTTP, from the outside — and **the way only its host can**: its settings, its PHP, its files, its dependencies. Findings land in one register per app, with a code, a severity and a state that outlives the scans. You turn it on app by app, run it by hand or on a schedule, and get told when something new turns up.
 
@@ -155,6 +155,10 @@ So it is asked for **by hand, with `--yes`**, and it can't be put on a schedule.
 An automated scan finds the common mistakes and the known vulnerabilities. It doesn't find a flaw in your business logic — a discount applied twice, another customer's invoice behind a guessable number — and it doesn't replace a review of the code or a penetration test by a person. Every report says so.
 
 It's also not [`cipi scan`](https://cipi.sh/docs/malware-scan): that one is the nightly malware scan of the uploads and the integrity check of the release's files.
+
+![The Security scanner tab of an app in the panel: grade D, 53 of 100 at the last scan two days ago, one high issue open, two medium and three low, one kind of error from the app's logs; a deep scan every week on Monday at 03:30, a notification when something new is found, the app's own errors read too; Scan now with the engines nuclei, testssl and trivy; the register of issues starting with SHOP-1, high](https://cipi.sh/img/gui/app-scanner-light.webp)
+
+*An app's **Security scanner** tab: the grade, the schedule and what is notified, a scan now, and the register of issues — each with its code, kept until a scan no longer finds it.*
 
 ## From the API, the SDK and cipi-cli
 

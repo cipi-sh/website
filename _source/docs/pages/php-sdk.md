@@ -638,6 +638,8 @@ $cipi->slowQueries()->digest(app: 'shop', range: '24h');
 $cipi->wait($cipi->wordpress()->update('blog', 'plugins')['job_id']);   // a snapshot first
 $cipi->wordpress()->rollback('blog');
 $cipi->docker()->add('mail', 'mailpit', app: 'shop');    // a preset, on 127.0.0.1 only
+$plan = $cipi->docker()->stage('tools', file_get_contents('compose.yml'));
+if ($plan['ok']) $cipi->docker()->addStaged('tools');   // checked by the server first; else $plan['errors']
 
 // The SSH port, in two steps: the old one stays open until confirm().
 $cipi->sshPort()->move(2222);
@@ -656,7 +658,7 @@ $cipi->logForwarding()->status();                        // where the logs are c
 | `traffic()`, `analytics()` | The access log now; visits over time |
 | `pitr()`, `slowQueries()` | A database back to a minute; the queries that cost the time |
 | `wordpress()` | Status, updates with a snapshot, rollback, a login link |
-| `docker()` | Services from presets |
+| `docker()` | Presets, any image, Compose projects from Git or a checked compose file, private registries |
 | `mailer()`, `storage()` | The SMTP service; S3 buckets, keys, links to apps |
 | `encryption()`, `sshPort()`, `realIp()`, `swap()`, `logForwarding()` | The server itself |
 | `cache()->params()`, `->warm()`, `->warmNow()` | [Tracking parameters of the app's own](/docs/page-cache#params), [warming](/docs/page-cache#warm) |

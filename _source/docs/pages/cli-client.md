@@ -899,6 +899,9 @@ cipi-cli db slowlog [on --seconds=0.5 | off | clear] · db slowlog digest [--app
 
 cipi-cli wp · wp status <app> · wp update <app> [--what=plugins] [--only=a,b] · wp rollback <app> [snapshot] · wp login <app>
 cipi-cli docker add <name> --preset=mailpit|gotenberg|rabbitmq|mongodb [--app=<app>] [--env NAME=value] · docker show|env|logs|remove <name>
+cipi-cli docker add <name> --image=vendor/name:tag --port=8080 [--volume=/data] [--command='…']
+cipi-cli docker stage <name> compose.yml|- [--env NAME=value] · docker add <name> --staged · docker add <name> --git=<repository> [--branch=] [--path=] · docker key <name>
+printf '%s' "$TOKEN" | cipi-cli docker login <registry> --username=<user> --password-stdin · docker logout <registry>
 cipi-cli swap [resize 2G | on | off | swappiness 10]
 cipi-cli ssh-port move <port> · ssh-port confirm · ssh-port revert
 cipi-cli real-ip [cdn bunny | proxy <address>... | tunnel | url <https://…> | proxy-protocol <address>...]
@@ -906,7 +909,7 @@ cipi-cli cache params <app> [param...] · cache warm <app> on|off [--max=50] · 
 cipi-cli log-forward [test]
 ```
 
-A recovery never writes over the database that is there: it makes a new one, with a user of its own, and the command prints its name and password. `ssh-port move` opens the new port beside the old one; without `ssh-port confirm` the server goes back by itself. A Docker service is a preset, published on 127.0.0.1 only. Each of these checks its values before a request is made, with the patterns the API itself uses, and `--json` prints the API's answer as it is.
+A recovery never writes over the database that is there: it makes a new one, with a user of its own, and the command prints its name and password. `ssh-port move` opens the new port beside the old one; without `ssh-port confirm` the server goes back by itself. A Docker service — a preset, an image, or a Compose project whose file the server reads and checks before anything runs — is published on 127.0.0.1 only. Each of these checks its values before a request is made, with the patterns the API itself uses, and `--json` prints the API's answer as it is.
 
 @section cli-global-flags
 
