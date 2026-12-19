@@ -76,7 +76,7 @@ boot({
       shield(130, 180, .75, { p: P(t, 1.1, 1.6) }); lab('firewall', 130, 285, 1.3);
       db(990, 150, .8, { p: P(t, 1.5, 2.0) }); lab('encrypted backups', 990, 255, 1.7);
       bell(1170, 170, 1.0, { p: P(t, 1.9, 2.4), ring: t > 2.4 && t < 3.8 }); lab('alerts', 1170, 250, 2.1);
-      browser(80, 350, 330, 210, { p: P(t, 2.5, 3.0), img: '/img/gui/apps-light.webp', bar: 28 }); lab('web panel', 245, 600, 2.8);
+      browser(80, 350, 330, 210, { p: P(t, 2.5, 3.0), img: '/img/gui/clip-apps-light.webp', bar: 28 }); lab('web panel', 245, 600, 2.8);
       robot(1040, 390, .8, { p: P(t, 3.2, 3.7), wave: true }); lab('AI assistants (MCP)', 1040, 560, 3.4);
       chip(640, 490, 'REST API · SDK · CLI', { p: P(t, 3.8, 4.2), align: 'center', font: F.mono(21, 700), fill: C.card });
       for (const [x1, y1, x2, y2] of [[520, 250, 350, 190], [520, 320, 420, 400], [770, 230, 930, 170], [770, 330, 960, 420], [640, 435, 640, 465]]) stroke(SH.line(x1, y1, x2, y2), { dash: [8, 10], w: 2.4, c: C.muted, p: P(t, 4.2, 4.8) });
@@ -89,4 +89,4 @@ boot({
       sparkle(330, 150, 1, { p: P(t, 2.4, 2.8) }); sparkle(950, 300, .8, { p: P(t, 2.6, 3.0) });
     } },
   ],
-}, ['/img/gui/apps-light.webp']);
+}, ['/img/gui/clip-apps-light.webp']);

@@ -58,8 +58,8 @@ What you get, for every server and every app on it: apps of every type in one li
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/apps-light.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/apps.webp" width="1440" height="1476" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of a branch under the apps shop and shopapi" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/apps-light.webp" width="856" height="1454" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of two branches under the app shop" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/apps.webp" width="856" height="1454" alt="The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps, with the previews of two branches under the app shop" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Apps: three servers, every type of app, previews under their app.</figcaption>
 </figure>

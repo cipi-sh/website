@@ -2,7 +2,7 @@
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-19 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -169,7 +169,7 @@ $ sudo cipi app run api php bin/console cache:clear
 $ sudo cipi app run --commands api         # the commands worth running in this app
 ```
 
-![The Commands section of a Symfony app in the panel: one-click console commands such as about, cache:clear, doctrine:migrations:status and messenger:stats](https://cipi.sh/img/gui/app-commands-symfony.webp)
+![The Commands section of a Symfony app in the panel: one-click console commands such as about, cache:clear, doctrine:migrations:status and messenger:stats](https://cipi.sh/img/gui/app-commands-symfony-light.webp)
 
 *The panel's **Commands** for a Symfony app: the console one click away.*
 

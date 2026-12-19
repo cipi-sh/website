@@ -147,7 +147,7 @@ The CLI on the server is the core. Everything else calls it, with the same check
 | **Cipi Agent** | A package for Laravel apps: health endpoint, an MCP server inside the app, GDPR-safe database dumps, and the deploy webhook ([guide](https://cipi.sh/guides/cipi-agent-laravel-mcp)) |
 | **WHMCS module** | Sell Laravel and PHP hosting on Cipi servers ([guide](https://cipi.sh/guides/hosting-providers-laravel-whmcs)) |
 
-![Cipi web panel dashboard with three connected servers, their CPU, memory and disk, apps and recent deploys](https://cipi.sh/img/gui/dashboard-light.webp)
+![Cipi web panel dashboard with three connected servers, their CPU, memory and disk, services and apps](https://cipi.sh/img/gui/dashboard-light.webp)
 
 *The web panel: every server, every app, in one place — optional, self-hosted, free.*
 

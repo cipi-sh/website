@@ -69,7 +69,7 @@ Create an app, deploy it with its audit trail, and manage its domains and certif
 
 [All videos](https://cipi.sh/help#videos)
 
-Demo · Web panel · 0:52
+Demo · Web panel · 0:53
 
 #### Create and ship an app in the panel
 
@@ -79,7 +79,7 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 2. Deploy and audit
 3. Domains and HTTPS
 
-[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+[Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
 
 How it works
 

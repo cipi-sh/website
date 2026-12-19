@@ -136,17 +136,17 @@ The **Notifications** tab of each server manages all of the above: add a channel
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/notifications-light.webp" width="1440" height="1293" alt="Notifications tab: channels SMTP, Slack, Telegram, ntfy and webhook with a test result each and what each receives, and the triggers by category with switches" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/notifications.webp" width="1440" height="1293" alt="Notifications tab: channels SMTP, Slack, Telegram, ntfy and webhook with a test result each and what each receives, and the triggers by category with switches" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-light.webp" width="768" height="1897" alt="Notifications tab: the channels smtp, ops on Slack, oncall on Telegram and a paused webhook, with where each sends, and the triggers by category with switches" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/notifications.webp" width="768" height="1897" alt="Notifications tab: the channels smtp, ops on Slack, oncall on Telegram and a paused webhook, with where each sends, and the triggers by category with switches" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Channels with where they send, what they receive and the last test; triggers by category, saved together.</figcaption>
+<figcaption>Channels with where they send — on a wider screen, what they receive too; triggers by category, saved together.</figcaption>
 </figure>
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/notifications-add-light.webp" width="1440" height="1039" alt="Add a notification channel: type picker with eleven channel types, the Telegram fields and what the channel receives" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/notifications-add.webp" width="1440" height="1039" alt="Add a notification channel: type picker with eleven channel types, the Telegram fields and what the channel receives" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-add-light.webp" width="672" height="1084" alt="Add a notification channel: type picker with eleven channel types, the Telegram fields and what the channel receives" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-add.webp" width="672" height="1084" alt="Add a notification channel: type picker with eleven channel types, the Telegram fields and what the channel receives" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Adding a channel: the fields of the type, a suggested id, what it receives, a test after saving.</figcaption>
 </figure>
@@ -154,8 +154,8 @@ The **Notifications** tab of each server manages all of the above: add a channel
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/notifications-events-light.webp" width="1440" height="996" alt="Edit the Telegram channel oncall: Only some events, with Urgent and Security checked among the categories of the server" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/notifications-events.webp" width="1440" height="996" alt="Edit the Telegram channel oncall: Only some events, with Urgent and Security checked among the categories of the server" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-events-light.webp" width="672" height="775" alt="Edit the Telegram channel oncall: Only some events, with Urgent and Security checked among the categories of the server" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-events.webp" width="672" height="775" alt="Edit the Telegram channel oncall: Only some events, with Urgent and Security checked among the categories of the server" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>What a channel receives: everything, or Urgent and the categories you tick. A single trigger set at the server is shown and kept.</figcaption>
 </figure>

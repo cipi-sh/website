@@ -2,7 +2,7 @@
 
 > Free Let's Encrypt certificates for every app, renewed automatically: HTTP and Cloudflare DNS validation, every alias in one certificate, and how renewals work.
 
-URL: https://cipi.sh/docs/ssl · Last updated: 2026-12-15 · Section: Domains & SSL
+URL: https://cipi.sh/docs/ssl · Last updated: 2026-12-19 · Section: Domains & SSL
 
 Free Let's Encrypt certificates for every app, renewed automatically. One command covers the primary domain and every alias. Have a certificate already? [Serve your own](https://cipi.sh/docs/ssl#custom) instead. A server on a private network can [trust your company's CA and ask its ACME server](https://cipi.sh/docs/ssl#private-network) for every certificate.
 
@@ -159,7 +159,7 @@ Every certificate Cipi asks for from then on comes from that server — step-ca,
 
 ### From the panel, the API, the SDK and cipi-cli
 
-![Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry](https://cipi.sh/img/gui/server-certificates-light.webp)
+![Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network](https://cipi.sh/img/gui/server-certificates-light.webp)
 
 *Server → Certificates.*
 

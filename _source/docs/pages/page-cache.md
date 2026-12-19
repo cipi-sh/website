@@ -315,8 +315,8 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-page-cache-memory-light.webp" width="645" height="362" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-page-cache-memory.webp" width="645" height="362" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache-memory-light.webp" width="752" height="576" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache-memory.webp" width="752" height="576" alt="Page cache settings in the panel with Keep the pages set to In memory: a tmpfs of its own of 320 MB at most on a server with 4,096 MB, every cache in memory may take 1,024 MB together and the other caches take 128 MB; empty after a reboot" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The app's <strong>Cache</strong> tab, <em>Keep the pages → In memory</em>: the RAM the tmpfs takes, the server's, and what the other caches in memory take — before saving.</figcaption>
 </figure>
@@ -457,8 +457,8 @@ Object cache — blog
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-object-cache-light.webp" width="680" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-object-cache.webp" width="680" height="479" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-object-cache-light.webp" width="752" height="468" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-object-cache.webp" width="752" height="468" alt="Object cache card of a WordPress app in the panel: On — WordPress uses it; its keys, the memory used of 128 MB and 92.9% of the reads found; the memory of its Valkey, Save, Empty it now and Turn off; no password goes through the panel" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The same in the panel: the object cache of a WordPress app, on its <strong>Cache</strong> tab.</figcaption>
 </figure>
@@ -574,8 +574,8 @@ Next to the page cache, the tab has the cache that fits the app:
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-page-cache-light.webp" width="1440" height="3355" alt="Cache tab of a WordPress app: the page cache on, pages kept 10 minutes up to 256 MB, kept on disk; its object cache on a Valkey of its own with keys, memory used and reads found; paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-page-cache.webp" width="1440" height="3355" alt="Cache tab of a WordPress app: the page cache on, pages kept 10 minutes up to 256 MB, kept on disk; its object cache on a Valkey of its own with keys, memory used and reads found; paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache-light.webp" width="768" height="1203" alt="Cache tab of a site with WordPress inside: the page cache on — pages kept 10 minutes up to 256 MB, on disk, emptied after every deploy — and its object cache on a Valkey of its own, with keys, memory used and reads found" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-page-cache.webp" width="768" height="1203" alt="Cache tab of a site with WordPress inside: the page cache on — pages kept 10 minutes up to 256 MB, on disk, emptied after every deploy — and its object cache on a Valkey of its own, with keys, memory used and reads found" class="shot-dark" loading="lazy" decoding="async">
 </div>
 </figure>
 

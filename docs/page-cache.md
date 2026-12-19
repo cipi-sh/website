@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-19 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -584,7 +584,7 @@ Next to the page cache, the tab has the cache that fits the app:
 | **WordPress** (custom app) | **Object cache · WordPress** | On with its memory, *Empty it now*, *Turn off*; the keys, the memory used and the share of reads found; *One step in WordPress* until the drop-in of Redis Object Cache is there, then *On — WordPress uses it*. A `WP_REDIS_` constant of the site's own, another plugin's drop-in, a Valkey that is not running are each said, with what to do. *Edit* on the app; emptying it, *Deploy* or *Edit* |
 | **Laravel** | **Valkey** | Its own instance or the server's shared one; **Give it a Valkey of its own**, *Restart*, *Share again* — for whoever manages the server, as on its *Services* tab ([Valkey](https://cipi.sh/docs/valkey#panel)) |
 
-![Cache tab of a WordPress app: the page cache on, pages kept 10 minutes up to 256 MB, kept on disk; its object cache on a Valkey of its own with keys, memory used and reads found; paths never cached, Purge some pages with three pages in it, and When the content changes with the commands, the Cipi Cache plugin for WordPress and the cipi/cache package; beside them what OPcache does and what is never cached](https://cipi.sh/img/gui/app-page-cache-light.webp)
+![Cache tab of a site with WordPress inside: the page cache on — pages kept 10 minutes up to 256 MB, on disk, emptied after every deploy — and its object cache on a Valkey of its own, with keys, memory used and reads found](https://cipi.sh/img/gui/app-page-cache-light.webp)
 
 | | |
 | --- | --- |

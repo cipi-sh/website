@@ -2,7 +2,7 @@
 
 > Run WordPress like an application — code in Git, atomic releases with rollback, deploys on every push, a live preview of any branch, WP-CLI and logs from one command, uploads and wp-config.php kept outside the releases. Classic, Bedrock or Radicle, with Cipi.
 
-URL: https://cipi.sh/guides/wordpress-git-zero-downtime · Last updated: 2026-12-08 · By Andrea Pollastri · 10 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-git-zero-downtime · Last updated: 2026-12-08 · By Andrea Pollastri · 11 min read · Category: PHP, WordPress & e-commerce
 
 WordPress is usually run from its dashboard: plugins installed with a click, updates applied on the live site, files changed in place. That is fine for many sites. A team that reviews code, tries updates on a copy and wants to undo a bad deploy in seconds needs something else: **WordPress kept in Git and deployed as releases**.
 
@@ -133,7 +133,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 
 Prefer clicking? In the [web panel](https://cipi.sh/docs/gui-overview), **Apps → New app → WordPress**: the same options, with Bedrock as a checkbox and the branch left to the repository.
 
-![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.com, the Git repository, the branch left to the repository, PHP 8.5, Project layout set to Radicle, an optional build command, a database named like the app and the shared directories](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen among Laravel, Symfony, Laravel Rust, Laravel Go, Node and Custom PHP: app name journal, domain journal.example.org, the Git repository, the branch left to the repository, the environment, PHP 8.5, Project layout set to Classic WordPress, an optional build command and the database](https://cipi.sh/img/gui/create-app-wordpress-light.webp)
 
 *The create form, WordPress chosen: the repository is required, the branch is optional, the layout — classic, Bedrock or Radicle — is in **Project layout**.*
 
@@ -282,7 +282,7 @@ Turn `WP_DEBUG` off again when you are done. `sudo cipi app logs blog --types` l
 
 In the panel, the app's **Commands** section has the same WP-CLI commands one click away, and **Logs** has WordPress's log as a tab of its own.
 
-![The Commands section of a WordPress app in the panel: one-click WP-CLI commands such as wp core version, wp plugin list, wp cache flush, wp cron event list and wp core verify-checksums, a command line run in /home/journal/current, and a note that interactive commands are refused](https://cipi.sh/img/gui/app-commands-wordpress.webp)
+![The Commands section of a WordPress app in the panel: one-click WP-CLI commands such as wp core version, wp plugin list, wp cache flush, wp cron event list and wp core verify-checksums, a command line run in /home/journal/current, and a note that interactive commands are refused](https://cipi.sh/img/gui/app-commands-wordpress-light.webp)
 
 *A WordPress app's **Commands**: WP-CLI, run as the app's user in the release being served.*
 

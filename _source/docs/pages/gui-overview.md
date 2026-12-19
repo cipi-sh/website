@@ -13,8 +13,8 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/dashboard-light.webp" width="1440" height="900" alt="Cipi control panel dashboard with three connected servers, CPU, memory and disk" class="shot-light" fetchpriority="high" decoding="async">
-<img src="/img/gui/dashboard.webp" width="1440" height="900" alt="Cipi control panel dashboard with three connected servers, CPU, memory and disk" class="shot-dark" fetchpriority="high" decoding="async">
+<img src="/img/gui/dashboard-light.webp" width="936" height="760" alt="Cipi control panel dashboard with three connected servers, CPU, memory and disk" class="shot-light" fetchpriority="high" decoding="async">
+<img src="/img/gui/dashboard.webp" width="936" height="760" alt="Cipi control panel dashboard with three connected servers, CPU, memory and disk" class="shot-dark" fetchpriority="high" decoding="async">
 </div>
 <figcaption>The dashboard queries every connected server at once — status, resources, services and Cipi version.</figcaption>
 </figure>
@@ -82,8 +82,8 @@ The [previews of a branch](/docs/preview-environments#builtin) are rows of the a
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/apps-light.webp" width="1440" height="1476" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom apps, with the previews feature/new-cart and fix/invoice-rounding under shop and feature/v2-endpoints under shopapi" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/apps.webp" width="1440" height="1476" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom apps, with the previews feature/new-cart and fix/invoice-rounding under shop and feature/v2-endpoints under shopapi" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/apps-light.webp" width="856" height="1454" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom PHP apps, with the previews feature/new-cart and fix/checkout-tax under shop" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/apps.webp" width="856" height="1454" alt="Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom PHP apps, with the previews feature/new-cart and fix/checkout-tax under shop" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Apps: previews sit under the app they come from.</figcaption>
 </figure>
@@ -94,14 +94,16 @@ Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, As
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app.webp" width="1440" height="900" alt="Create app dialog with the server picker and the Node type selected" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/create-app-light.webp" width="672" height="1346" alt="Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app.webp" width="672" height="1346" alt="Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment" loading="lazy" decoding="async">
 </div>
-<figcaption>Create a Node SSR app with the Nuxt preset — with several servers connected, pick where it goes.</figcaption>
+<figcaption>Create an app: with several servers connected, pick where it goes, then the type, the name, the domain and the repository.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/job-credentials.webp" width="1440" height="900" alt="Job overlay with one-time credentials after creating an app" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/job-credentials-light.webp" width="768" height="1009" alt="Job overlay with one-time credentials after creating an app" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/job-credentials.webp" width="768" height="1009" alt="Job overlay with one-time credentials after creating an app" loading="lazy" decoding="async">
 </div>
 <figcaption>Credentials returned by the job, with reveal and copy.</figcaption>
 </figure>
@@ -116,46 +118,51 @@ The Overview's details say where to connect and as whom: the app's Linux **user*
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-overview.webp" width="1440" height="1137" alt="App overview with details, configuration, healthcheck and search" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-overview-light.webp" width="768" height="1233" alt="App overview: details — type, runtime, database, repository, domains, user, server IP and SSH — and the configuration" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-overview.webp" width="768" height="1233" alt="App overview: details — type, runtime, database, repository, domains, user, server IP and SSH — and the configuration" loading="lazy" decoding="async">
 </div>
-<figcaption>Overview: details (user, server IP and SSH command included), configuration (PHP, Node pin, repository, branch, domain), HTTP healthcheck and Meilisearch.</figcaption>
+<figcaption>Overview: details (user, server IP and SSH command included) and configuration (PHP, Node pin, repository, branch, domain); the HTTP healthcheck and Meilisearch follow.</figcaption>
 </figure>
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-deploy-light.webp" width="1440" height="1240" alt="Deploy tab with deploy actions, deploy times, the deploy audit ledger and the deploy pipeline options" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-deploy.webp" width="1440" height="1240" alt="Deploy tab with deploy actions, deploy times, the deploy audit ledger and the deploy pipeline options" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-deploy-light.webp" width="768" height="1222" alt="Deploy tab: Deploy now, Roll back and Unlock a stuck deploy, the output level, how long the last deploy took, the Git webhook and the deploy key" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-deploy.webp" width="768" height="1222" alt="Deploy tab: Deploy now, Roll back and Unlock a stuck deploy, the output level, how long the last deploy took, the Git webhook and the deploy key" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Deploy: actions, Git webhook, how long the last deploys took, the hash-chained deploy audit with a Took column, and the structured deploy.php pipeline.</figcaption>
+<figcaption>Deploy: actions, how long the last deploys took, the Git webhook and the deploy key; below them, the hash-chained deploy audit with a Took column and the structured deploy.php pipeline.</figcaption>
 </figure>
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-routing.webp" width="1440" height="1329" alt="Routing tab with whole-app redirect, path redirects and reverse proxies" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-routing-light.webp" width="768" height="980" alt="Routing tab with whole-app redirect, path redirects and reverse proxies" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-routing.webp" width="768" height="980" alt="Routing tab with whole-app redirect, path redirects and reverse proxies" loading="lazy" decoding="async">
 </div>
 <figcaption>Routing: whole-app and path redirects, prefix proxies.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-domains.webp" width="1440" height="900" alt="Domains and SSL tab" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-domains-light.webp" width="768" height="668" alt="Domains and SSL tab" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-domains.webp" width="768" height="668" alt="Domains and SSL tab" loading="lazy" decoding="async">
 </div>
 <figcaption>Domains, Let&rsquo;s Encrypt or a certificate of your own, and www &harr; apex.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-env.webp" width="1440" height="960" alt="Environment editor with masked secrets and one unsaved change" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-env-light.webp" width="768" height="860" alt="Environment editor with masked secrets" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-env.webp" width="768" height="860" alt="Environment editor with masked secrets" loading="lazy" decoding="async">
 </div>
 <figcaption>.env editing with masked secrets, change tracking and drag-and-drop ordering.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-logs.webp" width="1440" height="960" alt="Laravel log viewer with errors highlighted" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-logs-light.webp" width="752" height="820" alt="Logs of an app, every log at once: the nginx access log and the PHP-FPM error log, with live refresh and pages" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-logs.webp" width="752" height="820" alt="Logs of an app, every log at once: the nginx access log and the PHP-FPM error log, with live refresh and pages" loading="lazy" decoding="async">
 </div>
 <figcaption>Logs by type, paginated, with live refresh.</figcaption>
 </figure>
@@ -170,7 +177,8 @@ A job that fails says why in one line above its output, and a failed deploy adds
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/job-deploy.webp" width="1440" height="900" alt="Completed deploy job with Deployer output" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/job-deploy-light.webp" width="768" height="623" alt="Completed deploy job with Deployer output" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/job-deploy.webp" width="768" height="623" alt="Completed deploy job with Deployer output" loading="lazy" decoding="async">
 </div>
 </figure>
 
@@ -180,14 +188,16 @@ A job that fails says why in one line above its output, and a failed deploy adds
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/databases.webp" width="1440" height="900" alt="Databases page with backup, restore and password actions" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/databases-light.webp" width="856" height="760" alt="Databases page with backup, restore and password actions" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/databases.webp" width="856" height="760" alt="Databases page with backup, restore and password actions" loading="lazy" decoding="async">
 </div>
 <figcaption>Databases: create, back up, restore, rotate passwords.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-monitor.webp" width="1440" height="922" alt="System monitor checks with states and thresholds" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/server-monitor-light.webp" width="768" height="618" alt="System monitor checks with states and thresholds" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/server-monitor.webp" width="768" height="618" alt="System monitor checks with states and thresholds" loading="lazy" decoding="async">
 </div>
 <figcaption>Monitor checks with thresholds and last alert.</figcaption>
 </figure>
@@ -196,10 +206,10 @@ A job that fails says why in one line above its output, and a failed deploy adds
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-overview-light.webp" width="1440" height="1000" alt="Server overview with system, resources, attention list, services and PHP-FPM pools" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-overview.webp" width="1440" height="1000" alt="Server overview with system, resources, attention list, services and PHP-FPM pools" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-overview-light.webp" width="768" height="1078" alt="Server overview: system, resources and the attention list" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-overview.webp" width="768" height="1078" alt="Server overview: system, resources and the attention list" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Server overview: system, resources, monitor and healthcheck alerts, services with restart, PHP-FPM pools.</figcaption>
+<figcaption>Server overview: system, resources, monitor and healthcheck alerts; services with restart and PHP-FPM pools follow.</figcaption>
 </figure>
 
 ### Backups, transfers and updates
@@ -209,8 +219,8 @@ A job that fails says why in one line above its output, and a failed deploy adds
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-backups-setup-light.webp" width="1168" height="459" alt="Backups not set up on the staging server: one button, Set up backups, and Check again" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-backups-setup.webp" width="1168" height="459" alt="Backups not set up on the staging server: one button, Set up backups, and Check again" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-setup-light.webp" width="752" height="420" alt="Backups not set up on the staging server: one button, Set up backups, and Check again" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-setup.webp" width="752" height="420" alt="Backups not set up on the staging server: one button, Set up backups, and Check again" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>A server without backups: one button, on the server first.</figcaption>
 </figure>
@@ -220,10 +230,10 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-backups-s3-light.webp" width="1168" height="953" alt="Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3 on Hetzner Object Storage, the nightly profile ticked to send its runs there too" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-backups-s3.webp" width="1168" height="953" alt="Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3 on Hetzner Object Storage, the nightly profile ticked to send its runs there too" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-s3-light.webp" width="752" height="880" alt="Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3, the nightly profile ticked to send its runs there too" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-s3.webp" width="752" height="880" alt="Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3, the nightly profile ticked to send its runs there too" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Right after the setup: backups only on the server, so a bucket on Hetzner named s3 — the nightly profile ticked, to send its runs there too.</figcaption>
+<figcaption>Right after the setup: backups only on the server, so a bucket named s3 — the nightly profile ticked, to send its runs there too.</figcaption>
 </figure>
 
 *Add an SFTP server* makes the key on the server and shows its public half with the command that installs it on the remote — `ssh-copy-id -s` for a Hetzner Storage Box, whose preset fills in port 23 — then *Test* writes a file there and removes it. See [SFTP destinations](/docs/backups#sftp). **Encryption key**: *Show the key* (logged and notified on the server) and *Rotate*. **Stored runs**: *Preview the retention* and *Apply the retention*.
@@ -231,10 +241,10 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-backups-sftp-light.webp" width="1168" height="579" alt="Backups destinations: local, the default S3 bucket and an SFTP destination box on a Hetzner Storage Box with Key, Test, Edit and remove; below, the public key the remote has to accept and the ssh-copy-id command for the Storage Box" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-backups-sftp.webp" width="1168" height="579" alt="Backups destinations: local, the default S3 bucket and an SFTP destination box on a Hetzner Storage Box with Key, Test, Edit and remove; below, the public key the remote has to accept and the ssh-copy-id command for the Storage Box" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-sftp-light.webp" width="752" height="384" alt="Backups destinations: local, the S3 bucket s3 and the SFTP destination storagebox on a Hetzner Storage Box, with Key, Test, Edit and remove" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-backups-sftp.webp" width="752" height="384" alt="Backups destinations: local, the S3 bucket s3 and the SFTP destination storagebox on a Hetzner Storage Box, with Key, Test, Edit and remove" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>An SFTP destination on a Storage Box, right after it was added: the key to install, then <em>Test</em>.</figcaption>
+<figcaption>An SFTP destination on a Storage Box: <em>Key</em> shows the key to install on it, then <em>Test</em>.</figcaption>
 </figure>
 
 **Transfer** sends the apps of the server to another one — [server sync](/docs/sync#panel) as a wizard, the connection checked before anything moves, the archive encrypted with a passphrase the servers make and keep to themselves.
@@ -242,10 +252,10 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-transfer-light.webp" width="1440" height="1242" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-transfer.webp" width="1440" height="1242" alt="Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-transfer-light.webp" width="768" height="1225" alt="Transfer tab: what to send — every app and the databases — and where: a server that is not in this panel, with the key it has to trust and Check the connection" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-transfer.webp" width="768" height="1225" alt="Transfer tab: what to send — every app and the databases — and where: a server that is not in this panel, with the key it has to trust and Check the connection" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Transfer: production's apps to staging, the connection checked.</figcaption>
+<figcaption>Transfer: production&rsquo;s apps to a server outside the panel, told to trust this one first.</figcaption>
 </figure>
 
 **Updates** has the optional safeguards of [self-update](/docs/self-update#panel): a delay — here 12 hours, with a release waiting for it — and *Install only signed releases*, which says it is not available yet: Cipi releases are not signed at the moment.
@@ -253,8 +263,8 @@ Then: what each profile takes, against every app and database; the destinations 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-updates-light.webp" width="1440" height="922" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-updates.webp" width="1440" height="922" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates-light.webp" width="768" height="1078" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-updates.webp" width="768" height="1078" alt="Updates tab: Install only signed releases greyed out — not available yet — Wait before installing a new release set to 12 hours; beside it the state — signature not checked, delay 12 hours, no trusted keys yet, a release waiting and why it was held" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Updates: a 12-hour delay, and the release it is holding.</figcaption>
 </figure>
@@ -266,8 +276,8 @@ The Metrics tab of a server and of each app: charts from 1 hour to 30 days with 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-metrics-light.webp" width="1440" height="1880" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-metrics.webp" width="1440" height="1880" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-metrics-light.webp" width="752" height="900" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-metrics.webp" width="752" height="900" alt="Server metrics: tiles, CPU, memory, load and network charts with deploy and incident markers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Server metrics, with every app's health, requests and uptime below the charts.</figcaption>
 </figure>
@@ -275,8 +285,8 @@ The Metrics tab of a server and of each app: charts from 1 hour to 30 days with 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-metrics-light.webp" width="1440" height="1631" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-metrics.webp" width="1440" height="1631" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-metrics-light.webp" width="752" height="900" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-metrics.webp" width="752" height="900" alt="App metrics: uptime, response time, requests and 5xx, CPU, memory, PHP-FPM and workers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>App metrics: requests and 5xx, response time, PHP-FPM against max_children, queue workers.</figcaption>
 </figure>
@@ -284,8 +294,8 @@ The Metrics tab of a server and of each app: charts from 1 hour to 30 days with 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/metrics-hover-light.webp" width="1288" height="584" alt="CPU chart with the tooltip on a point and event markers" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/metrics-hover.webp" width="1288" height="584" alt="CPU chart with the tooltip on a point and event markers" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-hover-light.webp" width="540" height="314" alt="CPU chart with the tooltip on a point and event markers" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/metrics-hover.webp" width="540" height="314" alt="CPU chart with the tooltip on a point and event markers" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Hover any point for its time, average and peak.</figcaption>
 </figure>
@@ -297,8 +307,8 @@ Every channel of the server and which events reach it. Secrets never come back t
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/notifications-light.webp" width="1440" height="1257" alt="Notifications tab with five channels and the triggers by category" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/notifications.webp" width="1440" height="1257" alt="Notifications tab with five channels and the triggers by category" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-light.webp" width="768" height="1897" alt="Notifications tab with four channels and the triggers by category" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/notifications.webp" width="768" height="1897" alt="Notifications tab with four channels and the triggers by category" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Channels with the last test result; triggers switched by category and saved together.</figcaption>
 </figure>
@@ -306,8 +316,8 @@ Every channel of the server and which events reach it. Secrets never come back t
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/notifications-add-light.webp" width="1440" height="900" alt="Add channel dialog with the type picker" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/notifications-add.webp" width="1440" height="900" alt="Add channel dialog with the type picker" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-add-light.webp" width="672" height="1084" alt="Add channel dialog with the type picker" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/notifications-add.webp" width="672" height="1084" alt="Add channel dialog with the type picker" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Adding a channel shows only the fields of its type.</figcaption>
 </figure>
@@ -325,10 +335,10 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-zero-trust-light.webp" width="1440" height="1421" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-zero-trust.webp" width="1440" height="1421" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust-light.webp" width="768" height="1336" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust.webp" width="768" height="1336" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Zero Trust: the sites through a Cloudflare tunnel — Access on <code>/admin</code> and <code>/horizon</code> only, a preview of a branch, the API for service tokens only, MySQL for one person — and, beside it, a tailnet: SSH closed to the world, each lock with its button.</figcaption>
+<figcaption>Zero Trust: the sites through a Cloudflare tunnel, 80/443 to Cloudflare only — and, beside it, a tailnet: SSH closed to the world, open on the network.</figcaption>
 </figure>
 
 ### Infrastructure
@@ -339,32 +349,32 @@ The providers around your servers, from the same panel: [28 connectors](/docs/gu
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-cloudflare-dns-light.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-cloudflare-dns.webp" width="1440" height="1069" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns-light.webp" width="768" height="1168" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-cloudflare-dns.webp" width="768" height="1168" alt="Cloudflare DNS records with addresses shown as servers of the panel" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Cloudflare: a zone&rsquo;s records, <code>203.0.113.24 → production</code>.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-digitalocean-light.webp" width="1440" height="900" alt="DigitalOcean Droplets with the servers of the panel named" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-digitalocean.webp" width="1440" height="900" alt="DigitalOcean Droplets with the servers of the panel named" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-digitalocean-light.webp" width="768" height="698" alt="DigitalOcean Droplets with the servers of the panel named" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-digitalocean.webp" width="768" height="698" alt="DigitalOcean Droplets with the servers of the panel named" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>DigitalOcean: Droplets, power, snapshots, resize, a new one.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-aws-ec2-light.webp" width="1440" height="900" alt="AWS EC2 instances in Frankfurt" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-aws-ec2.webp" width="1440" height="900" alt="AWS EC2 instances in Frankfurt" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aws-ec2-light.webp" width="768" height="622" alt="AWS EC2 instances in Frankfurt" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-aws-ec2.webp" width="768" height="622" alt="AWS EC2 instances in Frankfurt" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>AWS: EC2 by region, and Lightsail, RDS, S3, Route 53, SES, CloudWatch.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/infra-sentry-light.webp" width="1440" height="900" alt="Sentry unresolved issues" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/infra-sentry.webp" width="1440" height="900" alt="Sentry unresolved issues" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/infra-sentry-light.webp" width="768" height="778" alt="Sentry unresolved issues" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/infra-sentry.webp" width="768" height="778" alt="Sentry unresolved issues" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Sentry: issues to resolve, ignore or reopen.</figcaption>
 </figure>
@@ -376,30 +386,32 @@ The providers around your servers, from the same panel: [28 connectors](/docs/gu
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/connections.webp" width="1440" height="901" alt="Connections page with the three servers and the token command" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/connections-light.webp" width="752" height="831" alt="Connections page with the three servers and the token command" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/connections.webp" width="752" height="831" alt="Connections page with the three servers and the token command" loading="lazy" decoding="async">
 </div>
 <figcaption>Connections (admins) — IPs copy on click — and token rotation.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/settings-2fa.webp" width="1440" height="1040" alt="Settings page with the panel settings and two-factor setup" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/settings-2fa-light.webp" width="804" height="248" alt="Settings, Two-factor authentication: on, turned off only with the password" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/settings-2fa.webp" width="804" height="248" alt="Settings, Two-factor authentication: on, turned off only with the password" loading="lazy" decoding="async">
 </div>
-<figcaption>Panel settings (admins), profile with its time zone, password and TOTP two-factor setup.</figcaption>
+<figcaption>Two-factor authentication in Settings: on, and turned off only with the password. Above it, the panel settings (admins) and the profile with its language and time zone.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/passkeys-light.webp" width="760" height="460" alt="Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/passkeys.webp" width="760" height="460" alt="Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/passkeys-light.webp" width="804" height="436" alt="Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/passkeys.webp" width="804" height="436" alt="Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Passkeys: added, renamed, removed; synced ones say so.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/login-passkey-light.webp" width="640" height="722" alt="Login page with Sign in with a passkey" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/login-passkey.webp" width="640" height="722" alt="Login page with Sign in with a passkey" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/login-passkey-light.webp" width="1024" height="720" alt="Login page with Sign in with a passkey" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/login-passkey.webp" width="1024" height="720" alt="Login page with Sign in with a passkey" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The login page: a passkey alone, no password and no code.</figcaption>
 </figure>
@@ -413,14 +425,16 @@ Admins see and do everything. A user gets what an admin grants and is invited wi
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/team.webp" width="1440" height="900" alt="Team page with an admin, a user and a pending invite" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/team-light.webp" width="804" height="588" alt="Team: four accounts with their role, 2FA and access, and a pending invite" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/team.webp" width="804" height="588" alt="Team: four accounts with their role, 2FA and access, and a pending invite" loading="lazy" decoding="async">
 </div>
 <figcaption>Team: accounts, roles, access and pending invite links.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/team-invite.webp" width="1440" height="900" alt="Invite dialog with a level per server and abilities per app" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/team-invite-light.webp" width="896" height="1350" alt="Invite dialog with a level per server and abilities per app" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/team-invite.webp" width="896" height="1350" alt="Invite dialog with a level per server and abilities per app" loading="lazy" decoding="async">
 </div>
 <figcaption>Inviting a user: a level per server, abilities per app, then a link to copy.</figcaption>
 </figure>

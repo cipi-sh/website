@@ -113,7 +113,7 @@ Admins and users, a level per server and abilities per app: view, deploy, edit, 
 
 [Single sign-on](https://cipi.sh/docs/gui-sso) [Panel overview](https://cipi.sh/docs/gui-overview)
 
-![Team members and their access in the Cipi web panel](https://cipi.sh/img/gui/team.webp)
+![Team members and their access in the Cipi web panel](https://cipi.sh/img/gui/team-light.webp)
 
 Client review
 

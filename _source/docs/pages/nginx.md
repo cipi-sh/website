@@ -111,8 +111,8 @@ The server's [Firewall tab](/docs/firewall#panel) has an **HTTP/2 and HTTP/3** c
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/firewall-protocols-light.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/firewall-protocols.webp" width="1168" height="359" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 4 of 4 apps on HTTPS over QUIC on 443/udp, the port open in this firewall; Turn off next to each" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-protocols-light.webp" width="752" height="487" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 8 of 8 apps on HTTPS over QUIC on 443/udp, closed here with 80/443 while Zero Trust keeps them to Cloudflare; Turn off next to each" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-protocols.webp" width="752" height="487" alt="HTTP/2 and HTTP/3 card, both on: HTTP/2 for every HTTPS site of the server; HTTP/3 answered by 8 of 8 apps on HTTPS over QUIC on 443/udp, closed here with 80/443 while Zero Trust keeps them to Cloudflare; Turn off next to each" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The Firewall tab's HTTP/2 and HTTP/3 card, both on.</figcaption>
 </figure>
@@ -174,8 +174,8 @@ The server's [Firewall tab](/docs/firewall#panel) has a **Cloudflare real IP** c
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/firewall-real-ip-light.webp" width="652" height="375" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/firewall-real-ip.webp" width="652" height="375" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-real-ip-light.webp" width="752" height="441" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/firewall-real-ip.webp" width="752" height="441" alt="Cloudflare real IP card: on, header CF-Connecting-IP, 22 trusted ranges fetched every night, kept by this setting, Fetch the ranges again and Turn off" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The Firewall tab's Cloudflare real IP card, on.</figcaption>
 </figure>

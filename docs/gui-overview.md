@@ -2,7 +2,7 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-18 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-19 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -74,17 +74,17 @@ Every app of every server in one list, with search and a deploy button per row. 
 
 The [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) are rows of the app they come from, called by their branch, on a line that comes down from the app — a card under its app's on a phone. The menus and the counts are about apps (*12 of 12 apps · 3 previews of a branch*); a search finds a preview by its branch and shows it under its app.
 
-![Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom apps, with the previews feature/new-cart and fix/invoice-rounding under shop and feature/v2-endpoints under shopapi](https://cipi.sh/img/gui/apps-light.webp)
+![Apps of three servers in one list: Laravel, Symfony, WordPress, Node and custom PHP apps, with the previews feature/new-cart and fix/checkout-tax under shop](https://cipi.sh/img/gui/apps-light.webp)
 
 *Apps: previews sit under the app they come from.*
 
 Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
-![Create app dialog with the server picker and the Node type selected](https://cipi.sh/img/gui/create-app.webp)
+![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
 
-*Create a Node SSR app with the Nuxt preset — with several servers connected, pick where it goes.*
+*Create an app: with several servers connected, pick where it goes, then the type, the name, the domain and the repository.*
 
-![Job overlay with one-time credentials after creating an app](https://cipi.sh/img/gui/job-credentials.webp)
+![Job overlay with one-time credentials after creating an app](https://cipi.sh/img/gui/job-credentials-light.webp)
 
 *Credentials returned by the job, with reveal and copy.*
 
@@ -94,27 +94,27 @@ A header with status, type, runtime, the server and its IP, and actions, then on
 
 The Overview's details say where to connect and as whom: the app's Linux **user** — the one that signs in over [SSH and SFTP](https://cipi.sh/docs/app-ssh), named after the app — the **server's IP** and the `ssh shop@203.0.113.24` command made of the two. A click copies each. The IP is the one the panel keeps for the server, typed on Connections or read from its status, so this works with any Cipi version; the command uses the default SSH port.
 
-![App overview with details, configuration, healthcheck and search](https://cipi.sh/img/gui/app-overview.webp)
+![App overview: details — type, runtime, database, repository, domains, user, server IP and SSH — and the configuration](https://cipi.sh/img/gui/app-overview-light.webp)
 
-*Overview: details (user, server IP and SSH command included), configuration (PHP, Node pin, repository, branch, domain), HTTP healthcheck and Meilisearch.*
+*Overview: details (user, server IP and SSH command included) and configuration (PHP, Node pin, repository, branch, domain); the HTTP healthcheck and Meilisearch follow.*
 
-![Deploy tab with deploy actions, deploy times, the deploy audit ledger and the deploy pipeline options](https://cipi.sh/img/gui/app-deploy-light.webp)
+![Deploy tab: Deploy now, Roll back and Unlock a stuck deploy, the output level, how long the last deploy took, the Git webhook and the deploy key](https://cipi.sh/img/gui/app-deploy-light.webp)
 
-*Deploy: actions, Git webhook, how long the last deploys took, the hash-chained deploy audit with a Took column, and the structured deploy.php pipeline.*
+*Deploy: actions, how long the last deploys took, the Git webhook and the deploy key; below them, the hash-chained deploy audit with a Took column and the structured deploy.php pipeline.*
 
-![Routing tab with whole-app redirect, path redirects and reverse proxies](https://cipi.sh/img/gui/app-routing.webp)
+![Routing tab with whole-app redirect, path redirects and reverse proxies](https://cipi.sh/img/gui/app-routing-light.webp)
 
 *Routing: whole-app and path redirects, prefix proxies.*
 
-![Domains and SSL tab](https://cipi.sh/img/gui/app-domains.webp)
+![Domains and SSL tab](https://cipi.sh/img/gui/app-domains-light.webp)
 
 *Domains, Let’s Encrypt or a certificate of your own, and www ↔ apex.*
 
-![Environment editor with masked secrets and one unsaved change](https://cipi.sh/img/gui/app-env.webp)
+![Environment editor with masked secrets](https://cipi.sh/img/gui/app-env-light.webp)
 
 *.env editing with masked secrets, change tracking and drag-and-drop ordering.*
 
-![Laravel log viewer with errors highlighted](https://cipi.sh/img/gui/app-logs.webp)
+![Logs of an app, every log at once: the nginx access log and the PHP-FPM error log, with live refresh and pages](https://cipi.sh/img/gui/app-logs-light.webp)
 
 *Logs by type, paginated, with live refresh.*
 
@@ -124,21 +124,21 @@ Deploys, SSL and database operations run as async jobs. The overlay polls `GET /
 
 A job that fails says why in one line above its output, and a failed deploy adds what to check. A deploy stopped because a step ran out of time — the front-end build has [30 minutes, every other step 5](https://cipi.sh/docs/deploying#time-limits) — names the step and how long it ran. The panel follows a deploy for as long as it runs: the API gives one two hours.
 
-![Completed deploy job with Deployer output](https://cipi.sh/img/gui/job-deploy.webp)
+![Completed deploy job with Deployer output](https://cipi.sh/img/gui/job-deploy-light.webp)
 
 ### Databases and server
 
-![Databases page with backup, restore and password actions](https://cipi.sh/img/gui/databases.webp)
+![Databases page with backup, restore and password actions](https://cipi.sh/img/gui/databases-light.webp)
 
 *Databases: create, back up, restore, rotate passwords.*
 
-![System monitor checks with states and thresholds](https://cipi.sh/img/gui/server-monitor.webp)
+![System monitor checks with states and thresholds](https://cipi.sh/img/gui/server-monitor-light.webp)
 
 *Monitor checks with thresholds and last alert.*
 
-![Server overview with system, resources, attention list, services and PHP-FPM pools](https://cipi.sh/img/gui/server-overview-light.webp)
+![Server overview: system, resources and the attention list](https://cipi.sh/img/gui/server-overview-light.webp)
 
-*Server overview: system, resources, monitor and healthcheck alerts, services with restart, PHP-FPM pools.*
+*Server overview: system, resources, monitor and healthcheck alerts; services with restart and PHP-FPM pools follow.*
 
 ### Backups, transfers and updates
 
@@ -150,21 +150,21 @@ A job that fails says why in one line above its output, and a failed deploy adds
 
 Then: what each profile takes, against every app and database; the destinations — the server's disk, and S3 buckets and SFTP servers on a par. While backups are only on the server, the tab says so. *Add an S3 bucket*: a provider fills in the endpoint and the region; the server reaches the bucket with the keys **before it saves anything**, and the secret key goes to it once, on its standard input — the panel keeps nothing. Adding a bucket or an SFTP server lists the profiles to send there too, the ones that keep their runs on the server only ticked. *Edit* leaves a key or a secret empty to keep the one the server has.
 
-![Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3 on Hetzner Object Storage, the nightly profile ticked to send its runs there too](https://cipi.sh/img/gui/server-backups-s3-light.webp)
+![Backups destinations: only local, with the warning that a copy on the server alone is lost with it; below, a new S3 bucket named s3, the nightly profile ticked to send its runs there too](https://cipi.sh/img/gui/server-backups-s3-light.webp)
 
-*Right after the setup: backups only on the server, so a bucket on Hetzner named s3 — the nightly profile ticked, to send its runs there too.*
+*Right after the setup: backups only on the server, so a bucket named s3 — the nightly profile ticked, to send its runs there too.*
 
 *Add an SFTP server* makes the key on the server and shows its public half with the command that installs it on the remote — `ssh-copy-id -s` for a Hetzner Storage Box, whose preset fills in port 23 — then *Test* writes a file there and removes it. See [SFTP destinations](https://cipi.sh/docs/backups#sftp). **Encryption key**: *Show the key* (logged and notified on the server) and *Rotate*. **Stored runs**: *Preview the retention* and *Apply the retention*.
 
-![Backups destinations: local, the default S3 bucket and an SFTP destination box on a Hetzner Storage Box with Key, Test, Edit and remove; below, the public key the remote has to accept and the ssh-copy-id command for the Storage Box](https://cipi.sh/img/gui/server-backups-sftp-light.webp)
+![Backups destinations: local, the S3 bucket s3 and the SFTP destination storagebox on a Hetzner Storage Box, with Key, Test, Edit and remove](https://cipi.sh/img/gui/server-backups-sftp-light.webp)
 
-*An SFTP destination on a Storage Box, right after it was added: the key to install, then *Test*.*
+*An SFTP destination on a Storage Box: *Key* shows the key to install on it, then *Test*.*
 
 **Transfer** sends the apps of the server to another one — [server sync](https://cipi.sh/docs/sync#panel) as a wizard, the connection checked before anything moves, the archive encrypted with a passphrase the servers make and keep to themselves.
 
-![Transfer tab: what to send, where — the target picked from the panel's servers and the connection checked — and the transfer, with Bring apps here beside it](https://cipi.sh/img/gui/server-transfer-light.webp)
+![Transfer tab: what to send — every app and the databases — and where: a server that is not in this panel, with the key it has to trust and Check the connection](https://cipi.sh/img/gui/server-transfer-light.webp)
 
-*Transfer: production's apps to staging, the connection checked.*
+*Transfer: production’s apps to a server outside the panel, told to trust this one first.*
 
 **Updates** has the optional safeguards of [self-update](https://cipi.sh/docs/self-update#panel): a delay — here 12 hours, with a release waiting for it — and *Install only signed releases*, which says it is not available yet: Cipi releases are not signed at the moment.
 
@@ -192,7 +192,7 @@ The Metrics tab of a server and of each app: charts from 1 hour to 30 days with 
 
 Every channel of the server and which events reach it. Secrets never come back to the panel; an empty secret field keeps the stored one. See [notifications](https://cipi.sh/docs/notifications#panel).
 
-![Notifications tab with five channels and the triggers by category](https://cipi.sh/img/gui/notifications-light.webp)
+![Notifications tab with four channels and the triggers by category](https://cipi.sh/img/gui/notifications-light.webp)
 
 *Channels with the last test result; triggers switched by category and saved together.*
 
@@ -210,9 +210,9 @@ Both sides of Zero Trust on one tab. On top, the server's Cloudflare Tunnel as t
 
 Under it, the **mesh network** — Tailscale or NetBird — is managed from the page: join a network with its key, see the server's address on it and the last SSH login that came over it, close SSH and 80/443 to the world, turn Tailscale SSH on, leave. A button the server would refuse — nobody has signed in over the mesh yet, the panel would lose the server — is greyed out, with the server's reason beside it. See [Tailscale & NetBird](https://cipi.sh/docs/mesh-network#panel).
 
-![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames with Access, service tokens and purge after deploy](https://cipi.sh/img/gui/server-zero-trust-light.webp)
+![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world](https://cipi.sh/img/gui/server-zero-trust-light.webp)
 
-*Zero Trust: the sites through a Cloudflare tunnel — Access on `/admin` and `/horizon` only, a preview of a branch, the API for service tokens only, MySQL for one person — and, beside it, a tailnet: SSH closed to the world, each lock with its button.*
+*Zero Trust: the sites through a Cloudflare tunnel, 80/443 to Cloudflare only — and, beside it, a tailnet: SSH closed to the world, open on the network.*
 
 ### Infrastructure
 
@@ -236,15 +236,15 @@ The providers around your servers, from the same panel: [28 connectors](https://
 
 ### Connections and security
 
-![Connections page with the three servers and the token command](https://cipi.sh/img/gui/connections.webp)
+![Connections page with the three servers and the token command](https://cipi.sh/img/gui/connections-light.webp)
 
 *Connections (admins) — IPs copy on click — and token rotation.*
 
-![Settings page with the panel settings and two-factor setup](https://cipi.sh/img/gui/settings-2fa.webp)
+![Settings, Two-factor authentication: on, turned off only with the password](https://cipi.sh/img/gui/settings-2fa-light.webp)
 
-*Panel settings (admins), profile with its time zone, password and TOTP two-factor setup.*
+*Two-factor authentication in Settings: on, and turned off only with the password. Above it, the panel settings (admins) and the profile with its language and time zone.*
 
-![Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove](https://cipi.sh/img/gui/passkeys-light.webp)
+![Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey](https://cipi.sh/img/gui/passkeys-light.webp)
 
 *Passkeys: added, renamed, removed; synced ones say so.*
 
@@ -256,11 +256,11 @@ The providers around your servers, from the same panel: [28 connectors](https://
 
 Admins see and do everything. A user gets what an admin grants and is invited with a copyable link that works once and expires after seven days. An admin can [require two-factor authentication](https://cipi.sh/docs/gui-install#two-factor-required) for every account: the list then shows who still has to set it up.
 
-![Team page with an admin, a user and a pending invite](https://cipi.sh/img/gui/team.webp)
+![Team: four accounts with their role, 2FA and access, and a pending invite](https://cipi.sh/img/gui/team-light.webp)
 
 *Team: accounts, roles, access and pending invite links.*
 
-![Invite dialog with a level per server and abilities per app](https://cipi.sh/img/gui/team-invite.webp)
+![Invite dialog with a level per server and abilities per app](https://cipi.sh/img/gui/team-invite-light.webp)
 
 *Inviting a user: a level per server, abilities per app, then a link to copy.*
 

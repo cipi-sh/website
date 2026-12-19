@@ -153,7 +153,7 @@ A plugin that gets hacked can't read the site next door. Deploy WordPress from G
 
 [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) [WooCommerce](https://cipi.sh/guides/woocommerce-vps)
 
-![Creating a WordPress app in the Cipi web panel](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![Creating a WordPress app in the Cipi web panel](https://cipi.sh/img/gui/create-app-wordpress-light.webp)
 
 Symfony & any PHP
 
@@ -167,7 +167,7 @@ Symfony gets an app type of its own: Composer, AssetMapper, a warm cache, Doctri
 
 [Deploy Symfony](https://cipi.sh/guides/deploy-symfony) [Custom apps](https://cipi.sh/docs/custom-apps)
 
-![Creating a Symfony app in the Cipi web panel](https://cipi.sh/img/gui/create-app-symfony.webp)
+![Creating a Symfony app in the Cipi web panel](https://cipi.sh/img/gui/create-app-symfony-light.webp)
 
 Beside the apps
 

@@ -172,8 +172,8 @@ The server page of the [web panel](/docs/gui-overview) has a **Zero Trust** tab.
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/mesh-join-light.webp" width="1168" height="697" alt="Mesh network card on a server with no mesh: network Tailscale, auth key, name on the network, tags, coordination server, direct connections, DNS, routes, Tailscale SSH, and the three steps beside it" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/mesh-join.webp" width="1168" height="697" alt="Mesh network card on a server with no mesh: network Tailscale, auth key, name on the network, tags, coordination server, direct connections, DNS, routes, Tailscale SSH, and the three steps beside it" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-join-light.webp" width="752" height="784" alt="Mesh network card on a server with no mesh: network Tailscale, auth key, More options, Join the network, and the three steps below it" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-join.webp" width="752" height="784" alt="Mesh network card on a server with no mesh: network Tailscale, auth key, More options, Join the network, and the three steps below it" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>A server on no mesh: choose the network, paste the key, <strong>Join the network</strong>. The options of <code>enable</code> are under <em>More options</em>.</figcaption>
 </figure>
@@ -208,10 +208,10 @@ The button is greyed out and the server's reason is written next to it, before y
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/mesh-joined-light.webp" width="1168" height="578" alt="Mesh network card right after joining Tailscale: connected, address 100.90.14.22, SSH and HTTP open; both Close buttons greyed out with the server's reasons — nobody has signed in over SSH through Tailscale yet, and the panel reaches the API on its public address" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/mesh-joined.webp" width="1168" height="578" alt="Mesh network card right after joining Tailscale: connected, address 100.90.14.22, SSH and HTTP open; both Close buttons greyed out with the server's reasons — nobody has signed in over SSH through Tailscale yet, and the panel reaches the API on its public address" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-joined-light.webp" width="752" height="884" alt="Mesh network card of a server on Tailscale: connected, address 100.101.102.103, 4 of 6 peers online, SSH closed to the world with Reopen, HTTP 80/443 open with Close, Tailscale SSH off, Leave the network" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-joined.webp" width="752" height="884" alt="Mesh network card of a server on Tailscale: connected, address 100.101.102.103, 4 of 6 peers online, SSH closed to the world with Reopen, HTTP 80/443 open with Close, Tailscale SSH off, Leave the network" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Right after joining: nobody has signed in over the mesh yet, and this panel calls the server on its public address — so neither port can be closed from here yet, and the card says why.</figcaption>
+<figcaption>A server on Tailscale: SSH closed to the world after a login over the mesh proved the way in; 80/443 still open, one button away.</figcaption>
 </figure>
 
 The server's API token needs `zt-view` to show the card and **`zt-manage`** to change anything. A token made from a list of abilities before this feature does not have it: create it again with the command on the panel's Connections page (a `--full-access` token has every ability). On an older server the card says what to update: `sudo cipi self-update`, then `sudo cipi api update`.

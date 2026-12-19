@@ -2,7 +2,7 @@
 
 > A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 28 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-11
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-19
 
 Web panel · free and self-hosted
 
@@ -43,7 +43,7 @@ Create an app and ship it, then the environment, the databases and a teammate’
 
 [All videos](https://cipi.sh/help#videos)
 
-Demo · Web panel · 0:52
+Demo · Web panel · 0:53
 
 #### Create and ship an app in the panel
 
@@ -53,7 +53,7 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 2. Deploy and audit
 3. Domains and HTTPS
 
-[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+[Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
 
 Demo · Web panel · 0:40
 
@@ -212,7 +212,7 @@ A Postmark, Mailgun, Resend or SES domain asks for SPF, DKIM, a Return-Path and 
 
 [Read: DNS for email](https://cipi.sh/docs/gui-connectors#publish-dns)
 
-![Mailgun domains with the outcome of Publish DNS on Cloudflare](https://cipi.sh/img/gui/infra-publish-dns-lp-light.webp)
+![The outcome of Publish DNS on Cloudflare for a Mailgun domain: SPF, DKIM, the tracking CNAME and the MX records added](https://cipi.sh/img/gui/infra-publish-dns-lp-light.webp)
 
 Directory
 
@@ -307,7 +307,7 @@ A push to GitHub, a teammate on the CLI, an assistant over MCP: the app page sho
 
 [Read: deploy and roll back](https://cipi.sh/docs/deploying)
 
-![Deploy tab with actions, deploy times and the hash-chained audit](https://cipi.sh/img/gui/app-deploy-light.webp)
+![Deploy tab with actions, deploy times and the hash-chained audit](https://cipi.sh/img/gui/app-deploy-lp-light.webp)
 
 #### One list for every server
 
@@ -319,7 +319,7 @@ The fleet view puts the apps and databases of every connected server together, w
 
 [Read: panel overview](https://cipi.sh/docs/gui-overview)
 
-![Apps of three servers in one list](https://cipi.sh/img/gui/apps-light.webp)
+![Apps of three servers in one list](https://cipi.sh/img/gui/apps-lp-light.webp)
 
 #### See what happened, and when
 
@@ -341,7 +341,7 @@ Email through SMTP, Resend or SES, Slack, Discord, Mattermost, Google Chat, Tele
 
 [Read: notifications](https://cipi.sh/docs/notifications#panel)
 
-![Notifications tab: five channels with their last test, and the triggers by category with switches](https://cipi.sh/img/gui/notifications-light.webp)
+![Notifications tab: four channels and where each sends, and the name and time zone notifications are written with](https://cipi.sh/img/gui/notifications-lp-light.webp)
 
 #### Zero Trust: sites through Cloudflare, you over a private network
 
@@ -366,7 +366,7 @@ Invite a client to see their two apps and deploy them, a freelancer to read logs
 
 [Read: 2FA and accounts](https://cipi.sh/docs/gui-install#two-factor)
 
-![Invite dialog with per-server levels and per-app abilities](https://cipi.sh/img/gui/team-invite.webp)
+![Invite dialog: a role, then a level per server and abilities per app](https://cipi.sh/img/gui/team-invite-lp-light.webp)
 
 Architecture
 

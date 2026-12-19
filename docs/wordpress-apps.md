@@ -2,7 +2,7 @@
 
 > Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-18 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-19 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -74,7 +74,7 @@ Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle
 
 In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPress**, with the layout in **Project layout**: classic, Bedrock or Radicle.
 
-![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database](https://cipi.sh/img/gui/create-app-wordpress-light.webp)
 
 *Creating a WordPress app from the panel.*
 
@@ -182,7 +182,7 @@ $ sudo cipi app run blog wp cache flush
 $ sudo cipi app run --commands blog        # the commands worth running in this app
 ```
 
-![The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-wordpress.webp)
+![The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-wordpress-light.webp)
 
 *The panel's **Commands** for a WordPress app: WP-CLI one click away.*
 

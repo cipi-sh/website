@@ -172,8 +172,8 @@ The CLI on the server is the core. Everything else calls it, with the same check
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/dashboard-light.webp" width="1440" height="900" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, apps and recent deploys" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/dashboard.webp" width="1440" height="900" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, apps and recent deploys" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/dashboard-light.webp" width="936" height="760" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, services and apps" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/dashboard.webp" width="936" height="760" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, services and apps" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The web panel: every server, every app, in one place — optional, self-hosted, free.</figcaption>
 </figure>

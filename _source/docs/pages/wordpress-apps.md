@@ -56,7 +56,8 @@ In the [panel](/docs/gui-overview): **Apps → New app → WordPress**, with the
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-wordpress.webp" width="1440" height="1558" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/create-app-wordpress-light.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app-wordpress.webp" width="672" height="1350" alt="The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database" loading="lazy" decoding="async">
 </div>
 <figcaption>Creating a WordPress app from the panel.</figcaption>
 </figure>
@@ -169,7 +170,8 @@ $ sudo cipi app run --commands blog        # the commands worth running in this 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-commands-wordpress.webp" width="1440" height="900" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-commands-wordpress-light.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-commands-wordpress.webp" width="768" height="542" alt="The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served" loading="lazy" decoding="async">
 </div>
 <figcaption>The panel's <strong>Commands</strong> for a WordPress app: WP-CLI one click away.</figcaption>
 </figure>

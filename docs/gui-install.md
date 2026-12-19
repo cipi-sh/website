@@ -2,7 +2,7 @@
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-15 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-19 · Section: Web panel
 
 Install the panel:
 
@@ -113,9 +113,9 @@ Face ID, Touch ID, Windows Hello, a phone or a security key. A passkey is two fa
 
 Each person adds, renames and removes their own in **Settings → Passkeys**, named after the device; synced passkeys (iCloud Keychain, Google Password Manager, 1Password) say so. Where an admin [requires 2FA](https://cipi.sh/docs/gui-install#two-factor-required), a passkey can be set up instead of an authenticator app and counts as 2FA: on Team, for the policy and for [`sudo cipi compliance`](https://cipi.sh/docs/compliance#controls). The last one can't be removed while it is the account's only second factor under that policy.
 
-![Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove](https://cipi.sh/img/gui/passkeys-light.webp)
+![Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey](https://cipi.sh/img/gui/passkeys-light.webp)
 
-*Settings → Passkeys: three devices, two of them synced.*
+*Settings → Passkeys: two devices, both synced.*
 
 ![Login page with the Sign in with a passkey button](https://cipi.sh/img/gui/login-passkey-light.webp)
 

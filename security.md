@@ -2,7 +2,7 @@
 
 > How Cipi secures Laravel and PHP servers: a three-port firewall, isolation per app, an AES-256 vault, nightly patches, Zero Trust with Cloudflare, Tailscale or NetBird, hash-chained audit trails and evidence for ISO 27001, SOC 2 and NIS2.
 
-URL: https://cipi.sh/security · Last updated: 2026-12-18
+URL: https://cipi.sh/security · Last updated: 2026-12-19
 
 Security & compliance
 
@@ -219,7 +219,7 @@ The panel signs people in with passkeys, TOTP or your identity provider over Ope
 
 [Single sign-on](https://cipi.sh/docs/gui-sso) [API tokens](https://cipi.sh/docs/api#tokens)
 
-![Passkeys in the settings of the Cipi web panel](https://cipi.sh/img/gui/passkeys-light.webp)
+![Passkeys in the settings of the Cipi web panel](https://cipi.sh/img/gui/passkeys-lp-light.webp)
 
 Compliance
 

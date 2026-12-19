@@ -67,8 +67,8 @@ From the **web panel**: the server's **Zero Trust** tab → *Mesh network* → T
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/mesh-join-light.webp" width="1168" height="697" alt="Mesh network card on a server with none: network Tailscale, auth key, name on the network, tags, and the steps beside it" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/mesh-join.webp" width="1168" height="697" alt="Mesh network card on a server with none: network Tailscale, auth key, name on the network, tags, and the steps beside it" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-join-light.webp" width="752" height="784" alt="Mesh network card on a server with none: network Tailscale, auth key, More options, Join the network, and the steps below it" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/mesh-join.webp" width="752" height="784" alt="Mesh network card on a server with none: network Tailscale, auth key, More options, Join the network, and the steps below it" class="shot-dark" loading="lazy" decoding="async">
 </div>
 </figure>
 

@@ -2,7 +2,7 @@
 
 > Deploy Symfony from Git with zero downtime — releases, Composer, AssetMapper, a warm cache, Doctrine migrations, a ready .env.local with its database and Valkey, push-to-deploy, Messenger workers, the console and logs from one command, and a live preview of any branch.
 
-URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-12-03 · By Andrea Pollastri · 8 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/deploy-symfony · Last updated: 2026-12-03 · By Andrea Pollastri · 9 min read · Category: PHP, WordPress & e-commerce
 
 Symfony has an app type of its own in Cipi. One flag gives it what a Laravel app has: releases from Git, a switch with no downtime, rollback, a deploy on every push, a live preview of any branch — and the steps a Symfony deploy needs, in the right order. Here is an app end to end, the invoicing app `billing`.
 
@@ -63,7 +63,7 @@ $ sudo cipi app create --symfony --user=api --domain=api.example.com --repositor
 
 In the [web panel](https://cipi.sh/docs/gui-overview): **Apps → New app → Symfony** — the same options, Messenger and the Scheduler as two checkboxes.
 
-![The panel's Create app dialog with Symfony chosen: app name billing, domain billing.example.com, the Git repository, the branch left to the repository, PHP, the database engine, a Messenger worker and the Scheduler ticked, and an optional build command](https://cipi.sh/img/gui/create-app-symfony.webp)
+![The panel's Create app dialog with Symfony chosen: app name billing, domain billing.example.com, the Git repository, the branch left to the repository, the environment and the rest of the form](https://cipi.sh/img/gui/create-app-symfony-light.webp)
 
 *The create form, Symfony chosen: a database, a Valkey of the app's own, and Messenger and the Scheduler made with the app.*
 
@@ -208,7 +208,7 @@ $ sudo cipi app logs billing --type=symfony
 
 Interactive commands stay in the app's shell, where `console` is `php ~/current/bin/console`. In the panel, **Commands** has the usual console commands one click away and **Logs** has Symfony's `var/log` as a tab of its own.
 
-![The Commands section of a Symfony app in the panel: one-click console commands such as php bin/console about, cache:clear, doctrine:migrations:status, messenger:stats and debug:router, and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-symfony.webp)
+![The Commands section of a Symfony app in the panel: one-click console commands such as php bin/console about, cache:clear, doctrine:migrations:status, messenger:stats and debug:router, and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-symfony-light.webp)
 
 *A Symfony app's **Commands**: the console, run as the app's user in the release being served.*
 

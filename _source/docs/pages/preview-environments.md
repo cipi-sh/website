@@ -123,8 +123,8 @@ A pipeline that should open a preview for every pull request can simply call the
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-previews-light.webp" width="1440" height="900" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-previews.webp" width="1440" height="900" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-previews-light.webp" width="768" height="816" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-previews.webp" width="768" height="816" alt="The Previews section of an app in the panel: two previews with their branch, address, database and On push, and the New preview form with the branch, the database and Keep it when the branch is deleted" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>An app's <strong>Previews</strong>. In the Apps list, each preview is a row under its app.</figcaption>
 </figure>

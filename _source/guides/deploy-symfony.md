@@ -81,7 +81,8 @@ In the [web panel](/docs/gui-overview): **Apps → New app → Symfony** — the
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/create-app-symfony.webp" width="1440" height="1499" alt="The panel's Create app dialog with Symfony chosen: app name billing, domain billing.example.com, the Git repository, the branch left to the repository, PHP, the database engine, a Messenger worker and the Scheduler ticked, and an optional build command" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/create-app-symfony-light.webp" width="672" height="1350" alt="The panel's Create app dialog with Symfony chosen: app name billing, domain billing.example.com, the Git repository, the branch left to the repository, the environment and the rest of the form" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app-symfony.webp" width="672" height="1350" alt="The panel's Create app dialog with Symfony chosen: app name billing, domain billing.example.com, the Git repository, the branch left to the repository, the environment and the rest of the form" loading="lazy" decoding="async">
 </div>
 <figcaption>The create form, Symfony chosen: a database, a Valkey of the app's own, and Messenger and the Scheduler made with the app.</figcaption>
 </figure>
@@ -219,7 +220,8 @@ Interactive commands stay in the app's shell, where `console` is `php ~/current/
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-commands-symfony.webp" width="1440" height="900" alt="The Commands section of a Symfony app in the panel: one-click console commands such as php bin/console about, cache:clear, doctrine:migrations:status, messenger:stats and debug:router, and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-commands-symfony-light.webp" width="768" height="566" alt="The Commands section of a Symfony app in the panel: one-click console commands such as php bin/console about, cache:clear, doctrine:migrations:status, messenger:stats and debug:router, and a command line run in the release being served" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-commands-symfony.webp" width="768" height="566" alt="The Commands section of a Symfony app in the panel: one-click console commands such as php bin/console about, cache:clear, doctrine:migrations:status, messenger:stats and debug:router, and a command line run in the release being served" loading="lazy" decoding="async">
 </div>
 <figcaption>A Symfony app's <strong>Commands</strong>: the console, run as the app's user in the release being served.</figcaption>
 </figure>
