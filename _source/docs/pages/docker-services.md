@@ -171,7 +171,7 @@ Because for PHP and Node apps on one server it buys little and costs a layer: Ci
 
 ## From the panel {#panel}
 
-**Server → Docker** lists every service — a project with its containers and the state of each — and **Add a service** has four tabs: *Preset*, *Image*, *Compose file* (pasted or loaded; **Check** sends it to the server, which says what it would run or each thing it will not take, and *Add* opens only for what was checked) and *Git repository* (with the deploy key of a private one). A project's logs are read all together or one container at a time; *Update from the repository* is `pull`. **Private registries**, below the services, signs Docker in and out: the token is typed once and never shown again. A compose file or a folder *of the server* stays the shell's.
+**Server → Docker** lists every service — a project with its containers and the state of each — and **Add a service** has four tabs: *Preset*, *Image*, *Compose* (a compose file, pasted or loaded; **Check** sends it to the server, which says what it would run or each thing it will not take, and *Add* opens only for what was checked) and *Git* (a repository, with the deploy key of a private one). A project's logs are read all together or one container at a time; *Update from the repository* is `pull`. **Private registries**, below the services, signs Docker in and out: the token is typed once and never shown again. A compose file or a folder *of the server* stays the shell's.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
@@ -185,10 +185,10 @@ Because for PHP and Node apps on one server it buys little and costs a layer: Ci
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-docker-compose-light.webp" width="672" height="1120" alt="The Add a service dialog of the panel on its Compose file tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-docker-compose.webp" width="672" height="1120" alt="The Add a service dialog of the panel on its Compose file tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-docker-compose-light.webp" width="672" height="1120" alt="The Add a service dialog of the panel on its Compose tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-docker-compose.webp" width="672" height="1120" alt="The Add a service dialog of the panel on its Compose tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption><em>Add a service → Compose file</em>: <strong>Check</strong> sends the file to the server, which reads it as <code>nobody</code> and says what it would run — or each thing it won't take. <em>Add</em> opens only for what was checked.</figcaption>
+<figcaption><em>Add a service → Compose</em>: <strong>Check</strong> sends the file to the server, which reads it as <code>nobody</code> and says what it would run — or each thing it won't take. <em>Add</em> opens only for what was checked.</figcaption>
 </figure>
 
 ## From the API, the SDK and cipi-cli {#api}

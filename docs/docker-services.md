@@ -210,15 +210,15 @@ Because for PHP and Node apps on one server it buys little and costs a layer: Ci
 
 ## From the panel
 
-**Server → Docker** lists every service — a project with its containers and the state of each — and **Add a service** has four tabs: *Preset*, *Image*, *Compose file* (pasted or loaded; **Check** sends it to the server, which says what it would run or each thing it will not take, and *Add* opens only for what was checked) and *Git repository* (with the deploy key of a private one). A project's logs are read all together or one container at a time; *Update from the repository* is `pull`. **Private registries**, below the services, signs Docker in and out: the token is typed once and never shown again. A compose file or a folder *of the server* stays the shell's.
+**Server → Docker** lists every service — a project with its containers and the state of each — and **Add a service** has four tabs: *Preset*, *Image*, *Compose* (a compose file, pasted or loaded; **Check** sends it to the server, which says what it would run or each thing it will not take, and *Add* opens only for what was checked) and *Git* (a repository, with the deploy key of a private one). A project's logs are read all together or one container at a time; *Update from the repository* is `pull`. **Private registries**, below the services, signs Docker in and out: the token is typed once and never shown again. A compose file or a folder *of the server* stays the shell's.
 
 ![Server Docker in the panel: five services, four running, six containers, each with its limits, Docker 27.4.1 with its ports on 127.0.0.1 only; pdf from gotenberg, mail from mailpit, queue from rabbitmq exited, the Compose project umami from github.com/acme/analytics-stack on main with its containers db and umami, and worker from ghcr.io/acme/pdf-worker; each with its addresses on 127.0.0.1 and its memory and CPU; Private registries with ghcr.io signed in](https://cipi.sh/img/gui/server-docker-light.webp)
 
 ***Server → Docker**: presets, an image of a private registry and a Compose project with its containers — every address on 127.0.0.1 — and the registries Docker is signed in to.*
 
-![The Add a service dialog of the panel on its Compose file tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1](https://cipi.sh/img/gui/server-docker-compose-light.webp)
+![The Add a service dialog of the panel on its Compose tab: a project named analytics, its compose file with umami from ghcr.io and postgres 16 with a volume, DB_PASSWORD given as a value for its variables; after Check, the server's answer Taken: what it will run — db on postgres:16-alpine, umami with its port 3000 on 127.0.0.1](https://cipi.sh/img/gui/server-docker-compose-light.webp)
 
-**Add a service → Compose file*: **Check** sends the file to the server, which reads it as `nobody` and says what it would run — or each thing it won't take. *Add* opens only for what was checked.*
+**Add a service → Compose*: **Check** sends the file to the server, which reads it as `nobody` and says what it would run — or each thing it won't take. *Add* opens only for what was checked.*
 
 ## From the API, the SDK and cipi-cli
 

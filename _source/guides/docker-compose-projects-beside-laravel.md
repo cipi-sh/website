@@ -168,7 +168,7 @@ $ sudo cipi docker stage tools --env=APP_KEY=… < compose.yml
   cipi docker add tools --compose=staged [--memory=…] [--cpus=…] [--app=…] [--env=…]
 ```
 
-In the panel it's the **Compose file** tab of **Server → Docker → Add a service**: paste the file or load it, press **Check**, and the server answers with what it would run or each thing it won't take. **Add** opens only for what was checked — change one character, and it asks for a check again.
+In the panel it's the **Compose** tab of **Server → Docker → Add a service**: paste the file or load it, press **Check**, and the server answers with what it would run or each thing it won't take. **Add** opens only for what was checked — change one character, and it asks for a check again.
 
 ## Reaching it {#reach}
 
@@ -215,4 +215,4 @@ $ sudo docker exec cipi-analytics-db-1 pg_dump -U umami umami | gzip > /home/cip
 
 ## From the panel, the API, cipi-cli {#panel}
 
-Everything above is in **Server → Docker**: the four tabs of *Add a service* (Preset, Image, Compose file, Git repository with its deploy key), a project's containers and the state of each, its logs all together or one container at a time, **Private registries** to sign in and out. Through [the API](/docs/api#endpoints-docker) it's `POST /api/docker/services` with `git` or `staged`, `PUT /api/docker/staged/{name}` for the check; in [cipi-cli](/docs/cli-client), `docker stage`, `docker add --git=`, `docker key`, `docker login --password-stdin`. A compose file or a folder *of the server* is the shell's only: from outside, a project comes from a repository or from the file that was sent and checked.
+Everything above is in **Server → Docker**: the four tabs of *Add a service* (Preset, Image, Compose for a compose file, Git for a repository with its deploy key), a project's containers and the state of each, its logs all together or one container at a time, **Private registries** to sign in and out. Through [the API](/docs/api#endpoints-docker) it's `POST /api/docker/services` with `git` or `staged`, `PUT /api/docker/staged/{name}` for the check; in [cipi-cli](/docs/cli-client), `docker stage`, `docker add --git=`, `docker key`, `docker login --password-stdin`. A compose file or a folder *of the server* is the shell's only: from outside, a project comes from a repository or from the file that was sent and checked.
