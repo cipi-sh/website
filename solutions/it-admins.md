@@ -2,7 +2,7 @@
 
 > For IT admins and DevOps teams: a self-hosted platform for Laravel and PHP behind your identity provider, with Zero Trust access, configuration as code, hash-chained audit trails, compliance evidence for ISO 27001, SOC 2 and NIS2, and no telemetry.
 
-URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-18
+URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-19
 
 Solutions · IT admins & DevOps
 
@@ -117,7 +117,7 @@ Developers sign in to the panel with Entra ID, Google Workspace, Okta or Keycloa
 
 [Tailscale & NetBird](https://cipi.sh/docs/mesh-network) [Single sign-on](https://cipi.sh/docs/gui-sso)
 
-![Zero Trust settings of a server in the Cipi web panel](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Zero Trust status of a server in the Cipi web panel: the Cloudflare tunnel and the mesh network](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
 Pipelines
 

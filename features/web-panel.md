@@ -353,7 +353,7 @@ A server can leave no inbound port open. The Zero Trust tab shows the Cloudflare
 
 [Read: Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust) [Read: Tailscale & NetBird](https://cipi.sh/docs/mesh-network)
 
-![Zero Trust tab: the Cloudflare tunnel healthy, 80/443 to Cloudflare only; under it the mesh network, Tailscale connected, SSH closed to the world, each lock with its button](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Zero Trust tab: the Cloudflare tunnel healthy, 80/443 to Cloudflare only, and the mesh network below it](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
 #### Access that matches the job
 

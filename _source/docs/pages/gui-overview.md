@@ -335,10 +335,10 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-zero-trust-light.webp" width="768" height="1336" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-zero-trust.webp" width="768" height="1336" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust-light.webp" width="768" height="1814" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames the tunnel serves, with Access and service tokens" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-zero-trust.webp" width="768" height="1814" alt="Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames the tunnel serves, with Access and service tokens" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Zero Trust: the sites through a Cloudflare tunnel, 80/443 to Cloudflare only — and, beside it, a tailnet: SSH closed to the world, open on the network.</figcaption>
+<figcaption>Zero Trust: the sites through a Cloudflare tunnel — Access on <code>/admin</code> and <code>/horizon</code> only, a preview of a branch, the API for service tokens only, MySQL for one person — and, beside it, a tailnet: SSH closed to the world, each lock with its button.</figcaption>
 </figure>
 
 ### Infrastructure

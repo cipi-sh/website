@@ -210,9 +210,9 @@ Both sides of Zero Trust on one tab. On top, the server's Cloudflare Tunnel as t
 
 Under it, the **mesh network** — Tailscale or NetBird — is managed from the page: join a network with its key, see the server's address on it and the last SSH login that came over it, close SSH and 80/443 to the world, turn Tailscale SSH on, leave. A button the server would refuse — nobody has signed in over the mesh yet, the panel would lose the server — is greyed out, with the server's reason beside it. See [Tailscale & NetBird](https://cipi.sh/docs/mesh-network#panel).
 
-![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world](https://cipi.sh/img/gui/server-zero-trust-light.webp)
+![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames the tunnel serves, with Access and service tokens](https://cipi.sh/img/gui/server-zero-trust-light.webp)
 
-*Zero Trust: the sites through a Cloudflare tunnel, 80/443 to Cloudflare only — and, beside it, a tailnet: SSH closed to the world, open on the network.*
+*Zero Trust: the sites through a Cloudflare tunnel — Access on `/admin` and `/horizon` only, a preview of a branch, the API for service tokens only, MySQL for one person — and, beside it, a tailnet: SSH closed to the world, each lock with its button.*
 
 ### Infrastructure
 

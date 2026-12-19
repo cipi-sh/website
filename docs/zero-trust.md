@@ -188,9 +188,9 @@ The server's **Zero Trust** tab shows what `sudo cipi zt status --json` knows: t
 
 Under it, the **Mesh network** card is where a [Tailscale or NetBird network](https://cipi.sh/docs/mesh-network#panel) is joined, locked and left from the browser.
 
-![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world](https://cipi.sh/img/gui/server-zero-trust-light.webp)
+![Zero Trust tab: the Cloudflare tunnel healthy with 80/443 to Cloudflare only; the mesh network card, Tailscale connected, SSH closed to the world with Reopen, Close for 80/443, Tailscale SSH and Leave the network; the hostnames the tunnel serves, with Access and service tokens](https://cipi.sh/img/gui/server-zero-trust-light.webp)
 
-*A server with both sides of Zero Trust: the sites through a Cloudflare tunnel, 80/443 to Cloudflare only — and SSH closed to the world, open on a tailnet.*
+*A server with both sides of Zero Trust: the sites through a Cloudflare tunnel — Access on `/admin` and `/horizon`, a preview, the API for service tokens only, MySQL for one person — and SSH closed to the world, open on a tailnet.*
 
 The zones and DNS records of your Cloudflare accounts are in the panel's [Cloudflare connector](https://cipi.sh/docs/gui-connectors#cloudflare), with a token saved in the panel.
 

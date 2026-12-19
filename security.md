@@ -196,9 +196,9 @@ Zero Trust
 
 Two halves, use either or both. Cloudflare Tunnel publishes your sites to visitors with Access in front of what is private. Tailscale or NetBird give your team a private way in to SSH, the panel and the API. Every step that could lock you out is a separate, explicit command.
 
-![Cloudflare Zero Trust settings of a server in the Cipi panel](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Cloudflare Zero Trust status of a server in the Cipi panel: the tunnel healthy, 80/443 to Cloudflare only](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
-Cloudflare: tunnel, Access and locks, from the panel.
+Cloudflare: the tunnel and what reaches the server, at a glance in the panel.
 
 ![A Cipi server joined to a Tailscale mesh network](https://cipi.sh/img/gui/mesh-joined-light.webp)
 
