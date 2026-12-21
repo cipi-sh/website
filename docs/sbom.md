@@ -2,7 +2,7 @@
 
 > A software bill of materials of every app, read from what is deployed: Composer, Cargo, Go, npm and WordPress, as CycloneDX 1.6 or SPDX 2.3 documents.
 
-URL: https://cipi.sh/docs/sbom · Last updated: 2026-12-09 · Section: Security
+URL: https://cipi.sh/docs/sbom · Last updated: 2026-12-21 · Section: Security
 
 An **SBOM** (software bill of materials) is the list of everything an app runs: every package, its exact version and its licence. When a vulnerability is published you look it up in the list instead of searching servers, and a customer, an auditor or a regulation can ask for it — the EU Cyber Resilience Act does, and so does the CADA proposal for its higher levels. `sudo cipi app sbom` writes it for any app, from what is actually deployed.
 
@@ -76,7 +76,7 @@ Or upload the CycloneDX file to a [Dependency-Track](https://dependencytrack.org
 
 | Where | How |
 | --- | --- |
-| Panel | An app's **SBOM** section (in the Deploy group): the components by ecosystem, development packages on request, and a download of the CycloneDX or SPDX document |
+| Panel | An app's **SBOM** section (in the Security group, beside the Security scanner): the components by ecosystem, development packages on request, and a download of the CycloneDX or SPDX document |
 | REST API | `GET /api/apps/{name}/sbom?format=summary\|cyclonedx\|spdx&dev=1&release=…` — ability `apps-view` ([API](https://cipi.sh/docs/api#endpoints-sbom)) |
 | MCP | `AppSbom`, read-only, a summary by default |
 | `cipi-cli` | `cipi-cli apps sbom shop -o shop.cdx.json` ([CLI client](https://cipi.sh/docs/cli-client#sbom)) |
