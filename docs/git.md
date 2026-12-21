@@ -2,7 +2,7 @@
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-12-21 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-17 · Section: Deploy
 
 Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
 
