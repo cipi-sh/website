@@ -2,9 +2,9 @@
 
 > 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-19 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-21 · Section: Web panel
 
-The providers around your servers, driven from the panel: **28 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **29 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -32,6 +32,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Scaleway](https://cipi.sh/docs/gui-connectors#scaleway) | Instances, flexible IPs, security groups, DNS zones and records, managed databases and load balancers. |
 | [Contabo](https://cipi.sh/docs/gui-connectors#contabo) | VPS and VDS instances (power, rename), their snapshots, object storages and SSH keys. New servers are ordered in the Control Panel. |
 | [UpCloud](https://cipi.sh/docs/gui-connectors#upcloud) | Cloud servers (create with an SSH key, power, delete) and their firewall, storages and backups, IP addresses and reverse DNS. |
+| [Webdock](https://cipi.sh/docs/gui-connectors#webdock) | Servers — a new one can install Cipi as it starts — their shell users and snapshots, SSH keys, scripts and events. |
 
 ### Domains and DNS
 
@@ -341,6 +342,41 @@ The account asks for **API token** (optional), **Subaccount** (optional), **Suba
 - **API token** — Or a subaccount with API access, below.
 
 UpCloud's own guide: [upcloud.com](https://upcloud.com/docs/guides/managing-api-tokens/).
+
+### Webdock
+
+Servers — a new one can install Cipi as it starts — their shell users and snapshots, SSH keys, scripts and events.
+
+In the panel: Servers (and each one's Shell users) · Snapshots · SSH keys · Scripts · Events.
+
+The account asks for **API key**.
+
+1. webdock.io → Account → the "API & Integrations" card: create an API key from its menu, with a label. Webdock shows it once.
+2. Permissions: servers, snapshots, scripts, shell users, public keys and events, read and write, for every tab here; read only, for a page to look at.
+3. For Cipi, a server of the image "Ubuntu Noble" (webdock-ubuntu-noble-cloud): Ubuntu 24.04 with no web server. A Perfect Server Stack (LAMP, LEMP) already has one, and Cipi installs its own.
+
+![The servers of a Webdock account in the panel: staging, shown as the panel's server of that address, a new one provisioning, and a legacy container](https://cipi.sh/img/gui/infra-webdock-light.webp)
+
+*Webdock’s servers: an address that is a server of the panel says which; a legacy LXD server (kind `container`) is told apart, as Cipi’s installer stops on a container.*
+
+**A new server with Cipi on it.** *New server* takes a location, a profile and the image — Ubuntu Noble is chosen for you — and, ticked by default, **Install Cipi as it starts** with **the key of the `cipi` user**, one of the SSH keys of the account. The panel writes a script to the account for that key (`Cipi install · <key>`, one per key, used again for the next server), and Webdock runs it as root once the server is up:
+
+```bash
+apt-get update
+apt-get -y full-upgrade                                     # Ubuntu up to date first, as the installer asks
+wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY='ssh-ed25519 AAAA…' bash   # unattended
+# all of it in /var/log/cipi-install.log
+```
+
+About ten minutes later, log in as `cipi` with that key and add the server to the panel (Servers → Add server, with `sudo cipi api <domain>` and a token). The panel refuses Cipi on an image with a web server and without a key, and a key that is not one OpenSSH line never reaches the script. Untick the box for a server without Cipi, of any image.
+
+![New server on Webdock: name, location, profile, the image Ubuntu Noble, Install Cipi as it starts ticked, and the key of the cipi user](https://cipi.sh/img/gui/infra-webdock-new-light.webp)
+
+*A new Webdock server that installs Cipi as it starts: the image and the box are already chosen; the key is the one you will log in with as `cipi`.*
+
+**Work Webdock goes on with.** A new server, a snapshot, a restore, a new profile, a deletion: Webdock answers at once and goes on; the panel shows what it is doing and **Check again** asks Webdock how it stands until it has finished (or says why it could not). A new profile is asked for only after Webdock's own dry run: a warning stops it, and what it charges now is shown. Webdock's daily, weekly and monthly snapshots are restored from here but kept by Webdock: only the ones you took can be deleted.
+
+Webdock's own guide: [docs.webdock.io](https://docs.webdock.io/en/articles/1115865-api-quick-start-guide).
 
 ## Domains and DNS
 

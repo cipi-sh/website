@@ -3,7 +3,7 @@ title: SES and S3 for your apps on EC2, without access keys
 description: Let every Laravel, Symfony and WordPress app on a Cipi server on AWS EC2 send mail through Amazon SES and keep its files on an S3 bucket of its own. The two IAM policies, the instance role, sudo cipi aws install, and how each app is kept to what it owns.
 seo_description: Give Laravel, Symfony and WordPress apps on EC2 Amazon SES mail and their own S3 bucket with Cipi. One IAM role, no access keys to paste, one IAM user per app.
 category: providers
-order: 6
+order: 7
 published: 2026-12-10
 updated: 2026-12-10
 howto: yes

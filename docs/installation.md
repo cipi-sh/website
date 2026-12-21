@@ -2,7 +2,7 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-18 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-21 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -17,7 +17,7 @@ One command turns a fresh Ubuntu server into a hardened, production-ready host. 
 | **An IPv4 address**, ports 22, 80, 443 open | A public one, so Let's Encrypt and your visitors reach the server. A server on a private network installs too, with [its internal address](https://cipi.sh/docs/installation#address) |
 | Root or sudo access | To install packages and harden SSH |
 
-Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scaleway and any KVM or bare-metal host. The installer checks the environment first: in a container (Docker, LXC, OpenVZ, WSL, OrbStack…) it stops and tells you why.
+Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scaleway, Webdock and any KVM or bare-metal host. The installer checks the environment first: in a container (Docker, LXC, OpenVZ, WSL, OrbStack…) it stops and tells you why.
 
 > [!WARNING]
 > **Cipi is for real servers, not laptops.** A local VM or container may look like it works, but certificates, domains and deploys will not. See [Why not local?](https://cipi.sh/docs/design-decisions#why-not-local).

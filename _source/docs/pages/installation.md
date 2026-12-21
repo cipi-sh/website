@@ -13,7 +13,7 @@ One command turns a fresh Ubuntu server into a hardened, production-ready host. 
 | **An IPv4 address**, ports 22, 80, 443 open | A public one, so Let's Encrypt and your visitors reach the server. A server on a private network installs too, with [its internal address](#address) |
 | Root or sudo access | To install packages and harden SSH |
 
-Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scaleway and any KVM or bare-metal host. The installer checks the environment first: in a container (Docker, LXC, OpenVZ, WSL, OrbStack…) it stops and tells you why.
+Works on DigitalOcean, Hetzner, AWS EC2, Vultr, Linode, Google Cloud, OVH, Scaleway, Webdock and any KVM or bare-metal host. The installer checks the environment first: in a container (Docker, LXC, OpenVZ, WSL, OrbStack…) it stops and tells you why.
 
 > [!warning] **Cipi is for real servers, not laptops.** A local VM or container may look like it works, but certificates, domains and deploys will not. See [Why not local?](/docs/design-decisions#why-not-local).
 

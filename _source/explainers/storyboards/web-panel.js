@@ -21,7 +21,7 @@ boot({
     { d: 6.4, draw(t) {
       heading('One command adds it.', 640, 230, t, .1, { size: 60 });
       chip(640, 330, 'sudo cipi gui panel.example.com', { p: P(t, .6, 1.0), align: 'center', font: F.mono(26, 700), fill: C.lime, h: 60 });
-      ['roles & SSO', 'passkeys & 2FA', '28 connectors', 'MIT · $0'].forEach((s, i) => chip(250 + i * 260, 460, s, { p: P(t, 1.4 + i * .25, 1.8 + i * .25), align: 'center', size: 22, fill: C.card, icon: 'check' }));
+      ['roles & SSO', 'passkeys & 2FA', 'integrations', 'MIT · $0'].forEach((s, i) => chip(250 + i * 260, 460, s, { p: P(t, 1.4 + i * .25, 1.8 + i * .25), align: 'center', size: 22, fill: C.card, icon: 'check' }));
       wordmark(560, 580, .7, { p: P(t, 2.6, 3.4, E.lin) });
     } },
   ],

@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-15
+URL: https://cipi.sh/quickstart · Last updated: 2026-12-21
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -907,7 +907,7 @@ sudo cipi zt access enable myapp --path=/admin --allow=@example.com
 
 ### 4. Connect your providers in the panel (in the web panel)
 
-Panel → Connectors: Cloudflare DNS, DigitalOcean, Hetzner, AWS, Vultr, buckets and keys, mail domains, Sentry, Oh Dear and more — 28 in all, each with its own token, next to the servers they belong to.
+Panel → Connectors: Cloudflare DNS, DigitalOcean, Hetzner, AWS, Vultr, Webdock, buckets and keys, mail domains, Sentry, Oh Dear and more — 29 in all, each with its own token, next to the servers they belong to.
 
 **What you'll have:** Your sites behind Cloudflare's CDN and WAF with the right visitor IPs and valid certificates, private paths behind a login, and your providers managed from one place.
 

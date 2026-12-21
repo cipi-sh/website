@@ -8,7 +8,7 @@
     if (window.cipiXV) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // versions of each video, written by scripts/stamp.py: a re-rendered video is a new URL, so no browser plays a stale copy
-    var V = {"agencies":"fec2908b","ai-mcp":"9da1f607","cipi-yml":"14e54cd5","demo-deploys":"b1352a34","demo-first-app":"cc324301","demo-operations":"e0ef4e4e","demo-panel-apps":"7601e209","demo-panel-ops":"78b0e6dd","demo-panel-team":"f56fa78b","demo-runtimes":"5c8f80d9","developers":"30d12100","it-admins":"6a9567a3","not-only-php":"88082a55","security":"2f90854a","serverless":"e5f5e020","web-hosters":"66d93016","web-panel":"90f0fdbd","what-is-cipi":"b603a7a0","zero-downtime":"cb864b3f"};
+    var V = {"agencies":"fec2908b","ai-mcp":"9da1f607","cipi-yml":"14e54cd5","demo-deploys":"b1352a34","demo-first-app":"cc324301","demo-operations":"e0ef4e4e","demo-panel-apps":"7601e209","demo-panel-ops":"78b0e6dd","demo-panel-team":"f56fa78b","demo-runtimes":"5c8f80d9","developers":"30d12100","it-admins":"6a9567a3","not-only-php":"88082a55","security":"2f90854a","serverless":"e5f5e020","web-hosters":"66d93016","web-panel":"48fb6317","what-is-cipi":"b603a7a0","zero-downtime":"cb864b3f"};
     var SRC = function (id, ext) { return '/video/explainers/' + id + '.' + ext + (V[id] ? '?v=' + V[id] : ''); };
 
     function hush(except) {

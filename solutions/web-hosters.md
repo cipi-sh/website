@@ -2,7 +2,7 @@
 
 > For hosting providers: sell Laravel and PHP hosting on servers you control. The WHMCS module creates, suspends and terminates isolated apps with auto-SSL; the REST API and PHP SDK let you build your own panel. MIT licensed, no per-account fees.
 
-URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-18
+URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-21
 
 Solutions · Web hosters
 
@@ -138,7 +138,7 @@ Operations
 
 #### A fleet your NOC can watch
 
-Every server in one panel with 28 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
+Every server in one panel with 29 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits
