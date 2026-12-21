@@ -72,7 +72,7 @@ Or upload the CycloneDX file to a [Dependency-Track](https://dependencytrack.org
 
 | Where | How |
 | --- | --- |
-| Panel | An app's **SBOM** section (in the Deploy group): the components by ecosystem, development packages on request, and a download of the CycloneDX or SPDX document |
+| Panel | An app's **SBOM** section (in the Security group, beside the Security scanner): the components by ecosystem, development packages on request, and a download of the CycloneDX or SPDX document |
 | REST API | `GET /api/apps/{name}/sbom?format=summary\|cyclonedx\|spdx&dev=1&release=…` — ability `apps-view` ([API](/docs/api#endpoints-sbom)) |
 | MCP | `AppSbom`, read-only, a summary by default |
 | `cipi-cli` | `cipi-cli apps sbom shop -o shop.cdx.json` ([CLI client](/docs/cli-client#sbom)) |

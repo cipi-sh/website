@@ -2,7 +2,7 @@
 
 > Run some routes of a Laravel app on AWS Lambda, or the whole app behind CloudFront, deployed with each release on your EC2 server: Bref, cutover, failback.
 
-URL: https://cipi.sh/docs/serverless · Last updated: 2026-12-11 · Section: Server & runtime
+URL: https://cipi.sh/docs/serverless · Last updated: 2026-12-21 · Section: Server & runtime
 
 On a Cipi server that runs on **Amazon EC2**, a Laravel app can run on **AWS Lambda** too, with [Bref](https://bref.sh). It works in two modes. In **offload** mode, a few URL prefixes (a PDF, an export, an import) go to a function, and the rest of the app stays on the server, under nginx. In **primary** mode, the whole app runs behind CloudFront and API Gateway, and the server stays as the fallback the DNS can go back to. Either way the app is deployed once, on the server, and every deploy and rollback moves Lambda with it. Its database, Valkey and mail stay on the server.
 
@@ -291,7 +291,7 @@ After `uninstall`, `sudo cipi aws uninstall` removes AWS from the server, and th
 
 ## From the panel, the API and the CLI
 
-- **Web panel**: **Server → Lambda** (Stack) shows the subnet, the way out, the proxy, the ports open to the functions and the apps on Lambda. **Set up Lambda** runs `setup`. **App → Lambda** turns Lambda on in either mode and changes its settings. It shows the live version and the certificate's records, and offers the CloudFront address to try, **Cutover** and **Failback** (the job's output gives the records). It also deploys on Lambda, syncs the environment, runs the doctor, reads the function's logs, shows the `serverless.yml` of `eject`, and turns Lambda off. **Server → AWS** shows the third policy.
+- **Web panel**: **Server → Lambda** (Cloud) shows the subnet, the way out, the proxy, the ports open to the functions and the apps on Lambda. **Set up Lambda** runs `setup`. **App → Lambda** turns Lambda on in either mode and changes its settings. It shows the live version and the certificate's records, and offers the CloudFront address to try, **Cutover** and **Failback** (the job's output gives the records). It also deploys on Lambda, syncs the environment, runs the doctor, reads the function's logs, shows the `serverless.yml` of `eject`, and turns Lambda off. **Server → AWS** shows the third policy.
 - **[REST API](https://cipi.sh/docs/api#endpoints-serverless)**: `GET /api/serverless`, `GET /api/apps/{name}/serverless` and the routes that change it, as jobs, with the abilities `serverless-view` and `serverless-manage`. MCP: `Serverless`.
 - **[cipi-cli](https://cipi.sh/docs/cli-client#serverless)**: `cipi-cli serverless status|setup|enable|disable|deploy|env sync|doctor|logs|eject|cutover|failback`.
 - **[PHP SDK](https://cipi.sh/docs/php-sdk#serverless)**: `$cipi->serverless()`.
