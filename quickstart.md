@@ -142,7 +142,7 @@ sudo cipi app create --user=myapp --domain=myapp.com \
 Copy the key from the summary (or print it again) and add it to the repository as a read-only deploy key.
 
 ```bash
-sudo cipi deploy myapp --key
+sudo cipi app deploy-key myapp
 ```
 
 ### 4. Give the server its own domain, for push-to-deploy (on the server)

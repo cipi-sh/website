@@ -2,7 +2,7 @@
 
 > Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-21 · Section: Apps
 
 A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with `go build`, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 

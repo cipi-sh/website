@@ -2,7 +2,7 @@
 
 > After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 
-URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-21 · Section: Apps
 
 Everything you do to an app after creating it: inspect, change, convert, clone, delete. Every change is applied in place, with zero downtime where the runtime allows it.
 

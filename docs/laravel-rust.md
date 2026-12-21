@@ -2,7 +2,7 @@
 
 > Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-21 · Section: Apps
 
 A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
