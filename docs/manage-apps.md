@@ -2,7 +2,7 @@
 
 > After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 
-URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-16 · Section: Apps
 
 Everything you do to an app after creating it: inspect, change, convert, clone, delete. Every change is applied in place, with zero downtime where the runtime allows it.
 
@@ -12,6 +12,7 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | --- | --- |
 | `sudo cipi app list` | Every app: domain, PHP, status (`suspended` when offline) |
 | `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies, shared directories |
+| `sudo cipi app deploy-key myapp` | The key the repository is read with, its fingerprint, whether it's on the repository; `--regenerate` for a new one ([The deploy key](https://cipi.sh/docs/git#deploy-key)) |
 | `sudo cipi app status myapp` | How it is doing inside: the scheduler's last run, its processes, the size of its databases and Valkey, what is wrong in its `.env` ([App status](https://cipi.sh/docs/health-checks#app-status)) |
 
 ## Change

@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-08 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -137,9 +137,9 @@ Pre-flight checks block an import that would clash with an existing app or domai
 
 The same push without a shell on either server. The server you start from is the **source**.
 
-![Transfer tab of a server: step 1 What — every app or chosen apps, databases, uploaded files; step 2 Where — the target server picked from the panel's servers, its SSH address and port, Check the connection and its answer; step 3 Encryption and transfer, with Start the transfer; beside it Bring apps here and What a transfer does](https://cipi.sh/img/gui/server-transfer-light.webp)
+![Transfer tab of a server: step 1 What — every app or chosen apps, databases, uploaded files; step 2 Where — a server that is not in this panel, its SSH address and port, the key it has to trust and Check the connection](https://cipi.sh/img/gui/server-transfer-light.webp)
 
-*Server → **Transfer**: the apps of `production` to `staging`, the connection checked, ready to start.*
+*Server → **Transfer**: the apps of `production` to a server outside the panel, which trusts this one first.*
 
 **In the [web panel](https://cipi.sh/docs/gui-overview)**, the server page has a **Transfer** tab — a wizard in three steps:
 

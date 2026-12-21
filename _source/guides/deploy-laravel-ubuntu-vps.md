@@ -160,7 +160,7 @@ Prefer tests first? `sudo cipi app webhook auto shop off` and deploy from [GitHu
 
 | Problem | Fix |
 | --- | --- |
-| `Permission denied (publickey)` on deploy | The deploy key isn't on the repository: `sudo cipi deploy shop --key`, add it, `sudo cipi git check shop` |
+| `Permission denied (publickey)` on deploy | The deploy key isn't on the repository: `sudo cipi app deploy-key shop`, add it, `sudo cipi git check shop` |
 | Composer fails on the PHP version | The app's PHP is older than `composer.lock` needs: `sudo cipi app edit shop --php=8.6` |
 | 500 error after the first deploy | Read the log: `sudo cipi app logs shop --type=laravel`; usually a missing `.env` key |
 | Certificate fails | DNS doesn't point at the server yet: `dig +short shop.example.com` |

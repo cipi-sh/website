@@ -45,7 +45,14 @@ Every night, after the rotation, each rotated log (`auth.log`, `/var/log/cipi`, 
 
 ## Forwarding {#forwarding}
 
-Logs that stay on the server can be erased by whoever takes it over. Forward syslog to a log service or a SIEM (Splunk, Elastic, Microsoft Sentinel, Graylog, Better Stack…) with its usual agent or with rsyslog's `omfwd`. The `logging` control of the compliance report checks that forwarding is configured.
+Logs that stay on the server can be erased by whoever takes it over. One command copies them to a log server or a SIEM as they are written — every app's logs and the server's own, over syslog, with TLS:
+
+```bash
+$ sudo cipi logs forward syslog logs.example.com --port=6514 --tls
+$ sudo cipi logs forward test
+```
+
+[Log forwarding](/docs/log-forwarding) has the options and the usual services. A service that takes logs only through its own agent still needs that agent. The `logging` control of the compliance report checks that forwarding is configured.
 
 ## Where logs are {#where}
 

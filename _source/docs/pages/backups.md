@@ -111,7 +111,8 @@ $ sudo cipi backup profile add nightly --scope=all --cron='0 2 * * *' --keep-day
 
 | Flag | Meaning |
 | --- | --- |
-| `--scope=all\|files\|db` | What to take |
+| `--scope=all\|files\|db\|storage` | What to take. `storage` is the buckets of [Cipi Storage](/docs/storage#backups) |
+| `--buckets=media,tenant-*` | Which buckets (patterns with `*`; `'*'` for every one). None until named — a bucket can be many times the size of everything else. With `--scope=all` they are added to the files and the databases |
 | `--apps`, `--databases`, `--exclude-databases` | Glob patterns; tenant databases created at runtime are found too |
 | `--exclude-tables` | Skip noisy tables (`*.jobs`, `*.telescope_*`) |
 | `--exclude-paths` | Leave folders or files out of the app archives (`storage/app/uploads`, `*.mp4`) — [below](#exclude-paths) |
@@ -169,6 +170,7 @@ $ sudo cipi backup prune [--profile=nightly] [--dry-run]  # apply the retention 
 $ sudo cipi backup fetch nightly 2026-11-02_020000 --dest=/root/restore
 $ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz
 $ tar -xzf /root/restore/apps/myapp/files.tar.gz -C /tmp/restore-files
+$ sudo cipi storage import media /root/restore/storage/media.tar.gz   # a bucket of Cipi Storage, objects and settings
 ```
 
 | Honesty check | Effect |
@@ -188,7 +190,7 @@ Everything above but downloading a run is in the [web panel](/docs/gui), on a se
 | **S3 buckets and SFTP servers** | *Add an S3 bucket* — a provider fills in the endpoint and the region — and *Add an SFTP server* — a Storage Box preset; the key shown with how to install it. Each asks which profiles to send there too (the ones that keep their runs on the server only are ticked). *Test*, *Edit* (an empty key or secret keeps the one the server has), *Remove*, the same for both |
 | **Encryption key** | *Show the key* (asked first; logged and notified on the server), *Rotate* |
 | **Retention** | *Preview the retention*, *Apply the retention* |
-| **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify |
+| **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify. On a server with [Cipi Storage](/docs/storage) a profile can also keep **buckets** — *Buckets only*, or named beside the files and databases (`*` for every one) |
 
 **A secret key never rides a command line.** The panel sends it to the API once; the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered back — and the form clears it. From the panel the CLI refuses `--secret=`, and refuses to move the local or temp folder (root creates the local one and makes it 0700: a path from the panel could be any directory). `sudo cipi backup fetch` is not in the panel's sudoers: a run is downloaded and decrypted at the server's shell.
 

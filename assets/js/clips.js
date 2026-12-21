@@ -6,118 +6,135 @@
  *   <div data-clips="deploy,env"></div>          a subset
  *   <div data-clips="deploy" data-single></div>  one clip, no chapter list (docs)
  *
- * Coordinates are fractions of each screenshot (x of width, y of height).
+ * Coordinates are fractions of each screenshot (x of width, y of height). The images are whole pages of the
+ * panel, in light (<name>-light.webp) and dark; the image sizes and the clips below are written by
+ * scripts/clips.py from where things are in them (cipi-sh/gui: dev/screenshots.py --clips).
  */
 (function () {
     'use strict';
 
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var IMG = '/img/gui/';
-    var AR = { // height / width of each screenshot
-        'apps-light': 2700 / 2880, 'create-app': 1950 / 2880, 'job-credentials': 1800 / 2880,
-        'app-deploy-light': 2628 / 2880, 'job-deploy': 1800 / 2880, 'app-env': 2040 / 2880,
-        'team': 1800 / 2880, 'team-invite': 2956 / 2880, 'databases': 1934 / 2880,
-        'dashboard-light': 1810 / 2880, 'server-overview-light': 2042 / 2880, 'app-domains': 1814 / 2880,
-        'app-routing': 2012 / 2880, 'app-logs': 1996 / 2880, 'server-monitor': 1800 / 2880,
-        'server-metrics-light': 3760 / 2880, 'clip-metrics-24h-light': 3760 / 2880, 'clip-metrics-hover-light': 3760 / 2880,
-        'clip-app-hover-light': 3262 / 2880, 'notifications-light': 2586 / 2880, 'clip-notifications-dirty-light': 2586 / 2880,
-        'notifications-add-light': 2078 / 2880, 'notifications-events-light': 1992 / 2880
+    // Each image in the site's theme: img/gui/<name>-light.webp, or <name>.webp in the dark.
+    function dark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+    function src(name) { return IMG + name + (dark() ? '' : '-light') + '.webp'; }
+    var AR = { // height / width of each image: written by scripts/clips.py from _source/clips.json
+        'clip-app-deploy': 1.6667,
+        'clip-app-domains': 0.6715,
+        'clip-app-env': 1.2278,
+        'clip-app-env-dirty': 1.2278,
+        'clip-app-metrics': 1.1382,
+        'clip-apps': 0.7639,
+        'clip-create-app': 1.0417,
+        'clip-dashboard': 0.6375,
+        'clip-databases': 0.6528,
+        'clip-job-credentials': 1.0417,
+        'clip-job-deploy': 0.6944,
+        'clip-metrics-hover': 0.7639,
+        'clip-notifications': 1.3681,
+        'clip-notifications-add': 0.8333,
+        'clip-notifications-dirty': 1.3681,
+        'clip-notifications-events': 0.8333,
+        'clip-server-metrics': 1.8361,
+        'clip-server-overview': 1.2861,
+        'clip-team': 0.6625,
+        'clip-team-invite': 1.0417
     };
 
-    // shot: { img, cam:[scale, fx, fy], cur:[x,y] | null, click:true, cap, ms }
+    // shot: { img, cam:[scale, fx, fy], cur:[x,y] | null, click:true, cap, ms } — scripts/clips.py
     var CLIPS = {
         create: {
-            title: 'Create an app', sub: 'Type, domain, repository: an isolated app in seconds',
+            title: "Create an app", sub: "Type, domain, repository: an isolated app in seconds",
             shots: [
-                { img: 'apps-light', cam: [1, .5, 0], cur: [.6, .3], cap: 'Every app of every server, in one list.', ms: 1600 },
-                { img: 'apps-light', cam: [1.6, .86, .08], cur: [.94, .098], click: true, cap: 'New app.', ms: 1500 },
-                { img: 'create-app', cam: [1.25, .5, .3], cur: [.499, .325], click: true, cap: 'Pick the type: Laravel, Node or custom PHP.', ms: 2000 },
-                { img: 'create-app', cam: [1.35, .5, .5], cur: [.381, .432], click: true, cap: 'Name, domain and Git repository. The form only offers what the server has installed.', ms: 2400 },
-                { img: 'create-app', cam: [1.25, .6, .85], cur: [.675, .93], click: true, cap: 'Create.', ms: 1500 },
-                { img: 'job-credentials', cam: [1.35, .5, .22], cur: [.5, .187], cap: 'The job checks that the deploy key can read the repository.', ms: 2400 },
-                { img: 'job-credentials', cam: [1.3, .55, .42], cur: [.696, .368], click: true, cap: 'One-time credentials, with copy buttons. Never stored by the panel.', ms: 2600 }
+                { img: 'clip-apps', cam: [1, .5, 0], cur: [.589, .42], cap: "Every app of every server, in one list.", ms: 1600 },
+                { img: 'clip-apps', cam: [1.6, .941, .096], cur: [.941, .096], click: true, cap: "New app.", ms: 1500 },
+                { img: 'clip-create-app', cam: [1.25, .389, .225], cur: [.389, .225], click: true, cap: "Pick the type: Laravel, Symfony, WordPress, Node, Rust, Go or custom PHP.", ms: 2200 },
+                { img: 'clip-create-app', cam: [1.35, .388, .46], cur: [.388, .46], click: true, cap: "Name, domain and Git repository. The form only offers what the server has installed.", ms: 2400 },
+                { img: 'clip-create-app', cam: [1.25, .659, .928], cur: [.659, .928], click: true, cap: "Create.", ms: 1500 },
+                { img: 'clip-job-credentials', cam: [1.35, .51, .242], cur: [.51, .242], cap: "The job checks that the deploy key can read the repository.", ms: 2400 },
+                { img: 'clip-job-credentials', cam: [1.3, .738, .324], cur: [.738, .324], click: true, cap: "One-time credentials, with copy buttons. Never stored by the panel.", ms: 2600 }
             ]
         },
         deploy: {
-            title: 'Deploy and audit', sub: 'Zero-downtime release, a log for every deploy',
+            title: "Deploy and audit", sub: "Zero-downtime release, a log for every deploy",
             shots: [
-                { img: 'app-deploy-light', cam: [1, .5, 0], cur: [.5, .5], cap: 'The Deploy tab of an app.', ms: 1500 },
-                { img: 'app-deploy-light', cam: [1.7, .3, .3], cur: [.321, .304], click: true, cap: 'Deploy now.', ms: 1600 },
-                { img: 'job-deploy', cam: [1.2, .5, .45], cur: null, cap: 'Deployer builds the new release next to the live one…', ms: 2200 },
-                { img: 'job-deploy', cam: [1.5, .45, .72], cur: [.417, .738], cap: '…and swaps it in atomically. No downtime.', ms: 2200 },
-                { img: 'app-deploy-light', cam: [1.6, .7, .32], cur: [.61, .326], cap: 'Every deploy lands in a hash-chained audit: who, from where, how long.', ms: 2800 },
-                { img: 'app-deploy-light', cam: [1.3, .55, .72], cur: [.58, .708], cap: 'The pipeline is plain options: migrate, optimize, asset build, DB snapshot.', ms: 2600 }
+                { img: 'clip-app-deploy', cam: [1, .5, 0], cur: [.419, .142], cap: "The Deploy tab of an app.", ms: 1500 },
+                { img: 'clip-app-deploy', cam: [1.7, .419, .142], cur: [.419, .142], click: true, cap: "Deploy now.", ms: 1600 },
+                { img: 'clip-job-deploy', cam: [1.2, .5, .45], cur: null, cap: "Deployer builds the new release next to the live one…", ms: 2200 },
+                { img: 'clip-job-deploy', cam: [1.5, .5, .592], cur: [.5, .592], cap: "…and swaps it in atomically. No downtime.", ms: 2200 },
+                { img: 'clip-app-deploy', cam: [1.6, .952, .584], cur: [.952, .584], cap: "Every deploy lands in a hash-chained audit: who, from where, how long.", ms: 2800 },
+                { img: 'clip-app-deploy', cam: [1.3, .669, .77], cur: [.669, .77], cap: "The pipeline is plain options: migrate, optimize, asset build, DB snapshot.", ms: 2600 }
             ]
         },
         env: {
-            title: 'Edit the environment', sub: '.env with masked secrets and change tracking',
+            title: "Edit the environment", sub: ".env with masked secrets and change tracking",
             shots: [
-                { img: 'app-env', cam: [1, .5, 0], cur: [.5, .5], cap: 'The app\'s .env, key by key.', ms: 1600 },
-                { img: 'app-env', cam: [1.6, .45, .45], cur: [.656, .44], cap: 'Secrets stay masked until you ask.', ms: 2000 },
-                { img: 'app-env', cam: [1.6, .6, .6], cur: [.656, .588], click: true, cap: 'Change a value: the panel tracks unsaved changes.', ms: 2200 },
-                { img: 'app-env', cam: [1.6, .75, .88], cur: [.931, .907], click: true, cap: 'Save. It applies on the next deploy or config:cache.', ms: 2200 }
+                { img: 'clip-app-env', cam: [1, .5, 0], cur: [.773, .336], cap: "The app's .env, key by key.", ms: 1600 },
+                { img: 'clip-app-env', cam: [1.6, .922, .237], cur: [.922, .237], cap: "Secrets stay masked until you ask.", ms: 2000 },
+                { img: 'clip-app-env-dirty', cam: [1.6, .773, .336], cur: [.773, .336], click: true, cap: "Change a value: the panel tracks unsaved changes.", ms: 2200 },
+                { img: 'clip-app-env-dirty', cam: [1.6, .93, .96], cur: [.93, .96], click: true, cap: "Save. It applies on the next deploy or config:cache.", ms: 2200 }
             ]
         },
         domains: {
-            title: 'Domains and HTTPS', sub: 'Aliases, Let\'s Encrypt, www or apex',
+            title: "Domains and HTTPS", sub: "Aliases, Let's Encrypt, www or apex",
             shots: [
-                { img: 'app-domains', cam: [1, .5, 0], cur: [.5, .5], cap: 'Primary domain and aliases, served by one vhost.', ms: 1800 },
-                { img: 'app-domains', cam: [1.6, .72, .38], cur: [.678, .422], click: true, cap: 'Issue or renew the certificate for every hostname.', ms: 2400 },
-                { img: 'app-domains', cam: [1.5, .45, .86], cur: [.464, .898], click: true, cap: 'Make www or the apex canonical, with a 301.', ms: 2400 }
+                { img: 'clip-app-domains', cam: [1, .5, 0], cur: [.762, .361], cap: "Primary domain and aliases, served by one vhost.", ms: 1800 },
+                { img: 'clip-app-domains', cam: [1.6, .762, .361], cur: [.762, .361], click: true, cap: "Issue or renew the certificate for every hostname.", ms: 2400 },
+                { img: 'clip-app-domains', cam: [1.5, .594, .927], cur: [.594, .927], click: true, cap: "Make www or the apex canonical, with a 301.", ms: 2400 }
             ]
         },
         databases: {
-            title: 'Databases', sub: 'MariaDB and PostgreSQL across servers',
+            title: "Databases", sub: "MariaDB and PostgreSQL across servers",
             shots: [
-                { img: 'databases', cam: [1, .5, 0], cur: [.5, .5], cap: 'Every database on every server, with its engine and size.', ms: 2000 },
-                { img: 'databases', cam: [1.6, .75, .72], cur: [.844, .772], click: true, cap: 'Back up, restore (also a dump from your computer), rotate the password.', ms: 2600 },
-                { img: 'databases', cam: [1.6, .85, .15], cur: [.928, .135], click: true, cap: 'New database, linked to an app.', ms: 2000 }
+                { img: 'clip-databases', cam: [1, .5, 0], cur: [.933, .753], cap: "Every database on every server, with its engine and size.", ms: 2000 },
+                { img: 'clip-databases', cam: [1.6, .933, .753], cur: [.933, .753], click: true, cap: "Back up, restore (also a dump from your computer), rotate the password.", ms: 2600 },
+                { img: 'clip-databases', cam: [1.6, .928, .113], cur: [.928, .113], click: true, cap: "New database, linked to an app.", ms: 2000 }
             ]
         },
         server: {
-            title: 'Server health', sub: 'Fleet dashboard, services, metrics',
+            title: "Server health", sub: "Fleet dashboard, services, metrics",
             shots: [
-                { img: 'dashboard-light', cam: [1, .5, 0], cur: [.5, .5], cap: 'Every server at a glance: CPU, memory, disk, services.', ms: 2000 },
-                { img: 'dashboard-light', cam: [1.6, .75, .38], cur: [.9, .59], click: true, cap: 'Open one.', ms: 1600 },
-                { img: 'server-overview-light', cam: [1.3, .55, .35], cur: [.594, .374], cap: 'Resources, alerts from the monitor and health checks.', ms: 2400 },
-                { img: 'server-overview-light', cam: [1.5, .45, .62], cur: [.681, .619], click: true, cap: 'Services with restart, PHP-FPM pools, and tabs for disk, PHP, Node, backups.', ms: 2600 },
-                { img: 'server-metrics-light', cam: [1.15, .5, .2], cur: [.6, .25], cap: 'And the Metrics tab: 30 days of history, refreshed live.', ms: 2400 }
+                { img: 'clip-dashboard', cam: [1, .5, 0], cur: [.93, .599], cap: "Every server at a glance: CPU, memory, disk, services.", ms: 2000 },
+                { img: 'clip-dashboard', cam: [1.6, .93, .599], cur: [.93, .599], click: true, cap: "Open one.", ms: 1600 },
+                { img: 'clip-server-overview', cam: [1.3, .669, .328], cur: [.669, .328], cap: "Resources, alerts from the monitor and health checks.", ms: 2400 },
+                { img: 'clip-server-overview', cam: [1.5, .945, .665], cur: [.945, .665], click: true, cap: "Services with restart, PHP-FPM pools, and a tab for everything else.", ms: 2600 },
+                { img: 'clip-server-metrics', cam: [1.15, .512, .211], cur: [.512, .211], cap: "And the Metrics tab: 30 days of history, refreshed live.", ms: 2400 }
             ]
         },
         metrics: {
-            title: 'Metrics & uptime', sub: '30 days of history, live charts',
+            title: "Metrics & uptime", sub: "30 days of history, live charts",
             shots: [
-                { img: 'clip-metrics-24h-light', cam: [1, .5, 0], cur: [.55, .3], cap: 'Every minute: CPU, memory, load, network. Kept on the server.', ms: 2200 },
-                { img: 'clip-metrics-24h-light', cam: [1.7, .8, .06], cur: [.818, .059], click: true, cap: 'From the last hour to 30 days.', ms: 1900 },
-                { img: 'server-metrics-light', cam: [1.3, .4, .25], cur: [.6, .243], cap: 'Deploys and incidents marked on every chart.', ms: 2400 },
-                { img: 'clip-metrics-hover-light', cam: [1.7, .36, .24], cur: [.327, .243], cap: 'Hover: the time, the average and the peak.', ms: 2300 },
-                { img: 'clip-app-hover-light', cam: [1.4, .66, .3], cur: [.682, .28], cap: 'Per app: requests and 5xx, response time, PHP-FPM, queue workers.', ms: 2600 },
-                { img: 'server-metrics-light', cam: [1.25, .5, .73], cur: [.24, .72], cap: '30 days of uptime per app, every event in one timeline.', ms: 2600 },
-                { img: 'server-metrics-light', cam: [1.3, .5, .9], cur: [.5, .91], cap: 'Retention, probe and heartbeat, from here or the CLI.', ms: 2200 }
+                { img: 'clip-server-metrics', cam: [1, .5, 0], cur: [.512, .211], cap: "Every minute: CPU, memory, load, network. Kept on the server.", ms: 2200 },
+                { img: 'clip-server-metrics', cam: [1.7, .871, .084], cur: [.871, .084], click: true, cap: "From the last hour to 30 days.", ms: 1900 },
+                { img: 'clip-server-metrics', cam: [1.3, .512, .211], cur: [.512, .211], cap: "Deploys and incidents marked on every chart.", ms: 2400 },
+                { img: 'clip-metrics-hover', cam: [1.7, .584, .575], cur: [.584, .575], cap: "Hover: the time, the average and the peak.", ms: 2300 },
+                { img: 'clip-app-metrics', cam: [1.4, .512, .333], cur: [.512, .333], cap: "Per app: requests and 5xx, response time, PHP-FPM, queue workers.", ms: 2600 },
+                { img: 'clip-server-metrics', cam: [1.25, .512, .549], cur: [.512, .549], cap: "30 days of uptime per app, every event in one timeline.", ms: 2600 },
+                { img: 'clip-server-metrics', cam: [1.3, .608, .78], cur: [.608, .78], cap: "Retention, probe and heartbeat, from here or the CLI.", ms: 2200 }
             ]
         },
         notifications: {
-            title: 'Notifications', sub: 'Email, Slack, Telegram, webhooks…',
+            title: "Notifications", sub: "Email, Slack, Telegram, webhooks…",
             shots: [
-                { img: 'notifications-light', cam: [1, .5, 0], cur: [.5, .3], cap: 'Every channel of the server: where it sends, what it receives.', ms: 2000 },
-                { img: 'notifications-light', cam: [1.6, .62, .25], cur: [.71, .276], cap: 'Each channel takes everything, or only some events: here, the alarms and security.', ms: 2400 },
-                { img: 'notifications-light', cam: [1.6, .7, .25], cur: [.811, .276], click: true, cap: 'Test it. A refused test says why.', ms: 2000 },
-                { img: 'notifications-light', cam: [1.6, .82, .1], cur: [.887, .096], click: true, cap: 'Add a channel.', ms: 1500 },
-                { img: 'notifications-add-light', cam: [1.25, .5, .32], cur: [.674, .311], click: true, cap: 'Pick the type: only its fields are asked.', ms: 2200 },
-                { img: 'notifications-add-light', cam: [1.35, .5, .85], cur: [.681, .94], click: true, cap: 'Secrets go to the server and never come back.', ms: 2200 },
-                { img: 'notifications-events-light', cam: [1.35, .45, .55], cur: [.386, .527], click: true, cap: 'What it receives: everything, or only some events.', ms: 2200 },
-                { img: 'notifications-events-light', cam: [1.4, .45, .62], cur: [.345, .569], click: true, cap: 'Urgent: failures and security, for the phone. Deploys for the team chat.', ms: 2400 },
-                { img: 'clip-notifications-dirty-light', cam: [1.5, .3, .62], cur: [.094, .55], click: true, cap: 'Choose which events notify, by category.', ms: 2200 },
-                { img: 'clip-notifications-dirty-light', cam: [1.6, .8, .47], cur: [.902, .475], click: true, cap: 'One save for every change.', ms: 1900 }
+                { img: 'clip-notifications', cam: [1, .5, 0], cur: [.672, .249], cap: "Every channel of the server: where it sends, what it receives.", ms: 2000 },
+                { img: 'clip-notifications', cam: [1.6, .672, .249], cur: [.672, .249], cap: "Each channel takes everything, or only some events.", ms: 2400 },
+                { img: 'clip-notifications', cam: [1.6, .876, .249], cur: [.876, .249], click: true, cap: "Test it. A refused test says why.", ms: 2000 },
+                { img: 'clip-notifications', cam: [1.6, .918, .119], cur: [.918, .119], click: true, cap: "Add a channel.", ms: 1500 },
+                { img: 'clip-notifications-add', cam: [1.25, .611, .383], cur: [.611, .383], click: true, cap: "Pick the type: only its fields are asked.", ms: 2200 },
+                { img: 'clip-notifications-add', cam: [1.35, .5, .673], cur: [.5, .673], click: true, cap: "Secrets go to the server and never come back.", ms: 2200 },
+                { img: 'clip-notifications-events', cam: [1.35, .395, .55], cur: [.395, .55], click: true, cap: "What it receives: everything, or only some events.", ms: 2200 },
+                { img: 'clip-notifications-events', cam: [1.4, .392, .593], cur: [.392, .593], click: true, cap: "Urgent: failures and security, for the phone. Deploys for the team chat.", ms: 2400 },
+                { img: 'clip-notifications-dirty', cam: [1.5, .381, .589], cur: [.381, .589], click: true, cap: "Choose which events notify, by category.", ms: 2200 },
+                { img: 'clip-notifications-dirty', cam: [1.6, .935, .52], cur: [.935, .52], click: true, cap: "One save for every change.", ms: 1900 }
             ]
         },
         team: {
-            title: 'Invite a teammate', sub: 'Roles and per-app permissions',
+            title: "Invite a teammate", sub: "Roles and per-app permissions",
             shots: [
-                { img: 'team', cam: [1, .5, 0], cur: [.5, .4], cap: 'Admins see everything. Users see what they are given.', ms: 1800 },
-                { img: 'team-invite', cam: [1.4, .45, .15], cur: [.344, .216], click: true, cap: 'Pick a role.', ms: 1800 },
-                { img: 'team-invite', cam: [1.5, .45, .55], cur: [.323, .598], click: true, cap: 'Grant per server, or per app: deploy, edit, environment, logs…', ms: 2600 },
-                { img: 'team-invite', cam: [1.4, .6, .95], cur: [.675, .968], click: true, cap: 'Copy the invite link. It works once and expires in seven days.', ms: 2400 }
+                { img: 'clip-team', cam: [1, .5, 0], cur: [.589, .433], cap: "Admins see everything. Users see what they are given.", ms: 1800 },
+                { img: 'clip-team-invite', cam: [1.4, .35, .209], cur: [.35, .209], click: true, cap: "Pick a role.", ms: 1800 },
+                { img: 'clip-team-invite', cam: [1.5, .467, .649], cur: [.467, .649], click: true, cap: "Grant per server, or per app: deploy, edit, environment, logs…", ms: 2600 },
+                { img: 'clip-team-invite', cam: [1.4, .742, .929], cur: [.742, .929], click: true, cap: "Create the invite link. It works once and expires in seven days.", ms: 2400 }
             ]
         }
     };
@@ -163,10 +180,12 @@
         });
         // preload
         var seen = {};
-        names.forEach(function (n) { CLIPS[n].shots.forEach(function (s) { if (!seen[s.img]) { seen[s.img] = 1; var im = new Image(); im.src = IMG + s.img + '.webp'; } }); });
+        names.forEach(function (n) { CLIPS[n].shots.forEach(function (s) { if (!seen[s.img]) { seen[s.img] = 1; var im = new Image(); im.src = src(s.img); } }); });
         this.current = names[0];
         this.render(CLIPS[names[0]].shots[0], true);
         this.mark(names[0]);
+        // the site's theme changes: the same shot, in the other theme
+        if (window.MutationObserver) new MutationObserver(function () { if (self.shot) self.render(self.shot, true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     }
 
     Player.prototype.mark = function (name) {
@@ -188,13 +207,13 @@
 
     Player.prototype.render = function (shot, instant) {
         var g = this.geom(shot);
-        var src = IMG + shot.img + '.webp';
+        var url = src(shot.img);
         var img = this.imgs[this.front];
-        if (img.getAttribute('src') !== src) {
+        if (img.getAttribute('src') !== url) {
             // cross-fade to the other layer
             var back = this.imgs[1 - this.front];
             back.style.transition = 'none';
-            back.src = src;
+            back.src = url;
             back.style.transform = 'translate(' + g.tx + 'px,' + g.ty + 'px) scale(' + g.s + ')';
             back.offsetWidth;
             back.style.transition = '';

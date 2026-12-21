@@ -2,7 +2,7 @@
 
 > How Cipi secures Laravel and PHP servers: a three-port firewall, isolation per app, an AES-256 vault, nightly patches, Zero Trust with Cloudflare, Tailscale or NetBird, hash-chained audit trails and evidence for ISO 27001, SOC 2 and NIS2.
 
-URL: https://cipi.sh/security · Last updated: 2026-12-11
+URL: https://cipi.sh/security · Last updated: 2026-12-19
 
 Security & compliance
 
@@ -109,6 +109,71 @@ Hash-chained ledgers of every deploy and every change made through cipi, logs se
 
 [Compliance evidence →](https://cipi.sh/docs/compliance)
 
+On request
+
+### Five more, one command each
+
+Off until you turn them on, per app or per server. Each one stands in for a tool you would otherwise buy, install and wire up — and none of them sends your data anywhere.
+
+09 **Shield & WAF**
+
+Per app, before PHP runs: rate limits on login forms, addresses allowed or refused on a path, crawlers turned away, and a web application firewall — OWASP Coraza with the Core Rule Set — that detects first and blocks when you say.
+
+[Shield & WAF →](https://cipi.sh/docs/shield)
+
+10 **Security Scanner**
+
+Each app tested as an attacker would and as only its host can, on a schedule: checks for its type, Trivy, Gitleaks, Nuclei, WPScan, Semgrep. A grade, a register of issues, a report that prints to PDF. It can reach this server’s apps and nothing else.
+
+[Security Scanner →](https://cipi.sh/docs/security-scanner)
+
+11 **Encryption at rest**
+
+Apps, databases and logs on a LUKS2 volume: a disk, a snapshot or a volume that leaves the server is unreadable. Same paths, same permissions. The key never passes through the panel or the API.
+
+[Encryption at rest →](https://cipi.sh/docs/encryption)
+
+12 **The real visitor**
+
+Behind Cloudflare, another CDN, a load balancer or a tunnel, Nginx is told who to believe and where the visitor’s address is — so every limit and every ban lands on the right one, and nobody can fake an address.
+
+[The visitor’s real IP →](https://cipi.sh/docs/real-ip)
+
+13 **Logs off the server**
+
+Every app’s logs and the server’s own, copied to your log server or SIEM as they are written, over TLS. Where they go is decided at the server’s shell only: a stolen panel session can’t redirect them.
+
+[Log forwarding →](https://cipi.sh/docs/log-forwarding)
+
+Shield
+
+#### A WAF that doesn’t block your customers on day one
+
+One command gives an app a sensible start: limits on the forms robots try first, scanners refused, the firewall watching without blocking. A few days later you read what it would have stopped, write the two or three exclusions a real site needs, test them, and turn blocking on. Nginx tests every change before it reloads: rules it refuses change nothing.
+
+[Shield & WAF](https://cipi.sh/docs/shield) [The guide, step by step](https://cipi.sh/guides/waf-rate-limiting-laravel-wordpress)
+
+```
+$ sudo cipi shield shop harden
+$ sudo cipi shield shop ip allow '/admin/*' 203.0.113.0/24
+$ sudo cipi shield shop waf events --action=would-block
+$ sudo cipi shield shop waf block
+```
+
+Security Scanner
+
+#### Find it before someone else does
+
+Debug mode left on, a backup file in the web root, a plugin two versions behind, a key committed to the repository: most breaches start with one of these. The scanner looks every week, keeps a register where each issue has a code and a state, and tells you only when something is new or back. The report is yours — JSON on your disk, a PDF for your client.
+
+[Security Scanner](https://cipi.sh/docs/security-scanner) [Scan your apps](https://cipi.sh/guides/security-scan-laravel-wordpress-apps)
+
+```
+$ sudo cipi secscan shop on --schedule=weekly
+$ sudo cipi secscan shop scan
+$ sudo cipi secscan shop issue SHOP-2 ack --note='shield harden, this week'
+```
+
 Isolation
 
 #### One app hacked is one app, not your whole server
@@ -131,9 +196,9 @@ Zero Trust
 
 Two halves, use either or both. Cloudflare Tunnel publishes your sites to visitors with Access in front of what is private. Tailscale or NetBird give your team a private way in to SSH, the panel and the API. Every step that could lock you out is a separate, explicit command.
 
-![Cloudflare Zero Trust settings of a server in the Cipi panel](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Cloudflare Zero Trust status of a server in the Cipi panel: the tunnel healthy, 80/443 to Cloudflare only](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
-Cloudflare: tunnel, Access and locks, from the panel.
+Cloudflare: the tunnel and what reaches the server, at a glance in the panel.
 
 ![A Cipi server joined to a Tailscale mesh network](https://cipi.sh/img/gui/mesh-joined-light.webp)
 
@@ -154,7 +219,7 @@ The panel signs people in with passkeys, TOTP or your identity provider over Ope
 
 [Single sign-on](https://cipi.sh/docs/gui-sso) [API tokens](https://cipi.sh/docs/api#tokens)
 
-![Passkeys in the settings of the Cipi web panel](https://cipi.sh/img/gui/passkeys-light.webp)
+![Passkeys in the settings of the Cipi web panel](https://cipi.sh/img/gui/passkeys-lp-light.webp)
 
 Compliance
 
@@ -205,7 +270,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **Security model** Every layer, and what isolation protects.](https://cipi.sh/docs/security-model) [Docs **Vault & encryption** What is encrypted, with which cipher, where the key lives.](https://cipi.sh/docs/vault) [Docs **SBOM** CycloneDX and SPDX from what is actually deployed.](https://cipi.sh/docs/sbom) [Guide **Laravel security checklist** What to check before going live.](https://cipi.sh/guides/laravel-security-checklist) [Guide **PHP and Nginx CVE patching** How nightly patching works, and how to read the report.](https://cipi.sh/guides/php-nginx-cve-patching) [Guide **SSH best practices** Keys, alerts and the way in.](https://cipi.sh/guides/ssh-security-best-practices)
+[Guide **A WAF and rate limits** Detect first, exclude precisely, then block.](https://cipi.sh/guides/waf-rate-limiting-laravel-wordpress) [Guide **Scan your own apps** On a schedule, with a register of issues.](https://cipi.sh/guides/security-scan-laravel-wordpress-apps) [Guide **Encrypt a VPS at rest** Apps, databases, logs — key file or passphrase.](https://cipi.sh/guides/encrypt-vps-disk-at-rest) [Docs **Security model** Every layer, and what isolation protects.](https://cipi.sh/docs/security-model) [Docs **Vault & encryption** What is encrypted, with which cipher, where the key lives.](https://cipi.sh/docs/vault) [Docs **SBOM** CycloneDX and SPDX from what is actually deployed.](https://cipi.sh/docs/sbom) [Guide **Laravel security checklist** What to check before going live.](https://cipi.sh/guides/laravel-security-checklist) [Guide **PHP and Nginx CVE patching** How nightly patching works, and how to read the report.](https://cipi.sh/guides/php-nginx-cve-patching) [Guide **SSH best practices** Keys, alerts and the way in.](https://cipi.sh/guides/ssh-security-best-practices)
 
 FAQ
 

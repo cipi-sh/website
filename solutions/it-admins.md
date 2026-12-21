@@ -2,7 +2,7 @@
 
 > For IT admins and DevOps teams: a self-hosted platform for Laravel and PHP behind your identity provider, with Zero Trust access, configuration as code, hash-chained audit trails, compliance evidence for ISO 27001, SOC 2 and NIS2, and no telemetry.
 
-URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-15
+URL: https://cipi.sh/solutions/it-admins · Last updated: 2026-12-19
 
 Solutions · IT admins & DevOps
 
@@ -94,6 +94,8 @@ Read-only checks of SSH, firewall, TLS, patching, accounts, secrets, backups, lo
 
 - Hash-chained ledger of every admin action
 - Rotated logs sealed every night
+- Scheduled security scans with a register of issues
+- Encryption at rest, with the key off the panel and the API
 - SBOM of every app in CycloneDX or SPDX
 
 [Compliance evidence](https://cipi.sh/docs/compliance) [NIS2, CADA and GDPR](https://cipi.sh/guides/nis2-cada-gdpr-hosting-compliance)
@@ -115,7 +117,7 @@ Developers sign in to the panel with Entra ID, Google Workspace, Okta or Keycloa
 
 [Tailscale & NetBird](https://cipi.sh/docs/mesh-network) [Single sign-on](https://cipi.sh/docs/gui-sso)
 
-![Zero Trust settings of a server in the Cipi web panel](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Zero Trust status of a server in the Cipi web panel: the Cloudflare tunnel and the mesh network](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
 Pipelines
 
@@ -173,7 +175,7 @@ Docs & guides
 
 ### Go deeper
 
-[Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Guide **Cipi on a private network** A VPC, your data centre, your CA.](https://cipi.sh/guides/cipi-private-network) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update)
+[Guide **Encryption at rest** Apps, databases and logs on LUKS2.](https://cipi.sh/guides/encrypt-vps-disk-at-rest) [Guide **WAF and rate limits** OWASP rules, detect first, then block.](https://cipi.sh/guides/waf-rate-limiting-laravel-wordpress) [Docs **Logs to your SIEM** Syslog over TLS, decided at the shell only.](https://cipi.sh/docs/log-forwarding) [Guide **Cipi in the enterprise** Rollout, roles and governance.](https://cipi.sh/guides/cipi-enterprise) [Guide **Cipi on a private network** A VPC, your data centre, your CA.](https://cipi.sh/guides/cipi-private-network) [Docs **Security model** Every layer, explained.](https://cipi.sh/docs/security-model) [Docs **Log retention** Per class, sealed every night.](https://cipi.sh/docs/log-retention) [Guide **VPS, Kubernetes or managed PaaS?** Where Cipi fits.](https://cipi.sh/guides/vps-vs-kubernetes-vs-managed-paas) [Docs **Safer self-updates** A delay before new releases install.](https://cipi.sh/docs/self-update)
 
 FAQ
 

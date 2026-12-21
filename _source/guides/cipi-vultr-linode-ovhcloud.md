@@ -2,7 +2,7 @@
 title: Cipi on Vultr, Akamai Linode, OVHcloud and Scaleway
 description: Install Cipi on Vultr, Akamai Linode, OVHcloud, Scaleway or any provider: what to choose, provider by provider, a checklist for unknown providers, and fixes for the usual first-day problems.
 category: providers
-order: 5
+order: 6
 published: 2026-11-23
 updated: 2026-11-30
 howto: yes
@@ -10,6 +10,7 @@ keywords: laravel vultr, laravel linode, laravel ovhcloud vps, laravel scaleway,
 related:
   - cipi-hetzner
   - cipi-digitalocean
+  - cipi-webdock
   - deploy-laravel-ubuntu-vps
 docs:
   - installation

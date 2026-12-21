@@ -2,7 +2,7 @@
 
 > CPU, memory, requests, 5xx and uptime per app, recorded every minute for 7 days and in rollups for 30 days, with heartbeats and OpenMetrics.
 
-URL: https://cipi.sh/docs/metrics · Last updated: 2026-11-28 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/metrics · Last updated: 2026-12-19 · Section: Backups & monitoring
 
 [`sudo cipi monitor`](https://cipi.sh/docs/monitor) and [health checks](https://cipi.sh/docs/health-checks) tell you *that* something broke. Metrics tell you *when it started* and *what else changed*: every minute the server records itself and each app into a small SQLite file, keeps the minutes for a week and 15-minute summaries for a month, and the [web panel](https://cipi.sh/docs/gui-overview) draws them. Nothing listens on a port, nothing leaves the server.
 
@@ -107,7 +107,7 @@ The **Metrics** tab of each server and of each app: charts over 1 hour to 30 day
 
 Each chart draws the average of every point and, shaded behind it, the peak. Hover a point for the exact time, value and peak; the dotted vertical lines are events, coloured like the timeline below the charts. A gap means the collector did not run in those minutes (server off, `sudo cipi metrics disable`).
 
-![CPU chart with the tooltip on 23 Nov 07:14: 47%, peak 59%, and event markers](https://cipi.sh/img/gui/metrics-hover-light.webp)
+![CPU chart with the tooltip on Dec 18, 23:12: 18%, peak 23%, and event markers](https://cipi.sh/img/gui/metrics-hover-light.webp)
 
 *Hover: time, average and peak of the point. A gap is time with no data.*
 
@@ -115,11 +115,11 @@ Each chart draws the average of every point and, shaded behind it, the peak. Hov
 
 One bar per day per app: green all checks passed, yellow a few failed, red an incident, grey no data yet. The percentage is the share of successful per-minute probes over 30 days. The timeline lists monitor state changes, healthcheck incidents, releases and heartbeat failures, newest first.
 
-![Uptime bars for 30 days for the apps shop, api and blog with 99.91%, 99.99% and 99.60%](https://cipi.sh/img/gui/metrics-uptime-light.webp)
+![Uptime bars for 30 days: shop and shopapi 99.99%, console 99.95%, blog 99.94%, and two previews of shop](https://cipi.sh/img/gui/metrics-uptime-light.webp)
 
 *30 days of uptime per app.*
 
-![Events timeline: deploy, monitor load alert, healthcheck down and back up](https://cipi.sh/img/gui/metrics-events-light.webp)
+![Events timeline: releases, a disk alert and its recovery, backups, and an app down and back up](https://cipi.sh/img/gui/metrics-events-light.webp)
 
 *Releases, monitor alerts and incidents in one timeline.*
 

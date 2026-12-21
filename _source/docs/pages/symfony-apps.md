@@ -152,7 +152,8 @@ $ sudo cipi app run --commands api         # the commands worth running in this 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-commands-symfony.webp" width="1440" height="900" alt="The Commands section of a Symfony app in the panel: one-click console commands such as about, cache:clear, doctrine:migrations:status and messenger:stats" loading="lazy" decoding="async">
+<img class="shot-light" src="/img/gui/app-commands-symfony-light.webp" width="768" height="566" alt="The Commands section of a Symfony app in the panel: one-click console commands such as about, cache:clear, doctrine:migrations:status and messenger:stats" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-commands-symfony.webp" width="768" height="566" alt="The Commands section of a Symfony app in the panel: one-click console commands such as about, cache:clear, doctrine:migrations:status and messenger:stats" loading="lazy" decoding="async">
 </div>
 <figcaption>The panel's <strong>Commands</strong> for a Symfony app: the console one click away.</figcaption>
 </figure>

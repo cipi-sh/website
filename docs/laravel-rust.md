@@ -2,7 +2,7 @@
 
 > Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-06 · Section: Apps
+URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-16 · Section: Apps
 
 A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -369,7 +369,7 @@ channel = "1.99.0"
 | `502 Bad Gateway` right after creating the app | No release yet: the first successful deploy starts the app. After that, `sudo cipi node status blog` shows the two slots |
 | The deploy stops at `rust:driver` | The app's database has no driver in the binary, and Cipi [could not add it to the build](https://cipi.sh/docs/laravel-rust#database): the message says why. Add the feature it names to `Cargo.toml`, or [move the app to PostgreSQL](https://cipi.sh/docs/laravel-rust#database-move). On a server that has not been updated, every missing driver stops there: `sudo cipi self-update`, then deploy again |
 | *database connection `postgres` uses an unsupported or disabled driver* | A binary built without the driver of `DATABASE_URL`: `postgres` is the name of the connection, not the engine. A deploy adds the driver by itself; this is a server that has not been updated (`sudo cipi self-update`) or a `deploy.php` edited by hand. See [the database](https://cipi.sh/docs/laravel-rust#database) |
-| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address: `sudo cipi app edit blog --repository=https://github.com/you/blog.git` |
+| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi app deploy-key blog` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address: `sudo cipi app edit blog --repository=https://github.com/you/blog.git` |
 | `400 Bad Request` on an alias | Laravel answers for `APP_URL`'s host only: list the others with `trust_hosts` |
 | URLs start with `http://` | `trust_proxies(["127.0.0.1"])` is missing |
 | The build is killed after minutes | The server ran out of memory while linking. Add swap, or build with fewer jobs: `jobs = 1` under `[build]` in `~/.cargo/config.toml` of the app's user |

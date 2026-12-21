@@ -2,7 +2,7 @@
 
 > Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-08 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-19 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -74,7 +74,7 @@ Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle
 
 In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPress**, with the layout in **Project layout**: classic, Bedrock or Radicle.
 
-![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, PHP, Project layout set to Radicle, build command and database](https://cipi.sh/img/gui/create-app-wordpress.webp)
+![The panel's Create app dialog with WordPress chosen: name, domain, repository, optional branch, environment, PHP, Project layout — Classic WordPress — build command and database](https://cipi.sh/img/gui/create-app-wordpress-light.webp)
 
 *Creating a WordPress app from the panel.*
 
@@ -182,7 +182,7 @@ $ sudo cipi app run blog wp cache flush
 $ sudo cipi app run --commands blog        # the commands worth running in this app
 ```
 
-![The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-wordpress.webp)
+![The Commands section of a WordPress app in the panel: one-click WP-CLI commands and a command line run in the release being served](https://cipi.sh/img/gui/app-commands-wordpress-light.webp)
 
 *The panel's **Commands** for a WordPress app: WP-CLI one click away.*
 
@@ -212,6 +212,8 @@ As the app's user, `wp` works on the live release from any folder, on the PHP ve
 
 On Radicle, `--type=app` also reads Acorn's log (`~/shared/storage/logs`), and a `WP_DEBUG_LOG=true` writes `public/content/debug.log` (`web/app/debug.log` on Bedrock).
 
+To see what has an update, update with a snapshot and an automatic way back, or sign in to wp-admin with a one-time link: [WordPress updates & login](https://cipi.sh/docs/wordpress-updates).
+
 ## Cron
 
 WordPress's scheduled events run every minute from the app's crontab (`wp-cron.php`, on the app's PHP), not when a visitor happens to load a page. Scheduled posts go out on time on a site with no traffic.
@@ -221,7 +223,7 @@ WordPress's scheduled events run every minute from the app's crontab (`wp-cron.p
 | Layer | Command |
 | --- | --- |
 | Pages, for anonymous visitors | [`sudo cipi cache blog on`](https://cipi.sh/docs/page-cache) |
-| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi refuses, and the `WP_REDIS_*` constants go in `config/application.php` (Bedrock) or `bedrock/application.php` (Radicle) |
+| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi [refuses](https://cipi.sh/docs/page-cache#object-cache-refused) and has no object cache for them yet |
 
 Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
 

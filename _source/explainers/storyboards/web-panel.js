@@ -1,11 +1,11 @@
 /* The web panel: a tour of real screens, with hand-drawn notes. */
-const SHOTS = [
-  ['/img/gui/dashboard-light.webp', 'every server at a glance', [300, 170]],
-  ['/img/gui/apps-light.webp', 'every app of every server', [420, 250]],
-  ['/img/gui/app-deploy-light.webp', 'deploy, roll back, read the log', [880, 200]],
-  ['/img/gui/app-metrics-light.webp', 'metrics and uptime per app', [520, 300]],
-  ['/img/gui/server-firewall-light.webp', 'firewall, bans and CrowdSec', [460, 260]],
-  ['/img/gui/notifications-light.webp', 'alerts on Slack, Telegram, e-mail', [600, 240]],
+const SHOTS = [ // whole pages of the panel (cipi-sh/gui: dev/screenshots.py --clips); the point is where the camera goes
+  ['/img/gui/clip-dashboard-light.webp', 'every server at a glance', [350, 326]],
+  ['/img/gui/clip-apps-light.webp', 'every app of every server', [589, 360]],
+  ['/img/gui/clip-app-deploy-light.webp', 'deploy, roll back, read the log', [419, 276]],
+  ['/img/gui/clip-app-metrics-light.webp', 'metrics and uptime per app', [512, 417]],
+  ['/img/gui/clip-server-firewall-light.webp', 'firewall, bans and CrowdSec', [668, 371]],
+  ['/img/gui/clip-notifications-light.webp', 'alerts on Slack, Telegram, e-mail', [671, 379]],
 ];
 boot({
   scenes: [
@@ -21,7 +21,7 @@ boot({
     { d: 6.4, draw(t) {
       heading('One command adds it.', 640, 230, t, .1, { size: 60 });
       chip(640, 330, 'sudo cipi gui panel.example.com', { p: P(t, .6, 1.0), align: 'center', font: F.mono(26, 700), fill: C.lime, h: 60 });
-      ['roles & SSO', 'passkeys & 2FA', '28 connectors', 'MIT · $0'].forEach((s, i) => chip(250 + i * 260, 460, s, { p: P(t, 1.4 + i * .25, 1.8 + i * .25), align: 'center', size: 22, fill: C.card, icon: 'check' }));
+      ['roles & SSO', 'passkeys & 2FA', 'integrations', 'MIT · $0'].forEach((s, i) => chip(250 + i * 260, 460, s, { p: P(t, 1.4 + i * .25, 1.8 + i * .25), align: 'center', size: 22, fill: C.card, icon: 'check' }));
       wordmark(560, 580, .7, { p: P(t, 2.6, 3.4, E.lin) });
     } },
   ],

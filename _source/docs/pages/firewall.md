@@ -30,6 +30,8 @@ To close a port you opened, `remove` it: the rule goes and the port is closed ag
 
 > [!tip] Zero Trust closes what UFW keeps open: behind Cloudflare, [cipi zt](/docs/zero-trust) can close 80/443 to everyone but Cloudflare and close 22 entirely; on a [Tailscale or NetBird network](/docs/mesh-network), `sudo cipi zt tailscale|netbird lock` leaves 22 and 80/443 open on the mesh only.
 
+> [!note] The firewall decides for **the server**: a port, an address. To decide for **one app** — a rate limit on its login form, `/admin` only from your office, crawlers refused, a WAF — that's [Shield](/docs/shield). Behind a CDN or a load balancer, tell Nginx [where the visitor's real address is](/docs/real-ip) first, or every ban lands on the proxy.
+
 ## Blocked addresses {#block}
 
 ```bash
@@ -106,8 +108,8 @@ The server page of the [web panel](/docs/gui-overview) has a **Firewall** tab (o
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-firewall-light.webp" width="1440" height="2101" alt="Firewall tab: UFW active, the ports kept open, fail2ban and CrowdSec; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules with the feature that owns each; open a port, block an address, banned addresses, SSH login attempts, Cloudflare real IP, HTTP/2 and HTTP/3, CrowdSec" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-firewall.webp" width="1440" height="2101" alt="Firewall tab: UFW active, the ports kept open, fail2ban and CrowdSec; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules with the feature that owns each; open a port, block an address, banned addresses, SSH login attempts, Cloudflare real IP, HTTP/2 and HTTP/3, CrowdSec" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-firewall-light.webp" width="768" height="1106" alt="Firewall tab: UFW active, the ports always open, fail2ban running and CrowdSec off; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules, each with the feature that keeps it; and Open a port" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-firewall.webp" width="768" height="1106" alt="Firewall tab: UFW active, the ports always open, fail2ban running and CrowdSec off; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules, each with the feature that keeps it; and Open a port" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The Firewall tab of a server behind Zero Trust: 80/443 answer Cloudflare only and SSH answers the tailnet only, so the notice names who holds each lock and where it is reopened.</figcaption>
 </figure>

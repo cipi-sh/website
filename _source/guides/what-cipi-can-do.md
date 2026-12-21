@@ -6,7 +6,7 @@ seo_description: "A tour of Cipi area by area: app types, zero-downtime deploys,
 category: start
 order: 0
 published: 2026-12-03
-updated: 2026-12-08
+updated: 2026-12-18
 keywords: cipi features, self-hosted laravel deploy platform, laravel forge alternative features, php server control panel features, what can cipi do, open source deploy tool php
 related:
   - deploy-laravel-ubuntu-vps
@@ -96,6 +96,7 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | Layer | What it does | Command |
 | --- | --- | --- |
 | **Page cache** | Nginx answers public pages without running PHP; on disk or in memory; purges only what changed | `sudo cipi cache blog on` ([guide](/guides/nginx-page-cache-purge)) |
+| **Optimizer** | Change what an app answers without touching it: titles and meta tags, redirect maps, any element by selector, translations, lazy images | `sudo cipi optimizer shop apply` ([guide](/guides/fix-seo-translate-site-without-code)) |
 | **Object cache** for WordPress | A Valkey of the site's own for what the page cache never answers | `sudo cipi cache blog object on` ([guide](/guides/wordpress-cache)) |
 | **Valkey per app** | Cache, sessions and queues of a Laravel app in an instance of its own | `sudo cipi valkey isolate shop` ([guide](/guides/laravel-valkey-cache-sessions)) |
 | **OPcache** | Sized for the server's RAM, watched for when it is full | `sudo cipi php opcache` |
@@ -111,6 +112,11 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | **PHP** | Several versions side by side, each app on its own; `php.ini` per server or per app (`sudo cipi ini set … --app=shop`); upgrades without downtime ([guide](/guides/php-version-upgrade)) |
 | **Node** | Official builds, checksum-verified, one major per app ([Node apps](/guides/deploy-nextjs-nuxt-astro)) |
 | **Databases** | MariaDB by default, MySQL instead, PostgreSQL beside it; one database and user per app; backups, restores, password resets (`sudo cipi db …`) |
+| **Back to a minute, and the slow queries** | Any MariaDB or MySQL database as it was at a minute of the last days, into a new one beside it; a digest of the queries that cost the time (`sudo cipi db pitr …`, `sudo cipi db slowlog …`) ([guide](/guides/mysql-point-in-time-recovery-slow-queries)) |
+| **Mail** | An SMTP service of your own for any number of domains: DKIM, DNS checks, a custom port, a relay when port 25 is blocked (`sudo cipi mailer …`) ([guide](/guides/self-hosted-smtp-dkim-spf-dmarc)) |
+| **Storage** | S3 object storage on the server, one bucket shared by several apps, each with a key of its own; quotas, lifecycle, public buckets (`sudo cipi storage …`) ([guide](/guides/self-hosted-s3-storage-laravel)) |
+| **Services in Docker** | What only ships as an image — a mail catcher, a PDF engine, a broker — beside the apps, on `127.0.0.1` only, with limits (`sudo cipi docker …`) ([guide](/guides/mailpit-gotenberg-docker-laravel)) |
+| **WordPress** | What every site needs, updates with a snapshot and an automatic way back, a one-time link into wp-admin (`sudo cipi wp …`) ([guide](/guides/wordpress-updates-rollback-agencies)) |
 | **Workers** | Laravel queues and Horizon, Symfony Messenger and the Scheduler, under Supervisor, restarted on the new release after every deploy (`sudo cipi worker add …`) |
 | **Scheduler** | `schedule:run` every minute, on and off per app; WordPress's cron from the crontab |
 | **Tools on request** | A closed catalog, each entry one command: WP-CLI, Claude Code, OpenClaw, ffmpeg, what Browsershot's Chrome needs, LibreOffice, Tesseract, image optimizers, the scanners Hackly runs… (`sudo cipi package list`) |
@@ -121,11 +127,14 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | --- | --- |
 | **Backups** | Profiles of files and databases, encrypted, to the server itself, S3 buckets and SFTP servers on a par; verified, pruned, watched ([S3](/guides/backup-vps-s3), [Storage Box](/guides/sftp-backups-hetzner-storage-box)) |
 | **Move to a new server** | `sudo cipi sync push` takes apps, databases, files and settings across ([guide](/guides/migrate-server-cipi-sync)) |
+| **Several servers, one name** | A balancer in front of the same app on several servers — HTTP and TCP, health checks, sticky sessions, a canary, a rolling deploy from your laptop (`sudo cipi balancer …`) ([guide](/guides/load-balance-laravel-two-servers)) |
+| **Traffic and analytics** | What is hitting an app now, from the access log; and visits per app for up to two years — visitors, countries, pages — with no cookie and no script (`sudo cipi traffic shop`, `sudo cipi analytics shop on`) ([guide](/guides/cookieless-analytics-nginx-logs)) |
 | **Metrics and uptime** | CPU, memory, disk, PHP and 5xx per app, uptime from the healthchecks, kept for 7 and 30 days; OpenMetrics for Prometheus ([guide](/guides/cipi-metrics-server-app-uptime)) |
 | **Monitor and alerts** | Disk, load, certificates, 5xx, OPcache, backups — to e-mail, Slack, Telegram, Discord, ntfy, Pushover or a webhook, each channel with the events it wants ([guide](/guides/notifications-alerts)) |
 | **Patching** | Security updates every night — Ubuntu, nginx, PHP, the databases — with a reboot at night only when one is needed ([how](/guides/php-nginx-cve-patching)) |
 | **Updates of Cipi** | `sudo cipi self-update`, nightly by default, with an optional delay |
 | **Logs** | Per app and per type: the app's own (Laravel, Symfony, WordPress, Node), Nginx, PHP-FPM, workers, deploys (`sudo cipi app logs shop --types`) |
+| **Logs elsewhere** | Every app's logs and the server's own copied to a syslog server or a SIEM as they are written (`sudo cipi logs forward syslog …`) |
 
 ## Security {#security}
 
@@ -133,9 +142,14 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | --- | --- |
 | **Isolation** | A Linux user, PHP pool and `open_basedir` per app; OPcache that never hands one app's cached files to another |
 | **Firewall** | UFW and Fail2ban from the start; [CrowdSec](/guides/crowdsec-laravel-server) on request |
+| **Shield and a WAF** | Per app, before PHP runs: rate limits, IP rules, blocked paths, crawlers refused, and a web application firewall (Coraza with the OWASP rules) that detects first and blocks when you say (`sudo cipi shield shop harden`) ([guide](/guides/waf-rate-limiting-laravel-wordpress)) |
+| **The real visitor** | Behind Cloudflare, another CDN, a load balancer or a tunnel, Nginx is told where the visitor's address is — so limits and bans hit the right one ([guide](/guides/real-visitor-ip-behind-cdn-load-balancer)) |
 | **SSH** | Keys, app logins on or off, alerts on every login ([guide](/guides/ssh-security-best-practices)) |
+| **The SSH port** | Off port 22 at install or later, in two steps that can't lock you out ([guide](/guides/change-ssh-port-safely)) |
 | **Zero Trust** | Behind a [Cloudflare tunnel](/guides/cloudflare-zero-trust-laravel) with Access, or on a [Tailscale or NetBird](/guides/tailscale-netbird-private-server-access) network — port 22, and even 80/443, closed to the world |
 | **Secrets** | Server configuration encrypted at rest (AES-256), no password on a command line or in a log |
+| **Encryption at rest** | Apps, databases and logs on a LUKS2 volume, with the same paths and permissions; the key never passes through the panel (`sudo cipi encryption enable …`) ([guide](/guides/encrypt-vps-disk-at-rest)) |
+| **Security Scanner** | Each app tested as an attacker would and as only its host can, on a schedule: a grade, a register of issues, a report that prints to PDF (`sudo cipi secscan shop on`) ([guide](/guides/security-scan-laravel-wordpress-apps)) |
 | **Malware** | A nightly scan of uploads and file integrity with ClamAV (`sudo cipi scan enable`) |
 | **Audits** | `sudo cipi compliance report`: evidence mapped to ISO 27001, SOC 2 and NIS2, with an [SBOM](/docs/sbom) of every app and the rotated logs sealed every night ([NIS2, CADA and GDPR](/guides/nis2-cada-gdpr-hosting-compliance)) |
 | **Private apps** | Basic auth per app, or Access in front of a path |
@@ -158,8 +172,8 @@ The CLI on the server is the core. Everything else calls it, with the same check
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/dashboard-light.webp" width="1440" height="900" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, apps and recent deploys" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/dashboard.webp" width="1440" height="900" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, apps and recent deploys" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/dashboard-light.webp" width="936" height="760" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, services and apps" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/dashboard.webp" width="936" height="760" alt="Cipi web panel dashboard with three connected servers, their CPU, memory and disk, services and apps" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The web panel: every server, every app, in one place — optional, self-hosted, free.</figcaption>
 </figure>

@@ -1,4 +1,4 @@
-/* Cipi product demos: real terminal sessions (docs/terms.json) and the real panel (img/gui screenshots, with the
+/* Cipi product demos: real terminal sessions (docs/terms.json) and the real panel (img/gui screenshots, light, with the
    camera, cursor and clicks of assets/js/clips.js), filmed frame by frame on a canvas. Crisp, not hand-drawn. */
 const W = 1280, H = 720, FPS = 30;
 const K = {
@@ -353,7 +353,7 @@ async function bootDemo(def) {
   build(def);
   const imgs = new Set();
   TL.forEach((s) => s.shots && s.shots.forEach((sh) => imgs.add(sh.img)));
-  await Promise.all([...imgs].map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => { console.error('missing ' + n); res(); }; im.src = '/img/gui/' + n + '.webp'; })));
+  await Promise.all([...imgs].map((n) => new Promise((res) => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => { console.error('missing ' + n); res(); }; im.src = '/img/gui/' + n + '-light.webp'; })));
   cv = document.getElementById('cv'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
   scratch = document.createElement('canvas'); scratch.width = W; scratch.height = H; sctx = scratch.getContext('2d');
   await document.fonts.ready;

@@ -77,9 +77,9 @@ $ sudo cipi server domain set '*.example.com'
 
 Cipi checks that the record really is a wildcard and really points here before it changes anything. Along with previews, the domain gives every app a Git webhook on `https://webhooks.example.com/<app>` — so a Laravel app deploys on push without the `cipi/agent` package ([server domain](https://cipi.sh/docs/server-domain)). In the panel: the server's **Domain** section.
 
-![The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API — and the three previews that live under the domain](https://cipi.sh/img/gui/server-domain-light.webp)
+![The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, what Cipi does with it — a webhook for every app, previews of a branch, a name for the API](https://cipi.sh/img/gui/server-domain-light.webp)
 
-*Server → **Domain**: the wildcard record, the webhook address with its certificate, and the previews under it.*
+*Server → **Domain**: the wildcard record, and the webhook address with its certificate.*
 
 ## 2. Create a preview
 
@@ -198,13 +198,13 @@ Turn auto-apply on for the app — `sudo cipi yml auto shop on` — and each new
 
 Every app that can have previews has a **Previews** section: type a branch, pick the database, tick *Keep* if it is for a demo, create. The list shows each preview with its address, its database, whether pushes deploy it, and a delete button.
 
-![The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/invoice-rounding, each with its address under example.com, its own database and On push; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted](https://cipi.sh/img/gui/app-previews-light.webp)
+![The Previews section of the app shop in the panel: two previews, feature/new-cart and fix/checkout-tax, each with its address under example.com, its own database and On push, the second one kept; and the New preview form with a branch, the database — a new empty one or a copy — and Keep it when the branch is deleted](https://cipi.sh/img/gui/app-previews-light.webp)
 
 *An app's **Previews**: the branches that have one, and the form for the next.*
 
 In the **Apps** list, previews sit under the app they come from, called by their branch, so a server with twenty previews still reads as five apps:
 
-![The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/invoice-rounding, and under shopapi the preview feature/v2-endpoints, each with its own address](https://cipi.sh/img/gui/apps-light.webp)
+![The Apps list of the panel across three servers: Laravel, Symfony, WordPress, Node and custom apps; under shop, two previews named by their branches, feature/new-cart and fix/checkout-tax, each with its own address](https://cipi.sh/img/gui/apps-light.webp)
 
 *Apps: each preview is a row of its app, with its own Deploy and Manage.*
 

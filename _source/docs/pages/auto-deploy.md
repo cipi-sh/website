@@ -56,8 +56,8 @@ With a [Git token](/docs/git) on the server, Cipi registers the webhook on GitHu
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-webhook-light.webp" width="347" height="331" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-webhook.webp" width="347" height="331" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-webhook-light.webp" width="734" height="299" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-webhook.webp" width="734" height="299" alt="The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The <strong>Git webhook</strong> card: who answers, whether a push deploys, the URL and the secret.</figcaption>
 </figure>

@@ -2,7 +2,7 @@
 
 > UFW allows only SSH, HTTP and HTTPS; Fail2ban bans repeated failed logins. Manage rules, blocked addresses and the ban threshold from the CLI or the web panel.
 
-URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-10 · Section: Security
+URL: https://cipi.sh/docs/firewall · Last updated: 2026-12-19 · Section: Security
 
 UFW allows only SSH, HTTP and HTTPS; everything else is closed. Fail2ban bans addresses that keep failing SSH logins, longer each time. The [web panel](https://cipi.sh/docs/firewall#panel) shows all of it, CrowdSec included, and changes what is safe to change from a browser.
 
@@ -48,6 +48,9 @@ To close a port you opened, `remove` it: the rule goes and the port is closed ag
 
 > [!TIP]
 > Zero Trust closes what UFW keeps open: behind Cloudflare, [cipi zt](https://cipi.sh/docs/zero-trust) can close 80/443 to everyone but Cloudflare and close 22 entirely; on a [Tailscale or NetBird network](https://cipi.sh/docs/mesh-network), `sudo cipi zt tailscale|netbird lock` leaves 22 and 80/443 open on the mesh only.
+
+> [!NOTE]
+> The firewall decides for **the server**: a port, an address. To decide for **one app** — a rate limit on its login form, `/admin` only from your office, crawlers refused, a WAF — that's [Shield](https://cipi.sh/docs/shield). Behind a CDN or a load balancer, tell Nginx [where the visitor's real address is](https://cipi.sh/docs/real-ip) first, or every ban lands on the proxy.
 
 ## Blocked addresses
 
@@ -118,7 +121,7 @@ The server page of the [web panel](https://cipi.sh/docs/gui-overview) has a **Fi
 | Cloudflare real IP | [The visitor's address behind Cloudflare](https://cipi.sh/docs/nginx#real-ip-panel): on, the ranges fetched again, off — what Fail2ban and CrowdSec ban depends on it |
 | HTTP/2 and HTTP/3 | [Each on or off for the whole server](https://cipi.sh/docs/nginx#protocols-panel), off until turned on. HTTP/3 opens 443/udp here, and the card says where the port stands |
 
-![Firewall tab: UFW active, the ports kept open, fail2ban and CrowdSec; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules with the feature that owns each; open a port, block an address, banned addresses, SSH login attempts, Cloudflare real IP, HTTP/2 and HTTP/3, CrowdSec](https://cipi.sh/img/gui/server-firewall-light.webp)
+![Firewall tab: UFW active, the ports always open, fail2ban running and CrowdSec off; a notice that Zero Trust keeps 80/443 to Cloudflare and SSH to the Tailscale network; the rules, each with the feature that keeps it; and Open a port](https://cipi.sh/img/gui/server-firewall-light.webp)
 
 *The Firewall tab of a server behind Zero Trust: 80/443 answer Cloudflare only and SSH answers the tailnet only, so the notice names who holds each lock and where it is reopened.*
 

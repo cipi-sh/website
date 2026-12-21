@@ -41,7 +41,7 @@ $ sudo cipi zt tailscale status
 
 From the **web panel**: the server's **Zero Trust** tab → *Mesh network* → Tailscale or NetBird, the key, *Join*. The key goes straight to the server and is never stored by the panel.
 
-![Mesh network card on a server with none: network Tailscale, auth key, name on the network, tags, and the steps beside it](https://cipi.sh/img/gui/mesh-join-light.webp)
+![Mesh network card on a server with none: network Tailscale, auth key, More options, Join the network, and the steps below it](https://cipi.sh/img/gui/mesh-join-light.webp)
 
 ## 3. Sign in over the mesh
 

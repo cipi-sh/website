@@ -197,7 +197,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 | Problem | Fix |
 | --- | --- |
-| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi app deploy-key myapp` |
+| `Permission denied (publickey)` | Deploy key missing on the repository: `sudo cipi app deploy-key myapp` shows it and where it goes |
 | A deploy hangs with nothing on screen | `sudo cipi deploy myapp -vvv` shows [the command it waits on](https://cipi.sh/docs/deploying#verbose) |
 | *fatal: not a valid object name: main* | The repository has no such branch. Under *Deploy failed* Cipi names the branches it has and the command: `sudo cipi app edit myapp --branch=<name>`. [How an app gets its branch](https://cipi.sh/docs/create-app#branch) |
 | *A deploy of 'myapp' is running* | One is in flight: `sudo cipi deploy myapp --status`. A push waits in the queue by itself |

@@ -2,13 +2,13 @@
 
 > 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-03 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-21 · Section: Web panel
 
-The providers around your servers, driven from the panel: **28 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **29 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
-*Cloudflare, a zone’s DNS records: every address that is a server of the panel says which one (`203.0.113.24 → production`). Two Cloudflare accounts, in the menu above the list.*
+*Cloudflare, a zone’s DNS records: every address that is a server of the panel says which one (`203.0.113.24 → production`).*
 
 > [!TIP]
 > **Admins only, and optional.** Connectors are a page of the panel, not of Cipi: the calls go from the panel to the provider with credentials saved in the panel. The Cipi servers, their API and the CLI are not involved, and nothing changes on a server unless you change it from there yourself.
@@ -32,6 +32,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Scaleway](https://cipi.sh/docs/gui-connectors#scaleway) | Instances, flexible IPs, security groups, DNS zones and records, managed databases and load balancers. |
 | [Contabo](https://cipi.sh/docs/gui-connectors#contabo) | VPS and VDS instances (power, rename), their snapshots, object storages and SSH keys. New servers are ordered in the Control Panel. |
 | [UpCloud](https://cipi.sh/docs/gui-connectors#upcloud) | Cloud servers (create with an SSH key, power, delete) and their firewall, storages and backups, IP addresses and reverse DNS. |
+| [Webdock](https://cipi.sh/docs/gui-connectors#webdock) | Servers — a new one can install Cipi as it starts — their shell users and snapshots, SSH keys, scripts and events. |
 
 ### Domains and DNS
 
@@ -84,7 +85,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 
 **Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
-![Integrations: every provider by group with its accounts, and the column it shares with Connections](https://cipi.sh/img/gui/infra-connectors-light.webp)
+![Integrations: every provider by group, with how many accounts each has or Not connected](https://cipi.sh/img/gui/infra-connectors-light.webp)
 
 *Integrations: clouds and servers, domains and DNS, object storage, email, monitoring, security — all of them, or one group from the column. A provider with an account shows how many.*
 
@@ -97,9 +98,9 @@ Give each connector the narrowest credentials that do what you need: the steps b
 
 A provider with an account appears under **Infrastructure** in the sidebar. Its page has the provider's resources in a column on the left, like the sections of a server (grouped where there are many: AWS has *EC2*, *Lightsail*, *Databases*, *Storage & CDN*, *Route 53*, *SES*, *CloudWatch*), with *Integrations* as the way back; then a search, filters (a region, a project, a CloudWatch log search), the actions of each row in its menu and the forms to create. With several accounts, a menu at the top picks the one whose resources are listed. On a narrow window the column is the *Section* menu, and a list gives up its less important columns before it becomes a stack of rows. A destructive action asks first. What is shown once — a secret key, a DSN, the `.env` of an app — is shown once, with a copy button.
 
-![AWS EC2 instances in Frankfurt with state, public and private IP, type and zone; the staging server shown by its name](https://cipi.sh/img/gui/infra-aws-ec2-light.webp)
+![AWS EC2 instances in Frankfurt with their state, public and private IP and type: staging, reports-worker and a stopped bastion](https://cipi.sh/img/gui/infra-aws-ec2-light.webp)
 
-*AWS → EC2: two AWS accounts, the region as a filter, *Launch an instance*; the instance that is the `staging` server of the panel says so.*
+*AWS → EC2: the instances of the account’s region, *Launch an instance*, and the actions of each in its menu.*
 
 ## Servers by their name
 
@@ -110,11 +111,11 @@ The panel already knows your servers and their addresses (Connections). Connecto
 
 ![New DNS record dialog with the value suggesting the servers of the panel: clients, production, staging](https://cipi.sh/img/gui/infra-cloudflare-record-light.webp)
 
-*A new record for `blog`: the value suggests the panel’s servers, and `production` is saved as `203.0.113.24`.*
+*A new record: the value can be a server of the panel by its name, saved as its IP — `production` as `203.0.113.24`.*
 
-![DigitalOcean Droplets with status, public IP shown as a server of the panel, size, region and image](https://cipi.sh/img/gui/infra-digitalocean-light.webp)
+![DigitalOcean Droplets with their status, public IP, size and region](https://cipi.sh/img/gui/infra-digitalocean-light.webp)
 
-*DigitalOcean → Droplets: `fra1-production` and `nyc1-clients` are the panel’s `production` and `clients`. *New Droplet* takes a size, a region, SSH keys and cloud-init.*
+*DigitalOcean → Droplets: the Droplet `clients` is the panel’s server of that name. *New Droplet* takes a size, a region, SSH keys and cloud-init.*
 
 A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wget -O - https://cipi.sh/setup.sh | bash`, or as the cloud-init of DigitalOcean, Hetzner, EC2 and Lightsail), then add it on Connections. See [installation](https://cipi.sh/docs/installation).
 
@@ -122,9 +123,9 @@ A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wge
 
 A mail domain on Postmark, Mailgun, Resend or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
 
-![Mailgun domains with the outcome of Publish DNS on Cloudflare: SPF, DKIM and MX added, a CNAME already there](https://cipi.sh/img/gui/infra-publish-dns-light.webp)
+![The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added](https://cipi.sh/img/gui/infra-publish-dns-light.webp)
 
-*Mailgun → mg.example.com → Publish DNS on Cloudflare: SPF, DKIM and the MX records added, the tracking CNAME already there.*
+*Mailgun → mg.example.org → Publish DNS on Cloudflare: SPF, DKIM, the tracking CNAME and the MX records added.*
 
 On the registrars — Porkbun, Gandi and Namecheap — **Point to Cloudflare** sets a domain's nameservers to the ones Cloudflare assigned to its zone (add the zone on Cloudflare first, from the panel too). Nameservers can also be set by hand.
 
@@ -148,7 +149,7 @@ Paste them in the app's [environment](https://cipi.sh/docs/environment) and Lara
 
 What breaks, next to where it runs. Sentry's unresolved issues with their events and users, resolved (now or in the next release), ignored or reopened, with the latest event's stack; Oh Dear and Better Stack monitors with every check; Aikido's findings by severity with how to fix them.
 
-![Sentry unresolved issues of every project with level, events, users and last seen](https://cipi.sh/img/gui/infra-sentry-light.webp)
+![Sentry unresolved issues of every project with their level, events, title and where they happen](https://cipi.sh/img/gui/infra-sentry-light.webp)
 
 *Sentry → Issues: every project or one, with the actions of each issue in its menu.*
 
@@ -341,6 +342,41 @@ The account asks for **API token** (optional), **Subaccount** (optional), **Suba
 - **API token** — Or a subaccount with API access, below.
 
 UpCloud's own guide: [upcloud.com](https://upcloud.com/docs/guides/managing-api-tokens/).
+
+### Webdock
+
+Servers — a new one can install Cipi as it starts — their shell users and snapshots, SSH keys, scripts and events.
+
+In the panel: Servers (and each one's Shell users) · Snapshots · SSH keys · Scripts · Events.
+
+The account asks for **API key**.
+
+1. webdock.io → Account → the "API & Integrations" card: create an API key from its menu, with a label. Webdock shows it once.
+2. Permissions: servers, snapshots, scripts, shell users, public keys and events, read and write, for every tab here; read only, for a page to look at.
+3. For Cipi, a server of the image "Ubuntu Noble" (webdock-ubuntu-noble-cloud): Ubuntu 24.04 with no web server. A Perfect Server Stack (LAMP, LEMP) already has one, and Cipi installs its own.
+
+![The servers of a Webdock account in the panel: staging, shown as the panel's server of that address, a new one provisioning, and a legacy container](https://cipi.sh/img/gui/infra-webdock-light.webp)
+
+*Webdock’s servers: an address that is a server of the panel says which; a legacy LXD server (kind `container`) is told apart, as Cipi’s installer stops on a container.*
+
+**A new server with Cipi on it.** *New server* takes a location, a profile and the image — Ubuntu Noble is chosen for you — and, ticked by default, **Install Cipi as it starts** with **the key of the `cipi` user**, one of the SSH keys of the account. The panel writes a script to the account for that key (`Cipi install · <key>`, one per key, used again for the next server), and Webdock runs it as root once the server is up:
+
+```bash
+apt-get update
+apt-get -y full-upgrade                                     # Ubuntu up to date first, as the installer asks
+wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY='ssh-ed25519 AAAA…' bash   # unattended
+# all of it in /var/log/cipi-install.log
+```
+
+About ten minutes later, log in as `cipi` with that key and add the server to the panel (Servers → Add server, with `sudo cipi api <domain>` and a token). The panel refuses Cipi on an image with a web server and without a key, and a key that is not one OpenSSH line never reaches the script. Untick the box for a server without Cipi, of any image.
+
+![New server on Webdock: name, location, profile, the image Ubuntu Noble, Install Cipi as it starts ticked, and the key of the cipi user](https://cipi.sh/img/gui/infra-webdock-new-light.webp)
+
+*A new Webdock server that installs Cipi as it starts: the image and the box are already chosen; the key is the one you will log in with as `cipi`.*
+
+**Work Webdock goes on with.** A new server, a snapshot, a restore, a new profile, a deletion: Webdock answers at once and goes on; the panel shows what it is doing and **Check again** asks Webdock how it stands until it has finished (or says why it could not). A new profile is asked for only after Webdock's own dry run: a warning stops it, and what it charges now is shown. Webdock's daily, weekly and monthly snapshots are restored from here but kept by Webdock: only the ones you took can be deleted.
+
+Webdock's own guide: [docs.webdock.io](https://docs.webdock.io/en/articles/1115865-api-quick-start-guide).
 
 ## Domains and DNS
 

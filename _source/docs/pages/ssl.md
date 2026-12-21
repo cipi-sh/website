@@ -88,8 +88,8 @@ $ sudo cipi api ssl --replace-custom    # from yours to Let's Encrypt (or your A
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/app-ssl-custom-light.webp" width="571" height="468" alt="SSL certificate card of an app served with a certificate of your own: the names it is valid for, who issued it, when it expires, the length of its chain, Install the next one, Remove, and Replace with Let's Encrypt" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/app-ssl-custom.webp" width="571" height="468" alt="SSL certificate card of an app served with a certificate of your own: the names it is valid for, who issued it, when it expires, the length of its chain, Install the next one, Remove, and Replace with Let's Encrypt" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/app-ssl-custom-light.webp" width="540" height="498" alt="SSL certificate card of an app served with a certificate of your own: the names it is valid for, who issued it, when it expires, the length of its chain, Install the next one, Remove, and Replace with Let's Encrypt" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/app-ssl-custom.webp" width="540" height="498" alt="SSL certificate card of an app served with a certificate of your own: the names it is valid for, who issued it, when it expires, the length of its chain, Install the next one, Remove, and Replace with Let's Encrypt" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>An app's Domains &amp; SSL tab, served with a certificate of your own.</figcaption>
 </figure>
@@ -151,8 +151,8 @@ Every certificate Cipi asks for from then on comes from that server — step-ca,
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-certificates-light.webp" width="1117" height="1144" alt="Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-certificates.webp" width="1117" height="1144" alt="Server Certificates section: the ACME server of the company's CA, whether it answers and the certificates it issued, and the trusted certificate authorities with their subject, SHA-256 and expiry" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-certificates-light.webp" width="768" height="1495" alt="Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-certificates.webp" width="768" height="1495" alt="Server Certificates section: the ACME server of the company's CA, that it answers, the certificates it issued — none yet — and how it works on a private network" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>Server → Certificates.</figcaption>
 </figure>

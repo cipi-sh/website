@@ -36,11 +36,11 @@ boot({
       robot(470, 260, .75, { p: P(t, .4, .9), wave: t > 4 });
       chip(220, 110, 'git push', { p: P(t, .8, 1.2), align: 'center', font: F.mono(22, 700), fill: C.card });
       arrow(300, 120, 760, 150, { p: P(t, 1.2, 1.9), bend: -.12 });
-      browser(780, 110, 420, 270, { p: P(t, 1.6, 2.1), url: 'shop.example.com', img: '/img/gui/app-deploy-light.webp' });
+      browser(780, 110, 420, 270, { p: P(t, 1.6, 2.1), url: 'shop.example.com', img: '/img/gui/clip-app-deploy-light.webp' });
       chip(990, 420, 'live in ~1 minute', { p: P(t, 2.4, 2.8), align: 'center', size: 22, fill: C.lime });
       bubble(520, 430, 400, 90, { p: P(t, 3.6, 4.1), tail: [480, 400], text: 'Prod is healthy. 0 errors today.', size: 30 });
       caption('Push to deploy. Ask your AI how production is doing.', t, 1.0, 8.4, { y: 650, size: 30 });
     } },
     { d: 5.6, draw(t) { endCard(t, 'Write code. Ship it. Done.', 'from a $5 VPS to a fleet, with no subscription', { ul: 'Ship it.' }); } },
   ],
-}, ['/img/gui/app-deploy-light.webp']);
+}, ['/img/gui/clip-app-deploy-light.webp']);

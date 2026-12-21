@@ -72,10 +72,10 @@ It shows the domain, the webhook address with the state of its certificate, the 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/server-domain-light.webp" width="1440" height="928" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, the options to issue the certificate and skip the DNS check, what Cipi does with the domain, and the previews that live under it" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/server-domain.webp" width="1440" height="928" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, the options to issue the certificate and skip the DNS check, what Cipi does with the domain, and the previews that live under it" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/server-domain-light.webp" width="768" height="966" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, the options to issue the certificate and skip the DNS check, and what Cipi does with the domain" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/server-domain.webp" width="768" height="966" alt="The Domain section of a server in the panel: the wildcard record *.example.com with its certificate installed, the options to issue the certificate and skip the DNS check, and what Cipi does with the domain" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Server → <strong>Domain</strong>: the record, the webhook address and its certificate, and the previews under the domain.</figcaption>
+<figcaption>Server → <strong>Domain</strong>: the record, and what it gives: the webhook address with its certificate, previews, a name for the API.</figcaption>
 </figure>
 
 The installer asks for the domain too, as an optional step. You can leave it empty and set it later.

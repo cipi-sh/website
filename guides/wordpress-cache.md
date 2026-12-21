@@ -2,7 +2,7 @@
 
 > Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
 
-URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-08 · By Andrea Pollastri · 14 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-18 · By Andrea Pollastri · 15 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page is expensive to build. PHP starts, WordPress loads its plugins and theme, and MariaDB answers dozens of queries — the same options, the same menus, the same posts as for the visitor a second ago. Caching is not doing that work again. On a Cipi server it comes in layers, each for a different visitor, each turned on with one command.
 
@@ -235,6 +235,7 @@ Everything above applies to a shop, and the object cache matters most there: the
 | | |
 | --- | --- |
 | **Cart, checkout, account** | Never cached once a visitor has a cart (its cookies), and WooCommerce marks those pages private. To pin their addresses too: `sudo cipi cache shop exclude add '/cart*' '/checkout*' '/my-account*'` |
+| **A currency or a language switcher** | One that keeps the choice in a cookie makes another page at the same address: name the cookie and whoever sends it reaches PHP — `sudo cipi cache shop cookies add wmc_current_currency` ([cookies of your own](https://cipi.sh/docs/page-cache#cookies)). A choice in the address needs nothing |
 | **Prices and stock** | The Cipi Cache plugin purges a product's pages when it is saved. After a bulk import or a price update outside WordPress: `sudo cipi cache shop clear` and `sudo cipi cache shop object flush` |
 | **Object cache memory** | Start at `128mb` or `256mb` for a large catalogue, then watch *Memory used* and evictions |
 | **Background jobs** | Action Scheduler needs a real cron: see [WooCommerce on a VPS](https://cipi.sh/guides/woocommerce-vps#cron) |
@@ -269,6 +270,7 @@ The API routes, their abilities and what they answer: [page cache](https://cipi.
 | --- | --- |
 | Always `MISS` | The page sends a cookie or `Cache-Control: private` for everyone — often a plugin starting a PHP session. `curl -sI <page>` shows the headers |
 | Always `BYPASS` in the browser | You are signed in, or have a cart or a comment cookie: try a private window |
+| A visitor sees prices in another visitor's currency, or another language | A plugin keeps the choice in a cookie Cipi doesn't know: `sudo cipi cache shop cookies add <name>` |
 | An edit doesn't show up | Install the [Cipi Cache plugin](https://cipi.sh/guides/wordpress-cache#purge), or `sudo cipi cache blog purge <path>` |
 | `storage memory` refused | The caches in memory would take more than a quarter of the RAM: a smaller `size`, less object cache memory, or stay on disk |
 | Redis Object Cache says *Not connected* | `sudo cipi cache blog object`: the instance must be running and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them |
@@ -307,7 +309,7 @@ The pages in memory and the object cache are empty after a reboot, and are rebui
 
 ### Does it work with Bedrock?
 
-The page cache, always. The object cache: on a custom app, yes — Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it, and writes its lines right above the one that loads `wp-settings.php`. On a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web` (Bedrock) or `--docroot=public` (Radicle), the configuration is in Git: add the `WP_REDIS_*` lines to `config/application.php` (`bedrock/application.php` on Radicle) yourself.
+The page cache, always: WordPress in `/wp/` is kept out of it by rule, as at the root. The object cache, not yet. Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy, so Cipi refuses — for a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web` (Bedrock) or `--docroot=public` (Radicle), and for the same repository deployed as a custom app. Classic WordPress in a custom app has it: Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it.
 
 ### Does it work with a WordPress app deployed from Git?
 

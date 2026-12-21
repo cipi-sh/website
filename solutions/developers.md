@@ -2,7 +2,7 @@
 
 > For developers and freelancers: from a fresh VPS to a Laravel, WordPress or PHP app on HTTPS in about fifteen minutes, with push to deploy, zero downtime, backups and an AI assistant on production. No subscription.
 
-URL: https://cipi.sh/solutions/developers · Last updated: 2026-12-11
+URL: https://cipi.sh/solutions/developers · Last updated: 2026-12-18
 
 Solutions · Developers & freelancers
 
@@ -181,7 +181,7 @@ Docs & guides
 
 ### Go deeper
 
-[Guide **Laravel on a VPS in 15 minutes** The whole path, step by step.](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) [Guide **Pick a VPS provider** Hetzner, DigitalOcean, AWS and more.](https://cipi.sh/guides/vps-providers-free-hosting-panel) [Guide **Move from Laravel Forge** Your Forge servers, on Cipi.](https://cipi.sh/guides/migrate-from-laravel-forge) [Compare **Cipi vs Laravel Forge** Feature by feature, honestly.](https://cipi.sh/alternatives/laravel-forge) [Compare **Cipi vs Ploi** Price, features, where it runs.](https://cipi.sh/alternatives/ploi) [Docs **cipi.yml** Configuration that travels with your code.](https://cipi.sh/docs/yml)
+[Guide **Undo a bad migration** Back to a minute, into a new database.](https://cipi.sh/guides/mysql-point-in-time-recovery-slow-queries) [Guide **S3 between your apps** One bucket, a key per app.](https://cipi.sh/guides/self-hosted-s3-storage-laravel) [Guide **Mailpit and Gotenberg** A staging inbox and PDFs, next to the app.](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel) [Guide **Laravel on a VPS in 15 minutes** The whole path, step by step.](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) [Guide **Pick a VPS provider** Hetzner, DigitalOcean, AWS and more.](https://cipi.sh/guides/vps-providers-free-hosting-panel) [Guide **Move from Laravel Forge** Your Forge servers, on Cipi.](https://cipi.sh/guides/migrate-from-laravel-forge) [Compare **Cipi vs Laravel Forge** Feature by feature, honestly.](https://cipi.sh/alternatives/laravel-forge) [Compare **Cipi vs Ploi** Price, features, where it runs.](https://cipi.sh/alternatives/ploi) [Docs **cipi.yml** Configuration that travels with your code.](https://cipi.sh/docs/yml)
 
 FAQ
 

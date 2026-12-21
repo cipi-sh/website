@@ -1,8 +1,8 @@
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 28 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 29 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-11
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-21
 
 Web panel · free and self-hosted
 
@@ -33,7 +33,7 @@ A drawn tour of the real screens: the dashboard, apps, deploys, metrics, the fir
 
 [Every explainer video](https://cipi.sh/help#videos)
 
-[Video: A tour of the web panel (0:39)](https://cipi.sh/video/explainers/web-panel.mp4). Prefer a browser? Add the panel: optional, self-hosted and free, many servers with one login. Every server at a glance on the dashboard; every app of every server in one list; deploy, roll back and read the log of each deploy; metrics and uptime per app; the firewall, bans and CrowdSec; alerts on Slack, Telegram and e-mail. One command adds it: sudo cipi gui panel.example.com, with roles and SSO, passkeys and two-factor login and 28 connectors.
+[Video: A tour of the web panel (0:39)](https://cipi.sh/video/explainers/web-panel.mp4). Prefer a browser? Add the panel: optional, self-hosted and free, many servers with one login. Every server at a glance on the dashboard; every app of every server in one list; deploy, roll back and read the log of each deploy; metrics and uptime per app; the firewall, bans and CrowdSec; alerts on Slack, Telegram and e-mail. One command adds it: sudo cipi gui panel.example.com, with roles and SSO, passkeys and two-factor login, and integrations for the providers around your servers.
 
 Product demo
 
@@ -43,7 +43,7 @@ Create an app and ship it, then the environment, the databases and a teammate’
 
 [All videos](https://cipi.sh/help#videos)
 
-Demo · Web panel · 0:52
+Demo · Web panel · 0:53
 
 #### Create and ship an app in the panel
 
@@ -53,7 +53,7 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 2. Deploy and audit
 3. Domains and HTTPS
 
-[Video: Create and ship an app in the panel (0:52)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+[Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
 
 Demo · Web panel · 0:40
 
@@ -140,7 +140,7 @@ Connectors
 
 ### And the providers around your servers
 
-28 connectors for clouds and VPS, DNS, object storage, email, monitoring and security scanners. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+29 connectors for clouds and VPS, DNS, object storage, email, monitoring and security scanners. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 
@@ -160,7 +160,7 @@ Type `production` in a record’s value and it’s saved with that server’s IP
 
 #### Your VPS, next to the apps on them
 
-Droplets, Hetzner servers, EC2 and Lightsail instances, Google Cloud and Azure VMs, Vultr, Linode, Scaleway, Contabo and UpCloud: power, snapshots, resize, rebuild, firewalls and volumes. A new server takes your SSH key and cloud-init — paste the Cipi installer there.
+Droplets, Hetzner servers, EC2 and Lightsail instances, Google Cloud and Azure VMs, Vultr, Linode, Scaleway, Contabo, UpCloud and Webdock: power, snapshots, resize, rebuild, firewalls and volumes. A new server takes your SSH key and cloud-init — paste the Cipi installer there; on Webdock, tick “Install Cipi as it starts” and the panel writes the script.
 
 - `fra1-production` is the panel’s `production`, and says so
 - Reserved and floating IPs, load balancers, managed databases
@@ -212,7 +212,7 @@ A Postmark, Mailgun, Resend or SES domain asks for SPF, DKIM, a Return-Path and 
 
 [Read: DNS for email](https://cipi.sh/docs/gui-connectors#publish-dns)
 
-![Mailgun domains with the outcome of Publish DNS on Cloudflare](https://cipi.sh/img/gui/infra-publish-dns-lp-light.webp)
+![The outcome of Publish DNS on Cloudflare for a Mailgun domain: SPF, DKIM, the tracking CNAME and the MX records added](https://cipi.sh/img/gui/infra-publish-dns-lp-light.webp)
 
 Directory
 
@@ -307,7 +307,7 @@ A push to GitHub, a teammate on the CLI, an assistant over MCP: the app page sho
 
 [Read: deploy and roll back](https://cipi.sh/docs/deploying)
 
-![Deploy tab with actions, deploy times and the hash-chained audit](https://cipi.sh/img/gui/app-deploy-light.webp)
+![Deploy tab with actions, deploy times and the hash-chained audit](https://cipi.sh/img/gui/app-deploy-lp-light.webp)
 
 #### One list for every server
 
@@ -319,7 +319,7 @@ The fleet view puts the apps and databases of every connected server together, w
 
 [Read: panel overview](https://cipi.sh/docs/gui-overview)
 
-![Apps of three servers in one list](https://cipi.sh/img/gui/apps-light.webp)
+![Apps of three servers in one list](https://cipi.sh/img/gui/apps-lp-light.webp)
 
 #### See what happened, and when
 
@@ -341,7 +341,7 @@ Email through SMTP, Resend or SES, Slack, Discord, Mattermost, Google Chat, Tele
 
 [Read: notifications](https://cipi.sh/docs/notifications#panel)
 
-![Notifications tab: five channels with their last test, and the triggers by category with switches](https://cipi.sh/img/gui/notifications-light.webp)
+![Notifications tab: four channels and where each sends, and the name and time zone notifications are written with](https://cipi.sh/img/gui/notifications-lp-light.webp)
 
 #### Zero Trust: sites through Cloudflare, you over a private network
 
@@ -353,7 +353,7 @@ A server can leave no inbound port open. The Zero Trust tab shows the Cloudflare
 
 [Read: Cloudflare Zero Trust](https://cipi.sh/docs/zero-trust) [Read: Tailscale & NetBird](https://cipi.sh/docs/mesh-network)
 
-![Zero Trust tab: the Cloudflare tunnel healthy, 80/443 to Cloudflare only; under it the mesh network, Tailscale connected, SSH closed to the world, each lock with its button](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
+![Zero Trust tab: the Cloudflare tunnel healthy, 80/443 to Cloudflare only, and the mesh network below it](https://cipi.sh/img/gui/server-zero-trust-lp-light.webp)
 
 #### Access that matches the job
 
@@ -366,7 +366,7 @@ Invite a client to see their two apps and deploy them, a freelancer to read logs
 
 [Read: 2FA and accounts](https://cipi.sh/docs/gui-install#two-factor)
 
-![Invite dialog with per-server levels and per-app abilities](https://cipi.sh/img/gui/team-invite.webp)
+![Invite dialog: a role, then a level per server and abilities per app](https://cipi.sh/img/gui/team-invite-lp-light.webp)
 
 Architecture
 
@@ -424,7 +424,7 @@ Docs & guides
 
 ### Go deeper in the docs
 
-[Overview **What the panel does** Every feature, and the full screenshot tour.](https://cipi.sh/docs/gui-overview) [Install **Install, SSL, change domain** Requirements, `sudo cipi gui`, moving the panel, 2FA.](https://cipi.sh/docs/gui-install) [Security **Single sign-on** Entra ID, Google Workspace, Okta, Keycloak and others.](https://cipi.sh/docs/gui-sso) [Operate **Update and maintain** Updates, permissions, resetting a user, removal.](https://cipi.sh/docs/gui-maintenance) [Internals **Architecture and API coverage** How the panel talks to servers, endpoint by endpoint.](https://cipi.sh/docs/gui-architecture) [Infrastructure **Connectors** All 28 providers, and how to make each one’s credentials.](https://cipi.sh/docs/gui-connectors) [Security **Zero Trust** Tunnel, Access, service tokens, lockdown, and the panel’s tab.](https://cipi.sh/docs/zero-trust#panel) [Sign-in **Passkeys** Face ID, Touch ID, Windows Hello or a security key.](https://cipi.sh/docs/gui-install#passkeys) [Guide **Panel and API, step by step** From install to a locked-down setup for your team.](https://cipi.sh/guides/cipi-gui-and-api)
+[Overview **What the panel does** Every feature, and the full screenshot tour.](https://cipi.sh/docs/gui-overview) [Install **Install, SSL, change domain** Requirements, `sudo cipi gui`, moving the panel, 2FA.](https://cipi.sh/docs/gui-install) [Security **Single sign-on** Entra ID, Google Workspace, Okta, Keycloak and others.](https://cipi.sh/docs/gui-sso) [Operate **Update and maintain** Updates, permissions, resetting a user, removal.](https://cipi.sh/docs/gui-maintenance) [Internals **Architecture and API coverage** How the panel talks to servers, endpoint by endpoint.](https://cipi.sh/docs/gui-architecture) [Infrastructure **Connectors** All 29 providers, and how to make each one’s credentials.](https://cipi.sh/docs/gui-connectors) [Security **Zero Trust** Tunnel, Access, service tokens, lockdown, and the panel’s tab.](https://cipi.sh/docs/zero-trust#panel) [Sign-in **Passkeys** Face ID, Touch ID, Windows Hello or a security key.](https://cipi.sh/docs/gui-install#passkeys) [Guide **Panel and API, step by step** From install to a locked-down setup for your team.](https://cipi.sh/guides/cipi-gui-and-api)
 
 FAQ
 
@@ -468,7 +468,7 @@ Yes. The Notifications tab adds, tests, pauses and removes every channel (email,
 
 #### Which providers can the panel connect to?
 
-28, with panel 4.8.0: DigitalOcean, Hetzner, AWS (with S3, SES and CloudWatch), Google Cloud, Microsoft Azure, OVHcloud, Vultr, Akamai (Linode), Scaleway, Contabo and UpCloud; Cloudflare (with R2), Porkbun, Gandi and Namecheap; Johnny, Backblaze B2 and Wasabi; Postmark, Mailgun and Resend; Boogle, Oh Dear, Better Stack, Sentry and Datadog; Aikido and Hackly. Admins add any number of accounts in Settings → Connectors. See [Connectors](https://cipi.sh/docs/gui-connectors).
+29, with panel 5.0.0: DigitalOcean, Hetzner, AWS (with S3, SES and CloudWatch), Google Cloud, Microsoft Azure, OVHcloud, Vultr, Akamai (Linode), Scaleway, Contabo, UpCloud and Webdock; Cloudflare (with R2), Porkbun, Gandi and Namecheap; Johnny, Backblaze B2 and Wasabi; Postmark, Mailgun and Resend; Boogle, Oh Dear, Better Stack, Sentry and Datadog; Aikido and Hackly. Admins add any number of accounts in Settings → Connectors. See [Connectors](https://cipi.sh/docs/gui-connectors).
 
 #### Where are the providers' credentials kept?
 

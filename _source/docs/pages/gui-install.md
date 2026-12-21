@@ -110,16 +110,16 @@ Each person adds, renames and removes their own in **Settings → Passkeys**, na
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/passkeys-light.webp" width="760" height="460" alt="Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/passkeys.webp" width="760" height="460" alt="Settings, Passkeys: a MacBook, an iPhone and a YubiKey with rename and remove" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/passkeys-light.webp" width="804" height="436" alt="Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/passkeys.webp" width="804" height="436" alt="Settings, Passkeys: a MacBook Pro and an iPhone, both synced, with Rename and Remove, and Add a passkey" class="shot-dark" loading="lazy" decoding="async">
 </div>
-<figcaption>Settings → Passkeys: three devices, two of them synced.</figcaption>
+<figcaption>Settings → Passkeys: two devices, both synced.</figcaption>
 </figure>
 <figure class="gui-shot">
 <div class="gui-shot-frame">
 <div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
-<img src="/img/gui/login-passkey-light.webp" width="640" height="722" alt="Login page with the Sign in with a passkey button" class="shot-light" loading="lazy" decoding="async">
-<img src="/img/gui/login-passkey.webp" width="640" height="722" alt="Login page with the Sign in with a passkey button" class="shot-dark" loading="lazy" decoding="async">
+<img src="/img/gui/login-passkey-light.webp" width="1024" height="720" alt="Login page with the Sign in with a passkey button" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/login-passkey.webp" width="1024" height="720" alt="Login page with the Sign in with a passkey button" class="shot-dark" loading="lazy" decoding="async">
 </div>
 <figcaption>The login page, with a passkey alone.</figcaption>
 </figure>

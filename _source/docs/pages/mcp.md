@@ -17,7 +17,7 @@ Step-by-step with real prompts: [Manage Laravel in production with Claude and th
 | | Agent MCP | Server MCP |
 | --- | --- | --- |
 | Endpoint | `https://myapp.com/cipi/mcp` | `https://api.example.com/mcp` |
-| Scope | One app: logs, DB, Artisan, deploy, `cipi.yml` | The whole server: create apps, SSL, databases, backups |
+| Scope | One app: logs, DB, Artisan, deploy, `cipi.yml` | The whole server: create apps, SSL, databases, backups — and [Shield, security scans, balancers, the Optimizer, traffic, WordPress, mail and storage](/docs/api#mcp), with what an agent is deliberately not given |
 | Installed with | `composer require cipi/agent` | `sudo cipi api api.example.com` |
 | Use for | Debugging and deploying an app | Operating the server |
 

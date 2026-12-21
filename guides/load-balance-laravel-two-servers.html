@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-follow-system>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load balance Laravel across two servers with Nginx | Cipi</title>
+    <meta name="description" content="Run Laravel on two servers behind an Nginx load balancer: shared database, sessions and uploads, health checks, and rolling deploys with no downtime.">
+    <meta name="keywords" content="laravel load balancer, laravel multiple servers, nginx load balancing php, laravel sessions multiple servers, laravel horizontal scaling, rolling deploy laravel, sticky sessions nginx, laravel high availability vps">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Andrea Pollastri">
+    <link rel="canonical" href="https://cipi.sh/guides/load-balance-laravel-two-servers">
+    <link rel="alternate" type="text/markdown" href="/guides/load-balance-laravel-two-servers.md" title="This page as Markdown">
+    <link rel="alternate" type="application/rss+xml" title="Cipi guides" href="https://cipi.sh/guides/feed.xml">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Cipi">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:url" content="https://cipi.sh/guides/load-balance-laravel-two-servers">
+    <meta property="og:title" content="One Laravel app on two servers behind a load balancer, with deploys nobody notices">
+    <meta property="og:description" content="A complete walkthrough: put a Laravel app on two Cipi servers behind a third that balances them. What has to be shared (the database, sessions, cache, uploads, the app key, the scheduler), how to copy the app to the second server, health checks, sticky sessions, the visitor&#x27;s real address, a canary release, and a rolling deploy that takes one server out at a time.">
+    <meta property="og:image" content="https://cipi.sh/img/og/guide-load-balance-laravel-two-servers.jpg?v=2cdcd793">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="One Laravel app on two servers behind a load balancer, with deploys nobody notices">
+    <meta property="article:published_time" content="2026-12-18">
+    <meta property="article:modified_time" content="2026-12-18">
+    <meta property="article:section" content="Laravel">
+    <meta property="article:author" content="https://web.ap.it/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="One Laravel app on two servers behind a load balancer, with deploys nobody notices">
+    <meta name="twitter:description" content="A complete walkthrough: put a Laravel app on two Cipi servers behind a third that balances them. What has to be shared (the database, sessions, cache, uploads, the app key, the scheduler), how to copy the app to the second server, health checks, sticky sessions, the visitor&#x27;s real address, a canary release, and a rolling deploy that takes one server out at a time.">
+    <meta name="twitter:image" content="https://cipi.sh/img/og/guide-load-balance-laravel-two-servers.jpg?v=2cdcd793">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicon-light-192.png">
+    <meta name="theme-color" content="#F2F4F1">
+    <script>(function(){try{var t=localStorage.getItem('cipi-theme');if(!t&&document.documentElement.hasAttribute('data-follow-system')&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <link rel="stylesheet" href="/assets/css/base.css?v=a804472c">
+    <link rel="stylesheet" href="/assets/css/docs.css?v=23a92bc6">
+    <link rel="stylesheet" href="/assets/css/article.css?v=1a20971b">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "@id": "https://cipi.sh/guides/load-balance-laravel-two-servers#article", "headline": "One Laravel app on two servers behind a load balancer, with deploys nobody notices", "description": "A complete walkthrough: put a Laravel app on two Cipi servers behind a third that balances them. What has to be shared (the database, sessions, cache, uploads, the app key, the scheduler), how to copy the app to the second server, health checks, sticky sessions, the visitor's real address, a canary release, and a rolling deploy that takes one server out at a time.", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers", "mainEntityOfPage": "https://cipi.sh/guides/load-balance-laravel-two-servers", "datePublished": "2026-12-18", "dateModified": "2026-12-18", "inLanguage": "en", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}, "image": "https://cipi.sh/img/og/guide-load-balance-laravel-two-servers.jpg?v=2cdcd793", "articleSection": "Laravel", "timeRequired": "PT4M", "wordCount": 1176, "about": {"@id": "https://cipi.sh/#software"}, "keywords": "laravel load balancer, laravel multiple servers, nginx load balancing php, laravel sessions multiple servers, laravel horizontal scaling, rolling deploy laravel, sticky sessions nginx, laravel high availability vps", "isPartOf": {"@id": "https://cipi.sh/#website"}, "breadcrumb": {"@id": "https://cipi.sh/guides/load-balance-laravel-two-servers#breadcrumb"}}, {"@type": "HowTo", "@id": "https://cipi.sh/guides/load-balance-laravel-two-servers#howto", "name": "One Laravel app on two servers behind a load balancer, with deploys nobody notices", "description": "A complete walkthrough: put a Laravel app on two Cipi servers behind a third that balances them. What has to be shared (the database, sessions, cache, uploads, the app key, the scheduler), how to copy the app to the second server, health checks, sticky sessions, the visitor's real address, a canary release, and a rolling deploy that takes one server out at a time.", "totalTime": "PT14M", "step": [{"@type": "HowToStep", "position": 1, "name": "1. Make the app shareable", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#shareable"}, {"@type": "HowToStep", "position": 2, "name": "2. Copy the app to the second server", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#copy"}, {"@type": "HowToStep", "position": 3, "name": "3. Create the balancer", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#create"}, {"@type": "HowToStep", "position": 4, "name": "4. Give the backends the visitor's address", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#real-ip"}, {"@type": "HowToStep", "position": 5, "name": "5. Pick how requests are spread", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#method"}, {"@type": "HowToStep", "position": 6, "name": "6. Deploy without a gap", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#deploy"}, {"@type": "HowToStep", "position": 7, "name": "7. Try a release on a few visitors first", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#canary"}, {"@type": "HowToStep", "position": 8, "name": "Checklist", "url": "https://cipi.sh/guides/load-balance-laravel-two-servers#checklist"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do I need a third server for the balancer?", "acceptedAnswer": {"@type": "Answer", "text": "It's the clean setup: the balancer does no PHP, so the smallest server is enough. You can also run the balancer on one of the two app servers, but then that machine is a single point of failure for both."}}, {"@type": "Question", "name": "Is the balancer itself a single point of failure?", "acceptedAnswer": {"@type": "Answer", "text": "Yes: one balancer is one server. It's simple and rarely busy, so it fails far less often than an app server — but for a name that must survive the loss of any machine you need two balancers and a floating address from your provider, or DNS with health checks."}}, {"@type": "Question", "name": "Can each server keep its own database?", "acceptedAnswer": {"@type": "Answer", "text": "No. Two databases are two different sites that happen to share a domain. One database, reached by both: a server of its own, or a managed database."}}, {"@type": "Question", "name": "What about file sessions?", "acceptedAnswer": {"@type": "Answer", "text": "They break behind a balancer: a visitor logs in on one server and is unknown on the other. Use the database or Valkey/Redis shared by both — or sticky sessions, knowing that a visitor loses the session when their server goes away."}}, {"@type": "Question", "name": "Where does the scheduler run?", "acceptedAnswer": {"@type": "Answer", "text": "Once. Either on one server only, or on both with ->onOneServer() on each task, which needs a cache both servers share."}}, {"@type": "Question", "name": "How do migrations work with two servers?", "acceptedAnswer": {"@type": "Answer", "text": "They run once, with the first server's deploy, while the second still runs the old code. Write them so the old code survives the new schema — add columns now, remove the old ones a release later."}}], "@id": "https://cipi.sh/guides/load-balance-laravel-two-servers#faq"}, {"@type": "BreadcrumbList", "@id": "https://cipi.sh/guides/load-balance-laravel-two-servers#breadcrumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cipi.sh/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://cipi.sh/guides/"}, {"@type": "ListItem", "position": 3, "name": "One Laravel app on two servers behind a load balancer, with deploys nobody notices", "item": "https://cipi.sh/guides/load-balance-laravel-two-servers"}]}, {"@type": "Organization", "@id": "https://cipi.sh/#organization", "name": "Cipi", "url": "https://cipi.sh/", "logo": {"@type": "ImageObject", "@id": "https://cipi.sh/#logo", "url": "https://cipi.sh/brand/cipi-mark-512.png", "contentUrl": "https://cipi.sh/brand/cipi-mark-512.png", "width": 512, "height": 512, "caption": "Cipi"}, "image": {"@id": "https://cipi.sh/#logo"}, "description": "Cipi is a free, open-source (MIT) deploy platform for Ubuntu VPS servers: Laravel first, with WordPress, Symfony and any PHP app beside it. A self-hosted alternative to Laravel Forge, Ploi and Vito Deploy.", "founder": {"@id": "https://cipi.sh/#andrea-pollastri"}, "sameAs": ["https://github.com/cipi-sh", "https://github.com/cipi-sh/cipi", "https://t.me/cipicloud", "https://www.youtube.com/@cipicloud"]}, {"@type": "WebSite", "@id": "https://cipi.sh/#website", "url": "https://cipi.sh/", "name": "Cipi", "alternateName": ["cipi.sh", "Cipi deploy platform"], "description": "Docs, guides and comparisons for Cipi, the self-hosted deploy platform for Laravel and PHP.", "inLanguage": "en", "publisher": {"@id": "https://cipi.sh/#organization"}}, {"@type": "Person", "@id": "https://cipi.sh/#andrea-pollastri", "name": "Andrea Pollastri", "url": "https://web.ap.it/", "jobTitle": "Creator and lead maintainer of Cipi", "knowsAbout": ["Laravel", "PHP", "Linux server administration", "DevOps", "Web application security"], "sameAs": ["https://github.com/andreapollastri", "https://web.ap.it/"]}, {"@type": "SoftwareApplication", "@id": "https://cipi.sh/#software", "name": "Cipi", "url": "https://cipi.sh/", "applicationCategory": "DeveloperApplication", "applicationSubCategory": "Server management and deployment", "operatingSystem": "Ubuntu 24.04, Ubuntu 26.04", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "codeRepository": "https://github.com/cipi-sh/cipi", "author": {"@id": "https://cipi.sh/#andrea-pollastri"}, "publisher": {"@id": "https://cipi.sh/#organization"}}]}</script>
+</head>
+<body class="article">
+<!-- site:nav -->
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-nav">
+    <div class="page-w">
+        <a class="sn-brand" href="/" aria-label="Cipi home">
+            <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+            <span>cipi</span>
+        </a>
+        <nav class="sn-links" aria-label="Main">
+            <div class="mm" data-mm data-mm-section="/features /alternatives /security">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-features">Features<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-features">
+                    <div class="mm-in mm-in--features">
+                        <div class="mm-col">
+                            <p class="mm-h">Deploy &amp; run</p>
+                            <a class="mm-item" href="/features/deploys"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/><path d="M5 21h14"/></svg></span><span><b>Zero-downtime deploys</b><small>Push to deploy, rollback, previews per branch</small></span></a>
+                            <a class="mm-item" href="/features/runtimes"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4.5l-3 15"/></svg></span><span><b>Runtimes: PHP, Rust &amp; Go</b><small>Laravel, WordPress, Symfony, Node, Laravel Rust and Go</small></span></a>
+                            <a class="mm-item" href="/features/serverless"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M7 18h10.5a4 4 0 00.6-7.95A6 6 0 006.3 9.2 4.5 4.5 0 007 18z"/><path d="M10 9.5l3.5 7M12.2 12.2L9.8 16.5"/></svg></span><span><b>Serverless on AWS <em class="mm-new">New</em></b><small>Lambda, RDS, SQS, SES and S3, driven by Cipi</small></span></a>
+                            <a class="mm-item" href="/features/cipi-yml"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13l2 2-2 2M13 17h3"/></svg></span><span><b>Configuration as code</b><small>cipi.yml: server settings reviewed in pull requests</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Secure &amp; operate</p>
+                            <a class="mm-item" href="/security"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v5.5c0 5-3.4 8.6-8 9.5-4.6-.9-8-4.5-8-9.5V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><span><b>Security &amp; compliance</b><small>Isolation, encryption, Zero Trust, audit evidence</small></span></a>
+                            <a class="mm-item" href="/features/operations"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg></span><span><b>Backups &amp; monitoring</b><small>S3 and SFTP backups, metrics, uptime, alerts</small></span></a>
+                            <a class="mm-item" href="/features/web-panel"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></svg></span><span><b>Web panel</b><small>Your whole fleet in the browser, with roles and SSO</small></span></a>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Automate &amp; integrate</p>
+                            <a class="mm-item" href="/features/mcp"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5"/></svg></span><span><b>MCP for AI assistants</b><small>Claude, Cursor and VS Code on production, with guardrails</small></span></a>
+                            <a class="mm-item" href="/features/api"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/><path d="M17 14l3 3-3 3"/></svg></span><span><b>REST API &amp; SDK</b><small>Every server, scriptable: tokens, PHP SDK, cipi-cli</small></span></a>
+                            <a class="mm-item" href="/features/ecosystem"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg></span><span><b>Ecosystem &amp; integrations</b><small>29 connectors, WHMCS, agent, every piece of Cipi</small></span></a>
+                        </div>
+                        <a class="mm-feature" href="/features" data-xv-open="what-is-cipi">
+                            <span class="mm-feature-media"><img src="/video/explainers/what-is-cipi.jpg?v=2f1431cb" alt="" loading="lazy" width="640" height="360"><i class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></span>
+                            <b>What is Cipi?</b>
+                            <small>A one-minute tour, in drawings.</small>
+                        </a>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/features">All features</a><a href="/alternatives">Compare with Forge, Ploi, Coolify and more</a><a href="/docs/history">What's new</a></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/solutions">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-solutions">Solutions<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-solutions">
+                    <div class="mm-in mm-in--solutions">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">By team</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/solutions/developers"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20M8 9l2 2-2 2M12.5 13H16"/></svg></span><span><b>Developers &amp; freelancers</b><small>From a fresh VPS to production in 15 minutes, for $0</small></span></a>
+                                <a class="mm-item" href="/solutions/agencies"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 20c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5M13 15c.9-.4 1.9-.5 3-.5 3 0 5.5 2.2 5.5 5.5"/></svg></span><span><b>Agencies</b><small>Many clients per server, walled off, with roles and SSO</small></span></a>
+                                <a class="mm-item" href="/solutions/it-admins"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></svg></span><span><b>IT admins &amp; DevOps</b><small>A fleet behind your IdP, with audit trails and evidence</small></span></a>
+                                <a class="mm-item" href="/solutions/web-hosters"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01"/></svg></span><span><b>Web hosters</b><small>Sell Laravel and PHP hosting: WHMCS, API, no fees</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">By goal</p>
+                            <ul class="mm-list">
+                                <li><a href="/guides/migrate-from-laravel-forge">Move from Laravel Forge</a></li>
+                                <li><a href="/guides/move-wordpress-from-shared-hosting">Leave shared hosting</a></li>
+                                <li><a href="/guides/nis2-cada-gdpr-hosting-compliance">NIS2, GDPR and data residency</a></li>
+                                <li><a href="/guides/laravel-lambda-offload-routes">Offload heavy routes to Lambda</a></li>
+                                <li><a href="/guides/white-label-laravel-hosting-cipi-api">White-label hosting on the API</a></li>
+                                <li><a href="/alternatives">Compare alternatives</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><a href="/solutions">All solutions</a><a href="/guides/vps-providers-free-hosting-panel">Pick a VPS provider</a><a href="/guides/cipi-enterprise">Cipi in the enterprise</a></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/help /academy /guides/ /quickstart /docs/">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-help">Resources<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-help">
+                    <div class="mm-in mm-in--help">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">Learn</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/quickstart"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><span><b>Quickstart</b><small>Guided paths, from a fresh VPS to production</small></span></a>
+                                <a class="mm-item" href="/docs/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v15H6a2 2 0 00-2 2z"/><path d="M4 20a2 2 0 002 1h13v-3"/></svg></span><span><b>Documentation</b><small>Every command, flag and screen, with search</small></span></a>
+                                <a class="mm-item" href="/guides/"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></span><span><b>Guides</b><small>Step by step: providers, Octane, WordPress, AWS</small></span></a>
+                                <a class="mm-item" href="/academy"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg></span><span><b>Cipi Academy</b><small>Free narrated courses: shell, panel, cipi.yml</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Get help</p>
+                            <ul class="mm-list">
+                                <li><a href="/help">Help Center</a></li>
+                                <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                                <li><a href="/help#faq">Frequently asked questions</a></li>
+                                <li><a href="/docs/community">Community &amp; Telegram</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/issues" target="_blank" rel="noopener">Report a bug on GitHub</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mm-foot"><div class="mm-foot-in"><button type="button" class="mm-search" data-search-open="all">Search the docs and guides <kbd>/</kbd></button></div></div>
+                </div>
+            </div>
+            <div class="mm" data-mm data-mm-section="/about /docs/design-decisions /docs/brand /docs/badges /docs/history /game">
+                <button class="mm-btn" type="button" aria-expanded="false" aria-controls="mm-about">About<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button>
+                <div class="mm-panel" id="mm-about">
+                    <div class="mm-in mm-in--about">
+                        <div class="mm-col mm-col--wide">
+                            <p class="mm-h">The project</p>
+                            <div class="mm-grid2">
+                                <a class="mm-item" href="/about"><span class="mm-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14.5 5l3 2.5-3 2.5"/></svg></span><span><b>About Cipi</b><small>Why it exists, how it is built and who runs it</small></span></a>
+                                <a class="mm-item" href="/docs/history"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>History &amp; releases</b><small>From shell scripts in 2019 to Cipi 5</small></span></a>
+                                <a class="mm-item" href="/docs/design-decisions"><span class="mm-ic"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/></svg></span><span><b>Design decisions</b><small>Why no Docker, why Valkey, why CLI-first</small></span></a>
+                                <a class="mm-item" href="/docs/brand"><span class="mm-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21c-1.5 0-2-1-2-2s1-1.5 2-1.5h1.5a3 3 0 003-3"/></svg></span><span><b>Brand &amp; logo</b><small>Logos, colours, badges and the brand kit</small></span></a>
+                            </div>
+                        </div>
+                        <div class="mm-col">
+                            <p class="mm-h">Follow</p>
+                            <ul class="mm-list">
+                                <li><a href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener">GitHub</a></li>
+                                <li><a href="https://t.me/cipicloud" target="_blank" rel="noopener">Telegram channel</a></li>
+                                <li><a href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener">YouTube</a></li>
+                                <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md" target="_blank" rel="noopener">Security policy</a></li>
+                                <li><a href="/docs/badges">"Deployed with Cipi" badges</a></li>
+                                <li><a href="/game">Zero Downtime, the game</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+        <div class="sn-actions">
+            <button class="sn-search" type="button" data-search-open="all" aria-label="Search the docs and the guides">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <span>Search</span><kbd>/</kbd>
+            </button>
+            <button class="icon-btn sn-theme" type="button" aria-label="Switch light or dark theme">
+                <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+                <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v2.5M12 20v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M1.5 12H4M20 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg>
+            </button>
+            <a class="gh-btn" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                <span class="gh-label">GitHub</span><span class="gh-stars">1.2k</span>
+            </a>
+            <a class="btn btn-lime sn-cta" href="/quickstart">Get started</a>
+            <button class="icon-btn sn-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+<div class="sn-mobile" id="mobileMenu">
+    <details class="snm-g" open><summary>Features</summary>
+        <a href="/features">All features</a><a href="/features/deploys">Zero-downtime deploys</a><a href="/features/runtimes">Runtimes: PHP, Rust &amp; Go</a><a href="/features/serverless">Serverless on AWS</a><a href="/features/cipi-yml">Configuration as code</a><a href="/security">Security &amp; compliance</a><a href="/features/operations">Backups &amp; monitoring</a><a href="/features/web-panel">Web panel</a><a href="/features/mcp">MCP for AI</a><a href="/features/api">REST API &amp; SDK</a><a href="/features/ecosystem">Ecosystem &amp; integrations</a>
+    </details>
+    <details class="snm-g"><summary>Solutions</summary>
+        <a href="/solutions">All solutions</a><a href="/solutions/developers">Developers &amp; freelancers</a><a href="/solutions/agencies">Agencies</a><a href="/solutions/it-admins">IT admins &amp; DevOps</a><a href="/solutions/web-hosters">Web hosters</a><a href="/alternatives">Compare alternatives</a>
+    </details>
+    <details class="snm-g"><summary>Resources</summary>
+        <a href="/help">Help Center</a><a href="/quickstart">Quickstart</a><a href="/docs/">Documentation</a><a href="/guides/">Guides</a><a href="/academy">Cipi Academy</a><a href="/help#videos">Demos &amp; explainer videos</a><a href="/docs/community">Community &amp; Telegram</a>
+    </details>
+    <details class="snm-g"><summary>About</summary>
+        <a href="/about">About Cipi</a><a href="/docs/history">History &amp; releases</a><a href="/docs/brand">Brand &amp; logo</a><a href="/docs/badges">"Deployed with Cipi" badges</a><a href="https://github.com/cipi-sh/cipi">GitHub</a><a href="https://t.me/cipicloud">Telegram channel</a>
+    </details>
+    <div class="snm-actions"><a class="btn btn-lime" href="/quickstart">Get started</a><button class="btn btn-ghost" type="button" data-search-open="all">Search docs &amp; guides</button></div>
+</div>
+<!-- /site:nav -->
+<main id="main">
+<header class="art-hero">
+<div class="page-w">
+<ol class="crumbs"><li><a href="/">Home</a></li><li><a href="/guides/">Guides</a></li><li aria-current="page">One Laravel app on two servers behind a load balancer, with deploys nobody notices</li></ol>
+<a class="art-eyebrow" href="/guides/#laravel">Laravel</a>
+<h1>One Laravel app on two servers behind a load balancer, with deploys nobody notices</h1>
+<p class="art-lead">Two servers behind one name survive what one server can&#x27;t: a reboot, a bad deploy, a busy Saturday. The balancer is the easy part. What takes thought is making two copies of an app behave as one — here is the whole list, in order.</p>
+<p class="art-meta"><span>By <a href="https://web.ap.it/" rel="author">Andrea Pollastri</a></span><span>Updated <time datetime="2026-12-18">December 18, 2026</time></span><span>4 min read</span></p>
+<div class="share" aria-label="Share this page"><span class="share-label">Share</span><a class="share-btn share-x" href="https://x.com/intent/post?text=One%20Laravel%20app%20on%20two%20servers%20behind%20a%20load%20balancer%2C%20with%20deploys%20nobody%20notices&url=https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers" target="_blank" rel="noopener" aria-label="Share on X" title="Share on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.8 3h3.1l-6.8 7.8L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.3-8.3L2 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a><a class="share-btn share-linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers" target="_blank" rel="noopener" aria-label="Share on LinkedIn" title="Share on LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.7 4.8 6.1V21h-4v-5.4c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a><a class="share-btn share-reddit" href="https://www.reddit.com/submit?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers&title=One%20Laravel%20app%20on%20two%20servers%20behind%20a%20load%20balancer%2C%20with%20deploys%20nobody%20notices" target="_blank" rel="noopener" aria-label="Share on Reddit" title="Share on Reddit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M22 12.1a2.2 2.2 0 00-3.7-1.6 10.7 10.7 0 00-5.8-1.8l1-4.6 3.2.7a1.6 1.6 0 101.6-1.6 1.6 1.6 0 00-1.5 1l-3.6-.8a.4.4 0 00-.5.3l-1.1 5.1a10.8 10.8 0 00-5.9 1.8 2.2 2.2 0 10-2.4 3.6 4.3 4.3 0 000 .7c0 3.4 3.9 6.1 8.8 6.1s8.8-2.7 8.8-6.1a4.3 4.3 0 000-.7A2.2 2.2 0 0022 12.1zM7 13.7a1.6 1.6 0 113.2 0 1.6 1.6 0 01-3.2 0zm8.9 4.2a5.6 5.6 0 01-3.9 1.2 5.6 5.6 0 01-3.9-1.2.4.4 0 01.6-.6 4.8 4.8 0 003.3 1 4.8 4.8 0 003.3-1 .4.4 0 01.6.6zm-.3-2.6a1.6 1.6 0 111.6-1.6 1.6 1.6 0 01-1.6 1.6z"/></svg></a><a class="share-btn share-hn" href="https://news.ycombinator.com/submitlink?u=https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers&t=One%20Laravel%20app%20on%20two%20servers%20behind%20a%20load%20balancer%2C%20with%20deploys%20nobody%20notices" target="_blank" rel="noopener" aria-label="Share on Hacker News" title="Share on Hacker News"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h20v20H2zm9.2 11.5V18h1.6v-4.5L17 6h-1.8l-3 5.4L9.2 6H7.4z"/></svg></a><a class="share-btn share-telegram" href="https://t.me/share/url?url=https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers&text=One%20Laravel%20app%20on%20two%20servers%20behind%20a%20load%20balancer%2C%20with%20deploys%20nobody%20notices" target="_blank" rel="noopener" aria-label="Share on Telegram" title="Share on Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg></a><a class="share-btn share-whatsapp" href="https://wa.me/?text=One%20Laravel%20app%20on%20two%20servers%20behind%20a%20load%20balancer%2C%20with%20deploys%20nobody%20notices%20https%3A%2F%2Fcipi.sh%2Fguides%2Fload-balance-laravel-two-servers" target="_blank" rel="noopener" aria-label="Share on WhatsApp" title="Share on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 01-1.7-.6 13.3 13.3 0 01-5.1-4.5 5.8 5.8 0 01-1.2-3.1 3.4 3.4 0 011-2.5 1.1 1.1 0 01.8-.4h.6c.2 0 .5 0 .7.6l1 2.4a.6.6 0 010 .6 2.3 2.3 0 01-.4.6l-.5.6c-.2.2-.4.4-.2.7a10.4 10.4 0 001.9 2.4 9.4 9.4 0 002.8 1.7c.3.2.5.1.7-.1l1-1.2c.2-.3.5-.3.8-.2l2.3 1.1c.3.2.6.2.6.4a2.6 2.6 0 01-.2 1.4z"/></svg></a><button class="share-btn share-copy" type="button" data-share-copy="https://cipi.sh/guides/load-balance-laravel-two-servers" aria-label="Copy link" title="Copy link"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.1 0l3-3a5 5 0 00-7.1-7.1l-1.7 1.7"/><path d="M14 11a5 5 0 00-7.1 0l-3 3a5 5 0 007.1 7.1l1.7-1.7"/></svg><span class="share-done">Copied</span></button></div>
+</div>
+</header>
+<div class="page-w art-grid">
+<article class="prose art-body">
+<p>A balancer spreads requests. It does not make two servers agree about anything. So the work is in this order: <strong>make the app shareable first, copy it second, balance it last</strong>.</p>
+<div class="fx" data-fx><ol class="flow fx-steps" role="tablist"><li><button type="button" role="tab" aria-selected="true" data-i="0"><b>shop.example.com</b><span>DNS points at the balancer</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="1"><b>The balancer</b><span>Nginx, health checks, no PHP</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="2"><b>web1 and web2</b><span>the same release of the same app</span></button></li><li><button type="button" role="tab" aria-selected="false" data-i="3"><b>One database, one cache, one storage</b><span>shared by both</span></button></li></ol><div class="fx-panel"><div class="fx-pane" role="tabpanel" data-i="0"><div class="fx-head"><span class="fx-n">Step 1 of 4</span><b>shop.example.com</b></div><p>One address, one certificate.</p></div><div class="fx-pane" role="tabpanel" data-i="1" hidden><div class="fx-head"><span class="fx-n">Step 2 of 4</span><b>The balancer</b></div><p>Picks a server that passed its last health check.</p></div><div class="fx-pane" role="tabpanel" data-i="2" hidden><div class="fx-head"><span class="fx-n">Step 3 of 4</span><b>web1 and web2</b></div><p>Each a normal Cipi server.</p></div><div class="fx-pane" role="tabpanel" data-i="3" hidden><div class="fx-head"><span class="fx-n">Step 4 of 4</span><b>One database, one cache, one storage</b></div><p>What makes two copies one site.</p></div><div class="fx-nav"><button type="button" class="fx-prev" data-fx-prev>Previous</button><button type="button" class="fx-next" data-fx-next>Next step</button></div></div></div>
+<h2 id="shareable">1. Make the app shareable<a class="anchor" href="#shareable" aria-label="Link to this section">#</a></h2>
+<p>Do this on the single server you have now. Nothing here needs the second one yet.</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>What</th><th>Why</th><th>In <code>.env</code></th></tr></thead><tbody><tr><td><strong>Database</strong> on a host both will reach</td><td>Two databases are two sites</td><td><code>DB_HOST=10.0.0.20</code></td></tr><tr><td><strong>Sessions</strong> out of files</td><td>A login on web1 is unknown to web2</td><td><code>SESSION_DRIVER=database</code> (or <code>redis</code>)</td></tr><tr><td><strong>Cache</strong> shared</td><td>Rate limits, locks and <code>onOneServer()</code> live there</td><td><code>CACHE_STORE=redis</code>, <code>REDIS_HOST=10.0.0.20</code></td></tr><tr><td><strong>Queues</strong> shared</td><td>A job dispatched on web1 can run on web2</td><td><code>QUEUE_CONNECTION=redis</code> (or <code>database</code>)</td></tr><tr><td><strong>Uploads</strong> in object storage</td><td>A file uploaded on web1 isn't on web2's disk</td><td><code>FILESYSTEM_DISK=s3</code> — <a href="/guides/self-hosted-s3-storage-laravel">Cipi Storage</a> or any S3</td></tr><tr><td><strong><code>APP_KEY</code></strong> identical</td><td>Cookies encrypted by one must be read by the other</td><td>Copied with the app, below</td></tr></tbody></table></div>
+<p>The database server can be a small Cipi server used only for that, or a managed database. Open its port to the two app servers only:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># on the database server</span>
+<span class="p"></span>sudo cipi firewall allow 3306 --from=10.0.0.11
+<span class="p"></span>sudo cipi firewall allow 3306 --from=10.0.0.12</pre></div>
+<p>Deploy and check the app still works with the shared database, sessions and storage <strong>while it's still one server</strong>. If something breaks, it breaks now, where it's easy to see.</p>
+<h2 id="copy">2. Copy the app to the second server<a class="anchor" href="#copy" aria-label="Link to this section">#</a></h2>
+<p>On web2, <a href="/docs/installation">install Cipi</a>. Then, from web1:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c"># on web1: its sync key</span>
+<span class="p"></span>sudo cipi sync pubkey
+<span class="c"># on web2: let that key push here</span>
+<span class="p"></span>sudo cipi sync trust --key="ssh-ed25519 AAAA…"
+<span class="c"># on web1: check, then copy and import</span>
+<span class="p"></span>sudo cipi sync check --host=10.0.0.12
+<span class="p"></span>sudo cipi sync push shop --host=10.0.0.12 --import</pre></div>
+<p><a href="/docs/sync"><code>cipi sync</code></a> copies the app — its code, <code>.env</code> (with the same <code>APP_KEY</code>), settings, workers and certificates — to another Cipi server. Then on web2 make sure the scheduler runs once:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c">// routes/console.php — on both servers, each task says so</span>
+Schedule::command('reports:nightly')-&gt;daily()-&gt;onOneServer();</pre></div>
+<h2 id="create">3. Create the balancer<a class="anchor" href="#create" aria-label="Link to this section">#</a></h2>
+<p>On the third server (Cipi installed, no apps needed):</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi balancer create shop --domain=shop.example.com \
+    --backends=10.0.0.11,10.0.0.12 --health=/up
+<span class="p"></span>sudo cipi balancer backend shop set 10.0.0.11 --label=web1
+<span class="p"></span>sudo cipi balancer backend shop set 10.0.0.12 --label=web2</pre></div>
+<p>Point <code>shop.example.com</code> at the balancer's address in your DNS, then:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi balancer ssl shop<span class="c">        # a certificate for the balancer</span>
+<span class="p"></span>sudo cipi balancer show shop<span class="c">       # each backend, and how its health check is going</span></pre></div>
+<p><code>/up</code> is Laravel's own health route. A backend that fails it three times in a row gets no requests until it passes twice again; if a check would take out <em>every</em> backend, none is taken out.</p>
+<p>By default the balancer talks plain HTTP to the backends — fine on a private network between your servers. Over the public internet, create it with <code>--scheme=https</code>.</p>
+<h2 id="real-ip">4. Give the backends the visitor's address<a class="anchor" href="#real-ip" aria-label="Link to this section">#</a></h2>
+<p>Each backend now sees the balancer's address on every request. On <strong>web1 and web2</strong>:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi nginx real-ip proxy 10.0.0.5<span class="c">        # the balancer's address</span></pre></div>
+<p>And tell Laravel that the scheme comes from the balancer, so it builds <code>https://</code> links:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">php</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="c">// bootstrap/app.php</span>
+$middleware-&gt;trustProxies(at: ['10.0.0.5'], headers: Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_HOST);</pre></div>
+<p>Then close the backends to everyone else: their 80 and 443 only need to answer the balancer. A private network between the three servers does it; so does <a href="/docs/firewall">a firewall rule</a> on each backend.</p>
+<h2 id="method">5. Pick how requests are spread<a class="anchor" href="#method" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi balancer method shop least-conn</pre></div>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>If</th><th>Use</th></tr></thead><tbody><tr><td>Requests are all about the same</td><td><code>round-robin</code> (the default)</td></tr><tr><td>Some are long — exports, uploads, reports</td><td><code>least-conn</code></td></tr><tr><td>You couldn't move sessions out of files yet</td><td><code>sticky</code> — a cookie keeps a visitor on one backend</td></tr><tr><td>One server is bigger</td><td><code>--weight=2</code> on it</td></tr></tbody></table></div>
+<p>With sessions in the database or Valkey you don't need <code>sticky</code>, and any backend can go away without logging anyone out. That's the setup to aim for.</p>
+<h2 id="deploy">6. Deploy without a gap<a class="anchor" href="#deploy" aria-label="Link to this section">#</a></h2>
+<p>A deploy on a backend is safe when no visitor is on it: take it out, deploy, put it back.</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>sudo cipi balancer drain shop web1<span class="c">        # no new request; the ones under way finish</span>
+<span class="c"># deploy on web1, check it</span>
+<span class="p"></span>sudo cipi balancer undrain shop web1</pre></div>
+<p>From your laptop, <a href="/docs/cli-client">cipi-cli</a> does the whole round. Add a profile for each of the three servers (<code>cipi-cli configure</code>), name the app servers' profiles like the backends' labels — <code>web1</code>, <code>web2</code> — and:</p>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>cipi-cli balancer deploy shop shop --dry-run<span class="c">     # who would deploy where</span>
+<span class="p"></span>cipi-cli balancer deploy shop shop</pre></div>
+<p>For each backend: out of the balancer, deploy, wait for the health check, back in — then the next. If a deploy fails, the round stops: that backend goes back in on the release it had, and the site never stopped answering.</p>
+<p><strong>Migrations</strong> run with web1's deploy, while web2 still serves the old code. That works only if the old code can live with the new schema:</p>
+<div class="table-scroll"><table class="cmd-table"><thead><tr><th>Change</th><th>Do it in</th></tr></thead><tbody><tr><td>Add a nullable column, a table, an index</td><td>One release</td></tr><tr><td>Rename or drop a column</td><td>Two: release 1 stops using it, release 2 drops it</td></tr><tr><td>Change a column's type</td><td>Add the new one, write to both, switch, drop the old</td></tr></tbody></table></div>
+<p>More in <a href="/guides/laravel-zero-downtime-migrations">zero-downtime migrations</a>.</p>
+<h2 id="canary">7. Try a release on a few visitors first<a class="anchor" href="#canary" aria-label="Link to this section">#</a></h2>
+<div class="code-block"><div class="code-block-header"><span class="code-block-lang">bash</span><button class="code-copy-btn" type="button">Copy</button></div><pre><span class="p"></span>cipi-cli balancer deploy shop shop --only=web2<span class="c">      # the new release on web2 only</span>
+<span class="p"></span>sudo cipi balancer canary shop web2 10<span class="c">              # 10% of the visitors go there</span>
+<span class="p"></span>sudo cipi balancer stats shop<span class="c">                       # statuses and times, per backend</span>
+<span class="p"></span>sudo cipi balancer canary shop off</pre></div>
+<p>The same visitors land on the canary every time, so nobody flips between two versions mid-checkout. Watch <code>stats</code> and the logs; if 5xx rise on web2 only, you found the problem with a tenth of your visitors instead of all of them.</p>
+<h2 id="checklist">Checklist<a class="anchor" href="#checklist" aria-label="Link to this section">#</a></h2>
+<ul><li>One database, reachable only by the app servers</li><li>Sessions, cache and queues in the database or a shared Valkey/Redis</li><li>Uploads in object storage</li><li>The same <code>APP_KEY</code> on every server</li><li>Scheduler tasks with <code>-&gt;onOneServer()</code></li><li><code>real-ip proxy</code> and <code>trustProxies</code> on every backend</li><li>Backends closed to everyone but the balancer</li><li>A health check that really exercises the app</li><li>Migrations the previous release can live with</li></ul>
+<aside class="art-refs"><h2>Reference docs</h2><ul><li><a href="/docs/balancer">Load balancer</a></li><li><a href="/docs/real-ip">The visitor&#x27;s real IP</a></li><li><a href="/docs/sync">Server sync &amp; migration</a></li><li><a href="/docs/storage">Storage (S3)</a></li><li><a href="/docs/health-checks">Health checks</a></li></ul></aside><section class="art-faq"><h2 id="faq">Questions</h2><details><summary>Do I need a third server for the balancer?</summary><p>It's the clean setup: the balancer does no PHP, so the smallest server is enough. You can also run the balancer on one of the two app servers, but then that machine is a single point of failure for both.</p></details><details><summary>Is the balancer itself a single point of failure?</summary><p>Yes: one balancer is one server. It's simple and rarely busy, so it fails far less often than an app server — but for a name that must survive the loss of any machine you need two balancers and a floating address from your provider, or DNS with health checks.</p></details><details><summary>Can each server keep its own database?</summary><p>No. Two databases are two different sites that happen to share a domain. One database, reached by both: a server of its own, or a managed database.</p></details><details><summary>What about file sessions?</summary><p>They break behind a balancer: a visitor logs in on one server and is unknown on the other. Use the database or Valkey/Redis shared by both — or sticky sessions, knowing that a visitor loses the session when their server goes away.</p></details><details><summary>Where does the scheduler run?</summary><p>Once. Either on one server only, or on both with <code>-&gt;onOneServer()</code> on each task, which needs a cache both servers share.</p></details><details><summary>How do migrations work with two servers?</summary><p>They run once, with the first server's deploy, while the second still runs the old code. Write them so the old code survives the new schema — add columns now, remove the old ones a release later.</p></details></section>
+</article>
+<nav class="docs-toc art-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a class="l2" href="#shareable">1. Make the app shareable</a></li><li><a class="l2" href="#copy">2. Copy the app to the second server</a></li><li><a class="l2" href="#create">3. Create the balancer</a></li><li><a class="l2" href="#real-ip">4. Give the backends the visitor&#x27;s address</a></li><li><a class="l2" href="#method">5. Pick how requests are spread</a></li><li><a class="l2" href="#deploy">6. Deploy without a gap</a></li><li><a class="l2" href="#canary">7. Try a release on a few visitors first</a></li><li><a class="l2" href="#checklist">Checklist</a></li><li><a class="l2" href="#faq">Questions</a></li></ol></nav>
+</div>
+<div class="page-w art-after">
+<aside class="tg-card"><div><strong>Cipi on Telegram</strong><p>New guides, releases and security notes, as they ship.</p></div><a class="btn" href="https://t.me/cipicloud" target="_blank" rel="noopener">Join t.me/cipicloud</a></aside><section class="art-related"><h2>Keep reading</h2><ul class="g-cards"><li><a class="g-card" href="/guides/real-visitor-ip-behind-cdn-load-balancer"><span class="g-cat">Operations</span><b>The real visitor IP behind Cloudflare, a CDN, a load balancer or a tunnel</b><span class="g-desc">Why every visitor looks like the same address once a CDN, a load balancer or a tunnel is in front of your server, what breaks because of it (logs, rate limits, bans, Laravel&#x27;s request ip), and how to fix it in Nginx for Cloudflare, Fastly, bunny.net, CloudFront, your own proxy, ngrok or Tailscale Funnel and the PROXY protocol — safely, so nobody can fake an address.</span><span class="g-meta">4 min read</span></a></li><li><a class="g-card" href="/guides/self-hosted-s3-storage-laravel"><span class="g-cat">Laravel</span><b>S3 storage on your own server, shared between Laravel apps</b><span class="g-desc">How to run S3-compatible object storage next to your apps on a single VPS and share one bucket between several of them — a shop, its back office, a worker, every tenant of a multi-tenant project — each with a key of its own. With quotas, lifecycle rules for temporary files, uploads straight from the browser with CORS and signed URLs, a public media domain behind a CDN, nightly backups of the buckets, and an honest account of what a one-node store is and isn&#x27;t.</span><span class="g-meta">3 min read</span></a></li><li><a class="g-card" href="/guides/laravel-zero-downtime-migrations"><span class="g-cat">Laravel</span><b>Zero-downtime Laravel deploys with safe migrations</b><span class="g-desc">How atomic releases work, how to write migrations that never break the live release, and how to take a database snapshot and roll back automatically when something goes wrong.</span><span class="g-meta">2 min read</span></a></li></ul></section><section class="art-cta"><div><h2>Try it on your own server</h2><p>Free and open source. One command on a fresh Ubuntu 24.04 or 26.04 VPS.</p></div><div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div><a class="btn btn-lime" href="/docs/quickstart">Read the quickstart</a></section>
+</div>
+</main>
+<!-- site:footer -->
+<footer class="site-footer">
+    <div class="page-w">
+        <div class="sf-cta">
+            <div>
+                <strong>Laravel &amp; PHP? <span>Consider it deployed.</span></strong>
+                <p>One command turns a fresh Ubuntu server into a secure host for every app you run: about fifteen minutes from a fresh VPS to your first app on HTTPS. Free and open source.</p>
+            </div>
+            <div class="sf-cta-actions">
+                <div class="cmd"><code>wget -O - https://cipi.sh/setup.sh | bash</code><button class="copy-btn" type="button" data-copy="wget -O - https://cipi.sh/setup.sh | bash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg><span class="label">Copy</span></button></div>
+                <div><a class="btn btn-lime" href="/quickstart">Get started</a><a class="btn btn-ghost" href="/docs/">Read the docs</a></div>
+            </div>
+        </div>
+        <div class="sf-grid">
+            <div class="sf-brand">
+                <a class="sn-brand" href="/" aria-label="Cipi home">
+                    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="2" y="2" width="28" height="28" fill="currentColor"/><rect class="mark-signal" x="34" y="2" width="28" height="28"/><rect x="2" y="34" width="28" height="28" fill="currentColor"/><rect x="34" y="34" width="28" height="28" fill="currentColor"/><path d="M40 9l7 7-7 7" fill="none" stroke="#14201A" stroke-width="4"/><rect x="49" y="20" width="8" height="4" fill="#14201A"/></svg>
+                    <span>cipi</span>
+                </a>
+                <p>The self-hosted deploy platform for Laravel and PHP. Free and open source under the MIT license, built in Italy since 2019.</p>
+                <ul class="sf-trust" aria-label="At a glance"><li>MIT</li><li>No telemetry</li><li>Self-hosted</li><li>EU-built</li></ul>
+                <div class="sf-social">
+                    <a class="sf-social-gh" href="https://github.com/cipi-sh/cipi" target="_blank" rel="noopener" aria-label="Cipi on GitHub" title="GitHub: source code and releases">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.39.6.1.83-.26.83-.57v-2.24c-3.34.73-4.04-1.42-4.04-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 016 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.69.83.57C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                    </a>
+                    <a class="sf-social-tg" href="https://t.me/cipicloud" target="_blank" rel="noopener" aria-label="Cipi on Telegram" title="Telegram: releases and security notes">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.8 15.3l-.4 5.3c.6 0 .8-.3 1.1-.6l2.7-2.5 5.5 4c1 .6 1.7.3 2-.9l3.6-16.9c.3-1.5-.6-2.1-1.6-1.7L1.6 9.9c-1.4.6-1.4 1.4-.2 1.8l5.4 1.7L19.3 5.5c.6-.4 1.1-.2.7.2z"/></svg>
+                    </a>
+                    <a class="sf-social-yt" href="https://www.youtube.com/@cipicloud" target="_blank" rel="noopener" aria-label="Cipi on YouTube" title="YouTube: Cipi Academy videos">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4l6.2 3.6z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <nav class="sf-col" aria-label="Features">
+                <h2>Features</h2>
+                <ul>
+                    <li><a href="/features/deploys">Zero-downtime deploy</a></li>
+                    <li><a href="/features/serverless">Serverless on AWS</a></li>
+                    <li><a href="/security">Security &amp; compliance</a></li>
+                    <li><a href="/features/operations">Backups &amp; monitoring</a></li>
+                    <li><a href="/features/mcp">MCP for AI</a></li>
+                    <li><a href="/features/cipi-yml">cipi.yml</a></li>
+                    <li><a href="/features">All features</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Solutions">
+                <h2>Solutions</h2>
+                <ul>
+                    <li><a href="/solutions/developers">Developers &amp; freelancers</a></li>
+                    <li><a href="/solutions/agencies">Agencies</a></li>
+                    <li><a href="/solutions/it-admins">IT admins &amp; DevOps</a></li>
+                    <li><a href="/solutions/web-hosters">Web hosters</a></li>
+                    <li><a href="/features/ecosystem">Ecosystem</a></li>
+                    <li><a href="/solutions">All solutions</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Resources">
+                <h2>Resources</h2>
+                <ul>
+                    <li><a href="/help">Help Center</a></li>
+                    <li><a href="/quickstart">Quickstart</a></li>
+                    <li><a href="/docs/">Documentation</a></li>
+                    <li><a href="/guides/">Guides</a></li>
+                    <li><a href="/academy">Cipi Academy</a></li>
+                    <li><a href="/help#videos">Demos &amp; explainer videos</a></li>
+                    <li><a href="/docs/community">Community</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="Compare Cipi">
+                <h2>Compare</h2>
+                <ul>
+                    <li><a href="/alternatives/laravel-forge">Cipi vs Laravel Forge</a></li>
+                    <li><a href="/alternatives/ploi">Cipi vs Ploi</a></li>
+                    <li><a href="/alternatives/laravel-cloud">Cipi vs Laravel Cloud</a></li>
+                    <li><a href="/alternatives/coolify">Cipi vs Coolify</a></li>
+                    <li><a href="/alternatives/cpanel">Cipi vs cPanel</a></li>
+                    <li><a href="/alternatives">All comparisons</a></li>
+                </ul>
+            </nav>
+            <nav class="sf-col" aria-label="About">
+                <h2>About</h2>
+                <ul>
+                    <li><a href="/about">About Cipi</a></li>
+                    <li><a href="/docs/history">History &amp; releases</a></li>
+                    <li><a href="/docs/design-decisions">Design decisions</a></li>
+                    <li><a href="/docs/brand">Brand &amp; logo</a></li>
+                    <li><a href="/docs/badges">Deployed with Cipi badges</a></li>
+                    <li><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Security policy</a></li>
+                    <li><a href="https://t.me/cipicloud">Telegram channel</a></li>
+                    <li><a href="/game">Zero Downtime (game)</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="sf-base">
+            <span>© 2019–2026 Cipi · MIT licensed<span class="sf-sep"> · </span><span class="sf-made">Made with <span aria-label="love">❤️</span> in Italy by <a href="https://web.ap.it/" target="_blank" rel="noopener">Andrea Pollastri</a></span></span>
+            <span><a href="https://github.com/cipi-sh/cipi/blob/master/SECURITY.md">Report a vulnerability</a> &nbsp; <a href="/llms.txt">llms.txt</a> &nbsp; <a href="/sitemap.xml">Sitemap</a></span>
+        </div>
+        <p class="sf-legal">Laravel, WordPress, Symfony, PHP, Node.js, Rust, Go, Ubuntu, Hetzner, DigitalOcean, AWS, Vultr, Linode, OVHcloud, Cloudflare and every other product, company or service name or logo shown on this site are trademarks or registered trademarks of their respective owners. They are used only to identify those products and to describe compatibility. Cipi is an independent open-source project: it is not affiliated with, sponsored or endorsed by any of them, and their use here does not imply any such relationship. Comparisons reflect publicly available information at the time of writing.</p>
+    </div>
+</footer>
+<!-- /site:footer -->
+<div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Search the documentation and the guides" hidden>
+    <div class="search-backdrop" data-search-close></div>
+    <div class="search-panel">
+        <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="searchInput" type="search" placeholder="Search the docs and the guides…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-autocomplete="list">
+            <button type="button" class="kbd" data-search-close aria-label="Close search">Esc</button>
+        </div>
+        <div class="search-scope" role="group" aria-label="Where to search">
+            <button type="button" data-scope="all" aria-pressed="true">Docs &amp; guides</button>
+            <button type="button" data-scope="docs" aria-pressed="false">Docs only</button>
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+        <div class="search-foot"><span><span class="kbd">↑</span> <span class="kbd">↓</span> move</span><span><span class="kbd">↵</span> open</span><span>Try <button type="button" data-q="ssl">ssl</button> <button type="button" data-q="rollback">rollback</button> <button type="button" data-q="horizon">horizon</button> <button type="button" data-q="backup s3">backup s3</button> <button type="button" data-q="wordpress cache">wordpress cache</button></span></div>
+    </div>
+</div>
+<script src="/assets/js/site.js?v=f5fa0017" defer></script>
+<script src="/assets/js/docs.js?v=672fcb4d" defer></script>
+<script src="/assets/js/search.js?v=7361a7a8" defer></script>
+<script src="/assets/js/share.js?v=67e7fea1" defer></script>
+<script src="/assets/js/stepper.js?v=c5d83c7a" defer></script>
+
+</body>
+</html>

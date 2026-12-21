@@ -12,7 +12,7 @@ boot({
     { d: 8.6, draw(t) {
       const srv = ['prod-eu', 'prod-us', 'staging', 'internal'];
       srv.forEach((n, i) => server(90 + i * 200, 300, 160, 190, { p: P(t, .1 + i * .2, .5 + i * .2), mood: 'happy', label: n, slots: 2 }));
-      browser(930, 110, 310, 210, { p: P(t, 1.0, 1.5), img: '/img/gui/dashboard-light.webp', bar: 28 });
+      browser(930, 110, 310, 210, { p: P(t, 1.0, 1.5), img: '/img/gui/clip-dashboard-light.webp', bar: 28 });
       text('one panel, every server', 1085, 360, { font: F.hand(30), align: 'center', p: P(t, 1.4, 2.0, E.lin) });
       srv.forEach((_, i) => stroke(SH.quad([170 + i * 200, 290], [600, 120], [920, 210]), { dash: [7, 9], w: 2.2, c: C.muted, p: P(t, 1.8, 2.6) }));
       lock(1000, 470, .8, { p: P(t, 3.0, 3.4) }); text('SSO + 2FA', 1080, 480, { font: F.title(26, 800), p: P(t, 3.2, 3.6, E.lin) });
@@ -45,4 +45,4 @@ boot({
     } },
     { d: 5.6, draw(t) { endCard(t, 'Standard Ubuntu. Full control.', 'SSO · Zero Trust · audit trails · compliance evidence', { ul: 'Full control.' }); } },
   ],
-}, ['/img/gui/dashboard-light.webp']);
+}, ['/img/gui/clip-dashboard-light.webp']);
