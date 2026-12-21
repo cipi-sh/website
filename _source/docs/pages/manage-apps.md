@@ -8,6 +8,7 @@ Everything you do to an app after creating it: inspect, change, convert, clone, 
 | --- | --- |
 | `sudo cipi app list` | Every app: domain, PHP, status (`suspended` when offline) |
 | `sudo cipi app show myapp` | Domain, PHP or Node mode, environment, workers, deploy key, webhook, redirects, proxies, shared directories |
+| `sudo cipi app deploy-key myapp` | The key the repository is read with, its fingerprint, whether it's on the repository; `--regenerate` for a new one ([The deploy key](/docs/git#deploy-key)) |
 | `sudo cipi app status myapp` | How it is doing inside: the scheduler's last run, its processes, the size of its databases and Valkey, what is wrong in its `.env` ([App status](/docs/health-checks#app-status)) |
 
 ## Change {#edit}

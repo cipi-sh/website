@@ -292,7 +292,7 @@ toolchain go1.27.2
 | *missing go.sum entry* | `go.sum` is not committed, or is behind `go.mod`: `go mod tidy`, commit both |
 | *The main package of this app is … and the repository has no such directory* | [`--go-main`](#main) names a directory the repository does not have: `sudo cipi app edit blog --go-main=<directory>` |
 | *go.mod not found in the repository root* | Not a Go module: the repository of a Laravel Go app has its `go.mod` in the root |
-| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi deploy blog --key` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address |
+| `Permission denied (publickey)` while cloning | The repository does not have the app's deploy key: `sudo cipi app deploy-key blog` shows it, to add as a read-only deploy key. A public repository needs none when given by its `https://` address |
 | URLs start with `http://` | `m.Proxies = []string{"127.0.0.1"}` is missing in `bootstrap/app.go` |
 | Pages are not rendered on the server | SSR needs `--ssr=on` and a build that writes `bootstrap/ssr/app.js`: `sudo cipi node status blog` shows the `ssr` program |
 | The deploy times out during the first build | `sudo cipi app deploy-config blog --build-timeout=3600`, and deploy again: what was compiled is kept |
