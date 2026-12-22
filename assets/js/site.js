@@ -158,7 +158,14 @@
         var cb = e.target.closest('.code-copy-btn');
         if (cb) {
             var pre = cb.closest('.code-block').querySelector('pre');
-            var text = pre.innerText.replace(/ /g, ' ');
+            // A note beside a command is for reading: zsh, the default on a Mac, would
+            // take its words as arguments. A comment on its own line stays.
+            var src = pre.cloneNode(true);
+            src.querySelectorAll('.p ~ .c').forEach(function (n) {
+                var before = n.previousSibling;
+                if (before && before.nodeType === 3 && !/\n\s*$/.test(before.data)) n.remove();
+            });
+            var text = src.textContent.replace(/\u00a0/g, ' ');
             copy(text, cb);
             var old = cb.textContent; cb.textContent = 'Copied';
             setTimeout(function () { cb.textContent = old; }, 1500);
