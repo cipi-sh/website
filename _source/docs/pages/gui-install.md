@@ -15,7 +15,7 @@ The panel talks to servers **only through the Cipi API**. Before installing it:
 | `sudo cipi api` on every managed server | With a full-access token, see [API setup](/docs/api) |
 
 ```bash
-$ sudo cipi api token create --name=gui --full-access  # every ability, including future ones
+$ sudo cipi api token create --name=gui --full-access  # every ability, including future ones — add --abilities=dbs-download to download dumps
 ```
 
 PHP, the FPM pool, the Nginx vhost and the scheduler are provisioned by the installer: no Laravel setup by hand.

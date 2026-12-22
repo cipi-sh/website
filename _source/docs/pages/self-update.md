@@ -14,6 +14,8 @@ $ sudo cipi self-update policy --verify=on --fingerprint=SHA256:…  # signed re
 $ sudo cipi self-update policy --delay=off --verify=off   # back to the default
 ```
 
+**What a server installs is always a release.** Cipi moves its `latest` branch, the one servers follow, to each release when its tests pass; the API and the web panel are updated to their latest tagged version (from Cipi 6.0.5), never to what is still in development.
+
 Nothing else changes: the nightly update, `sudo cipi self-update` at the shell, the backup of the installation before it and the migrations after it work as before. From the [panel](#panel), the API, `cipi-cli` and the PHP SDK too.
 
 ## Signed releases only {#verify}

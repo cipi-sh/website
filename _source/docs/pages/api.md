@@ -68,7 +68,7 @@ Removes the `cipi-queue` worker, vhost, FPM pool, crons, certificate, `/opt/cipi
 
 ## Tokens and abilities {#tokens}
 
-Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases). Give a CI job only what it needs: `deploy-manage` alone deploys.
+Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases, but not [the one given by name](#by-name)). Give a CI job only what it needs: `deploy-manage` alone deploys.
 
 | Area | Abilities |
 | --- | --- |
@@ -79,7 +79,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Domains and SSL | `aliases-view`, `aliases-create`, `aliases-delete`, `www-manage`, `ssl-manage` |
 | Routing | `redirects-view`, `redirects-manage`, `proxies-view`, `proxies-manage`, `nginx-view`, `nginx-manage` (an app's directives and its [page cache](/docs/page-cache)) |
 | Node | `node-view`, `node-manage` (SSR restart), `node-runtimes-manage` |
-| Databases | `dbs-view`, `dbs-create`, `dbs-manage` |
+| Databases | `dbs-view`, `dbs-create`, `dbs-manage`, `dbs-download` ([by name](#by-name): the dump of a backup, downloaded) |
 | Backups | `backups-view` (never secret keys; the public key of an SFTP destination), `backups-manage` (profiles, runs, SFTP destinations) |
 | Server | `status-view`, `php-view`, `php-manage`, `ssh-view`, `ssh-manage`, `services-view`, `services-manage`, `smtp-view`, `smtp-manage`, `health-view`, `health-manage`, `ip-whitelist-view`, `ip-whitelist-manage` |
 | Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, lift bans, threshold, CrowdSec on/off and allowlist) |
@@ -107,6 +107,16 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
 
 A token created with `--full-access` gets the abilities of a new release by itself. A token made **from a list** has exactly that list: after an update that adds areas — Shield, the Security Scanner, balancers, the Optimizer, analytics, WordPress, Docker services, the Mailer and Storage came with Cipi 6 — create a new token with the ones it needs.
+
+### Given by name {#by-name}
+
+`dbs-download` is the one ability `--full-access` does not cover (Cipi 6.0.5+). It takes a copy of a whole database off the server, so no token has it unless you name it — not the tokens you made before, not a new one with full access:
+
+```bash
+$ sudo cipi api token create --name=panel --full-access --abilities=dbs-download
+```
+
+In the checklist it starts unticked. Revoke the token and the links it made stop working at once.
 
 Some routes have no ability of their own and sit under an area's: `dbs-*` for [point-in-time recovery and the slow query log](#endpoints-pitr), `firewall-*` for [the visitor's real address](#endpoints-server6), `ssh-*` for [the SSH port](#endpoints-server6), `status-view` for the state of [encryption, swap and log forwarding](#endpoints-server6), `services-manage` for changing swap, `nginx-*` for the [page cache](#endpoints-cache), `php-*` for the [PHP of an Octane app](#endpoints-octane), `services-*` for [Valkey per app](#endpoints-valkey) and the [WordPress object cache](#endpoints-object-cache), `notifications-*` for the [time zone and server name](#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
 
@@ -230,6 +240,8 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/dbs/{name}/backup`, `/restore`, `/password` | `dbs-manage` |
 | `POST`, `DELETE` | `/api/dbs/{name}/link` | `dbs-manage` |
 | `GET`, `POST`, `DELETE` | `/api/dbs/uploads/limits`, `/api/dbs/uploads`, `/uploads/{id}/chunks` | `dbs-manage` |
+| `POST` | `/api/dbs/{name}/dumps/{job}/link` — a link to the dump a finished backup left ([below](#dump-download)) | `dbs-manage` and `dbs-download` |
+| `GET` | `/api/dbs/dumps/limits` — whether this token may ask for one, and the largest dump | `dbs-manage` |
 | `POST` | `/api/dbs/engines/install` | `dbs-manage` |
 | `GET` | `/api/dbs/engines/{engine}/uninstall` — [the plan](/docs/databases#uninstall): databases, apps and where each reads its database, whether a switch is possible | `dbs-manage` |
 | `POST` | `/api/dbs/engines/{engine}/uninstall` (`action`: `switch` or `remove`, `force?`, `no_dump?`) — a job `db-uninstall`; `409` while an install or uninstall runs | `dbs-manage` |
@@ -243,6 +255,18 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/backups/prune` (`profile?`, `dry_run?`) — the retention now, a job `backup-prune` | `backups-manage` |
 
 Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](/docs/databases#uninstall): where [`sudo cipi db switch mysql`](/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
+
+### Download a dump {#dump-download}
+
+From Cipi 6.0.5: back the database up, wait for the job, ask for a link, fetch it. The link needs no token, gives that one dump and lasts 5 minutes; a dump over 1 GB is refused, with the path to copy it from. The link and each download are in the [audit trail](#audit-trail).
+
+```bash
+$ curl -X POST https://api.example.com/api/dbs/shop/backup -H "Authorization: Bearer $TOKEN"
+{"job_id":"01a29fd5-c948-711a-995f-72088baf6ee7","status":"pending"}
+$ curl -X POST https://api.example.com/api/dbs/shop/dumps/01a29fd5-c948-711a-995f-72088baf6ee7/link -H "Authorization: Bearer $TOKEN"
+{"data":{"url":"https://api.example.com/api/dbs/shop/dumps/01a29fd5-…","filename":"mariadb_shop_20261222_101112.sql.gz","size":60010040,"expires_at":"…"}}
+$ curl -fO -J "<url>"
+```
 
 ```bash
 $ curl -X POST https://api.example.com/api/backups/destinations \

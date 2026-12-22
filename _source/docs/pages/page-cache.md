@@ -162,6 +162,26 @@ X-Cache-Status: HIT
 | `EXPIRED` | Its time was up: PHP made it again |
 | `STALE`, `UPDATING` | The old page was served while a new one is made, or because PHP didn't answer |
 
+### Why a page skips the cache {#skip}
+
+Next to a `BYPASS`, a second header names the rule: `X-Cache-Skip` (Cipi 6.0.5+).
+
+```bash
+$ curl -sI 'https://shop.example.com/shoes/?color=red' | grep -i x-cache
+X-Cache-Status: BYPASS
+X-Cache-Skip: args
+```
+
+| `X-Cache-Skip` | The request skipped the cache because of |
+| --- | --- |
+| `auth` | An `Authorization` header: an API token, basic auth |
+| `cookie` | A login, a session, a cart — or a [cookie you named](#cookies) |
+| `uri` | An admin page or another address Cipi never caches |
+| `exclude` | A [path you excluded](#exclude) |
+| `args` | A query string that isn't made of [tracking parameters](#params) only |
+
+When several apply, it names the first, in this order. It says the rule, not which cookie or path matched: the header reaches every visitor.
+
 ## When the content changes {#clear}
 
 A cached page is the old page until it expires or the cache is emptied.

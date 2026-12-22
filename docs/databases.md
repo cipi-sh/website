@@ -2,7 +2,7 @@
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-22 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -128,6 +128,10 @@ Or schedule it with [cipi autoupdate](https://cipi.sh/docs/stack-upgrades).
 ## In the web panel
 
 Every database on every server, with backup, restore and password rotation. The [web panel](https://cipi.sh/docs/gui) is optional; everything here also works from the CLI.
+
+### Download a backup
+
+When a backup ends, the dialog says where its dump is on the server and, from Cipi 6.0.5, has a **Download** next to it. It is off until you allow it: the panel's token on that server has to [name the `dbs-download` ability](https://cipi.sh/docs/api#by-name), which full access does not cover. Without it the dialog shows the command that makes such a token; put it in **Servers → Edit or rotate token**. A dump over 1 GB is copied from the server instead, for example with `scp`.
 
 ## Common problems
 
