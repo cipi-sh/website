@@ -1,14 +1,14 @@
 # The Cipi ecosystem: one core, every way in
 
-> Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, cipi-cli, the PHP SDK and the WHMCS module. Free, MIT, self-hosted.
+> Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, the desktop app, cipi-cli, the PHP SDK and the WHMCS module.
 
-URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-11
+URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-22
 
-Ecosystem · 9 pieces, 1 core
+Ecosystem · 10 pieces, 1 core
 
 ## One core. Every way in.
 
-Cipi starts as one command on a server. Around it grows a set of open-source pieces: settings in Git, an agent inside your app, MCP for your AI assistant, a REST API, a web panel, a CLI for your laptop, a PHP SDK and a WHMCS module. Use one, or all of them. They all end in the same place.
+Cipi starts as one command on a server. Around it grows a set of open-source pieces: settings in Git, an agent inside your app, MCP for your AI assistant, a REST API, a web panel, a desktop app, a CLI for your laptop, a PHP SDK and a WHMCS module. Use one, or all of them. They all end in the same place.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
@@ -18,7 +18,7 @@ Cipi starts as one command on a server. Around it grows a set of open-source pie
 - Self-hosted, no account
 - Every client, one code path
 
-- **9** Pieces, from the server to your billing system
+- **10** Pieces, from the server to your billing system
 - **1** Code path: every client ends in the same `cipi` commands
 - **0** SaaS, accounts or data sent anywhere
 - **MIT** Every repository, on github.com/cipi-sh
@@ -27,9 +27,9 @@ The pieces
 
 ### Every piece, and what it does
 
-Four layers. The core does the work; everything else is a way to reach it, from your repository, your app, your browser, your laptop, your code or your billing system.
+Four layers. The core does the work; everything else is a way to reach it, from your repository, your app, your browser, your desktop, your terminal, your code or your billing system.
 
-[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
+[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [Cipi Desktop](https://cipi.sh/features/ecosystem#desktop) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
 
 01
 
@@ -151,6 +151,25 @@ One command adds a REST API and an MCP endpoint to a server, on its own subdomai
 
 Pick the ones that fit how you work. Skip them all and Cipi stays a lean CLI.
 
+#### Cipi Desktop
+
+`macOS · Linux`
+
+API for servers only
+
+Your sites here, your servers there.
+
+One app for your computer. It runs your projects at `https://shop.test`, manages the Cipi servers they go live on, and keeps the passwords and connections in between.
+
+- PHP, Node and databases per site, without Docker
+- Every Cipi server and app: deploys, `.env`, logs, domains
+- An encrypted vault with one-time codes, SSH, SFTP and a database client
+- Imports from Herd, Valet, 1Password, Bitwarden and `~/.ssh/config`
+
+![Cipi Desktop: local sites, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)
+
+[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
+
 #### Web panel
 
 `cipi/gui`
@@ -233,7 +252,7 @@ Pick yours
 
 Pick how you work. The pieces you need light up; the rest can wait until you do.
 
-[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
+[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [Cipi Desktop](https://cipi.sh/features/ecosystem#desktop) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
 
 Integrations
 
@@ -253,13 +272,17 @@ FAQ
 
 No. The core is the only required part, and on its own it's a complete server tool. Add the API when you want a panel, cipi-cli, the SDK or WHMCS; add the agent when you want push-to-deploy, health checks or MCP inside an app.
 
+#### Do I need the web panel or Cipi Desktop?
+
+The panel is for a team: it runs on a server, with users, roles and single sign-on. Cipi Desktop is for you: it runs on your Mac or Linux computer, next to your local sites, passwords and SSH connections. Both drive the same API, so you can use both.
+
 #### What does it cost?
 
 Nothing. Every piece is open source under the MIT license and runs on servers you own. There's no account, no subscription and no hosted control plane.
 
 #### Which pieces need the REST API?
 
-The web panel, cipi-cli, the PHP SDK and the WHMCS module are all clients of the API, so a server needs `sudo cipi api <domain>` and a token first. The core, cipi.yml and the Cipi Agent work without it.
+The web panel, cipi-cli, the PHP SDK and the WHMCS module are all clients of the API, so a server needs `sudo cipi api <domain>` and a token first. So is the Servers area of Cipi Desktop; its local sites and its vault need nothing on a server. The core, cipi.yml and the Cipi Agent work without it.
 
 #### What's the difference between the agent and the API?
 

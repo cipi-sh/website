@@ -2,7 +2,7 @@
 
 > Open-source tools that cover the gaps around a Cipi server, such as error tracking, analytics and object storage, and the Telegram channel for releases.
 
-URL: https://cipi.sh/docs/community · Last updated: 2026-12-11 · Section: About
+URL: https://cipi.sh/docs/community · Last updated: 2026-12-22 · Section: About
 
 ## Companion tools
 
@@ -49,7 +49,7 @@ Releases, security notes and new guides land there first. GitHub stays the place
 | Where | For |
 | --- | --- |
 | [github.com/cipi-sh/cipi](https://github.com/cipi-sh/cipi) | Issues, pull requests, the changelog |
-| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, CLI client, SDK, WHMCS module, this website |
+| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, desktop app, CLI client, SDK, WHMCS module, this website |
 | [Telegram](https://t.me/cipicloud) | News and announcements |
 
 ---

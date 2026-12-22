@@ -15,7 +15,7 @@ Key facts:
 - **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports) or a Tailscale / NetBird mesh, encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 and HTTP/3 off until you turn them on, hardened PHP-FPM admin flags, malware scans, compliance reports. Per app, on request: Shield (`cipi shield <app>`: rate limits, IP rules, blocked paths, bots, and a WAF — OWASP Coraza with the Core Rule Set, detect then block) and the Security Scanner (`cipi secscan <app>`: scheduled scans that reach this server only, a grade, a register of issues, JSON/HTML reports). Per server, on request: encryption at rest of apps, databases and logs on a LUKS2 volume (`cipi encryption`, shell only), the visitor's real address behind any proxy, CDN or tunnel (`cipi nginx real-ip <source>`), the SSH port moved in two steps (`cipi ssh port <n>`, `SSH_PORT=` at install).
 - **Operations.** Backup profiles to local disk, S3-compatible buckets and SFTP servers (encrypted, retention, verification), `cipi sync` to move or replicate apps between servers, server monitor, metrics and uptime history, health checks, disk usage per app and database, notifications by e-mail, Slack, Discord, Telegram, Mattermost, Google Chat, ntfy, Pushover or webhook. Since Cipi 6: a load balancer in front of several servers (`cipi balancer`, HTTP and TCP, health checks, sticky, canary, rolling deploys with `cipi-cli balancer deploy`); traffic per app from the access log (`cipi traffic`) and cookieless analytics kept up to 24 months (`cipi analytics <app> on`); point-in-time recovery and a slow query digest for MariaDB/MySQL (`cipi db pitr`, `cipi db slowlog`); log forwarding to syslog (`cipi logs forward`); swap (`cipi swap`).
 - **Beside the apps (Cipi 6).** Cipi Mailer (`cipi mailer`): a send-only SMTP service for any number of domains, with DKIM, DNS checks, a custom port and a relay. Cipi Storage (`cipi storage`): S3 object storage (Garage) shared between apps, a key per app, quotas, lifecycle, CORS, public buckets, buckets in backup profiles. Docker services (`cipi docker`): presets on 127.0.0.1 only, with limits. Cipi Optimizer (`cipi optimizer <app>`): rules in `optimizer.json` that change what an app answers — redirects, titles and meta tags, elements by CSS selector, translations, performance — with preview, versions and rollback. WordPress (`cipi wp <app>`): updates with a snapshot and automatic rollback, a one-time login link.
-- **Interfaces.** CLI first. Optional web panel (`cipi gui <domain>`): fleet view of many servers, roles and per-app permissions, invite links, TOTP 2FA, OpenID Connect SSO. REST API (`cipi api <domain>`) with Sanctum tokens and abilities, IP allowlist, Swagger. cipi-cli (Go binary for your laptop), PHP SDK (`cipi/sdk`), WHMCS module.
+- **Interfaces.** CLI first. Optional web panel (`cipi gui <domain>`): fleet view of many servers, roles and per-app permissions, invite links, TOTP 2FA, OpenID Connect SSO. REST API (`cipi api <domain>`) with Sanctum tokens and abilities, IP allowlist, Swagger. Cipi Desktop (app for macOS on Apple silicon and Linux: local PHP sites on `.test` with HTTPS, Cipi servers through their API, an encrypted vault with TOTP codes, SSH, SFTP and a database client). cipi-cli (Go binary for your laptop), PHP SDK (`cipi/sdk`), WHMCS module.
 - **AI.** Two MCP servers: the Cipi Agent's per-app MCP (`composer require cipi/agent`, `/cipi/mcp`: health, logs, DB schema and capped queries, Artisan, deploy, cipi.yml validation; SQL and Artisan guards, secret redaction) and the server MCP of the API (`/mcp`). Plus a GDPR-safe database anonymizer.
 - **Requirements.** Full VM or bare metal (KVM, VMware, Hyper-V, Xen HVM), Ubuntu 24.04 or 26.04 LTS, public IPv4, ports 22, 80, 443. Not for local Docker, WSL or LXC.
 
@@ -15137,7 +15137,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-21 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-22 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -15146,7 +15146,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 **Cipi Academy:** [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour), 29:53. The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
 
 > [!TIP]
-> **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
+> **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](https://cipi.sh/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 ![Cipi control panel dashboard with three connected servers, CPU, memory and disk](https://cipi.sh/img/gui/dashboard-light.webp)
 
@@ -16388,6 +16388,755 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 > Prefer the terminal? The [CLI client](https://cipi.sh/docs/cli-client) does the same over the API, and the [WHMCS module](https://cipi.sh/docs/whmcs) automates it for hosting providers.
 
 
+# Overview
+
+> Cipi Desktop runs your PHP sites on a Mac or Linux computer, manages your Cipi servers, and keeps passwords, SSH connections and databases. Free and MIT.
+
+URL: https://cipi.sh/docs/desktop-overview · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+Cipi Desktop is one app for the whole life of a project: it runs your sites **on your computer** at `https://shop.test`, manages the **Cipi servers** they go live on, and keeps the **passwords, SSH connections and databases** in between. macOS and Linux, free, MIT, no account.
+
+![Cipi Desktop, Local: the sites of this computer, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)
+
+*Local: your sites, the PHP each one runs, and the services behind them.*
+
+## Four areas, one window
+
+| Area | What you do there | Guide |
+| --- | --- | --- |
+| **Local** | Every project in a folder at its own `.test` address, each with its PHP and Node. Databases, mail capture, Xdebug, public links. No Docker | [Local sites](https://cipi.sh/docs/desktop-local) |
+| **Servers** | Apps, deploys, domains, `.env`, databases and backups on every Cipi server, through its API | [Servers & Git](https://cipi.sh/docs/desktop-servers) |
+| **Vault** | Passwords with their one-time codes, SSH terminal and files, a client for SQL and Redis. Encrypted on your computer | [Vault, SSH & databases](https://cipi.sh/docs/desktop-vault) |
+| **Git** | Your repositories, what each one needs, and which server runs which branch | [Servers & Git](https://cipi.sh/docs/desktop-servers#git) |
+
+Each area works without the others. If all you want is the vault, or your servers, you never have to install the local environment. `⌘K` (`Ctrl+K` on Linux) finds a page, a site, a server or a password from anywhere.
+
+## Where to start
+
+1. **Clean the Mac** — Herd, Yerd, Flock, Valet…
+   Only if this Mac ran another local PHP tool. Two of them can't share ports 80 and 443 or the `.test` domain, so [remove the old one first](/docs/desktop-clean-mac). A new Mac skips this step.
+2. **Install** — one app, one password prompt
+   [Download and open Cipi Desktop](/docs/desktop-install). It installs a background service and the newest PHP, then asks for your password once, for HTTPS and the `.test` addresses.
+3. **First site** — your projects folder
+   Choose the folder you keep your projects in: [each one opens at its own address](/docs/desktop-local). Nothing is moved or changed.
+4. **Connect a server** — address + API token
+   On the server run `sudo cipi api token create --name=desktop --full-access`, then paste the token in [Servers](/docs/desktop-servers).
+
+## Requirements
+
+| Computer | Needs |
+| --- | --- |
+| **Mac** | Apple silicon, macOS 13 or later. There is no build for Intel Macs |
+| **Linux** | x86-64 or arm64, glibc 2.35 or later: Ubuntu 22.04, Debian 12, Fedora 42, Arch and newer |
+| **Windows** | Not supported |
+
+Managing a server needs [the Cipi API](https://cipi.sh/docs/api) on it. Nothing else is installed there for the app.
+
+## Desktop, web panel or cipi-cli?
+
+All three end in the same `cipi` commands on the server, and you can use them together.
+
+| | [Web panel](https://cipi.sh/docs/gui-overview) | Cipi Desktop | [cipi-cli](https://cipi.sh/docs/cli-client) |
+| --- | --- | --- | --- |
+| Runs on | A server of yours | Your computer | Your terminal |
+| For | A team: users, roles, single sign-on | One person: you | Scripts and quick commands |
+| Local sites | No | Yes | No |
+| Passwords, SSH, SQL client | No | Yes | No |
+| To host | Its own domain and updates | Nothing | Nothing |
+
+Cipi Desktop can import the servers you already have in `cipi-cli`.
+
+## What stays on your computer
+
+- **No account and no telemetry.** The app talks to your servers, to the providers you connect, and to GitHub for updates and downloads.
+- **Nothing runs as root in everyday use.** Your password is asked once, for the certificate, the `.test` addresses and ports 80 and 443.
+- **API tokens** are in the macOS Keychain, or in the keyring of your Linux desktop.
+- **The vault** is one encrypted file on this computer. Cipi sends it nowhere.
+
+> [!NOTE]
+> The local environment is based on [Yerd](https://github.com/forjedio/yerd) by Forjed, under the MIT license, and downloads the builds of PHP and the services that Forjed publishes. The source of the app is on [GitHub](https://github.com/cipi-sh/desktop).
+
+
+# Clean your Mac first
+
+> Uninstall Laravel Herd, Valet, Yerd, Flock, Lerd or EnvKit from a Mac completely: databases saved first, then ports, .test resolver, certificates and PATH.
+
+URL: https://cipi.sh/docs/desktop-clean-mac · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+Laravel Herd, Yerd, Flock, Valet, Lerd, EnvKit and Cipi Desktop all want the same three things on a Mac, and only one program can have each. Remove the old tool **before** you install Cipi Desktop and there is nothing to fight over.
+
+| What they share | Where it is | What you see when two tools want it |
+| --- | --- | --- |
+| Ports 80 and 443 | One web server at a time | Sites open with `:8080` in the address, or the old tool's page answers |
+| The `.test` domain | `/etc/resolver/test` | `shop.test` can't be found, or goes to the wrong tool |
+| `php`, `composer`, `node` | Lines in `~/.zshrc` | The terminal runs another PHP than the site |
+
+1. **Look** — who is there
+2. **Save** — databases and sites
+3. **Remove** — one tool at a time
+4. **Sweep** — what was left behind
+5. **Check** — nothing should answer
+
+> [!TIP]
+> Your projects are safe. These tools serve your folders, they don't own them. What does disappear with a tool is its **databases** and its **list of sites**, so save those first.
+
+## 1. See what is on this Mac
+
+These commands only read. They ask who answers on the web ports, who answers for `.test`, which PHP the terminal finds, and which of these apps are installed. Paste them in Terminal:
+
+```bash
+$ sudo lsof -nP -iTCP:80 -iTCP:443 -sTCP:LISTEN
+$ cat /etc/resolver/test
+$ which -a php composer node
+$ ls /Applications | grep -Ei 'herd|yerd|flock|lerd|envkit|mamp|xampp|dbngin'
+```
+
+"No such file" and empty answers are good news. If all four find nothing, go straight to [Install](https://cipi.sh/docs/desktop-install).
+
+## 2. Save what you want to keep
+
+### Databases
+
+The tools that run MySQL or PostgreSQL for you keep the data in their own folder, and remove it with everything else. Export each database while the old tool is still running, with the port and user in the project's `.env`. For MySQL and MariaDB, where `-p` at the end asks for a password if there is one:
+
+```bash
+$ mysqldump -h 127.0.0.1 -P 3306 -u root shop > ~/Desktop/shop.sql
+```
+
+For PostgreSQL:
+
+```bash
+$ pg_dump -h 127.0.0.1 -p 5432 -U postgres shop > ~/Desktop/shop.sql
+```
+
+Open the file and check it isn't empty before going on. Later, in Cipi Desktop, **Local → Services → Import** loads it, or in the terminal:
+
+```bash
+$ cipi-local db import mysql shop ~/Desktop/shop.sql
+```
+
+### Sites and their settings
+
+Cipi Desktop can read the sites of **Herd, Valet, Lerd and Flock**: parked folders, linked sites, the PHP version of each, HTTPS and proxies. It reads them from the old tool's files, so they have to be there. If you have many sites, change the order:
+
+1. **Stop** the old tool without removing it: `herd stop` and then quit Herd, or `valet stop`, `lerd stop`, `flock stop`.
+2. [Install Cipi Desktop](https://cipi.sh/docs/desktop-install).
+3. **Local → Sites → Add existing → Import from another tool**, or `cipi-local migrate herd` (`valet`, `lerd`, `flock`). You see the plan before anything is written.
+4. Come back here and remove the old tool.
+
+With a few sites it's quicker to remove the old tool now, and choose your projects folder in Cipi Desktop. From **EnvKit**, settings come in one project at a time, from its `envkit.json`. **Yerd** has no import: note the PHP version of each site with `yerd sites`.
+
+## 3. Remove the old tool
+
+Go to yours. If you tried several, do them all.
+
+> [!WARNING]
+> Don't use CleanMyMac, AppCleaner and the like for this. Herd's own documentation warns that they delete the data of its services, and may even remove your projects.
+
+### Laravel Herd
+
+Quit Herd from its icon in the menu bar, then run the uninstaller that comes inside the app. It deletes Herd's settings and the data of its services, databases included:
+
+```bash
+$ /Applications/Herd.app/Contents/Resources/uninstall
+```
+
+Then drag **Herd** from Applications to the Trash.
+
+If you had already deleted the app, take away by hand what it left: its folder, with settings, PHP versions and service data; its preferences; and a rule that only older versions made.
+
+```bash
+$ rm -rf ~/Library/Application\ Support/Herd
+$ defaults delete de.beyondco.herd
+$ sudo rm -f /etc/sudoers.d/herd
+```
+
+[Herd's own page](https://herd.laravel.com/docs/macos/troubleshooting/uninstalling) has the current steps, should they change.
+
+### Yerd
+
+Uninstall **before** you move the app to the Trash. The certificate, the `.test` resolver and the ports can only be taken back by a program inside it, and need `sudo`:
+
+```bash
+$ sudo yerd uninstall
+```
+
+It asks for confirmation, then removes the service, the settings, PHP and the databases. Drag **Yerd** to the Trash afterwards.
+
+If the app is already gone:
+
+```bash
+$ launchctl bootout gui/$(id -u)/dev.yerd.daemon
+$ rm -f ~/Library/LaunchAgents/dev.yerd.daemon.plist
+$ for job in forward.http forward.https lan.forward.http lan.forward.https; do sudo launchctl bootout system/dev.yerd.$job; sudo rm -f /Library/LaunchDaemons/dev.yerd.$job.plist; done
+$ rm -rf ~/Library/Application\ Support/io.yerd.Yerd ~/Library/Caches/io.yerd.Yerd
+```
+
+"No such process" means that part wasn't there. The certificate and the resolver are in [the sweep](https://cipi.sh/docs/desktop-clean-mac#sweep).
+
+### Flock
+
+```bash
+$ flock uninstall --purge
+```
+
+`--purge` deletes the databases too. Without it, Flock keeps your site settings and databases in `~/Library/Application Support/Flock`, for a later reinstall. Either way it removes the service, the PATH line, the resolver, the certificate and the app itself.
+
+### Laravel Valet
+
+```bash
+$ valet uninstall --force
+$ composer global remove laravel/valet
+$ rm -f "$(brew --prefix)/bin/valet"
+```
+
+> [!WARNING]
+> `--force` also uninstalls Homebrew's `php`, `nginx` and `dnsmasq`, with their settings. If you use them for something else, run `valet uninstall` without it: it stops the services and prints the steps to follow by hand.
+
+### Lerd
+
+```bash
+$ lerd uninstall
+```
+
+For a full removal, answer yes when it asks about data, certificate and images. If it came from Homebrew, finish with `brew uninstall lerd`. If nothing else of yours uses Podman, `podman machine rm` gives back the disk space of its virtual machine.
+
+### EnvKit
+
+Remove the helper and the `.test` resolver **in the app first**, under Settings: its uninstaller doesn't touch them. Then:
+
+```bash
+$ curl -fsSL https://raw.githubusercontent.com/Env-Kit/envkit-releases/main/install.sh | bash -s -- --uninstall
+```
+
+If you installed it with Homebrew, `brew uninstall --cask envkit`.
+
+### MAMP, XAMPP, DBngin, Docker, Homebrew
+
+These can stay, as long as they leave ports 80 and 443 alone.
+
+| You have | Do this |
+| --- | --- |
+| MAMP or XAMPP | Stop its servers, and turn off their start at login |
+| DBngin, or a database from Homebrew | Nothing, if you keep using it. Cipi Desktop picks a free port for a database of its own |
+| Docker, OrbStack | Stop the containers that publish 80 or 443, or publish them on other ports |
+| Homebrew's `nginx`, `httpd`, `dnsmasq` | `brew services list` shows them; `sudo brew services stop nginx` stops one for good |
+| The Apache that comes with macOS | `sudo apachectl stop` |
+
+## 4. Sweep up what was left
+
+An uninstaller that was interrupted, or an app dragged straight to the Trash, leaves things behind. Look at each before you delete it.
+
+### The .test resolver
+
+```bash
+$ cat /etc/resolver/test
+```
+
+It should say "No such file or directory". If the file is there and points to `127.0.0.1`, remove it:
+
+```bash
+$ sudo rm /etc/resolver/test
+```
+
+If you had chosen another ending than `.test`, look for its name in `/etc/resolver`. A file you don't recognise may belong to a VPN: leave it.
+
+### Background services
+
+```bash
+$ ls ~/Library/LaunchAgents /Library/LaunchDaemons /Library/PrivilegedHelperTools | grep -Ei 'herd|yerd|flock|lerd|envkit|valet'
+```
+
+If it prints nothing, there's nothing to do. Otherwise stop each one by its name, which is the file name without `.plist`, and delete the file. For one in `/Library/LaunchDaemons`:
+
+```bash
+$ sudo launchctl bootout system/<name>
+$ sudo rm /Library/LaunchDaemons/<name>.plist
+```
+
+For one in `~/Library/LaunchAgents`:
+
+```bash
+$ launchctl bootout gui/$(id -u)/<name>
+$ rm ~/Library/LaunchAgents/<name>.plist
+```
+
+What is left in `PrivilegedHelperTools` is the program they ran: `sudo rm` it by name. Then look in **System Settings → General → Login Items** for anything with the old tool's name.
+
+### Certificates
+
+Each tool made a certificate authority and told macOS to trust it. Cipi Desktop works with an old one still there, but a root certificate you no longer use has no reason to stay trusted. Open **Keychain Access**, search each keychain for `valet`, `herd`, `yerd`, `flock`, `lerd` and `envkit`, and delete what you find. One named `mkcert` can go too, unless you use mkcert yourself.
+
+### The terminal
+
+```bash
+$ grep -nEi 'herd|yerd|flock|lerd|envkit|valet' ~/.zshrc ~/.zprofile ~/.bash_profile ~/.bashrc ~/.profile
+```
+
+Open the files it names and delete those lines. Herd marks its own with `# Herd`, Flock with `# Flock`.
+
+## 5. Check that the Mac is clean
+
+Restart the Mac, so that nothing old is still in memory, and open a new terminal:
+
+```bash
+$ sudo lsof -nP -iTCP:80 -iTCP:443 -sTCP:LISTEN
+$ cat /etc/resolver/test
+$ which -a php composer
+```
+
+The first prints nothing, the second says "No such file or directory", and the third has nothing from the old tool.
+
+If you'd rather not restart, `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` makes macOS forget the old `.test` addresses.
+
+| Still there | What it means |
+| --- | --- |
+| `nginx` or `caddy` on 80 or 443 | The old tool, or Homebrew's, is still running: back to [step 3](https://cipi.sh/docs/desktop-clean-mac#remove) |
+| `httpd` | The Apache of macOS: `sudo apachectl stop` |
+| `com.docke` or `OrbStack` | A container publishes that port |
+| `launchd` | A background service holds the port: see [Background services](https://cipi.sh/docs/desktop-clean-mac#sweep-services) |
+
+All clear? [Install Cipi Desktop](https://cipi.sh/docs/desktop-install).
+
+## Already installed Cipi Desktop?
+
+Nothing is broken. Remove the old tool with the steps above, then open **Local → Doctor**: it says what is still in the way, and **Set up all** or **Fix** gives Cipi the ports, the resolver and the certificate again. In the terminal, `cipi-local doctor` says the same and `sudo cipi-local elevate` fixes it.
+
+Coming from **Cipi for Mac 2**? Don't remove it: [version 3 updates it in place](https://cipi.sh/docs/desktop-maintenance#from-cipi-2).
+
+
+# Install
+
+> Install Cipi Desktop on an Apple silicon Mac, Ubuntu, Debian, Fedora or Arch: the download, the three first-run steps, what the password is for, the checks.
+
+URL: https://cipi.sh/docs/desktop-install · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+## Before you install
+
+- **A Mac that ran Herd, Yerd, Flock, Valet or another local PHP tool?** [Clean it first](https://cipi.sh/docs/desktop-clean-mac): two of them can't share ports 80 and 443 and the `.test` domain.
+- **Cipi for Mac 2?** Leave it where it is. Version 3 arrives as an update and [brings your sites over](https://cipi.sh/docs/desktop-maintenance#from-cipi-2).
+- **Only here for servers or the vault?** Install the app and skip the local set-up. You can add it any day.
+
+## Install the app
+
+Get the file for your computer from the [latest release](https://github.com/cipi-sh/desktop/releases/latest):
+
+| Computer | File |
+| --- | --- |
+| Mac, Apple silicon | `Cipi_MacOS_AppleSilicon_v….dmg` |
+| Debian, Ubuntu | `Cipi_Linux_x86_64_v….deb` or `Cipi_Linux_Arm64_v….deb` |
+| Fedora | `Cipi_Linux_x86_64_v….rpm` or `Cipi_Linux_Arm64_v….rpm` |
+| Arch | `Cipi_Linux_x86_64_v….pkg.tar.zst` |
+
+**On a Mac**, open the `.dmg`, drag **Cipi** to Applications, then open it from there.
+
+**On Linux**, install the package with your package manager, so that it brings what it needs:
+
+| On | Run |
+| --- | --- |
+| Debian, Ubuntu | `sudo apt install ./Cipi_Linux_x86_64_v*.deb` |
+| Fedora | `sudo dnf install ./Cipi_Linux_x86_64_v*.rpm` |
+| Arch | `sudo pacman -U ./Cipi_Linux_x86_64_v*.pkg.tar.zst` |
+
+### Without a screen
+
+For a Linux VM, or a Mac you only reach over SSH, install just the service and the `cipi-local` command, as your normal user:
+
+```bash
+$ curl -fsSL https://raw.githubusercontent.com/cipi-sh/desktop/main/scripts/install.sh | sh
+```
+
+The [headless guide](https://github.com/cipi-sh/desktop/blob/main/docs/guide/headless.md) has its options.
+
+## The first time
+
+Cipi asks what you came for: set up this computer, connect a Cipi server, or open the vault. The other two stay one click away. Setting up the computer takes three steps:
+
+1. **Install** — about a minute
+   The background service, the newest PHP and the terminal commands, from one click. The service runs as you, never as root. macOS may ask you to allow it in **System Settings → General → Login Items**.
+2. **Projects** — choose a folder
+   Every project inside opens at its own address: `~/Sites/shop` becomes `shop.test`. Nothing is moved or changed. If you have sites in Herd, Valet, Lerd or Flock, you can bring them over.
+3. **HTTPS and addresses** — your password, once
+   Press **Set up all**. See below what the password is for.
+
+### What the password is for
+
+| Cipi asks to | So that |
+| --- | --- |
+| Trust its certificate authority | `https://shop.test` opens without a browser warning. The authority is made on this computer, for this computer |
+| Send `.test` names to itself | `shop.test` works without editing `/etc/hosts` |
+| Answer on ports 80 and 443 | Addresses have no `:8080` in them |
+
+Nothing else needs administrator rights, and each of the three can be undone from **Doctor**. If you can't give a password on this computer, skip the step: every site still opens at `http://localhost:8080`, where you pick it from a list.
+
+## Check that it works
+
+Open a new terminal, so that it finds the commands:
+
+```bash
+$ cipi-local doctor
+$ php -v
+```
+
+`doctor` runs every check and puts the fix next to what is wrong; `php -v` answers with the PHP that Cipi installed. Then open one of your projects in the browser.
+
+| If | Then |
+| --- | --- |
+| The address needs `:8080` | Something else holds ports 80 and 443. **Doctor** names it; on a Mac, see [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac#check) |
+| `shop.test` can't be found | **Doctor → .test domains → Fix**. A VPN or a browser with its own secure DNS can also get in the way |
+| The browser warns about the certificate | **Doctor → Certificates → Fix**, then restart the browser |
+| `php` is another version than you expect | An older tool comes first in your PATH: `which -a php` shows the order |
+
+Next: [your local sites](https://cipi.sh/docs/desktop-local), or [connect a server](https://cipi.sh/docs/desktop-servers).
+
+
+# Local sites
+
+> Serve every project at its own .test address with HTTPS: PHP and Node per site, MySQL, PostgreSQL and Redis without Docker, mail capture, Xdebug, public links.
+
+URL: https://cipi.sh/docs/desktop-local · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+Every project in your folder is a site at its own `.test` address, on real HTTPS, with the PHP and Node versions it needs. The services behind it run as normal programs of your user, not in Docker.
+
+![The list of local sites in Cipi Desktop, each with its PHP version, Node version, framework and HTTPS](https://cipi.sh/img/gui/desktop-sites-light.webp)
+
+*Local → Sites: every project, with its PHP, its Node, its framework and HTTPS.*
+
+## Add your sites
+
+| You have | In the app | In the terminal |
+| --- | --- | --- |
+| A folder full of projects | **Add existing → Park a folder** | `cipi-local park ~/Sites` |
+| One project, somewhere else | **Add existing → Link a project** | `cipi-local link shop ~/code/shop` |
+| Sites in Herd, Valet, Lerd or Flock | **Add existing → Import from another tool** | `cipi-local migrate herd` |
+| Nothing yet | **New site**: Laravel, WordPress, Slim, CodeIgniter or CakePHP | |
+
+A parked folder keeps up by itself: a new project inside it is a new site. Cipi finds the folder to serve (`public/` for Laravel) by looking at the framework.
+
+On each site you set the PHP and Node version, HTTPS, more domains and wildcards, response headers and routing rules, and open it in your editor or terminal.
+
+### The same site for the whole team
+
+Commit a `.cipi.toml`, and a colleague gets a working site with one command. `init` links the folder, installs the PHP and Node it asks for, and starts its services:
+
+```toml
+name = "shop"
+php = "8.4"
+secure = true
+node = "22"
+domains = ["admin.shop"]
+```
+
+```bash
+$ git clone git@github.com:acme/shop.git && cd shop
+$ cipi-local init
+```
+
+## PHP, Node and tools
+
+Install as many versions as you like, side by side. One is the default, and any site can use another:
+
+| Command | Does |
+| --- | --- |
+| `cipi-local install php 8.4` | Installs a version |
+| `cipi-local use 8.4` | Makes it the default, for the terminal too |
+| `cipi-local use shop 8.3` | Gives one site another version |
+| `cipi-local secure shop` | Turns on HTTPS for a site |
+
+`php` in the terminal is always the default version. Inside a site that uses another, put `cipi-local exec` in front:
+
+```bash
+$ cd ~/Sites/shop
+$ cipi-local exec php artisan migrate
+$ cipi-local exec composer install
+```
+
+For Node, an `.nvmrc` or `.node-version` in the project decides. **Tooling** installs Composer, the Laravel installer, WP-CLI, Bun and pnpm.
+
+> [!NOTE]
+> PHP 7.4, 8.0 and 8.1 are there for old projects. They get no security fixes, so Cipi asks you to confirm, and won't make them the default.
+
+## Databases and services
+
+**Services** installs MySQL, MariaDB, PostgreSQL (with PostGIS if you want it), Redis, MongoDB, Meilisearch and an S3 storage. Each one has its port, its logs and a switch to start it with the computer.
+
+| Command | Does |
+| --- | --- |
+| `cipi-local service available` | Lists what you can install |
+| `cipi-local service install mysql 8.4` | Installs an engine and starts it |
+| `cipi-local db create mysql shop` | Makes an empty database |
+| `cipi-local db import mysql shop ~/Desktop/shop.sql` | Loads a `.sql` or `.sql.gz`, and makes the database if it isn't there |
+| `cipi-local db backup mysql shop ./shop.sql.gz` | Saves it to a file |
+
+In a Laravel project, `.env` becomes:
+
+```ini
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=shop
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+The engines accept connections from this computer only, which is why there is no password. **Snapshots** keep a copy of a database before a risky migration, and **Browse data** opens it in [the database client](https://cipi.sh/docs/desktop-vault#databases).
+
+## Mail, dumps and queries
+
+Mail your apps send stops here: nothing reaches a real person. Point the project at the built-in server, then read the messages in **Mail**:
+
+```ini
+MAIL_MAILER=smtp
+MAIL_HOST=127.0.0.1
+MAIL_PORT=2525
+```
+
+**Insights** shows what a Laravel app does while you use it: dumps, queries, jobs, views, requests and logs. **Xdebug** turns on per PHP version, from the app or with `cipi-local xdebug on 8.4`.
+
+## Show it to someone
+
+| To | Do this |
+| --- | --- |
+| A client, or a webhook | **Share**, then a public link through Cloudflare (no account needed), ngrok or zrok. You can put a password on it |
+| Your phone, on the same Wi-Fi | **··· → Open on LAN**, and scan the code |
+
+> [!WARNING]
+> Anyone with a public link can open the site while it is shared. Stop it when you're done.
+
+## The cipi-local command
+
+Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all; `cipi-local doctor` is the one to remember.
+
+There are three commands with similar names, for three places:
+
+| Command | Runs on | Does |
+| --- | --- | --- |
+| `cipi-local` | Your computer | Local sites, PHP and services |
+| [`cipi-cli`](https://cipi.sh/docs/cli-client) | Your computer | Your servers, through their API |
+| [`cipi`](https://cipi.sh/docs/server-commands) | The server | Everything on that server |
+
+An AI assistant can work on your local sites too, through MCP. It's off until you turn it on in **Settings → Integrations and security**.
+
+
+# Servers & Git
+
+> Connect Cipi servers to the desktop app with an API token: deploys, .env, domains, databases, logs, 29 providers, and Git with what each server runs.
+
+URL: https://cipi.sh/docs/desktop-servers · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+**Servers** manages every server that runs Cipi, as the [web panel](https://cipi.sh/docs/gui-overview) does, without a panel to host. It talks to the [Cipi API](https://cipi.sh/docs/api) of each server, straight from your computer.
+
+![The deploys of an app on a production server, seen from Cipi Desktop](https://cipi.sh/img/gui/desktop-server-app-light.webp)
+
+*An app on a server: its deploys, who started each one, and the way back.*
+
+## Connect a server
+
+1. On the server, turn the API on, if it isn't: `sudo cipi api api.example.com`.
+2. Make a token, which is shown once: `sudo cipi api token create --name=desktop --full-access`.
+3. In the app, **Servers → Connect a server**: paste the address and the token, and give it a name.
+
+The app asks the server how it is before saving, so a wrong address or token shows up right there. Repeat for each server.
+
+- **Production** marks the server wherever it appears, so you notice before you change it.
+- **Already using `cipi-cli`?** **Import from cipi-cli** brings its servers in.
+- **A narrower [token](https://cipi.sh/docs/api)** works too. What it may not do answers *Forbidden*.
+- **Behind Cloudflare Access?** The form takes a service token.
+
+> [!IMPORTANT]
+> A full-access token can do on the server what you can. Make one per computer, and revoke it when you change computer: `sudo cipi api token list`, then `sudo cipi api token revoke <id>`.
+
+## What you can do
+
+| Where | What |
+| --- | --- |
+| **Fleet** | Every server at a glance: which answer, how full they are, what needs you |
+| **A server** | Apps, databases, health, web, PHP and Node, security, backups, updates |
+| **An app** | Deploy and roll back, previews, `.env`, domains and SSL, logs live, Artisan, databases, backups |
+
+A deploy or an update runs on the server as a job. **Jobs** follows it wherever you go in the app, and tells you how it ended.
+
+### Save the passwords a server shows once
+
+When you create an app or a database, the server shows its passwords once. **Save to the vault** keeps them as connections that open: the app's SSH user, and its database through that same SSH connection. From then on, **Access** on the app opens a terminal or its files.
+
+### What stays in the server's terminal
+
+Some things the API leaves out on purpose. The app then shows you the command to run over SSH.
+
+## Git: from commit to deploy
+
+**Git** shows your repositories with what each one needs: files to commit, commits to push, conflicts to solve. It uses the `git` on your computer, with your credentials and your hooks.
+
+![The Git area of Cipi Desktop, with the list of repositories and what each one needs](https://cipi.sh/img/gui/desktop-git-light.webp)
+
+*Git: which repositories have something to commit, push or pull.*
+
+- **Commit** whole files, parts of them, or single lines. You are stopped before you commit a `.env` file or something that looks like a key.
+- **Branches, history, stashes** are there, and conflicts are solved side by side.
+- The **Servers** tab of a repository says which app runs it, on which server, and whether it's behind. **Deploy** shows the commits it would bring before it starts.
+
+## DNS, clouds and storage
+
+**Servers → Providers** connects 29 services around your servers, among them Cloudflare, Hetzner, DigitalOcean and AWS: change a DNS record or create a machine without opening another dashboard. They are the same [connectors as the web panel](https://cipi.sh/docs/gui-connectors), and run on your computer. They need PHP 8.3 or newer in **Local**; the app offers to install it.
+
+## If a server doesn't answer
+
+| The app says | What to do |
+| --- | --- |
+| The token is refused | It was revoked, or belongs to another server. Make a new one and **Edit** the server |
+| The certificate isn't valid | Renew it on the server. The app won't ignore it |
+| The page needs a newer Cipi | `sudo cipi self-update` on the server |
+| *Forbidden* | The token doesn't have that ability: [abilities](https://cipi.sh/docs/api) |
+
+
+# Vault, SSH & databases
+
+> An encrypted vault on your computer: passwords with TOTP codes, an SSH terminal and SFTP, a client for MySQL, PostgreSQL and Redis, projects, import, export.
+
+URL: https://cipi.sh/docs/desktop-vault · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+The **Vault** keeps passwords, tokens, notes, one-time codes, SSH connections, databases and SSH keys, together by project. It's one encrypted file on your computer, and Cipi sends it nowhere.
+
+![A password in the vault of Cipi Desktop, with two one-time codes](https://cipi.sh/img/gui/desktop-vault-light.webp)
+
+*A password with two one-time codes, each with the time it has left.*
+
+## The master password
+
+Without one, the vault opens by itself for whoever uses your account on this computer. **Security → Set a master password** changes that: the app asks for it when it starts, and the vault locks when you're away, when the computer sleeps and when the screen locks.
+
+> [!WARNING]
+> If you forget the master password, everything in the vault is lost. Nobody can reset it. Keep a [backup](https://cipi.sh/docs/desktop-vault#backup) and its password somewhere else.
+
+## Passwords and one-time codes
+
+A password can also make the codes of its two-factor sign-in, so you don't need your phone. Under **One-time code**, paste the setup key the site shows with its QR code, or the `otpauth://` link.
+
+- **Add another code** when there's more than one: a second account, the root user of a cloud, a spare key. Give each a name.
+- `⌘⌥C` (`Ctrl+Alt+C` on Linux) copies the first code.
+- The **generator** makes passwords and passphrases, and an old password stays in the item's history when you change it.
+- What you copy leaves the clipboard after 30 seconds.
+
+## SSH and files
+
+![A terminal open on a production server in Cipi Desktop](https://cipi.sh/img/gui/desktop-terminal-light.webp)
+
+*A terminal on a server marked Production: the red bar is there so you notice.*
+
+**Vault → SSH → New connection.** Paste a whole command, such as `ssh -p 2222 deploy@web.example.com`, and the fields fill in. It signs in with your SSH agent, a password, a key in the vault or a key file, also through a jump host.
+
+- **Terminal**: tabs that stay connected while you work elsewhere, split up to four ways, with **snippets** for the commands you repeat.
+- **Files**: browse, upload by dropping, download, edit a file in place, change permissions.
+- **Keys**: make one, and **Install on a server** adds it there, so that server stops asking for a password.
+
+The first time, you see the fingerprint of the server before anything is sent. If a server you know shows another key, the app stops.
+
+## Databases
+
+![A table of a remote database in Cipi Desktop, open through SSH](https://cipi.sh/img/gui/desktop-database-light.webp)
+
+*A table on a remote server, reached through SSH.*
+
+A client for MySQL, MariaDB, PostgreSQL, SQLite and Redis or Valkey. The databases of [Local](https://cipi.sh/docs/desktop-local#services) are in the list already; for the others, **New connection** and paste a connection URL, or the `.env` of a Laravel project.
+
+A Cipi server doesn't open its databases to the internet. Under **Way there**, choose the SSH connection of that server and leave the host at `127.0.0.1`.
+
+- Edit cells like a spreadsheet: nothing is saved until **Review and save**, which shows the SQL first.
+- **Read-only** and **Production** protect a connection: one refuses changes, the other asks each time.
+- Write queries with completion, save them, export the results.
+
+## Projects
+
+A **project** holds what belongs to one job: the passwords, servers and databases of a client, with notes. You can export one project on its own, to hand it over.
+
+## Bring things in
+
+**Import & export**, then choose a file or drop it. The app recognises where it comes from, and shows what is new, changed or already there before it saves anything.
+
+| From | Formats |
+| --- | --- |
+| Password managers | 1Password, Bitwarden, Vaultwarden, LastPass, KeePass, KeePassXC, Dashlane, Proton Pass, NordPass |
+| Browsers | Chrome, Edge, Brave, Safari, Firefox |
+| SSH | `~/.ssh/config` |
+| Anything else | A CSV, where you say what each column is |
+
+One-time codes come along. The exports of other password managers are plain text: delete the file once it's in.
+
+## Back it up
+
+There is no other copy of the vault, so make one. **Import & export → Export → Cipi backup** writes a file encrypted with a passphrase you choose for it. Keep it on another disk; on a new computer, import it from the same page.
+
+CSV and JSON exports can be read by anyone who gets the file. Use them only to move to another program.
+
+> [!IMPORTANT]
+> The vault is encrypted with XChaCha20-Poly1305 and a random key, which a master password locks through Argon2id. The [code](https://github.com/cipi-sh/desktop/tree/main/crates/cipi-vault) is open.
+
+
+# Update & uninstall
+
+> Update Cipi Desktop, find out what is wrong with Doctor, move from Cipi for Mac 2 with its sites and databases, or uninstall it with nothing left behind.
+
+URL: https://cipi.sh/docs/desktop-maintenance · Last updated: 2026-12-22 · Section: Cipi Desktop
+
+## Updates
+
+The app tells you when there's a new version, and installs it when you say so. Every update is signed, and one that doesn't check out is refused. On Linux, the package of your distribution is updated the same way.
+
+PHP, Node, the services and the tools have updates of their own, shown next to each. In the terminal:
+
+| Command | Does |
+| --- | --- |
+| `cipi-local update` | Says if there is a new version |
+| `cipi-local update --yes` | Installs it |
+| `cipi-local update php` | Brings every PHP to its newest patch |
+
+## When something doesn't work
+
+**Local → Doctor** runs every check and puts the fix next to what is wrong. **System permissions**, on the same page, shows the certificate, the `.test` addresses and the ports, with a button to grant or take back each one. In the terminal:
+
+| Command | Does |
+| --- | --- |
+| `cipi-local doctor` | Runs every check |
+| `cipi-local doctor fix` | Makes the repairs that need no password |
+| `sudo cipi-local elevate` | Sets up the certificate, the `.test` addresses and the ports again |
+
+Another program on ports 80 and 443 is the usual reason, often an older PHP tool: [Clean your Mac](https://cipi.sh/docs/desktop-clean-mac).
+
+Still stuck? Open an [issue on GitHub](https://github.com/cipi-sh/desktop/issues) with what `cipi-local doctor` prints. Read it first: it has the names of your sites.
+
+## Coming from Cipi for Mac 2
+
+Don't uninstall it. Version 2 offers version 3 like any other update, and the first time it opens:
+
+- **Servers** are there already, with their tokens.
+- **Local sites** are offered in the *Projects* step: **Bring them over** adds the same folders, with their PHP versions and HTTPS.
+- **The old service is stopped**, and your password is asked once for the new one.
+
+**Local databases don't move by themselves.** Export them before you update, then import the files in **Local → Services**. If you have already updated, they are intact on your Mac: the [guide](https://github.com/cipi-sh/desktop/blob/main/docs/guide/upgrading-from-cipi-2.md) says how to get them out.
+
+## Uninstall
+
+Export the databases and [back up the vault](https://cipi.sh/docs/desktop-vault#backup) first, if you want to keep them. Then, **before** you delete the app:
+
+```bash
+$ sudo cipi-local uninstall
+```
+
+It stops the service, takes back the certificate, the `.test` addresses and the ports, and removes PHP, the services and their databases. It asks before it starts. Your projects and your servers are never touched.
+
+Then remove the app itself:
+
+| Computer | How |
+| --- | --- |
+| Mac | Drag **Cipi** from Applications to the Trash |
+| Debian, Ubuntu | `sudo apt purge cipi` |
+| Fedora | `sudo dnf remove cipi` |
+| Arch | `sudo pacman -R cipi` |
+
+On a server, delete the token the app used: `sudo cipi api token list`, then `sudo cipi api token revoke <id>`.
+
+
 # REST API
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
@@ -17546,7 +18295,7 @@ Requires PHP 8.3+ and Laravel 12.41+ or 13. The panel reads `CIPI_APPS_JSON=/etc
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-19 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-22 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 
@@ -17566,7 +18315,7 @@ $ cipi-cli staging deploy myapp
 ```
 
 > [!NOTE]
-> Each server needs [`sudo cipi api`](https://cipi.sh/docs/api) installed, and a token from `sudo cipi api token create`.
+> Each server needs [`sudo cipi api`](https://cipi.sh/docs/api) installed, and a token from `sudo cipi api token create`. Prefer windows to commands? [Cipi Desktop](https://cipi.sh/docs/desktop-overview) manages the same servers, and imports the ones you have here.
 
 ## Install
 
@@ -19974,7 +20723,7 @@ Every badge is made by `scripts/brand.py` in the [website repository](https://gi
 
 > Open-source tools that cover the gaps around a Cipi server, such as error tracking, analytics and object storage, and the Telegram channel for releases.
 
-URL: https://cipi.sh/docs/community · Last updated: 2026-12-11 · Section: About
+URL: https://cipi.sh/docs/community · Last updated: 2026-12-22 · Section: About
 
 ## Companion tools
 
@@ -20021,7 +20770,7 @@ Releases, security notes and new guides land there first. GitHub stays the place
 | Where | For |
 | --- | --- |
 | [github.com/cipi-sh/cipi](https://github.com/cipi-sh/cipi) | Issues, pull requests, the changelog |
-| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, CLI client, SDK, WHMCS module, this website |
+| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, desktop app, CLI client, SDK, WHMCS module, this website |
 | [Telegram](https://t.me/cipicloud) | News and announcements |
 
 
@@ -49376,7 +50125,7 @@ claude mcp add --transport http cipi-myapp https://myapp.com/cipi/mcp \
 
 > Cipi is a free, open-source deploy platform for Laravel and PHP, built and maintained in Italy since 2019 by Andrea Pollastri. Why it exists, the principles behind it, its history and how to get involved.
 
-URL: https://cipi.sh/about · Last updated: 2026-12-11
+URL: https://cipi.sh/about · Last updated: 2026-12-22
 
 About Cipi
 
@@ -49477,7 +50226,7 @@ The project
 
 Cipi is a family of open-source repositories around one CLI.
 
-- [The ecosystem](https://cipi.sh/features/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
+- [The ecosystem](https://cipi.sh/features/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, desktop app, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
 
 - [Design decisions](https://cipi.sh/docs/design-decisions): Why no Docker, why a closed package catalog, why Valkey and why CLI-first. Read
 
@@ -50209,15 +50958,15 @@ Yes: a [preview environment](https://cipi.sh/docs/preview-environments) is a liv
 
 # The Cipi ecosystem: one core, every way in
 
-> Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, cipi-cli, the PHP SDK and the WHMCS module. Free, MIT, self-hosted.
+> Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, the desktop app, cipi-cli, the PHP SDK and the WHMCS module.
 
-URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-11
+URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-22
 
-Ecosystem · 9 pieces, 1 core
+Ecosystem · 10 pieces, 1 core
 
 ## One core. Every way in.
 
-Cipi starts as one command on a server. Around it grows a set of open-source pieces: settings in Git, an agent inside your app, MCP for your AI assistant, a REST API, a web panel, a CLI for your laptop, a PHP SDK and a WHMCS module. Use one, or all of them. They all end in the same place.
+Cipi starts as one command on a server. Around it grows a set of open-source pieces: settings in Git, an agent inside your app, MCP for your AI assistant, a REST API, a web panel, a desktop app, a CLI for your laptop, a PHP SDK and a WHMCS module. Use one, or all of them. They all end in the same place.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
 
@@ -50227,7 +50976,7 @@ Cipi starts as one command on a server. Around it grows a set of open-source pie
 - Self-hosted, no account
 - Every client, one code path
 
-- **9** Pieces, from the server to your billing system
+- **10** Pieces, from the server to your billing system
 - **1** Code path: every client ends in the same `cipi` commands
 - **0** SaaS, accounts or data sent anywhere
 - **MIT** Every repository, on github.com/cipi-sh
@@ -50236,9 +50985,9 @@ The pieces
 
 ### Every piece, and what it does
 
-Four layers. The core does the work; everything else is a way to reach it, from your repository, your app, your browser, your laptop, your code or your billing system.
+Four layers. The core does the work; everything else is a way to reach it, from your repository, your app, your browser, your desktop, your terminal, your code or your billing system.
 
-[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
+[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [Cipi Desktop](https://cipi.sh/features/ecosystem#desktop) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
 
 01
 
@@ -50360,6 +51109,25 @@ One command adds a REST API and an MCP endpoint to a server, on its own subdomai
 
 Pick the ones that fit how you work. Skip them all and Cipi stays a lean CLI.
 
+#### Cipi Desktop
+
+`macOS · Linux`
+
+API for servers only
+
+Your sites here, your servers there.
+
+One app for your computer. It runs your projects at `https://shop.test`, manages the Cipi servers they go live on, and keeps the passwords and connections in between.
+
+- PHP, Node and databases per site, without Docker
+- Every Cipi server and app: deploys, `.env`, logs, domains
+- An encrypted vault with one-time codes, SSH, SFTP and a database client
+- Imports from Herd, Valet, 1Password, Bitwarden and `~/.ssh/config`
+
+![Cipi Desktop: local sites, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)
+
+[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
+
 #### Web panel
 
 `cipi/gui`
@@ -50442,7 +51210,7 @@ Pick yours
 
 Pick how you work. The pieces you need light up; the rest can wait until you do.
 
-[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
+[Cipi core](https://cipi.sh/features/ecosystem#core) [cipi.yml](https://cipi.sh/features/ecosystem#yml) [Cipi Agent](https://cipi.sh/features/ecosystem#agent) [MCP servers](https://cipi.sh/features/ecosystem#mcp) [REST API](https://cipi.sh/features/ecosystem#api) [Web panel](https://cipi.sh/features/ecosystem#gui) [Cipi Desktop](https://cipi.sh/features/ecosystem#desktop) [cipi-cli](https://cipi.sh/features/ecosystem#cli) [PHP SDK](https://cipi.sh/features/ecosystem#sdk) [WHMCS module](https://cipi.sh/features/ecosystem#whmcs)
 
 Integrations
 
@@ -50462,13 +51230,17 @@ FAQ
 
 No. The core is the only required part, and on its own it's a complete server tool. Add the API when you want a panel, cipi-cli, the SDK or WHMCS; add the agent when you want push-to-deploy, health checks or MCP inside an app.
 
+#### Do I need the web panel or Cipi Desktop?
+
+The panel is for a team: it runs on a server, with users, roles and single sign-on. Cipi Desktop is for you: it runs on your Mac or Linux computer, next to your local sites, passwords and SSH connections. Both drive the same API, so you can use both.
+
 #### What does it cost?
 
 Nothing. Every piece is open source under the MIT license and runs on servers you own. There's no account, no subscription and no hosted control plane.
 
 #### Which pieces need the REST API?
 
-The web panel, cipi-cli, the PHP SDK and the WHMCS module are all clients of the API, so a server needs `sudo cipi api <domain>` and a token first. The core, cipi.yml and the Cipi Agent work without it.
+The web panel, cipi-cli, the PHP SDK and the WHMCS module are all clients of the API, so a server needs `sudo cipi api <domain>` and a token first. So is the Servers area of Cipi Desktop; its local sites and its vault need nothing on a server. The core, cipi.yml and the Cipi Agent work without it.
 
 #### What's the difference between the agent and the API?
 
@@ -51960,7 +52732,7 @@ Related
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-21
+URL: https://cipi.sh/features · Last updated: 2026-12-22
 
 Features
 
@@ -51997,7 +52769,7 @@ Each area has its own page, with the explainer video, real screens and the comma
 
 - [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
 
-- [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
+- [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the desktop app, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
 
 Feature index
 
@@ -52113,6 +52885,7 @@ One engine, many ways in. Use the ones you like.
 - [**Web panel** Many servers, roles, SSO, passkeys](https://cipi.sh/features/web-panel)
 - [**REST API** Scoped tokens, jobs, audit trail](https://cipi.sh/features/api)
 - [**PHP SDK** cipi/sdk for Laravel and any PHP](https://cipi.sh/docs/php-sdk)
+- [**Cipi Desktop** Local sites, servers and a vault, on your computer](https://cipi.sh/docs/desktop-overview)
 - [**cipi-cli** Your servers from your own terminal](https://cipi.sh/docs/cli-client)
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
