@@ -43,5 +43,5 @@ Cipi deploys and runs your apps. Exception tracking, analytics or object storage
 | Where | For |
 | --- | --- |
 | [github.com/cipi-sh/cipi](https://github.com/cipi-sh/cipi) | Issues, pull requests, the changelog |
-| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, CLI client, SDK, WHMCS module, this website |
+| [github.com/cipi-sh](https://github.com/cipi-sh) | Agent, API, panel, desktop app, CLI client, SDK, WHMCS module, this website |
 | [Telegram](https://t.me/cipicloud) | News and announcements |
