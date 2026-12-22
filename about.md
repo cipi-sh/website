@@ -2,7 +2,7 @@
 
 > Cipi is a free, open-source deploy platform for Laravel and PHP, built and maintained in Italy since 2019 by Andrea Pollastri. Why it exists, the principles behind it, its history and how to get involved.
 
-URL: https://cipi.sh/about · Last updated: 2026-12-11
+URL: https://cipi.sh/about · Last updated: 2026-12-22
 
 About Cipi
 
@@ -103,7 +103,7 @@ The project
 
 Cipi is a family of open-source repositories around one CLI.
 
-- [The ecosystem](https://cipi.sh/features/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
+- [The ecosystem](https://cipi.sh/features/ecosystem): Core, cipi.yml, Agent, MCP, REST API, web panel, desktop app, cipi-cli, PHP SDK and WHMCS: how they fit. Ecosystem
 
 - [Design decisions](https://cipi.sh/docs/design-decisions): Why no Docker, why a closed package catalog, why Valkey and why CLI-first. Read
 

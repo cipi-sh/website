@@ -8,7 +8,7 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 <cipi-academy-cta video="gui"></cipi-academy-cta>
 
-> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
+> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
