@@ -209,7 +209,7 @@ What is left in `PrivilegedHelperTools` is the program they ran: `sudo rm` it by
 
 ### Certificates {#sweep-certificates}
 
-Each tool made a certificate authority and told macOS to trust it. Cipi Desktop works with an old one still there, but a root certificate you no longer use has no reason to stay trusted. Open **Keychain Access**, search each keychain for `valet`, `herd`, `yerd`, `flock`, `lerd`, `mkcert` and `envkit`, and delete what you find.
+Each tool made a certificate authority and told macOS to trust it. Cipi Desktop works with an old one still there, but a root certificate you no longer use has no reason to stay trusted. Open **Keychain Access**, search each keychain for `valet`, `herd`, `yerd`, `flock`, `lerd` and `envkit`, and delete what you find. One named `mkcert` can go too, unless you use mkcert yourself.
 
 ### The terminal {#sweep-terminal}
 
