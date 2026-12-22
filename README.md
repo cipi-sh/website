@@ -11,7 +11,7 @@ the generated pages are committed.
 | `_source/pages/home.jsonld.json` | Home page structured data (software, FAQ, install HowTo) |
 | `_source/quickstart/paths.json` | The `/quickstart` page: Cipi for dummies and the guided paths (steps, commands, links to docs and guides). Built by `build.py`, also into `quickstart.md` and llms.txt |
 | `_source/docs/nav.json` | Docs structure: groups, pages, titles, descriptions, and `seo_title` / `seo_desc` for search results |
-| `_source/docs/pages/<slug>.html` | Content of each docs page (HTML fragment) |
+| `_source/docs/pages/<slug>.md` | Content of each docs page (Markdown) |
 | `_source/docs/terms.json` | Scripts for the animated terminals used in the docs |
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
@@ -53,7 +53,7 @@ In a docs fragment:
 - `<cipi-panel></cipi-panel>` inserts the animated web panel tour.
 - `h2` / `h3` get ids and anchors automatically and feed search. Docs pages have no "On this page" column: the layout uses the same box as the rest of the site, and "Edit this page" / "Report a problem" sit at the bottom of each page.
 
-To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.html`, and run the build.
+To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.md`, and run the build.
 
 ## Navigation
 

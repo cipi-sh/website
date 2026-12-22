@@ -1,0 +1,60 @@
+name: ci
+
+# Every pull request, and main after each merge (Netlify deploys main as it
+# is: the generated pages are committed, nothing is built on deploy). What
+# runs here passes on a clean main and gives the same answer on any day:
+#
+# - every build script compiles;
+# - scripts/test-i18n.mjs, the tests of the edge function's routing and
+#   Markdown negotiation.
+#
+# The build itself is not run and compared with the committed pages: on a
+# clean main it changes docs/advanced.html, a legacy page with no source,
+# whose date is the day of the build.
+#
+# The last job, ci, is the one check a pull request needs (with pr-policy):
+# it passes only when every other job of this workflow passed.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: The build scripts compile
+        run: python3 -m py_compile scripts/*.py
+
+  i18n:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # The edge function is an ES module in a .js file with no package.json:
+      # Node 22 and later load it as one.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Edge routing and Markdown negotiation
+        run: node scripts/test-i18n.mjs
+
+  ci:
+    if: always()
+    needs: [scripts, i18n]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: ${RESULTS}"
+          for r in $RESULTS; do
+            [ "$r" = success ] || { echo "::error::a job ended with: $r"; exit 1; }
+          done
