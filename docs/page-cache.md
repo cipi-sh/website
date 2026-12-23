@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-22 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -180,6 +180,26 @@ X-Cache-Status: HIT
 | `BYPASS` | One of the rules above: a cookie, a query string, an admin path, a [path](https://cipi.sh/docs/page-cache#exclude) or a [cookie of your own](https://cipi.sh/docs/page-cache#cookies) |
 | `EXPIRED` | Its time was up: PHP made it again |
 | `STALE`, `UPDATING` | The old page was served while a new one is made, or because PHP didn't answer |
+
+### Why a page skips the cache
+
+Next to a `BYPASS`, a second header names the rule: `X-Cache-Skip` (Cipi 6.0.5+).
+
+```bash
+$ curl -sI 'https://shop.example.com/shoes/?color=red' | grep -i x-cache
+X-Cache-Status: BYPASS
+X-Cache-Skip: args
+```
+
+| `X-Cache-Skip` | The request skipped the cache because of |
+| --- | --- |
+| `auth` | An `Authorization` header: an API token, basic auth |
+| `cookie` | A login, a session, a cart — or a [cookie you named](https://cipi.sh/docs/page-cache#cookies) |
+| `uri` | An admin page or another address Cipi never caches |
+| `exclude` | A [path you excluded](https://cipi.sh/docs/page-cache#exclude) |
+| `args` | A query string that isn't made of [tracking parameters](https://cipi.sh/docs/page-cache#params) only |
+
+When several apply, it names the first, in this order. It says the rule, not which cookie or path matched: the header reaches every visitor.
 
 ## When the content changes
 

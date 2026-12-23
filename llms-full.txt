@@ -888,7 +888,7 @@ A value forced with [cipi ini](https://cipi.sh/docs/php#cli-ini) wins. `sudo cip
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-22 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -1066,6 +1066,26 @@ X-Cache-Status: HIT
 | `BYPASS` | One of the rules above: a cookie, a query string, an admin path, a [path](https://cipi.sh/docs/page-cache#exclude) or a [cookie of your own](https://cipi.sh/docs/page-cache#cookies) |
 | `EXPIRED` | Its time was up: PHP made it again |
 | `STALE`, `UPDATING` | The old page was served while a new one is made, or because PHP didn't answer |
+
+### Why a page skips the cache
+
+Next to a `BYPASS`, a second header names the rule: `X-Cache-Skip` (Cipi 6.0.5+).
+
+```bash
+$ curl -sI 'https://shop.example.com/shoes/?color=red' | grep -i x-cache
+X-Cache-Status: BYPASS
+X-Cache-Skip: args
+```
+
+| `X-Cache-Skip` | The request skipped the cache because of |
+| --- | --- |
+| `auth` | An `Authorization` header: an API token, basic auth |
+| `cookie` | A login, a session, a cart — or a [cookie you named](https://cipi.sh/docs/page-cache#cookies) |
+| `uri` | An admin page or another address Cipi never caches |
+| `exclude` | A [path you excluded](https://cipi.sh/docs/page-cache#exclude) |
+| `args` | A query string that isn't made of [tracking parameters](https://cipi.sh/docs/page-cache#params) only |
+
+When several apply, it names the first, in this order. It says the rule, not which cookie or path matched: the header reaches every visitor.
 
 ## When the content changes
 
@@ -8622,7 +8642,7 @@ Runtimes live in `/opt/cipi/node/<version>` behind an atomic symlink per major, 
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-18 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-22 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -8748,6 +8768,10 @@ Or schedule it with [cipi autoupdate](https://cipi.sh/docs/stack-upgrades).
 ## In the web panel
 
 Every database on every server, with backup, restore and password rotation. The [web panel](https://cipi.sh/docs/gui) is optional; everything here also works from the CLI.
+
+### Download a backup
+
+When a backup ends, the dialog says where its dump is on the server and, from Cipi 6.0.5, has a **Download** next to it. It is off until you allow it: the panel's token on that server has to [name the `dbs-download` ability](https://cipi.sh/docs/api#by-name), which full access does not cover. Without it the dialog shows the command that makes such a token; put it in **Servers → Edit or rotate token**. A dump over 1 GB is copied from the server instead, for example with `scp`.
 
 ## Common problems
 
@@ -11021,7 +11045,7 @@ It completes commands, sub-commands, flags, help topics and app names.
 
 > Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
 
-URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-19 · Section: Server & runtime
+URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-22 · Section: Server & runtime
 
 Every night, at 03:50, each Cipi server installs the latest Cipi from GitHub ([Updating Cipi](https://cipi.sh/docs/server-commands#self-update)). That is how fixes reach every server without anyone logging in — and it means a server trusts what is published on GitHub. Two safeguards narrow that trust. Both are **off unless you turn them on**, alone or together:
 
@@ -11036,6 +11060,8 @@ $ sudo cipi self-update policy --delay=12h                # wait 12 hours before
 $ sudo cipi self-update policy --verify=on --fingerprint=SHA256:…  # signed releases only — not available at the moment
 $ sudo cipi self-update policy --delay=off --verify=off   # back to the default
 ```
+
+**What a server installs is always a release.** Cipi moves its `latest` branch, the one servers follow, to each release when its tests pass; the API and the web panel are updated to their latest tagged version (from Cipi 6.0.5), never to what is still in development.
 
 Nothing else changes: the nightly update, `sudo cipi self-update` at the shell, the backup of the installation before it and the migrations after it work as before. From the [panel](https://cipi.sh/docs/self-update#panel), the API, `cipi-cli` and the PHP SDK too.
 
@@ -15408,7 +15434,7 @@ Admins see and do everything. A user gets what an admin grants and is invited wi
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-19 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-22 · Section: Web panel
 
 Install the panel:
 
@@ -15437,7 +15463,7 @@ The panel talks to servers **only through the Cipi API**. Before installing it:
 | `sudo cipi api` on every managed server | With a full-access token, see [API setup](https://cipi.sh/docs/api) |
 
 ```bash
-$ sudo cipi api token create --name=gui --full-access  # every ability, including future ones
+$ sudo cipi api token create --name=gui --full-access  # every ability, including future ones — add --abilities=dbs-download to download dumps
 ```
 
 PHP, the FPM pool, the Nginx vhost and the scheduler are provisioned by the installer: no Laravel setup by hand.
@@ -16268,15 +16294,15 @@ Roles and grants stay the panel's; SSO-linked accounts carry a badge in Team.
 
 > Keep the web panel current with Composer and migrations, upgrade it, repair an install or remove it, and keep each server's API in step with it.
 
-URL: https://cipi.sh/docs/gui-maintenance · Last updated: 2026-12-06 · Section: Web panel
+URL: https://cipi.sh/docs/gui-maintenance · Last updated: 2026-12-22 · Section: Web panel
 
 ## Update
 
-The panel is the `cipi/gui` Composer package, so updating is Composer plus migrations.
+The panel is the `cipi/gui` Composer package, so updating is Composer plus migrations. Every server with a panel does it by itself at night. It installs the latest [release](https://github.com/cipi-sh/gui/releases), never the code in development (from Cipi 6.0.5).
 
 | Command | What it does | When |
 | --- | --- | --- |
-| `sudo cipi gui update` | `composer update cipi/gui`, migrations, theme refresh | Routine updates |
+| `sudo cipi gui update` | The latest release of `cipi/gui`, migrations, theme refresh | Now, without waiting for the night |
 | `sudo cipi gui upgrade` | Rebuilds the app code from scratch | Major releases, or a drifted install |
 | `sudo cipi gui refresh-theme` | Recompiles the theme only | After a theme tweak |
 
@@ -16334,7 +16360,7 @@ Removes the vhost, FPM pool, scheduler, app, config and the panel's certificate 
 
 > How the panel works: a Laravel app (cipi/gui) that holds no state about your servers, authenticates to each server's API, submits jobs and polls them.
 
-URL: https://cipi.sh/docs/gui-architecture · Last updated: 2026-12-19 · Section: Web panel
+URL: https://cipi.sh/docs/gui-architecture · Last updated: 2026-12-22 · Section: Web panel
 
 The panel is a standard **Laravel** application distributed as the `cipi/gui` package ([cipi-sh/gui](https://github.com/cipi-sh/gui)). It holds **no state about your servers**: it authenticates to each server's API, submits jobs and polls them. Tear it down and rebuild it elsewhere without touching a managed server. What it keeps of its own are accounts, roles, server connections and, for admins who use them, the credentials of [connectors](https://cipi.sh/docs/gui-connectors).
 
@@ -16343,7 +16369,7 @@ The panel is a standard **Laravel** application distributed as the `cipi/gui` pa
 | Aspect | Detail |
 | --- | --- |
 | Framework | Laravel 12 or 13. Since panel 5 (for Cipi 6) the pages are React 19 with shadcn/ui and Tailwind 4, served through Inertia; a page's state is kept on the server, signed, and React draws it. The built assets ship in the package: nothing to build on the server |
-| Package | `cipi/gui` from GitHub, Composer VCS `dev-main` |
+| Package | `cipi/gui`, the latest release of [cipi-sh/gui](https://github.com/cipi-sh/gui/releases) (from Cipi 6.0.5; before, the tip of `main`) |
 | Install path | `/opt/cipi/gui` |
 | Config | `/etc/cipi/gui.json` |
 | Isolation | Own FPM pool, `open_basedir` limited to its own directories |
@@ -16368,7 +16394,7 @@ The panel is a standard **Laravel** application distributed as the `cipi/gui` pa
 | Routing | `/api/apps/{name}/redirect*`, `/api/apps/{name}/proxies` |
 | Node | `GET /api/node`, `/api/apps/{name}/node`, SSR restart |
 | Search | `GET /api/search`, per-app enable/disable |
-| Databases | List, create, back up, restore (with chunked upload), rotate password, link to apps; deletion stays on the host CLI |
+| Databases | List, create, back up and [download the dump](https://cipi.sh/docs/databases#download), restore (with chunked upload), rotate password, link to apps; deletion stays on the host CLI |
 | Backups | `/api/backups…` profiles, runs, destinations test |
 | Firewall | `/api/firewall…`: rules, blocks, bans, the SSH login threshold, CrowdSec on/off and allowlist ([firewall](https://cipi.sh/docs/firewall#panel)), Cloudflare real IP (`/api/firewall/real-ip`), HTTP/2 and HTTP/3 (`/api/firewall/http2`, `/api/firewall/http3`) |
 | Jobs | Status, output and parsed `result` (credentials, backup file, webhook token) |
@@ -16392,7 +16418,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-19 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-22 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -16469,7 +16495,7 @@ Removes the `cipi-queue` worker, vhost, FPM pool, crons, certificate, `/opt/cipi
 
 ## Tokens and abilities
 
-Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases). Give a CI job only what it needs: `deploy-manage` alone deploys.
+Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases, but not [the one given by name](https://cipi.sh/docs/api#by-name)). Give a CI job only what it needs: `deploy-manage` alone deploys.
 
 | Area | Abilities |
 | --- | --- |
@@ -16480,7 +16506,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Domains and SSL | `aliases-view`, `aliases-create`, `aliases-delete`, `www-manage`, `ssl-manage` |
 | Routing | `redirects-view`, `redirects-manage`, `proxies-view`, `proxies-manage`, `nginx-view`, `nginx-manage` (an app's directives and its [page cache](https://cipi.sh/docs/page-cache)) |
 | Node | `node-view`, `node-manage` (SSR restart), `node-runtimes-manage` |
-| Databases | `dbs-view`, `dbs-create`, `dbs-manage` |
+| Databases | `dbs-view`, `dbs-create`, `dbs-manage`, `dbs-download` ([by name](https://cipi.sh/docs/api#by-name): the dump of a backup, downloaded) |
 | Backups | `backups-view` (never secret keys; the public key of an SFTP destination), `backups-manage` (profiles, runs, SFTP destinations) |
 | Server | `status-view`, `php-view`, `php-manage`, `ssh-view`, `ssh-manage`, `services-view`, `services-manage`, `smtp-view`, `smtp-manage`, `health-view`, `health-manage`, `ip-whitelist-view`, `ip-whitelist-manage` |
 | Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, lift bans, threshold, CrowdSec on/off and allowlist) |
@@ -16508,6 +16534,16 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
 
 A token created with `--full-access` gets the abilities of a new release by itself. A token made **from a list** has exactly that list: after an update that adds areas — Shield, the Security Scanner, balancers, the Optimizer, analytics, WordPress, Docker services, the Mailer and Storage came with Cipi 6 — create a new token with the ones it needs.
+
+### Given by name
+
+`dbs-download` is the one ability `--full-access` does not cover (Cipi 6.0.5+). It takes a copy of a whole database off the server, so no token has it unless you name it — not the tokens you made before, not a new one with full access:
+
+```bash
+$ sudo cipi api token create --name=panel --full-access --abilities=dbs-download
+```
+
+In the checklist it starts unticked. Revoke the token and the links it made stop working at once.
 
 Some routes have no ability of their own and sit under an area's: `dbs-*` for [point-in-time recovery and the slow query log](https://cipi.sh/docs/api#endpoints-pitr), `firewall-*` for [the visitor's real address](https://cipi.sh/docs/api#endpoints-server6), `ssh-*` for [the SSH port](https://cipi.sh/docs/api#endpoints-server6), `status-view` for the state of [encryption, swap and log forwarding](https://cipi.sh/docs/api#endpoints-server6), `services-manage` for changing swap, `nginx-*` for the [page cache](https://cipi.sh/docs/api#endpoints-cache), `php-*` for the [PHP of an Octane app](https://cipi.sh/docs/api#endpoints-octane), `services-*` for [Valkey per app](https://cipi.sh/docs/api#endpoints-valkey) and the [WordPress object cache](https://cipi.sh/docs/api#endpoints-object-cache), `notifications-*` for the [time zone and server name](https://cipi.sh/docs/api#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
 
@@ -16631,6 +16667,8 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/dbs/{name}/backup`, `/restore`, `/password` | `dbs-manage` |
 | `POST`, `DELETE` | `/api/dbs/{name}/link` | `dbs-manage` |
 | `GET`, `POST`, `DELETE` | `/api/dbs/uploads/limits`, `/api/dbs/uploads`, `/uploads/{id}/chunks` | `dbs-manage` |
+| `POST` | `/api/dbs/{name}/dumps/{job}/link` — a link to the dump a finished backup left ([below](https://cipi.sh/docs/api#dump-download)) | `dbs-manage` and `dbs-download` |
+| `GET` | `/api/dbs/dumps/limits` — whether this token may ask for one, and the largest dump | `dbs-manage` |
 | `POST` | `/api/dbs/engines/install` | `dbs-manage` |
 | `GET` | `/api/dbs/engines/{engine}/uninstall` — [the plan](https://cipi.sh/docs/databases#uninstall): databases, apps and where each reads its database, whether a switch is possible | `dbs-manage` |
 | `POST` | `/api/dbs/engines/{engine}/uninstall` (`action`: `switch` or `remove`, `force?`, `no_dump?`) — a job `db-uninstall`; `409` while an install or uninstall runs | `dbs-manage` |
@@ -16644,6 +16682,18 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/backups/prune` (`profile?`, `dry_run?`) — the retention now, a job `backup-prune` | `backups-manage` |
 
 Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](https://cipi.sh/docs/databases#uninstall): where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
+
+### Download a dump
+
+From Cipi 6.0.5: back the database up, wait for the job, ask for a link, fetch it. The link needs no token, gives that one dump and lasts 5 minutes; a dump over 1 GB is refused, with the path to copy it from. The link and each download are in the [audit trail](https://cipi.sh/docs/api#audit-trail).
+
+```bash
+$ curl -X POST https://api.example.com/api/dbs/shop/backup -H "Authorization: Bearer $TOKEN"
+{"job_id":"01a29fd5-c948-711a-995f-72088baf6ee7","status":"pending"}
+$ curl -X POST https://api.example.com/api/dbs/shop/dumps/01a29fd5-c948-711a-995f-72088baf6ee7/link -H "Authorization: Bearer $TOKEN"
+{"data":{"url":"https://api.example.com/api/dbs/shop/dumps/01a29fd5-…","filename":"mariadb_shop_20261222_101112.sql.gz","size":60010040,"expires_at":"…"}}
+$ curl -fO -J "<url>"
+```
 
 ```bash
 $ curl -X POST https://api.example.com/api/backups/destinations \
