@@ -2,7 +2,7 @@
 
 > Get the real visitor IP in Nginx behind Cloudflare, Fastly, bunny.net, CloudFront, a load balancer, a tunnel or the PROXY protocol — for logs, rate limits and bans.
 
-URL: https://cipi.sh/docs/real-ip · Last updated: 2026-12-18 · Section: Domains & SSL
+URL: https://cipi.sh/docs/real-ip · Last updated: 2026-12-23 · Section: Domains & SSL
 
 Put anything in front of a server — a CDN, a load balancer, a tunnel — and every request arrives **from that thing's address**. The logs show one visitor, a rate limit counts everybody as one, and a ban on "the attacker" is a ban on the whole world. `cipi nginx real-ip` tells Nginx who is in front of it and where the visitor's real address is.
 
@@ -89,7 +89,7 @@ $ sudo cipi nginx real-ip tunnel
 
 For an agent that runs on the server and hands requests to Nginx locally: ngrok, Tailscale Funnel, frp. Only `127.0.0.1` is believed.
 
-Cloudflare Tunnel is Cloudflare: use `real-ip cloudflare`, or let [Zero Trust](https://cipi.sh/docs/zero-trust) set it up — it needs the real address and turns it on itself.
+A Cloudflare Tunnel set up with [Zero Trust](https://cipi.sh/docs/zero-trust#visitors) needs nothing here: it turns the real address on itself. For a `cloudflared` you run yourself, `sudo cipi nginx real-ip tunnel --header=CF-Connecting-IP`.
 
 ## The PROXY protocol
 
