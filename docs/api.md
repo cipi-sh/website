@@ -68,7 +68,7 @@ $ sudo cipi api move api.newdomain.com      # move and issue the certificate
 $ sudo cipi api move api.newdomain.com --no-ssl  # certificate later with sudo cipi api ssl
 ```
 
-Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
+On the [Cloudflare tunnel](https://cipi.sh/docs/zero-trust#panel-api), take the API off it first: `sudo cipi zt hostname remove --api`. Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
 
 ## Remove: `sudo cipi api remove`
 
