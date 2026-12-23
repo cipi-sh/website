@@ -203,6 +203,8 @@ At the shell, `lock ssh` looks at your own session. A browser has no session to 
 | HTTP — Close | The panel runs **on this server** and you are looking at it on its public address — the page would close itself | Open the panel on its mesh address, or through the tunnel, and click there |
 | Leave the network | The panel reaches the server over the mesh | Do it at the server's shell |
 
+Joining a network and turning on Tailscale SSH are off for the panel on a new install: the card shows the command to run at the shell, until [`sudo cipi api access-commands on`](/docs/api#access-commands). Locking, unlocking and leaving stay in the panel.
+
 The button is greyed out and the server's reason is written next to it, before you click. The page decides nothing: an action sent anyway gets the same refusal back.
 
 <figure class="gui-shot">

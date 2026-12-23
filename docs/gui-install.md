@@ -2,7 +2,7 @@
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-22 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-23 · Section: Web panel
 
 Install the panel:
 
@@ -35,6 +35,9 @@ $ sudo cipi api token create --name=gui --full-access  # every ability, includin
 ```
 
 PHP, the FPM pool, the Nginx vhost and the scheduler are provisioned by the installer: no Laravel setup by hand.
+
+> [!NOTE]
+> Adding an SSH key, moving apps to another server, joining a mesh network and adding a backup destination are off for the panel on a new install: it shows the command to run at the server's shell. To do them from the panel, run `sudo cipi api access-commands on` on that server ([why, and what they are](https://cipi.sh/docs/api#access-commands)).
 
 ## Install: `sudo cipi gui <domain>`
 

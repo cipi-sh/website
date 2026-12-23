@@ -888,7 +888,7 @@ A value forced with [cipi ini](https://cipi.sh/docs/php#cli-ini) wins. `sudo cip
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-22 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-23 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -1115,7 +1115,9 @@ $ sudo cipi cache blog warm                    # on or off
 $ sudo cipi cache blog warm off
 ```
 
-It asks for the home page and for the pages the sitemap names (`/sitemap.xml`, WordPress' `/wp-sitemap.xml`, a sitemap index) — or, after a purge, for exactly the pages purged. One page at a time, slowly, in the background, and **from this server to this server**: it never follows a link to another site, and a deploy doesn't wait for it.
+It asks for the home page and for the pages the sitemap names (`/sitemap.xml`, WordPress' `/wp-sitemap.xml`, a sitemap index) — or, after a purge, for the pages purged: of a section (`/category/news/*`), the page it starts at. One page at a time, slowly, in the background, and **from this server to this server**: it never follows a link to another site, and a deploy doesn't wait for it.
+
+A purge made by the site counts too: the [WordPress plugin](https://cipi.sh/docs/page-cache#wordpress), the [`cipi/cache` package](https://cipi.sh/docs/page-cache#php), a script that runs `cipi-cache-clear`. Each app has one queue, no longer than its `--max`: a page purged again while it waits is asked for once, however many posts are saved in a row. Before Cipi 6.1.0 only a deploy and the `cipi cache` commands above warmed.
 
 It's worth turning on for a site whose deploys or edits empty the cache at busy hours. On a site with thousands of pages it warms the ones that matter — the first of the sitemap — and visitors warm the rest.
 
@@ -1263,6 +1265,8 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 
 Everything a request changes is gathered and sent to Cipi **once, at its end**: saving a post with ten categories is one call.
 
+After a purge the first visitor of each page waits for PHP. To have the pages ready before that, `sudo cipi cache blog warm on` ([Warm it again](https://cipi.sh/docs/page-cache#warm)): Cipi asks for them in the background, with nothing to set in WordPress.
+
 ### Install it
 
 The page cache is on first (`sudo cipi cache blog on`, or the app's **Cache** tab). Then, as the app's user — `ssh blog@your-server`:
@@ -1273,7 +1277,7 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. The plugin has its own menu in wp-admin, **Cipi Cache**: **Check the connection**, at the top of its page, says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them. It needs WordPress 6.6 or later and PHP 8.1 or later.
+Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock, Radicle): `composer require cipi/cache-wp`. The plugin has its own menu in wp-admin, **Cipi Cache**: **Check the connection**, at the top of its page, says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them. It needs WordPress 6.6 or later and PHP 8.1 or later.
 
 | In WordPress | |
 | --- | --- |
@@ -11045,7 +11049,7 @@ It completes commands, sub-commands, flags, help topics and app names.
 
 > Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
 
-URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-22 · Section: Server & runtime
+URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-23 · Section: Server & runtime
 
 Every night, at 03:50, each Cipi server installs the latest Cipi from GitHub ([Updating Cipi](https://cipi.sh/docs/server-commands#self-update)). That is how fixes reach every server without anyone logging in — and it means a server trusts what is published on GitHub. Two safeguards narrow that trust. Both are **off unless you turn them on**, alone or together:
 
@@ -11144,7 +11148,7 @@ The signature is checked first, on what was downloaded; the delay is counted aft
 
 | | |
 | --- | --- |
-| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy |
+| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy. With the [access commands](https://cipi.sh/docs/api#access-commands) off, the panel can only make it stricter |
 | **Check what isn't Cipi** | Ubuntu's packages, PHP, Node and the rest come from their own signed repositories (`unattended-upgrades`) |
 | **Replace the signing key's safety** | A signature is as safe as the key that makes it. Cipi's is kept off GitHub; a server trusts only the keys it was given |
 | **Start an update from the panel** | Neither the panel nor the API can start a self-update: they read and set the policy only |
@@ -11252,7 +11256,7 @@ $ ufw disable && ufw reset
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-12-19 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-23 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -11457,6 +11461,8 @@ Everything above but downloading a run is in the [web panel](https://cipi.sh/doc
 | **Retention** | *Preview the retention*, *Apply the retention* |
 | **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify. On a server with [Cipi Storage](https://cipi.sh/docs/storage) a profile can also keep **buckets** — *Buckets only*, or named beside the files and databases (`*` for every one) |
 
+**On a new install, destinations and the key are the shell's.** The panel shows the command to run instead of *Add*, *Edit*, *Remove* and *Show the key*, until [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands). Profiles, runs and retention stay in the panel.
+
 **A secret key never rides a command line.** The panel sends it to the API once; the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered back — and the form clears it. From the panel the CLI refuses `--secret=`, and refuses to move the local or temp folder (root creates the local one and makes it 0700: a path from the panel could be any directory). `sudo cipi backup fetch` is not in the panel's sudoers: a run is downloaded and decrypted at the server's shell.
 
 > [!WARNING]
@@ -11498,7 +11504,7 @@ Files and databases are stored separately, so a database restores without unpack
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-19 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-23 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -11654,6 +11660,7 @@ The same push without a shell on either server. The server you start from is the
 | **Bring apps here** | On the server that receives: the other servers of the panel, each a link to *its* Transfer tab with this server chosen as the target |
 | **Node apps** | Listed, greyed out: [not moved yet](https://cipi.sh/docs/sync#limits). A Laravel Rust app is not one of them: it is ticked like the others |
 | **Who may** | **Manage** on the source — and on the target, when it is a server of the panel. The token needs the `sync-manage` ability |
+| **Off on a new install** | With [`sudo cipi api access-commands`](https://cipi.sh/docs/api#access-commands) off on the source, the page shows the `sudo cipi sync push` to run there. Off on the target, it shows the key and the `sudo cipi sync trust` to run on it, then checks the connection |
 
 | | |
 | --- | --- |
@@ -12345,7 +12352,7 @@ $ sudo cipi disk --json  # for scripts (also: sudo cipi disk db --json)
 
 > Alerts for failed deploys and backups, health, monitor and security events by email, Resend, SES, Slack, Telegram or webhook, with a different mix per channel.
 
-URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-19 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/notifications · Last updated: 2026-12-23 · Section: Backups & monitoring
 
 Cipi tells you when something happens that you should know about: failed deploys and backups, health and monitor alerts, security events (SSH logins, sudo, key changes), patches applied. One command manages where messages go: an enabled trigger reaches every enabled channel — or only the channels that take it ([what each channel receives](https://cipi.sh/docs/notifications#events)): every notification to one, the alarms alone to another, the deploys to a third.
 
@@ -12413,7 +12420,7 @@ All on by default; every event is also written to `/var/log/cipi/events.log` (ke
 | Deploy | `deploy_success`, `deploy_fail`, `deploy_rollback`, `deploy_snapshot_fail`, `deploy_health_fail` |
 | Health & monitor | `health_fail`, `monitor_disk`, `monitor_app_disk`, `monitor_ssl`, `monitor_services`, `monitor_workers`, `monitor_http_5xx`, `monitor_fs`, `monitor_load`, `monitor_opcache`, `monitor_tunnel`, `monitor_mesh`, `monitor_ok` |
 | Backups & cron | `backup_fail`, `backup_stale`, `cron_fail` |
-| Security | `ssh_login`, `sudo`, `su`, `ssh_key_add`, `ssh_key_remove`, `ssh_key_rename`, `credentials_show`, `backup_config` (where backups go, or their key, changed — [backups](https://cipi.sh/docs/backups#panel)), `zt_*` |
+| Security | `ssh_login`, `sudo`, `su`, `ssh_key_add`, `ssh_key_remove`, `ssh_key_rename`, `credentials_show`, `backup_config` (where backups go, or their key, changed — [backups](https://cipi.sh/docs/backups#panel)), `sync_trust` (another server's key trusted), `self_update_policy`, `api_access` (the API's [allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist), or what [the panel may do](https://cipi.sh/docs/api#access-commands)), `zt_*` |
 | Apps & domains | `app_create`, `app_edit`, `app_delete`, `app_suspend`, `alias_*`, `www_*`, `redirect_change`, `proxy_change`, `basicauth_*` |
 | Updates | `self_update`, `php_upgrade`, `nginx_upgrade`, `mariadb_upgrade`, `pgsql_upgrade`, `valkey_upgrade`, `node_upgrade`, `composer_upgrade`, `frankenphp_upgrade`, `pending_report` |
 | Config | `ini_set`, `app_jit`, `yml_apply`, `yml_fail`, `yml_post_fail`, `node_default` |
@@ -12509,7 +12516,9 @@ Over the API: `GET /api/notifications`, `POST|PUT|DELETE /api/notifications/chan
 | `sudo` / `su` | Who, target user, TTY, key, IP |
 | SSH key added, removed, renamed | Fingerprint, comment, remaining keys |
 
-They run in the background through PAM, so they never slow a login, and they reach every channel that takes them. Wrap your own cron jobs with `cipi-cron-notify` to be alerted when they exit non-zero.
+**A change of the channels or the triggers is told to the channels first.** Whoever turns a channel off, removes it or mutes a trigger, from the shell or the panel, sends one last notice to every channel that is on, with who made the change. It goes to all of them, whatever each one takes.
+
+The login and `sudo` alerts run in the background through PAM, so they never slow a login, and they reach every channel that takes them. Wrap your own cron jobs with `cipi-cron-notify` to be alerted when they exit non-zero.
 
 ## Common problems
 
@@ -12686,7 +12695,7 @@ Forwarding is also what the `logging` control of [the compliance report](https:/
 
 > What Cipi isolates, hardens and encrypts on a VPS, and why: per-app Linux users, SSH keys only, a firewall, encrypted secrets and a trace of privileged actions.
 
-URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/security-model · Last updated: 2026-12-23 · Section: Security
 
 Security on Cipi is the default, not an add-on: apps are isolated from each other, the server is hardened at install, secrets are encrypted, and every privileged action leaves a trace. This page is the map; each layer links to its details.
 
@@ -12706,7 +12715,7 @@ Security on Cipi is the default, not an add-on: apps are isolated from each othe
 | **Network** | UFW allows only 22, 80, 443; the panel can open ports and block addresses, never close those three. Fail2ban bans after 3 attempts, doubling up to 7 days; repeat offenders get a 7-day block. Unknown hostnames get an empty reply | [Firewall & bans](https://cipi.sh/docs/firewall), [Nginx](https://cipi.sh/docs/nginx#default-server) |
 | **In front of each app** | Per app, in Nginx, before PHP runs: rate limits on login forms, addresses allowed or refused on a path, blocked paths, AI and SEO crawlers, and a web application firewall — OWASP Coraza with the Core Rule Set — that detects first and blocks when you say | [Shield & WAF](https://cipi.sh/docs/shield), [the visitor's real IP](https://cipi.sh/docs/real-ip) |
 | **SSH** | Root login off; the `cipi` admin user is key-only; app users have their own password logins, which you can switch off | [SSH keys](https://cipi.sh/docs/ssh-keys) |
-| **Privilege** | App users can't `su`; their sudo is a short list of helpers that take their own app's name and nothing else — restarting its workers, recording its deploys, its post-deploy health check, emptying its [page cache](https://cipi.sh/docs/page-cache#recipe). The web user's sudo is limited to an explicit list of `cipi` sub-commands; the API checks every command against a whitelist. Abilities that reach as far as SSH — `ssh-manage`, `zt-manage`, `sync-manage` — are given one by one; `backups-manage` can point backups at a bucket or a server and read their encryption key, and every such change is notified (`backup_config`) | [Panel architecture](https://cipi.sh/docs/gui-architecture), [API tokens](https://cipi.sh/docs/api#tokens) |
+| **Privilege** | App users can't `su`; their sudo is a short list of helpers that take their own app's name and nothing else — restarting its workers, recording its deploys, its post-deploy health check, emptying its [page cache](https://cipi.sh/docs/page-cache#recipe). The web user's sudo is limited to an explicit list of `cipi` sub-commands; the API checks every command against a whitelist. Abilities that reach as far as SSH — `ssh-manage`, `zt-manage`, `sync-manage` — are given one by one; `backups-manage` can point backups at a bucket or a server and read their encryption key, and every such change is notified (`backup_config`). The commands that give access to the server are [off for the panel](https://cipi.sh/docs/api#access-commands) unless you turn them on | [Panel architecture](https://cipi.sh/docs/gui-architecture), [API tokens](https://cipi.sh/docs/api#tokens) |
 | **App isolation** | One Linux user per app (home `750`), its own PHP-FPM pool, `open_basedir` to its home, its own database user and Valkey instance | [How Cipi works](https://cipi.sh/docs/how-cipi-works#what-every-app-gets) |
 | **Git** | A separate read-only deploy key per app; signed webhooks; deploys run as the app user | [Git](https://cipi.sh/docs/git), [Auto-deploy](https://cipi.sh/docs/auto-deploy) |
 | **Secrets** | Configs, tokens and passwords encrypted at rest (AES-256); backups and sync archives encrypted before they leave. A secret the panel sends — an S3 key, a mesh key — reaches the server's CLI on its standard input, never a command line or a job, and is kept by neither panel nor API | [Vault](https://cipi.sh/docs/vault), [Backups](https://cipi.sh/docs/backups#panel) |
@@ -12721,7 +12730,7 @@ Security on Cipi is the default, not an add-on: apps are isolated from each othe
 
 ## No web surface by default
 
-A fresh Cipi server has **no admin panel**: management happens over SSH. The [web panel](https://cipi.sh/docs/gui-overview) is opt-in, runs as an isolated app on its own domain with two-factor login (an admin can require it for every account), and talks to servers only through the API's whitelisted commands.
+A fresh Cipi server has **no admin panel**: management happens over SSH. The [web panel](https://cipi.sh/docs/gui-overview) is opt-in, runs as an isolated app on its own domain with two-factor login (an admin can require it for every account), and talks to servers only through the API's whitelisted commands. The ones that would leave a way into the server — an SSH key, an app sent elsewhere, a mesh network, where backups go — are [off for the panel](https://cipi.sh/docs/api#access-commands) on a new install, so a stolen session or token cannot open one. Restrict who can call the API too: `--allow-ips=` when you install it, or the [IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist).
 
 ## What isolation protects
 
@@ -13113,7 +13122,7 @@ Removing the WAF engine from a server (`sudo cipi waf uninstall`) is the server'
 
 > The cipi admin user is key-only: no passwords, no root login. Add, list and remove SSH keys from the CLI, the API or the panel, with guards against lock-out.
 
-URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-12-23 · Section: Security
 
 The `cipi` user is the admin entry point: **key-only**, no passwords, no root login. Manage its keys from the CLI, with guards against locking yourself out.
 
@@ -13133,7 +13142,7 @@ $ sudo cipi ssh remove 2
 | Last-key protection | You can't remove the last key |
 | Alerts | Every add, remove, rename notified with fingerprint and remaining count |
 
-Also via REST (`GET|POST /api/ssh/keys`) and the panel.
+Also via REST (`GET|POST /api/ssh/keys`) and the panel. Adding a key from there needs [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands): on a new install it is off, and the panel shows the command to run here.
 
 ## The hardening level
 
@@ -13758,7 +13767,7 @@ Apps on the tunnel skip Cipi's HTTP→HTTPS redirect automatically (the tunnel t
 
 > Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 
-URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-19 · Section: Security
+URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-23 · Section: Security
 
 Put the server on a private network — **Tailscale** or **NetBird** — and reach SSH, the panel, the API and the sites on an address only your own devices can route to. Then, if you like, close port 22 and 80/443 to the rest of the world. From the CLI, the [web panel](https://cipi.sh/docs/mesh-network#panel), the [API](https://cipi.sh/docs/mesh-network#api), `cipi-cli` and the PHP SDK. Off until you join a network.
 
@@ -13957,6 +13966,8 @@ At the shell, `lock ssh` looks at your own session. A browser has no session to 
 | HTTP — Close | **The panel reaches this server's API on the public address** the lock would close — it could not reach it again, not even to unlock | Have the panel call the API over the mesh (the API's DNS record on the mesh address) or through the Cloudflare tunnel |
 | HTTP — Close | The panel runs **on this server** and you are looking at it on its public address — the page would close itself | Open the panel on its mesh address, or through the tunnel, and click there |
 | Leave the network | The panel reaches the server over the mesh | Do it at the server's shell |
+
+Joining a network and turning on Tailscale SSH are off for the panel on a new install: the card shows the command to run at the shell, until [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands). Locking, unlocking and leaving stay in the panel.
 
 The button is greyed out and the server's reason is written next to it, before you click. The page decides nothing: an action sent anyway gets the same refusal back.
 
@@ -15434,7 +15445,7 @@ Admins see and do everything. A user gets what an admin grants and is invited wi
 
 > Install Cipi's web panel on its own domain: requirements, the installer, SSL, domain changes and two-factor login. It talks to servers only through the API.
 
-URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-22 · Section: Web panel
+URL: https://cipi.sh/docs/gui-install · Last updated: 2026-12-23 · Section: Web panel
 
 Install the panel:
 
@@ -15467,6 +15478,9 @@ $ sudo cipi api token create --name=gui --full-access  # every ability, includin
 ```
 
 PHP, the FPM pool, the Nginx vhost and the scheduler are provisioned by the installer: no Laravel setup by hand.
+
+> [!NOTE]
+> Adding an SSH key, moving apps to another server, joining a mesh network and adding a backup destination are off for the panel on a new install: it shows the command to run at the server's shell. To do them from the panel, run `sudo cipi api access-commands on` on that server ([why, and what they are](https://cipi.sh/docs/api#access-commands)).
 
 ## Install: `sudo cipi gui <domain>`
 
@@ -16418,7 +16432,7 @@ The [connectors](https://cipi.sh/docs/gui-connectors) are the one part of the pa
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-22 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-23 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -16472,9 +16486,10 @@ $ sudo cipi api token revoke <id>
 $ sudo cipi api update              # soft update (also nightly at 04:30)
 $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/api.old
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
+$ sudo cipi api access-commands     # may the panel give access to the server? on|off
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
+Install flags: `--allow-ips=203.0.113.7,10.0.0.0/8` (who may call the API, [below](https://cipi.sh/docs/api#cipi-api-ip-whitelist)), `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move`
 
@@ -16719,6 +16734,7 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/octane`, `/octane/php`, `/octane/restart` ([the PHP of an Octane app](https://cipi.sh/docs/api#endpoints-octane)) | `php-view` / `php-manage` |
 | `GET`, `POST`, `DELETE` | `/api/ssh/keys[/{n}]` | `ssh-view` / `ssh-manage` |
 | `GET`, `PUT`, `POST`, `DELETE` | `/api/ip-whitelist` (show; replace the list; add one; remove one), `POST /api/ip-whitelist/allow-all` ([IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist)) | `ip-whitelist-view` / `ip-whitelist-manage` |
+| `GET` | `/api/access-commands` ([what the panel may do to the server](https://cipi.sh/docs/api#access-commands): `supported`, `enabled`, `chosen`) | any that reads or changes one of those commands' sections |
 | `GET`, `POST` | `/api/services`, `/services/{name}/restart` | `services-view` / `services-manage` |
 | `GET`, `POST` | `/api/valkey`, `/valkey/isolate`, `/valkey/share`, `/valkey/{app}/restart`, `/valkey/flush-shared` ([Valkey per app](https://cipi.sh/docs/api#endpoints-valkey)) | `services-view` / `services-manage` |
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/cache/object`, `/cache/object/flush` ([WordPress object cache](https://cipi.sh/docs/api#endpoints-object-cache)) | `services-view` / `services-manage` |
@@ -17545,7 +17561,46 @@ $ sudo cipi api ip-whitelist set --ips=203.0.113.0/24,2001:db8::/32
 $ sudo cipi api ip-whitelist allow-all
 ```
 
+At the install, `sudo cipi api api.example.com --allow-ips=203.0.113.10` starts with the list in place. In a terminal Cipi asks for it; Enter is everyone.
+
 Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the list unless `ensure_client_ip: false`, so you can't lock yourself out by accident. The file is replaced atomically.
+
+## What the panel may do to the server
+
+Most of what a token does stays in the apps. A few commands reach further: they are a way into the server that stays after the panel is closed. `access-commands` says whether the panel, and every token, may run them:
+
+```bash
+$ sudo cipi api access-commands             # on or off, and what they are   (--json)
+$ sudo cipi api access-commands off         # only from a shell of this server
+$ sudo cipi api access-commands on          # from the panel too   (--yes without a terminal)
+```
+
+| With the commands off, the panel cannot | At the server's shell |
+| --- | --- |
+| Add an SSH key to the `cipi` user | `sudo cipi ssh add` |
+| Trust another server's key, or send apps to one | `sudo cipi sync trust`, `sudo cipi sync push` |
+| Join Tailscale or NetBird, turn on Tailscale SSH | `sudo cipi zt tailscale enable`, `sudo cipi zt netbird enable`, `sudo cipi zt tailscale ssh enable` |
+| Add, change or remove a backup destination, read the encryption key | `sudo cipi backup destination add`, `sudo cipi backup key show` |
+| Turn off the signature check of updates or shorten their delay | `sudo cipi self-update policy` |
+| Let another address call a restricted API | `sudo cipi api ip-whitelist add` |
+
+Off, the commands are not in the panel's sudoers, and they refuse the panel themselves. The API answers `403` before anything runs, with the line to run:
+
+```json
+{"code": "access_commands_off", "command": "sudo cipi ssh add '<public key>'"}
+```
+
+What makes the server stricter stays the panel's: a key removed, a network left, an address taken out of the list, a longer delay. The switch itself is changed from a shell of the server, never from the panel or the API.
+
+| The server | The commands are |
+| --- | --- |
+| **The API or the panel installed with Cipi 6.1.0 or later** | Off, until you turn them on |
+| **Installed before, then updated** | On, so nothing you use stops. `sudo cipi pending`, `sudo cipi status` and the panel's Overview ask you to choose, `on` or `off`, until you do |
+
+> [!IMPORTANT]
+> Turn them off unless you use Transfer, SSH keys or the mesh network from the panel. After turning them off on a server that had them on, look at what is there: `sudo cipi ssh list`, `sudo cipi backup status`.
+
+It needs Cipi 6.1.0, `cipi/api` 1.65 and, to see the commands in place of the forms, version 5.4 of the panel.
 
 ## MCP server
 

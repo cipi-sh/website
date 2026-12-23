@@ -18,7 +18,7 @@ $ sudo cipi ssh remove 2
 | Last-key protection | You can't remove the last key |
 | Alerts | Every add, remove, rename notified with fingerprint and remaining count |
 
-Also via REST (`GET|POST /api/ssh/keys`) and the panel.
+Also via REST (`GET|POST /api/ssh/keys`) and the panel. Adding a key from there needs [`sudo cipi api access-commands on`](/docs/api#access-commands): on a new install it is off, and the panel shows the command to run here.
 
 ## The hardening level {#hardening}
 
