@@ -2,7 +2,7 @@
 
 > Put your server on a Tailscale or NetBird network and reach SSH, the panel and the API over the mesh, with port 22 and 80/443 closed to the rest of the world.
 
-URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-19 · Section: Security
+URL: https://cipi.sh/docs/mesh-network · Last updated: 2026-12-23 · Section: Security
 
 Put the server on a private network — **Tailscale** or **NetBird** — and reach SSH, the panel, the API and the sites on an address only your own devices can route to. Then, if you like, close port 22 and 80/443 to the rest of the world. From the CLI, the [web panel](https://cipi.sh/docs/mesh-network#panel), the [API](https://cipi.sh/docs/mesh-network#api), `cipi-cli` and the PHP SDK. Off until you join a network.
 
@@ -201,6 +201,8 @@ At the shell, `lock ssh` looks at your own session. A browser has no session to 
 | HTTP — Close | **The panel reaches this server's API on the public address** the lock would close — it could not reach it again, not even to unlock | Have the panel call the API over the mesh (the API's DNS record on the mesh address) or through the Cloudflare tunnel |
 | HTTP — Close | The panel runs **on this server** and you are looking at it on its public address — the page would close itself | Open the panel on its mesh address, or through the tunnel, and click there |
 | Leave the network | The panel reaches the server over the mesh | Do it at the server's shell |
+
+Joining a network and turning on Tailscale SSH are off for the panel on a new install: the card shows the command to run at the shell, until [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands). Locking, unlocking and leaving stay in the panel.
 
 The button is greyed out and the server's reason is written next to it, before you click. The page decides nothing: an action sent anyway gets the same refusal back.
 

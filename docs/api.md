@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-22 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-23 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -56,9 +56,10 @@ $ sudo cipi api token revoke <id>
 $ sudo cipi api update              # soft update (also nightly at 04:30)
 $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/api.old
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
+$ sudo cipi api access-commands     # may the panel give access to the server? on|off
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
+Install flags: `--allow-ips=203.0.113.7,10.0.0.0/8` (who may call the API, [below](https://cipi.sh/docs/api#cipi-api-ip-whitelist)), `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move`
 
@@ -67,7 +68,7 @@ $ sudo cipi api move api.newdomain.com      # move and issue the certificate
 $ sudo cipi api move api.newdomain.com --no-ssl  # certificate later with sudo cipi api ssl
 ```
 
-Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
+On the [Cloudflare tunnel](https://cipi.sh/docs/zero-trust#panel-api), take the API off it first: `sudo cipi zt hostname remove --api`. Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
 
 ## Remove: `sudo cipi api remove`
 
@@ -303,6 +304,7 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/octane`, `/octane/php`, `/octane/restart` ([the PHP of an Octane app](https://cipi.sh/docs/api#endpoints-octane)) | `php-view` / `php-manage` |
 | `GET`, `POST`, `DELETE` | `/api/ssh/keys[/{n}]` | `ssh-view` / `ssh-manage` |
 | `GET`, `PUT`, `POST`, `DELETE` | `/api/ip-whitelist` (show; replace the list; add one; remove one), `POST /api/ip-whitelist/allow-all` ([IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist)) | `ip-whitelist-view` / `ip-whitelist-manage` |
+| `GET` | `/api/access-commands` ([what the panel may do to the server](https://cipi.sh/docs/api#access-commands): `supported`, `enabled`, `chosen`) | any that reads or changes one of those commands' sections |
 | `GET`, `POST` | `/api/services`, `/services/{name}/restart` | `services-view` / `services-manage` |
 | `GET`, `POST` | `/api/valkey`, `/valkey/isolate`, `/valkey/share`, `/valkey/{app}/restart`, `/valkey/flush-shared` ([Valkey per app](https://cipi.sh/docs/api#endpoints-valkey)) | `services-view` / `services-manage` |
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/cache/object`, `/cache/object/flush` ([WordPress object cache](https://cipi.sh/docs/api#endpoints-object-cache)) | `services-view` / `services-manage` |
@@ -1129,7 +1131,46 @@ $ sudo cipi api ip-whitelist set --ips=203.0.113.0/24,2001:db8::/32
 $ sudo cipi api ip-whitelist allow-all
 ```
 
+At the install, `sudo cipi api api.example.com --allow-ips=203.0.113.10` starts with the list in place. In a terminal Cipi asks for it; Enter is everyone.
+
 Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the list unless `ensure_client_ip: false`, so you can't lock yourself out by accident. The file is replaced atomically.
+
+## What the panel may do to the server
+
+Most of what a token does stays in the apps. A few commands reach further: they are a way into the server that stays after the panel is closed. `access-commands` says whether the panel, and every token, may run them:
+
+```bash
+$ sudo cipi api access-commands             # on or off, and what they are   (--json)
+$ sudo cipi api access-commands off         # only from a shell of this server
+$ sudo cipi api access-commands on          # from the panel too   (--yes without a terminal)
+```
+
+| With the commands off, the panel cannot | At the server's shell |
+| --- | --- |
+| Add an SSH key to the `cipi` user | `sudo cipi ssh add` |
+| Trust another server's key, or send apps to one | `sudo cipi sync trust`, `sudo cipi sync push` |
+| Join Tailscale or NetBird, turn on Tailscale SSH | `sudo cipi zt tailscale enable`, `sudo cipi zt netbird enable`, `sudo cipi zt tailscale ssh enable` |
+| Add, change or remove a backup destination, read the encryption key | `sudo cipi backup destination add`, `sudo cipi backup key show` |
+| Turn off the signature check of updates or shorten their delay | `sudo cipi self-update policy` |
+| Let another address call a restricted API | `sudo cipi api ip-whitelist add` |
+
+Off, the commands are not in the panel's sudoers, and they refuse the panel themselves. The API answers `403` before anything runs, with the line to run:
+
+```json
+{"code": "access_commands_off", "command": "sudo cipi ssh add '<public key>'"}
+```
+
+What makes the server stricter stays the panel's: a key removed, a network left, an address taken out of the list, a longer delay. The switch itself is changed from a shell of the server, never from the panel or the API.
+
+| The server | The commands are |
+| --- | --- |
+| **The API or the panel installed with Cipi 6.1.0 or later** | Off, until you turn them on |
+| **Installed before, then updated** | On, so nothing you use stops. `sudo cipi pending`, `sudo cipi status` and the panel's Overview ask you to choose, `on` or `off`, until you do |
+
+> [!IMPORTANT]
+> Turn them off unless you use Transfer, SSH keys or the mesh network from the panel. After turning them off on a server that had them on, look at what is there: `sudo cipi ssh list`, `sudo cipi backup status`.
+
+It needs Cipi 6.1.0, `cipi/api` 1.65 and, to see the commands in place of the forms, version 5.4 of the panel.
 
 ## MCP server
 

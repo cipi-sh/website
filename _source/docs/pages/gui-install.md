@@ -20,6 +20,8 @@ $ sudo cipi api token create --name=gui --full-access  # every ability, includin
 
 PHP, the FPM pool, the Nginx vhost and the scheduler are provisioned by the installer: no Laravel setup by hand.
 
+> [!note] Adding an SSH key, moving apps to another server, joining a mesh network and adding a backup destination are off for the panel on a new install: it shows the command to run at the server's shell. To do them from the panel, run `sudo cipi api access-commands on` on that server ([why, and what they are](/docs/api#access-commands)).
+
 @section gui-install
 
 ## Install: `sudo cipi gui <domain>` {#install}

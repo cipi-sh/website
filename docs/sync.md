@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-19 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-23 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -158,6 +158,7 @@ The same push without a shell on either server. The server you start from is the
 | **Bring apps here** | On the server that receives: the other servers of the panel, each a link to *its* Transfer tab with this server chosen as the target |
 | **Node apps** | Listed, greyed out: [not moved yet](https://cipi.sh/docs/sync#limits). A Laravel Rust app is not one of them: it is ticked like the others |
 | **Who may** | **Manage** on the source — and on the target, when it is a server of the panel. The token needs the `sync-manage` ability |
+| **Off on a new install** | With [`sudo cipi api access-commands`](https://cipi.sh/docs/api#access-commands) off on the source, the page shows the `sudo cipi sync push` to run there. Off on the target, it shows the key and the `sudo cipi sync trust` to run on it, then checks the connection |
 
 | | |
 | --- | --- |

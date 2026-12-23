@@ -2,7 +2,7 @@
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-12-19 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-23 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -206,6 +206,8 @@ Everything above but downloading a run is in the [web panel](https://cipi.sh/doc
 | **Encryption key** | *Show the key* (asked first; logged and notified on the server), *Rotate* |
 | **Retention** | *Preview the retention*, *Apply the retention* |
 | **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify. On a server with [Cipi Storage](https://cipi.sh/docs/storage) a profile can also keep **buckets** — *Buckets only*, or named beside the files and databases (`*` for every one) |
+
+**On a new install, destinations and the key are the shell's.** The panel shows the command to run instead of *Add*, *Edit*, *Remove* and *Show the key*, until [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands). Profiles, runs and retention stay in the panel.
 
 **A secret key never rides a command line.** The panel sends it to the API once; the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered back — and the form clears it. From the panel the CLI refuses `--secret=`, and refuses to move the local or temp folder (root creates the local one and makes it 0700: a path from the panel could be any directory). `sudo cipi backup fetch` is not in the panel's sudoers: a run is downloaded and decrypted at the server's shell.
 

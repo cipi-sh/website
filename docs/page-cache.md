@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-22 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-23 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -229,7 +229,9 @@ $ sudo cipi cache blog warm                    # on or off
 $ sudo cipi cache blog warm off
 ```
 
-It asks for the home page and for the pages the sitemap names (`/sitemap.xml`, WordPress' `/wp-sitemap.xml`, a sitemap index) — or, after a purge, for exactly the pages purged. One page at a time, slowly, in the background, and **from this server to this server**: it never follows a link to another site, and a deploy doesn't wait for it.
+It asks for the home page and for the pages the sitemap names (`/sitemap.xml`, WordPress' `/wp-sitemap.xml`, a sitemap index) — or, after a purge, for the pages purged: of a section (`/category/news/*`), the page it starts at. One page at a time, slowly, in the background, and **from this server to this server**: it never follows a link to another site, and a deploy doesn't wait for it.
+
+A purge made by the site counts too: the [WordPress plugin](https://cipi.sh/docs/page-cache#wordpress), the [`cipi/cache` package](https://cipi.sh/docs/page-cache#php), a script that runs `cipi-cache-clear`. Each app has one queue, no longer than its `--max`: a page purged again while it waits is asked for once, however many posts are saved in a row. Before Cipi 6.1.0 only a deploy and the `cipi cache` commands above warmed.
 
 It's worth turning on for a site whose deploys or edits empty the cache at busy hours. On a site with thousands of pages it warms the ones that matter — the first of the sitemap — and visitors warm the rest.
 
@@ -377,6 +379,8 @@ Turning memory on moves what was cached on disk aside first: under the mount it 
 
 Everything a request changes is gathered and sent to Cipi **once, at its end**: saving a post with ten categories is one call.
 
+After a purge the first visitor of each page waits for PHP. To have the pages ready before that, `sudo cipi cache blog warm on` ([Warm it again](https://cipi.sh/docs/page-cache#warm)): Cipi asks for them in the background, with nothing to set in WordPress.
+
 ### Install it
 
 The page cache is on first (`sudo cipi cache blog on`, or the app's **Cache** tab). Then, as the app's user — `ssh blog@your-server`:
@@ -387,7 +391,7 @@ $ wp plugin install https://github.com/cipi-sh/cache-wp/releases/latest/download
 $ wp cipi-cache status
 ```
 
-Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock): `composer require cipi-sh/cache-wp`. The plugin has its own menu in wp-admin, **Cipi Cache**: **Check the connection**, at the top of its page, says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them. It needs WordPress 6.6 or later and PHP 8.1 or later.
+Without WP-CLI: download [`cipi-cache.zip`](https://github.com/cipi-sh/cache-wp/releases/latest/download/cipi-cache.zip), upload it under **Plugins → Add New → Upload Plugin** and activate it. With Composer (Bedrock, Radicle): `composer require cipi/cache-wp`. The plugin has its own menu in wp-admin, **Cipi Cache**: **Check the connection**, at the top of its page, says whether the site reaches Cipi. The panel's **Cache** tab shows the same commands with the app's name in them. It needs WordPress 6.6 or later and PHP 8.1 or later.
 
 | In WordPress | |
 | --- | --- |
