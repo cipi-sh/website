@@ -69,7 +69,7 @@ $ sudo cipi nginx real-ip tunnel
 
 For an agent that runs on the server and hands requests to Nginx locally: ngrok, Tailscale Funnel, frp. Only `127.0.0.1` is believed.
 
-Cloudflare Tunnel is Cloudflare: use `real-ip cloudflare`, or let [Zero Trust](/docs/zero-trust) set it up — it needs the real address and turns it on itself.
+A Cloudflare Tunnel set up with [Zero Trust](/docs/zero-trust#visitors) needs nothing here: it turns the real address on itself. For a `cloudflared` you run yourself, `sudo cipi nginx real-ip tunnel --header=CF-Connecting-IP`.
 
 ## The PROXY protocol {#proxy-protocol}
 

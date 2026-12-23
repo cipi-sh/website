@@ -42,7 +42,7 @@ Token permissions: Account · Cloudflare Tunnel: Edit, Account · Access: Apps a
 
 | Command | Effect | Reversible with |
 | --- | --- | --- |
-| `enable` | Installs `cloudflared`, a locally-managed tunnel, Nginx real-IP from Cloudflare's ranges (refreshed daily); Fail2ban/CrowdSec learn the ranges. **No port is closed** | `disable` |
+| `enable` | Installs `cloudflared`, a locally-managed tunnel, Nginx real-IP from Cloudflare's ranges and [the tunnel](https://cipi.sh/docs/zero-trust#visitors) (refreshed daily); Fail2ban/CrowdSec learn the ranges. **No port is closed** | `disable` |
 | `hostname add <app\|--gui\|--api>` | DNS CNAME to the tunnel, ingress to Nginx; `--api` for the [REST API](https://cipi.sh/docs/api) | `hostname remove` |
 | `access enable <app\|--gui\|--api>` | Cloudflare Access login in front: the whole site or [some paths, for some people](https://cipi.sh/docs/zero-trust#access); `/cipi/webhook` bypassed so pushes still deploy | `access disable` |
 | `service-token create <name> --for=…` | A [token for machines](https://cipi.sh/docs/zero-trust#service-tokens): CI, monitors, the panel | `service-token revoke` |
@@ -66,6 +66,16 @@ Host ssh.example.com
 
 > [!WARNING]
 > Lock SSH only after `ssh ssh.example.com` works through the tunnel from your machine, and keep your provider's web console at hand. Deploys are unaffected (they use `localhost`).
+
+## Who the visitor is
+
+The tunnel's requests come from `cloudflared`, on the server itself. For everything on the tunnel — apps, panel, API — Nginx takes the visitor's address from Cloudflare's `CF-Connecting-IP`: the logs, the [shield](https://cipi.sh/docs/shield)'s limits and IP rules and the [API's allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist) see each visitor. PHP apps read it as `REMOTE_ADDR`, Octane and Node apps in `X-Forwarded-For`.
+
+- Only what is on the tunnel believes an address claimed from the server itself. An app that is not on it does not, so a compromised app cannot pass for somebody else there.
+- A ban in the firewall does not stop who comes through the tunnel: their packets come from `cloudflared`. Block them at Cloudflare, or with `sudo cipi shield <app>`.
+
+> [!NOTE]
+> Before Cipi 6.1.0 every visitor on the tunnel was `127.0.0.1`. If you set the shield's limits by trial on such an app, look at them again after the update.
 
 ## Access on some paths, for some people
 
