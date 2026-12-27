@@ -205,7 +205,7 @@
     (function () {
         if (window.cipiAcademy) return;
         var s = document.createElement('script');
-        s.src = '/assets/js/academy.js?v=f4ab0399';
+        s.src = '/assets/js/academy.js?v=f6d33dc6';
         s.async = true;
         document.head.appendChild(s);
         document.addEventListener('click', function (e) {

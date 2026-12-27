@@ -139,6 +139,9 @@ assertRedirect('/guides/usar-cipi-agent-en-laravel', '/guides/cipi-agent-laravel
 assertPass('/this-page-does-not-exist');
 assertPass('/random-old-url');
 
+assertPass('/academy');
+assertPass('/guides/cipi-academy-queues-practice');
+assertPass('/video/cipi-academy-traffic.it.vtt');
 assertPass('/robots.txt');
 assertPass('/sitemap.xml');
 assertPass('/llms.txt');

@@ -2,7 +2,7 @@
 
 > Everything to learn and run Cipi: search the docs and guides, start from the Quickstart, watch the Academy courses and the explainer videos, read the FAQ, and find the community on GitHub and Telegram.
 
-URL: https://cipi.sh/help · Last updated: 2026-12-11
+URL: https://cipi.sh/help · Last updated: 2026-12-27
 
 Help Center
 
@@ -18,7 +18,7 @@ Start here
 
 - [Quickstart](https://cipi.sh/quickstart): Guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more. Pick a path
 
-- [Cipi Academy](https://cipi.sh/academy): Three free, narrated video courses on the real thing: the core on a fresh server, the web panel and cipi.yml. 83 lessons. Start a course
+- [Cipi Academy](https://cipi.sh/academy): 23 video courses and 30 written exercises. Deploy an app, find a slow page and recover a file. Start a course
 
 - [Documentation](https://cipi.sh/docs/): Every command, flag and screen, grouped by topic, with animated terminals and a search across everything. Open the docs
 
