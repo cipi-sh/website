@@ -18,11 +18,37 @@ From a fresh server to a live app.
 
 ## Cipi Academy
 
-Video tours of the command line, the web panel and cipi.yml, chapter by chapter.
+Free video courses and written exercises. Deploy an app, trace slow requests, recover a file and plan maintenance.
 
 - [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour): An eleven-minute narrated video of the Cipi command line, from the one-line install on a fresh Ubuntu server to a Laravel app on HTTPS, then every command you use afterwards. With chapters, and notes for each part.
 - [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour): A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
 - [Cipi Academy: the cipi.yml tour](https://cipi.sh/guides/cipi-academy-cipi-yml-tour): A 75-second narrated video of cipi.yml, the server settings of an app kept in its repository. Generate the file, read the plan, apply it in one transaction, turn on auto-apply, and see what an invalid file cannot do. With chapters, and notes for each part.
+- [Cipi Academy | Find a slow page with cipi traffic](https://cipi.sh/guides/cipi-academy-traffic-tour): Find a slow page in the Nginx access log with cipi traffic. Read the 5xx and 404 lists, time the next requests and find the heaviest file.
+- [Cipi Academy | Read the slow query log](https://cipi.sh/guides/cipi-academy-slowlog-tour): Read the MariaDB or MySQL slow query log with Cipi. Group queries by shape, compare their total time and check a possible missing index.
+- [Cipi Academy | Count visits from the access log](https://cipi.sh/guides/cipi-academy-analytics-tour): Set up Cipi Analytics for one app, keep counts for a year, leave client addresses out of the daily list and read page views from Nginx logs.
+- [Cipi Academy | Trace a failed deploy](https://cipi.sh/guides/cipi-academy-audit-tour): Trace a failed deploy with Cipi. Read the history, match a release to its webhook and commit, and tell what comes from Git and what the ledger records.
+- [Cipi Academy | List the packages in a release](https://cipi.sh/guides/cipi-academy-sbom-tour): Generate an SBOM from a Cipi release. Check Composer and npm packages, compare a previous release and export CycloneDX 1.6 or SPDX 2.3.
+- [Cipi Academy | When the first check fails](https://cipi.sh/guides/cipi-academy-health-tour): A new release is live. How long should you wait for a healthy response? Check the endpoint, watch the retries and review rollback.
+- [Cipi Academy | Before the migration](https://cipi.sh/guides/cipi-academy-snapshot-tour): A release changes the orders table. Should it proceed if the backup fails? Check the database, choose a failure policy and confirm the release.
+- [Cipi Academy | One minute before the import](https://cipi.sh/guides/cipi-academy-pitr-tour): An import changed every price at 11:42. Can you see the old prices without stopping orders? Check coverage, recover a copy and compare one price.
+- [Cipi Academy | Can we get one file back?](https://cipi.sh/guides/cipi-academy-backup-tour): The nightly job finished. A customer needs the original invoice from yesterday. Check exclusions, verify the archive and recover one file.
+- [Cipi Academy | One upload, two releases](https://cipi.sh/guides/cipi-academy-uploads-tour): The product photo arrived after the last deploy. It has never been in Git. Inspect the folder, share uploads and check the next release.
+- [Cipi Academy | A safe checkout preview](https://cipi.sh/guides/cipi-academy-preview-tour): A branch needs a test checkout. Which services will it actually call? Pause the deploy, isolate services and place a test order.
+- [Cipi Academy | The column we missed](https://cipi.sh/guides/cipi-academy-privacy-tour): A delivery table just gained an address field. Is the next test copy safe to share? Audit the schema, review the rules and inspect a test export.
+- [Cipi Academy | Catch a bad config before a push](https://cipi.sh/guides/cipi-academy-validate-tour): A broken settings file is about to reach staging. Can the build catch it first? Validate locally, read the defaults and plan on staging.
+- [Cipi Academy | Why this page skips the cache](https://cipi.sh/guides/cipi-academy-cache-tour): A product page is fast until someone filters by colour. What changed? Warm the cache, add a filter and read the skip reason.
+- [Cipi Academy | One plugin, one snapshot](https://cipi.sh/guides/cipi-academy-wordpress-tour): A WooCommerce update is available. Where should the change be made? Find the source, update one plugin and test checkout.
+- [Cipi Academy | Who filled the disk?](https://cipi.sh/guides/cipi-academy-disk-tour): The disk is almost full. The largest app uses just three gigabytes. Read the totals, check databases and set a soft limit.
+- [Cipi Academy | A 403 from the panel](https://cipi.sh/guides/cipi-academy-access-tour): A deploy works, but adding a server key is refused. Which setting explains it? Read the error, check the policy and confirm the boundary.
+- [Cipi Academy | One bucket, two apps](https://cipi.sh/guides/cipi-academy-storage-tour): The shop uploads photos. The back office only needs to read them. Check the bucket, link each app and read one photo.
+- [Cipi Academy | Take one backend out for a deploy](https://cipi.sh/guides/cipi-academy-drain-tour): Two servers answer for the shop. One needs a new release. Check capacity, drain one server and bring it back.
+- [Cipi Academy | Can the invoice run on Lambda?](https://cipi.sh/guides/cipi-academy-lambda-tour): Invoices arrive in bursts. Which requests could move off the web server? Check the app, measure the file and review the routes.
+- [Cipi Academy | Queues and events](https://cipi.sh/guides/cipi-academy-queues-practice): Trace a missing invoice through Laravel workers, check the scheduler, watch Reverb, look up a product in Meilisearch and identify the right Valkey instance.
+- [Cipi Academy | PHP and domains](https://cipi.sh/guides/cipi-academy-php-practice): Compare PHP builds in the shell and on the web, measure JIT on two routes and check redirects and wildcard certificates on a test domain.
+- [Cipi Academy | Web and mail](https://cipi.sh/guides/cipi-academy-web-practice): Follow a redirect, check a protected preview, identify an HTTP/3 connection, review trusted proxies and trace one email to a controlled inbox.
+- [Cipi Academy | Metrics and logs](https://cipi.sh/guides/cipi-academy-metrics-practice): Match a deploy notification to the right channel, read a monitor alert, compare CPU usage across apps and trace a log from retention to forwarding.
+- [Cipi Academy | Server operations](https://cipi.sh/guides/cipi-academy-operations-practice): Read migration history, narrow down an outage, check a local PDF service, confirm the CLI target and compare update delays on two Cipi servers.
+- [Cipi Academy | Apps and upgrades](https://cipi.sh/guides/cipi-academy-upgrades-practice): Review a deployment recipe, identify the database to back up, check Node and Symfony workers and list the work for the next maintenance window.
 
 ## Choosing Cipi
 
