@@ -18,7 +18,7 @@ From a fresh server to a live app.
 
 ## Cipi Academy
 
-Free video courses and written exercises. Deploy an app, trace slow requests, recover a file and plan maintenance.
+Work through a case in the panel and the shell. Six paths cover first steps, deploys, diagnostics, speed, recovery and operations.
 
 - [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour): An eleven-minute narrated video of the Cipi command line, from the one-line install on a fresh Ubuntu server to a Laravel app on HTTPS, then every command you use afterwards. With chapters, and notes for each part.
 - [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour): A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
@@ -49,6 +49,17 @@ Free video courses and written exercises. Deploy an app, trace slow requests, re
 - [Cipi Academy | Metrics and logs](https://cipi.sh/guides/cipi-academy-metrics-practice): Match a deploy notification to the right channel, read a monitor alert, compare CPU usage across apps and trace a log from retention to forwarding.
 - [Cipi Academy | Server operations](https://cipi.sh/guides/cipi-academy-operations-practice): Read migration history, narrow down an outage, check a local PDF service, confirm the CLI target and compare update delays on two Cipi servers.
 - [Cipi Academy | Apps and upgrades](https://cipi.sh/guides/cipi-academy-upgrades-practice): Review a deployment recipe, identify the database to back up, check Node and Symfony workers and list the work for the next maintenance window.
+- [Cipi Academy | Why is the new code missing?](https://cipi.sh/guides/cipi-academy-paneldeploy-tour): Find out why a push missed production. Read the shop’s branch and webhook in Cipi GUI, then match the live release to a commit with the deploy audit.
+- [Cipi Academy | Two branches, two checkouts](https://cipi.sh/guides/cipi-academy-panelpreview-tour): Review two checkout branches in Cipi GUI, match their hostnames and databases in the shell and work out which preview survives branch deletion.
+- [Cipi Academy | Follow a browser address](https://cipi.sh/guides/cipi-academy-panelrouting-tour): Follow a blog redirect and a statistics proxy in Cipi GUI. Check both rules in the shell and predict the URL the customer will see.
+- [Cipi Academy | Read a week of traffic](https://cipi.sh/guides/cipi-academy-panelanalytics-tour): Read seven days of Cipi Analytics in the panel and repeat the report with dates over SSH. Separate visitors, pages, bots and server errors.
+- [Cipi Academy | A fast blog and a private cart](https://cipi.sh/guides/cipi-academy-panelcache-tour): Compare the Nginx page cache with the WordPress object cache in Cipi. Read both settings in the shell and test two separate carts on staging.
+- [Cipi Academy | Find the PDF service](https://cipi.sh/guides/cipi-academy-paneldocker-tour): Trace a missing invoice from a shop to a local PDF converter. Read the port mapping in the Cipi panel and verify the host address over SSH.
+- [Cipi Academy | One backend is down](https://cipi.sh/guides/cipi-academy-panelbalancers-tour): Find out which pool lost a backend in Cipi. Compare HTTP and TCP counts in the panel, then check the shop balancer from the shell.
+- [Cipi Academy | Where did the export go?](https://cipi.sh/guides/cipi-academy-panelstorage-tour): Investigate an older export in Cipi Storage. Review the bucket’s expiry, prefix and linked apps in the panel and verify the rule over SSH.
+- [Cipi Academy | Access and release checks](https://cipi.sh/guides/cipi-academy-controls-practice): A form disappears, a hostname gives a warning, or a release contains an unexpected change. Find the evidence in the panel and check it over SSH.
+- [Cipi Academy | Health, metrics and page rules](https://cipi.sh/guides/cipi-academy-diagnostics-practice): Read the panel and check the same app over SSH. Follow a missing report, a deploy marker, an unexpected title and a slow campaign link.
+- [Cipi Academy | Files, alerts and email](https://cipi.sh/guides/cipi-academy-continuity-practice): Use Cipi GUI and the command line to check backup coverage, shared files, alert delivery and the route of an invoice to a test inbox.
 
 ## Choosing Cipi
 

@@ -15207,13 +15207,19 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-21 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-27 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
 Real screens of the panel, in motion. Pick a clip, or let them play. Every screen is in the [tour below](https://cipi.sh/docs/gui-overview#gui-tour).
 
 **Cipi Academy:** [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour), 29:53. The optional web panel, screen by screen: the fleet, apps across servers, deploys and their audit, domains, environment, logs, metrics, cache, databases, backups, the firewall, Zero Trust, integrations and your team.
+
+The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the React panel with commands over SSH. Follow a [missing deploy](https://cipi.sh/guides/cipi-academy-paneldeploy-tour) or a [degraded balancer](https://cipi.sh/guides/cipi-academy-panelbalancers-tour). On panel builds with **Academy** in the top bar, opening it from the relevant section brings up the matching example. The example uses demo names. Opening a video takes you to cipi.sh in a new tab.
+
+![Academy showing which branch deploys and how to check the commit in the shell](https://cipi.sh/img/gui/academy-light.webp)
+
+*Academy on Deploy. The command is an example to read, and never runs from the panel.*
 
 > [!TIP]
 > **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
@@ -21682,9 +21688,11 @@ Yes: the MP4 link is under the player. It plays offline in any video player, cap
 
 > A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
 
-URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-19 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
+URL: https://cipi.sh/guides/cipi-academy-gui-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 8 min read · Category: Cipi Academy
 
 Cipi GUI is the web control panel for Cipi: a Laravel app that drives your servers through their [REST API](https://cipi.sh/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+
+For a case on the current React panel, [follow a missing deploy](https://cipi.sh/guides/cipi-academy-paneldeploy-tour), [read a week of traffic](https://cipi.sh/guides/cipi-academy-panelanalytics-tour) or [find a failing backend](https://cipi.sh/guides/cipi-academy-panelbalancers-tour). Each pairs the screen with a shell check.
 
 > [!NOTE]
 > **The video shows the panel before Cipi 6.** Panel 5 is rewritten in React and adds the pages of Cipi 6 — Shield and the WAF, the Security Scanner, balancers, the Optimizer, analytics, Docker services and your own Compose projects, the mail service, the storage — in the same places: an app's tabs and a server's sections. Everything in this tour is still where it says. What's new is in [Cipi 6: what's new](https://cipi.sh/guides/cipi-6-whats-new-upgrade) and the [panel overview](https://cipi.sh/docs/gui-overview).
@@ -23921,6 +23929,692 @@ The update schedule for the stack is separate from the Cipi release policy. Revi
 - [Node apps](https://cipi.sh/docs/node-apps)
 - [Symfony apps](https://cipi.sh/docs/symfony-apps)
 - [Stack upgrades](https://cipi.sh/docs/stack-upgrades)
+
+
+# Cipi Academy | Why is the new code missing?
+
+> Find out why a push missed production. Read the shop’s branch and webhook in Cipi GUI, then match the live release to a commit with the deploy audit.
+
+URL: https://cipi.sh/guides/cipi-academy-paneldeploy-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Which push should reach the shop?** Open **Apps → shop → Deploy**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Why is the new code missing?](https://cipi.sh/video/cipi-academy-paneldeploy.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-paneldeploy.vtt, Italian captions: https://cipi.sh/video/cipi-academy-paneldeploy.it.vtt)
+
+The team pushed a fix, but the shop still looks the same. Before starting another deploy, check what should have triggered this one.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=14) The production shop
+- [0:24](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=24) What starts a deploy?
+- [0:34](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=34) How long did it take?
+- [0:44](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=0) **The case.** The webhook can be enabled and still have received no event for this branch. If the expected commit was published, check for a subsequent rollback. If the provider never delivered that push, investigate the delivery before considering a manual deploy.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=14) **Read the branch name.** Open the shop and choose Deploy. This is production. The release follows the main branch. Which branch received your fix?
+- [0:24](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=24) **Inspect Git webhook.** Scroll to Git webhook. Automatic deployment is on. A push to a feature branch would leave this shop exactly as it is.
+- [0:34](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=34) **Compare the durations.** The last deploy took thirty-six seconds. That tells us how long it ran. We still need to know which commit went live.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=44) Over SSH, ask for the deploy audit. Find the latest successful release and read the commit identifier beside it. If a later rollback changed the live release, record that event too.
+
+```bash
+$ sudo cipi deploy shop --audit
+```
+
+[Read the full command reference](https://cipi.sh/docs/auto-deploy)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=54) **Does a 36-second deploy prove the fix is live?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=64) **No. Match the commit.** Compare the deployed ID with the fix. If they differ, check the webhook delivery for that push.
+
+Try exercise 64 — [Did the rollback change the live commit?](https://cipi.sh/guides/cipi-academy-controls-practice#note-64) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Auto-deploy on push](https://cipi.sh/docs/auto-deploy)
+- [Deploy audit ledger](https://cipi.sh/docs/deploy-audit)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Two branches, two checkouts
+
+> Review two checkout branches in Cipi GUI, match their hostnames and databases in the shell and work out which preview survives branch deletion.
+
+URL: https://cipi.sh/guides/cipi-academy-panelpreview-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Which link should the reviewer open?** Open **Apps → shop → Previews**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Two branches, two checkouts](https://cipi.sh/video/cipi-academy-panelpreview.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelpreview.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelpreview.it.vtt)
+
+Two people are testing checkout. One changed the cart. The other fixed tax. Let's make sure each person opens the right version.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=14) Two checkouts
+- [0:24](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=24) What remains?
+- [0:34](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=34) Review data
+- [0:44](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=0) **The case.** The preview has its own database. Check the email, payment and storage services separately. Removing the preview after a review also needs a plan if you have marked it as kept.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=14) **Read one row across.** In the shop, open Previews. Find the branch for the new cart. Follow the row across to its address and database.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=24) **Find the Kept badge.** Now look one row down. The tax fix has its own address. The Kept badge means this preview survives branch deletion.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=34) **Start with an empty database.** For another review, use New preview. Start with an empty database and sample orders. Check your test mail and payment settings too.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=44) In the terminal, list previews for the shop. Match the branch with the address you saw in the panel. Match the hostname before opening the checkout.
+
+```bash
+$ sudo cipi preview list shop
+```
+
+[Read the full command reference](https://cipi.sh/docs/preview-environments)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=54) **Which preview survives branch deletion?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=64) **The tax fix is kept.** The cart has its own address. Send it only after checking the new cart opens there.
+
+Try exercise 35 — [A private preview and a public check](https://cipi.sh/guides/cipi-academy-web-practice#note-35) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Preview environments](https://cipi.sh/docs/preview-environments)
+- [Auto-deploy on push](https://cipi.sh/docs/auto-deploy)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Follow a browser address
+
+> Follow a blog redirect and a statistics proxy in Cipi GUI. Check both rules in the shell and predict the URL the customer will see.
+
+URL: https://cipi.sh/guides/cipi-academy-panelrouting-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Does the browser leave the shop?** Open **Apps → shop → Routing**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Follow a browser address](https://cipi.sh/video/cipi-academy-panelrouting.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelrouting.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelrouting.it.vtt)
+
+The blog has moved. The statistics page still belongs under the shop domain. Both involve another service, but the browser behaves differently.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=14) A narrow change
+- [0:24](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=24) A new address
+- [0:34](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=34) The same address
+- [0:44](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=0) **The case.** Test a child path as well as the prefix itself. For the blog, inspect the first response and its Location header. For the statistics service, check the path received by the upstream. A reverse proxy can remove a prefix before forwarding.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=14) **Check the scope.** Open Routing. A whole app redirect covers every hostname. That would move the entire shop, so leave this form alone.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=24) **Find the blog prefix.** Under Path redirects, find the blog rule. The trailing slash includes child paths. The browser receives a new address.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=34) **Read the local upstream.** Below, the stats prefix goes to a local service. The proxy strips the prefix before forwarding. The browser keeps the shop address.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=44) From the shell, list redirects and proxies separately. Check which list contains the blog, and which one contains stats. Compare the first status code with the final address.
+
+```bash
+$ sudo cipi redirect list shop
+$ sudo cipi proxy list shop
+```
+
+[Read the full command reference](https://cipi.sh/docs/redirects-proxies)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=54) **Which path keeps the shop in the address bar?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=64) **The proxy on /stats/** A redirect returns a location to the browser. The proxy forwards the request inside the server.
+
+Try exercise 34 — [A redirect or a proxy?](https://cipi.sh/guides/cipi-academy-web-practice#note-34) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Redirects & proxies](https://cipi.sh/docs/redirects-proxies)
+- [Nginx](https://cipi.sh/docs/nginx)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Read a week of traffic
+
+> Read seven days of Cipi Analytics in the panel and repeat the report with dates over SSH. Separate visitors, pages, bots and server errors.
+
+URL: https://cipi.sh/guides/cipi-academy-panelanalytics-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Did visitors see every request?** Open **Apps → shop → Analytics**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Read a week of traffic](https://cipi.sh/video/cipi-academy-panelanalytics.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelanalytics.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelanalytics.it.vtt)
+
+A weekly report shows over a hundred and sixty thousand requests. Did that many people visit the shop? Let's check the figures.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=14) One week
+- [0:24](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=24) People and pages
+- [0:34](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=34) Automated traffic
+- [0:44](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=0) **The case.** On the demo, the request counter includes 35,241 requests from bots. The 39,076 page views measure something else again. A request can be for an asset, and a single visit can ask for many assets. Use the date range from your own report when repeating the check.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=14) **Set the comparison window.** Open Analytics and choose seven days. Read the dates under the selector. The comparison covers the seven days just before them.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=24) **Compare visits and views.** Look at Visitors. The shop counted just over nine thousand. Pages seen is higher because one person can open several pages.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=34) **Read the bot count.** Requests also includes bots. In this example, they account for more than thirty-five thousand requests. Follow their line on the chart.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=44) From the shell, ask for the same date range. Compare the totals first, then narrow the search to one day. The demo dates below are fixed so the comparison stays reproducible. Replace both with the dates on your panel.
+
+```bash
+$ sudo cipi analytics shop --from=2026-12-13 --to=2026-12-19
+```
+
+[Read the full command reference](https://cipi.sh/docs/analytics)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=54) **Where should you start looking for outages?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=64) **Find the 29 errors.** Start with the same seven days. Narrow the window and find the paths returning a 5xx response.
+
+Try exercise 67 — [Did an incident start before the deploy?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-67) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Analytics](https://cipi.sh/docs/analytics)
+- [Traffic](https://cipi.sh/docs/traffic)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | A fast blog and a private cart
+
+> Compare the Nginx page cache with the WordPress object cache in Cipi. Read both settings in the shell and test two separate carts on staging.
+
+URL: https://cipi.sh/guides/cipi-academy-panelcache-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Which cache can help at checkout?** Open **Apps → blog → Cache**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | A fast blog and a private cart](https://cipi.sh/video/cipi-academy-panelcache.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelcache.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelcache.it.vtt)
+
+A public blog post and a private shopping cart need different treatment. Let's read the two cache cards in a WordPress app.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=14) A public article
+- [0:24](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=24) The cost in RAM
+- [0:34](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=34) A private checkout
+- [0:44](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=0) **The case.** The example shows the page cache switched off while the object cache is connected. The proposed 256 MB page cache would reserve up to 320 MB in memory. Do not count this as memory already used by the object cache.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=14) **Read the current state.** Page cache is off here. The selected ten minutes would apply to pages that give no lifetime of their own.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=24) **Look beyond the size limit.** Look at the storage choice. Keeping pages in memory costs more than the size you select. Read the total before reserving space.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=34) **Check WordPress object cache.** Now look at Object cache. WordPress can reuse database results while it builds a fresh page for each signed-in customer.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=44) From the shell, check the page cache and object cache separately. One can be off while the other is working. Compare the storage limits as well as the current state.
+
+```bash
+$ sudo cipi cache blog
+$ sudo cipi cache blog object
+```
+
+[Read the full command reference](https://cipi.sh/docs/page-cache)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=54) **Can a cache help without sharing an entire cart?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=64) **Yes. Reuse objects.** Put one item in a test cart. Confirm that a second account still has an empty cart.
+
+Try exercise 69 — [Why is a campaign link slow?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-69) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Page cache](https://cipi.sh/docs/page-cache)
+- [WordPress apps](https://cipi.sh/docs/wordpress-apps)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Find the PDF service
+
+> Trace a missing invoice from a shop to a local PDF converter. Read the port mapping in the Cipi panel and verify the host address over SSH.
+
+URL: https://cipi.sh/guides/cipi-academy-paneldocker-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Which port should the app use?** Open **Server → Docker**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Find the PDF service](https://cipi.sh/video/cipi-academy-paneldocker.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-paneldocker.vtt, Italian captions: https://cipi.sh/video/cipi-academy-paneldocker.it.vtt)
+
+The shop accepted an order, but the invoice never arrived. Let's check the document converter before changing any mail settings.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=14) Five services
+- [0:24](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=24) One converter
+- [0:34](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=34) Read the mapping
+- [0:44](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=0) **The case.** The service name is `pdf`. The app on the host connects to `127.0.0.1:41001` in the demo. Port `3000` belongs to the container. Your assigned host port may differ. Test generation separately from the queue and the delivery of the message.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=14) **Count the running services.** Open Docker on the server. Five services are listed. Four are running. We need the one that belongs to the shop.
+- [0:24](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=24) **Locate the pdf row.** Find the PDF row. It says running. The local port on the left forwards to port three thousand inside the container.
+- [0:34](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=34) **Follow the local port.** Compare the left side with the address configured in the app. A service can be running while the shop calls the wrong port.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=44) On the server, ask for the details of the PDF service. Follow the port mapping from the host to the container. Use the host address from your own service.
+
+```bash
+$ sudo cipi docker show pdf
+```
+
+[Read the full command reference](https://cipi.sh/docs/docker-services)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=54) **Should the shop connect to port 3000 or 41001?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=64) **Use 41001 on the host.** The server forwards that local port to 3000 in the container. Try a sample PDF before checking mail.
+
+Try exercise 46 — [Where does the PDF service listen?](https://cipi.sh/guides/cipi-academy-operations-practice#note-46) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Docker services](https://cipi.sh/docs/docker-services)
+- [Artisan, commands & logs](https://cipi.sh/docs/artisan-logs)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | One backend is down
+
+> Find out which pool lost a backend in Cipi. Compare HTTP and TCP counts in the panel, then check the shop balancer from the shell.
+
+URL: https://cipi.sh/guides/cipi-academy-panelbalancers-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Is the entire shop offline?** Open **Server → Balancers**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | One backend is down](https://cipi.sh/video/cipi-academy-panelbalancers.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelbalancers.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelbalancers.it.vtt)
+
+A dashboard says one backend is down. Before declaring an outage, find the affected pool and work out how much capacity remains.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=14) Which pool?
+- [0:24](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=24) A fleet total
+- [0:34](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=34) Look one row lower
+- [0:44](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=0) **The case.** The demo has one web pool and one TCP pool. Summing three available web backends and two database backends gives five. It does not tell you how much load the three web backends can take. Inspect response times and errors before any further maintenance.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=14) **Identify both protocols.** Open Balancers on the production server. The first card counts two balancers. One handles web traffic. The other handles a database connection.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=24) **Read the combined count.** Five of six backends are serving. That total combines both rows. Look at each row to find the missing one.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=34) **Compare web and database.** The shop has three of four serving. The database has both. The shop is degraded, but it can still answer requests.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=44) On the server, inspect the shop balancer by name. Identify the backend that failed its check before moving any more traffic. On a busy system, leave the remaining capacity available during diagnosis.
+
+```bash
+$ sudo cipi balancer show shoplb
+```
+
+[Read the full command reference](https://cipi.sh/docs/balancer)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=54) **Should the incident report say the database is down?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=64) **No. Check the shop.** The database has both backends. Test a shop page and confirm the fourth web backend returns.
+
+Try exercise 45 — [How wide is the outage?](https://cipi.sh/guides/cipi-academy-operations-practice#note-45) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Load balancer](https://cipi.sh/docs/balancer)
+- [Health checks](https://cipi.sh/docs/health-checks)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Where did the export go?
+
+> Investigate an older export in Cipi Storage. Review the bucket’s expiry, prefix and linked apps in the panel and verify the rule over SSH.
+
+URL: https://cipi.sh/guides/cipi-academy-panelstorage-tour · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Why did an older file disappear?** Open **Server → Storage**. The video uses the panel’s demo data. For the shell check use your own test server and replace the example names.
+
+**Video: [Cipi Academy | Where did the export go?](https://cipi.sh/video/cipi-academy-panelstorage.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-panelstorage.vtt, Italian captions: https://cipi.sh/video/cipi-academy-panelstorage.it.vtt)
+
+Yesterday's export opens. Last month's file is gone. Before assuming the upload failed, check how long this bucket keeps its objects.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=14) Two buckets
+- [0:24](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=24) One rule
+- [0:34](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=34) Two apps
+- [0:44](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=0) **The case.** The exports bucket shows a 30-day expiry. Check the prefix and creation date before concluding that a lifecycle rule explains the loss. A file that still exists but cannot be read calls for an access check with the intended app.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=14) **Locate the exports row.** Open Storage on the server. The total at the top covers both buckets. Find the row named exports.
+- [0:24](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=24) **Read the expiry line.** Read the small line under its name. Objects expire after thirty days. Compare that rule with the date of the missing file.
+- [0:34](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=34) **Compare the Apps column.** Now compare the apps. The console uses both buckets. The shop uses media. A public media address tells us nothing about exports.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=44) In the terminal, inspect the exports bucket by name. Check whether the expiry rule covers every object or just one prefix. Compare the prefix with the start of the missing object’s key.
+
+```bash
+$ sudo cipi storage bucket show exports
+```
+
+[Read the full command reference](https://cipi.sh/docs/storage)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=54) **Will a new rule bring back an expired export?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=64) **No. Look for a backup.** Compare the object date with the rule. For an expired file, find a copy made before expiry.
+
+Try exercise 70 — [Can we restore a whole order?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-70) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Storage (S3)](https://cipi.sh/docs/storage)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+
+
+# Cipi Academy | Access and release checks
+
+> A form disappears, a hostname gives a warning, or a release contains an unexpected change. Find the evidence in the panel and check it over SSH.
+
+URL: https://cipi.sh/guides/cipi-academy-controls-practice · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+Exercises 62–65 of the [Cipi Academy](https://cipi.sh/academy#practice). Use a test app and a server you administer. Start in the [web panel](https://cipi.sh/docs/gui-overview), then connect over SSH to the same managed server. Replace the sample names and paths. Keep any private output on that server.
+
+## 62. Why is there a command instead of a form?
+
+A colleague can see backups but cannot find the form to add a destination. They think their account is broken.
+
+**In the panel.** On the managed server open **API access** and read **What this panel may do to the server**. A server can reserve operations that grant access for its own shell. This control needs Cipi 6.1.0, API 1.65 and panel 5.4 or later.
+
+**Over SSH**
+
+```bash
+$ sudo cipi api access-commands
+```
+
+**Check your result.** Compare the policy with the text beside the action. If access commands are off, changing the team role will not make the form appear. Ask the server operator to perform the authorised task at the shell. Leave the policy in place.
+
+[Read the docs on REST API](https://cipi.sh/docs/api)
+
+## 63. Which name is missing from the certificate?
+
+The main domain works over HTTPS. A customer who opens the www address sees a warning before the redirect.
+
+**In the panel.** Open **Domains & SSL** in the app. Write down the exact hostname the customer typed and check that it belongs to this app. Then look for it in the names covered by the certificate.
+
+**Over SSH**
+
+```bash
+$ sudo cipi ssl status
+```
+
+**Check your result.** Find the app, check the expiry date and compare the uncovered names. A working redirect still requires TLS on the original HTTPS name. Test that address in a new browser session.
+
+[Read the docs on SSL certificates](https://cipi.sh/docs/ssl)
+
+## 64. Did the rollback change the live commit?
+
+An incident report names the last successful deploy. A colleague remembers a rollback later that evening.
+
+**In the panel.** Open **Deploy** for the test app. Read the audit rows in time order, including failed attempts. Record the release and commit on each side of the rollback.
+
+**Over SSH**
+
+```bash
+$ sudo cipi deploy shop --audit --days=7 --json
+```
+
+**Check your result.** Find the latest event that changed the live release. Report the identifier and event type. A commit title helps you recognise the change, but its wording can be shared by two commits.
+
+[Read the docs on Deploy audit ledger](https://cipi.sh/docs/deploy-audit)
+
+## 65. Did a new package ship with the fix?
+
+A developer added a dependency while fixing checkout. The reviewer wants to know whether customers received that version.
+
+**In the panel.** Open **SBOM** for the app. Select the ecosystem, look for the package and note whether development dependencies are included. Keep the release identifier with the version.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app sbom shop --json
+```
+
+**Check your result.** Compare the commit and package version in the same scope. If the releases differ, refresh the panel before drawing conclusions. A package installed only for development deserves a separate entry in your report.
+
+[Read the docs on SBOM](https://cipi.sh/docs/sbom)
+
+## Reference docs
+
+- [REST API](https://cipi.sh/docs/api)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+- [Deploy audit ledger](https://cipi.sh/docs/deploy-audit)
+- [SBOM](https://cipi.sh/docs/sbom)
+
+
+# Cipi Academy | Health, metrics and page rules
+
+> Read the panel and check the same app over SSH. Follow a missing report, a deploy marker, an unexpected title and a slow campaign link.
+
+URL: https://cipi.sh/guides/cipi-academy-diagnostics-practice · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+Exercises 66–69 of the [Cipi Academy](https://cipi.sh/academy#practice). Use a test app and a server you administer. Start in the [web panel](https://cipi.sh/docs/gui-overview), then connect over SSH to the same managed server. Replace the sample names and paths. Keep any private output on that server.
+
+## 66. The page is green. Where is the report?
+
+The uptime check succeeds. A daily report stopped arriving after Tuesday. Work backwards from the last successful delivery.
+
+**In the panel.** In the app open **Health**. Read the scheduler time and the state of any worker used by the report. Keep the separate HTTP check next to those observations.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app status shop
+```
+
+**Check your result.** Compare the last scheduler run with the expected run. If it ran on time, follow one report job through its queue and test inbox. An HTTP success covers the URL you requested.
+
+[Read the docs on Health checks](https://cipi.sh/docs/health-checks)
+
+## 67. Did an incident start before the deploy?
+
+An alert and a deploy appear at the same time in chat. You need to decide which log to read first.
+
+**In the panel.** On the server open **Metrics**. Pick a period that contains the first error. Find the deploy marker and the affected app. Note the time zone used by the panel.
+
+**Over SSH**
+
+```bash
+$ sudo cipi metrics events --source=deploy
+```
+
+**Check your result.** Put the events and the first failing request in one time zone. If the first errors came earlier, include the previous release in the investigation. A close timestamp on its own cannot establish a cause.
+
+[Read the docs on Metrics & uptime history](https://cipi.sh/docs/metrics)
+
+## 68. Who changed the product title?
+
+The application template says “Red shoes”. A customer sees a longer title. Find where the extra words entered the page.
+
+**In the panel.** Open the app’s **Optimizer** and locate a page rule matching an existing public product on staging. Check the preview and the applied version. Keep drafts separate from live rules.
+
+**Over SSH**
+
+```bash
+$ sudo cipi optimizer shop preview /products/red-shoes
+$ sudo cipi optimizer shop versions
+```
+
+**Check your result.** Replace the sample path with a harmless test page. Compare the title the app produced with the one after the rules ran. Record the matching version and check an unrelated product too. No rules need to be applied.
+
+[Read the docs on Optimizer](https://cipi.sh/docs/optimizer)
+
+## 69. Why is a campaign link slow?
+
+The catalogue loads quickly through its normal address. Following a newsletter link with a query parameter takes longer.
+
+**In the panel.** In **Cache**, inspect the exclusions and the list of tracking parameters. Pick a public test page with no personalisation. Compare the plain URL with one carrying the campaign parameter.
+
+**Over SSH**
+
+```bash
+$ sudo cipi cache shop params
+$ sudo cipi cache shop exclude
+```
+
+**Check your result.** Check the response headers twice for each variant as a signed-out visitor. A parameter that changes price or content must keep its own behaviour. Do not ignore it simply to increase cache hits.
+
+[Read the docs on Page cache](https://cipi.sh/docs/page-cache)
+
+## Reference docs
+
+- [Health checks](https://cipi.sh/docs/health-checks)
+- [Metrics & uptime history](https://cipi.sh/docs/metrics)
+- [Optimizer](https://cipi.sh/docs/optimizer)
+- [Page cache](https://cipi.sh/docs/page-cache)
+
+
+# Cipi Academy | Files, alerts and email
+
+> Use Cipi GUI and the command line to check backup coverage, shared files, alert delivery and the route of an invoice to a test inbox.
+
+URL: https://cipi.sh/guides/cipi-academy-continuity-practice · Last updated: 2026-12-27 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+Exercises 70–73 of the [Cipi Academy](https://cipi.sh/academy#practice). Use a test app and a server you administer. Start in the [web panel](https://cipi.sh/docs/gui-overview), then connect over SSH to the same managed server. Replace the sample names and paths. Keep any private output on that server.
+
+## 70. Can we restore a whole order?
+
+Last night’s job succeeded. The order needs a database row and an uploaded receipt. Find out if both survived.
+
+**In the panel.** Open **Backups** on the server. Find the app and its database in the coverage matrix. For each, record the profile, last completed run and destination.
+
+**Over SSH**
+
+```bash
+$ sudo cipi backup status --json
+```
+
+**Check your result.** Check the report for overdue or uncovered items. Choose a pair of archives from a compatible interval. On an isolated restore, open one sample order and its receipt together before signing off.
+
+[Read the docs on Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+## 71. Will a new upload survive a deploy?
+
+A plugin writes images into a custom folder under public. Its thumbnails disappeared after the last release.
+
+**In the panel.** Open the app’s **Overview** and review the shared directories. Find the exact path used by the plugin. Include the folders already shared by this type of app.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app show shop
+```
+
+**Check your result.** Compare the path with the shared list and the currently serving release. A newly added shared directory takes effect on the next deploy. Use a disposable file on staging to check continuity across the next planned release.
+
+[Read the docs on Shared directories](https://cipi.sh/docs/shared-directories)
+
+## 72. An alert went to the wrong room
+
+A test channel received the deploy message. The person covering failures heard nothing. Check where the event was filtered.
+
+**In the panel.** In **Notifications** choose the two channels and note their event filters. Inspect whether the trigger is enabled on the server. Keep webhook addresses out of your notes.
+
+**Over SSH**
+
+```bash
+$ sudo cipi notification events
+$ sudo cipi notification triggers
+```
+
+**Check your result.** Predict which channel should receive one success and one failure. Compare with existing test events. Sending a test to a real channel could wake somebody, so use the existing records first.
+
+[Read the docs on Notifications](https://cipi.sh/docs/notifications)
+
+## 73. The invoice exists. Did it leave the server?
+
+The PDF opens in the shop, yet the customer has no email. The team is about to restart the document converter.
+
+**In the panel.** Open **Mailer** on the server. Identify the sending domain and review its status. Use a staging sender and a recipient whose inbox you control.
+
+**Over SSH**
+
+```bash
+$ sudo cipi mailer
+$ sudo cipi mailer domain show example.com
+```
+
+**Check your result.** Replace example.com with your sending domain. Compare the domain records, then match the test message identifier to a delivery response. A correct domain configuration cannot prove that a particular message arrived.
+
+[Read the docs on Mailer (SMTP)](https://cipi.sh/docs/mailer)
+
+## Reference docs
+
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+- [Shared directories](https://cipi.sh/docs/shared-directories)
+- [Notifications](https://cipi.sh/docs/notifications)
+- [Mailer (SMTP)](https://cipi.sh/docs/mailer)
 
 
 # Cipi on a VPS, Kubernetes or a managed platform: how to choose
@@ -51645,112 +52339,147 @@ Yes, to refer to Cipi. The [brand page](https://cipi.sh/docs/brand) has every ve
 
 # Cipi Academy: learn Cipi by watching it run
 
-> Learn Cipi with 23 free video courses and 30 written exercises. Follow a slow request, recover a file and check a deploy on a test server.
+> Learn Cipi with 31 free video courses and 42 exercises. Follow six paths from your first app to a missing release, a slow shop or a recovery drill.
 
 URL: https://cipi.sh/academy · Last updated: 2026-12-27
 
 ## Learn Cipi by watching it run.
 
-Deploy your first app. Follow a slow page to its queries, recover a file or test a checkout before it goes live. Choose from 23 free video courses and pick up where you stopped.
+A fix is on GitHub. Why is the old checkout still live? Start in the web panel, check the commit over SSH and decide what to do next. Or pick one of six paths for your own app.
 
-- **23** free courses
-- **67** minutes
-- **228** lessons
-- **97** modules
+- **31** free courses
+- **76** minutes
+- **284** lessons
+- **129** modules
 
-[Start course 01](https://cipi.sh/academy#shell) [See the learning path](https://cipi.sh/academy#path)
+[Watch the case · 1:09](https://cipi.sh/academy#paneldeploy) [Browse six paths](https://cipi.sh/academy#path)
 
-Course 01 · Start here
+Deploy · GUI + CLI
 
-### [The core](https://cipi.sh/academy#shell)
+### [Why is the new code missing?](https://cipi.sh/academy#paneldeploy)
 
-30 lessons in 6 modules
+7 lessons in 4 modules
 
-Course 02 · After course 01
+Analytics · GUI + CLI
 
-### [The web panel](https://cipi.sh/academy#gui)
+### [Read a week of traffic](https://cipi.sh/academy#panelanalytics)
 
-46 lessons in 8 modules
+7 lessons in 4 modules
 
-Course 03 · After course 01
+Balancers · GUI + CLI
 
-### [Server settings in Git](https://cipi.sh/academy#yml)
+### [One backend is down](https://cipi.sh/academy#panelbalancers)
 
-7 lessons in 3 modules
+7 lessons in 4 modules
 
-[Choose a task 20 practical tours ↓](https://cipi.sh/academy#short-courses) [Try it yourself 30 written exercises ↓](https://cipi.sh/academy#practice)
+[Your first server Start course 01 ↓](https://cipi.sh/academy#shell) [Try it yourself 42 exercises ↓](https://cipi.sh/academy#practice)
 
-The learning path
+Six learning paths
 
-### From a fresh server to a running shop
+### What are you working on?
 
-Watch, try it on a server of your own, watch again. Each step links to the next one.
+New to Cipi? Start with the first app. Already running one? Pick a task. Videos marked GUI + CLI show the same check in the panel and over SSH.
 
-1. **Watch course 01** The core, on the command line: install, create an app, deploy it, HTTPS, then every other command. [11 minutes](https://cipi.sh/academy#shell)
-2. **Install it yourself** A fresh Ubuntu VPS and a domain. The Quickstart follows the first two minutes of the course, step by step. [About 15 minutes](https://cipi.sh/docs/quickstart)
-3. **Watch course 02** The web panel, screen by screen: the fleet, apps, deploys, backups, Zero Trust and your team. [30 minutes](https://cipi.sh/academy#gui)
-4. **Watch course 03** cipi.yml: the server settings of an app, in its repository, planned and applied on deploy. [75 seconds](https://cipi.sh/academy#yml)
-5. **Work on a running app** Diagnose a problem, recover data, test an update or manage several apps. [20 practical tours](https://cipi.sh/academy#short-courses)
+Follow the videos in each path or go straight to the exercises.
 
-Courses 04–23
+Path 01 · 5 videos
 
-### Choose a task
+#### Connect your first app
 
-#### Find the cause
+Set up the server, find your app in the panel and follow a request from its domain to the right service.
 
-Requests, queries, analytics and release history.
+1. [The core CLI 10:51](https://cipi.sh/academy#shell)
+2. [The web panel GUI 29:53](https://cipi.sh/academy#gui)
+3. [Server settings in Git CLI 1:15](https://cipi.sh/academy#yml)
+4. [A 403 from the panel CLI 1:09](https://cipi.sh/academy#access)
+5. [Follow a browser address GUI + CLI 1:09](https://cipi.sh/academy#panelrouting)
 
-[04 Find a slow page](https://cipi.sh/academy#traffic) [05 Which query comes first?](https://cipi.sh/academy#slowlog) [06 Count visits to one app](https://cipi.sh/academy#analytics) [07 Which release went live?](https://cipi.sh/academy#audit) [08 What shipped with the app?](https://cipi.sh/academy#sbom)
+#### 10 exercises
 
-#### Deploy and recover
+[47 Which server did I select?](https://cipi.sh/guides/cipi-academy-operations-practice#note-47) [62 Why is there a command instead of a form?](https://cipi.sh/guides/cipi-academy-controls-practice#note-62) [29 Which PHP build serves the shop?](https://cipi.sh/guides/cipi-academy-php-practice#note-29) [30 Two sites, two PHP versions](https://cipi.sh/guides/cipi-academy-php-practice#note-30) [32 Where does www land?](https://cipi.sh/guides/cipi-academy-php-practice#note-32) [63 Which name is missing from the certificate?](https://cipi.sh/guides/cipi-academy-controls-practice#note-63) [33 One new tenant, three checks](https://cipi.sh/guides/cipi-academy-php-practice#note-33) [34 A redirect or a proxy?](https://cipi.sh/guides/cipi-academy-web-practice#note-34) [36 Is this request using HTTP/3?](https://cipi.sh/guides/cipi-academy-web-practice#note-36) [37 Why do the requests share an address?](https://cipi.sh/guides/cipi-academy-web-practice#note-37)
 
-Health checks, database recovery, backups and uploads.
+Path 02 · 7 videos
 
-[09 When the first check fails](https://cipi.sh/academy#health) [10 Before the migration](https://cipi.sh/academy#snapshot) [11 One minute before the import](https://cipi.sh/academy#pitr) [12 Can we get one file back?](https://cipi.sh/academy#backup) [13 One upload, two releases](https://cipi.sh/academy#uploads)
+#### Test and ship a change
 
-#### Test a change
+Review a checkout on its own branch. Follow a push to the release your customers actually received.
 
-Previews, test data, configuration, caching and WordPress.
+1. [Two branches, two checkouts GUI + CLI 1:09](https://cipi.sh/academy#panelpreview)
+2. [A safe checkout preview CLI 1:09](https://cipi.sh/academy#preview)
+3. [The column we missed CLI 1:09](https://cipi.sh/academy#privacy)
+4. [Catch a bad config before a push CLI 1:09](https://cipi.sh/academy#validate)
+5. [Why is the new code missing?GUI + CLI 1:09](https://cipi.sh/academy#paneldeploy)
+6. [Which release went live?CLI 1:31](https://cipi.sh/academy#audit)
+7. [What shipped with the app?CLI 1:31](https://cipi.sh/academy#sbom)
 
-[14 A safe checkout preview](https://cipi.sh/academy#preview) [15 The column we missed](https://cipi.sh/academy#privacy) [16 Catch a bad config before a push](https://cipi.sh/academy#validate) [17 Why this page skips the cache](https://cipi.sh/academy#cache) [18 One plugin, one snapshot](https://cipi.sh/academy#wordpress)
+#### 6 exercises
 
-#### Run several apps
+[35 A private preview and a public check](https://cipi.sh/guides/cipi-academy-web-practice#note-35) [49 What will the next deploy do?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-49) [44 Has the migration run here?](https://cipi.sh/guides/cipi-academy-operations-practice#note-44) [64 Did the rollback change the live commit?](https://cipi.sh/guides/cipi-academy-controls-practice#note-64) [65 Did a new package ship with the fix?](https://cipi.sh/guides/cipi-academy-controls-practice#note-65) [51 The build passed. Did the server start?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-51)
 
-Disk space, access, storage, load balancing and Lambda.
+Path 03 · 5 videos
 
-[19 Who filled the disk?](https://cipi.sh/academy#disk) [20 A 403 from the panel](https://cipi.sh/academy#access) [21 One bucket, two apps](https://cipi.sh/academy#storage) [22 Take one backend out for a deploy](https://cipi.sh/academy#drain) [23 Can the invoice run on Lambda?](https://cipi.sh/academy#lambda)
+#### Find a slow or failing page
 
-Written exercises 24–53
+Use the same time window in the panel and the shell. Narrow the investigation from a week of traffic to one request.
 
-### Try it on a test server
+1. [Read a week of traffic GUI + CLI 1:09](https://cipi.sh/academy#panelanalytics)
+2. [Count visits to one app CLI 1:31](https://cipi.sh/academy#analytics)
+3. [Find a slow page CLI 1:31](https://cipi.sh/academy#traffic)
+4. [Which query comes first?CLI 1:31](https://cipi.sh/academy#slowlog)
+5. [When the first check fails CLI 1:09](https://cipi.sh/academy#health)
 
-Pick a problem, run the commands and check the result. Each group has five exercises you can do in any order.
+#### 7 exercises
 
-#### Queues and events
+[40 A warning after the site recovered](https://cipi.sh/guides/cipi-academy-metrics-practice#note-40) [41 Did the spike affect one app?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-41) [67 Did an incident start before the deploy?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-67) [45 How wide is the outage?](https://cipi.sh/guides/cipi-academy-operations-practice#note-45) [66 The page is green. Where is the report?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-66) [42 Can we still review last month?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-42) [43 Did the log reach the collector?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-43)
 
-[24 Who picks up the invoice?](https://cipi.sh/guides/cipi-academy-queues-practice#note-24) [25 The report that missed midnight](https://cipi.sh/guides/cipi-academy-queues-practice#note-25) [26 A live order counter stands still](https://cipi.sh/guides/cipi-academy-queues-practice#note-26) [27 The product missing from search](https://cipi.sh/guides/cipi-academy-queues-practice#note-27) [28 Which app owns the cache?](https://cipi.sh/guides/cipi-academy-queues-practice#note-28)
+Path 04 · 3 videos
 
-#### PHP and domains
+#### Speed up a storefront
 
-[29 Which PHP build serves the shop?](https://cipi.sh/guides/cipi-academy-php-practice#note-29) [30 Two sites, two PHP versions](https://cipi.sh/guides/cipi-academy-php-practice#note-30) [31 Will JIT help this request?](https://cipi.sh/guides/cipi-academy-php-practice#note-31) [32 Where does www land?](https://cipi.sh/guides/cipi-academy-php-practice#note-32) [33 One new tenant, three checks](https://cipi.sh/guides/cipi-academy-php-practice#note-33)
+Keep public pages fast while signed-in customers see their own prices and carts. Test a change before keeping it.
 
-#### Web and mail
+1. [A fast blog and a private cart GUI + CLI 1:09](https://cipi.sh/academy#panelcache)
+2. [Why this page skips the cache CLI 1:09](https://cipi.sh/academy#cache)
+3. [One plugin, one snapshot CLI 1:09](https://cipi.sh/academy#wordpress)
 
-[34 A redirect or a proxy?](https://cipi.sh/guides/cipi-academy-web-practice#note-34) [35 A private preview and a public check](https://cipi.sh/guides/cipi-academy-web-practice#note-35) [36 Is this request using HTTP/3?](https://cipi.sh/guides/cipi-academy-web-practice#note-36) [37 Why do the requests share an address?](https://cipi.sh/guides/cipi-academy-web-practice#note-37) [38 Can this domain send mail?](https://cipi.sh/guides/cipi-academy-web-practice#note-38)
+#### 6 exercises
 
-#### Metrics and logs
+[28 Which app owns the cache?](https://cipi.sh/guides/cipi-academy-queues-practice#note-28) [69 Why is a campaign link slow?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-69) [68 Who changed the product title?](https://cipi.sh/guides/cipi-academy-diagnostics-practice#note-68) [31 Will JIT help this request?](https://cipi.sh/guides/cipi-academy-php-practice#note-31) [27 The product missing from search](https://cipi.sh/guides/cipi-academy-queues-practice#note-27) [26 A live order counter stands still](https://cipi.sh/guides/cipi-academy-queues-practice#note-26)
 
-[39 Who gets a failed deploy?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-39) [40 A warning after the site recovered](https://cipi.sh/guides/cipi-academy-metrics-practice#note-40) [41 Did the spike affect one app?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-41) [42 Can we still review last month?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-42) [43 Did the log reach the collector?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-43)
+Path 05 · 6 videos
 
-#### Server operations
+#### Protect and recover data
 
-[44 Has the migration run here?](https://cipi.sh/guides/cipi-academy-operations-practice#note-44) [45 How wide is the outage?](https://cipi.sh/guides/cipi-academy-operations-practice#note-45) [46 Where does the PDF service listen?](https://cipi.sh/guides/cipi-academy-operations-practice#note-46) [47 Which server did I select?](https://cipi.sh/guides/cipi-academy-operations-practice#note-47) [48 Why is one server a release behind?](https://cipi.sh/guides/cipi-academy-operations-practice#note-48)
+Trace an upload through a release, a bucket and a backup. Pick the right copy for a missing file or an earlier price.
 
-#### Apps and upgrades
+1. [One upload, two releases CLI 1:09](https://cipi.sh/academy#uploads)
+2. [Where did the export go?GUI + CLI 1:09](https://cipi.sh/academy#panelstorage)
+3. [One bucket, two apps CLI 1:09](https://cipi.sh/academy#storage)
+4. [Can we get one file back?CLI 1:09](https://cipi.sh/academy#backup)
+5. [Before the migration CLI 1:09](https://cipi.sh/academy#snapshot)
+6. [One minute before the import CLI 1:09](https://cipi.sh/academy#pitr)
 
-[49 What will the next deploy do?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-49) [50 Which database belongs to the app?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-50) [51 The build passed. Did the server start?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-51) [52 The page works. What about Messenger?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-52) [53 What is waiting for maintenance?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-53)
+#### 3 exercises
 
-Course 01 · Shell tour · Start here
+[71 Will a new upload survive a deploy?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-71) [50 Which database belongs to the app?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-50) [70 Can we restore a whole order?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-70)
+
+Path 06 · 5 videos
+
+#### Keep services running
+
+Follow a missing invoice through the queue and the PDF service. Then check capacity before routing traffic or scheduling maintenance.
+
+1. [Find the PDF service GUI + CLI 1:09](https://cipi.sh/academy#paneldocker)
+2. [Can the invoice run on Lambda?CLI 1:09](https://cipi.sh/academy#lambda)
+3. [Who filled the disk?CLI 1:09](https://cipi.sh/academy#disk)
+4. [One backend is down GUI + CLI 1:09](https://cipi.sh/academy#panelbalancers)
+5. [Take one backend out for a deploy CLI 1:09](https://cipi.sh/academy#drain)
+
+#### 10 exercises
+
+[24 Who picks up the invoice?](https://cipi.sh/guides/cipi-academy-queues-practice#note-24) [25 The report that missed midnight](https://cipi.sh/guides/cipi-academy-queues-practice#note-25) [52 The page works. What about Messenger?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-52) [46 Where does the PDF service listen?](https://cipi.sh/guides/cipi-academy-operations-practice#note-46) [73 The invoice exists. Did it leave the server?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-73) [38 Can this domain send mail?](https://cipi.sh/guides/cipi-academy-web-practice#note-38) [39 Who gets a failed deploy?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-39) [72 An alert went to the wrong room](https://cipi.sh/guides/cipi-academy-continuity-practice#note-72) [48 Why is one server a release behind?](https://cipi.sh/guides/cipi-academy-operations-practice#note-48) [53 What is waiting for maintenance?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-53)
+
+Connect your first app · Shell tour · 01
 
 ### The core
 
@@ -51772,7 +52501,7 @@ Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/vid
 - Keep server settings in cipi.yml, with a preview for every branch
 - Back up, firewall, monitor and move a whole server
 
-[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-shell-tour) [Next: course 02 · The web panel](https://cipi.sh/academy#gui)
+[Watch in the theater 10:51](https://cipi.sh/academy#shell) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-shell-tour) [Next · The web panel](https://cipi.sh/academy#gui) [Back to this path](https://cipi.sh/academy#path-start)
 
 **Syllabus**
 
@@ -51813,7 +52542,7 @@ Video: [Cipi Academy: the shell tour, 10 minutes 51 seconds](https://cipi.sh/vid
 35. [10:03 Updates](https://cipi.sh/guides/cipi-academy-shell-tour#t=603)
 36. [10:27 Wrap-up](https://cipi.sh/guides/cipi-academy-shell-tour#t=627)
 
-Course 02 · GUI tour · After course 01
+Connect your first app · GUI tour · 02
 
 ### The web panel
 
@@ -51835,7 +52564,7 @@ Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video
 - Set up backups to S3 or SFTP, alerts, the firewall and Zero Trust
 - Invite your team, with roles per server and per app, and SSO
 
-[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-gui-tour) [Next: course 03 · Server settings in Git](https://cipi.sh/academy#yml)
+[Watch in the theater 29:53](https://cipi.sh/academy#gui) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-gui-tour) [Next · Server settings in Git](https://cipi.sh/academy#yml) [Back to this path](https://cipi.sh/academy#path-start)
 
 **Syllabus**
 
@@ -51894,7 +52623,7 @@ Video: [Cipi Academy: the GUI tour, 29 minutes 53 seconds](https://cipi.sh/video
 53. [29:06 On a phone](https://cipi.sh/guides/cipi-academy-gui-tour#t=1746)
 54. [29:23 Wrap-up](https://cipi.sh/guides/cipi-academy-gui-tour#t=1763)
 
-Course 03 · cipi.yml tour · After course 01
+Connect your first app · cipi.yml tour · 03
 
 ### Server settings in Git
 
@@ -51916,7 +52645,7 @@ Video: [Cipi Academy: the cipi.yml tour, 1 minute 15 seconds](https://cipi.sh/vi
 - Turn on auto-apply, and protect the branch that can change the server
 - Know what an invalid or hostile file cannot do
 
-[Watch in the theater 1:15](https://cipi.sh/academy#yml) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-cipi-yml-tour) [Next: course 04 · Find a slow page](https://cipi.sh/academy#traffic)
+[Watch in the theater 1:15](https://cipi.sh/academy#yml) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-cipi-yml-tour) [Next · A 403 from the panel](https://cipi.sh/academy#access) [Back to this path](https://cipi.sh/academy#path-start)
 
 **Syllabus**
 
@@ -51931,620 +52660,7 @@ Video: [Cipi Academy: the cipi.yml tour, 1 minute 15 seconds](https://cipi.sh/vi
 9. [0:54 An invalid file applies nothing](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=54)
 10. [1:05 What the file cannot do](https://cipi.sh/guides/cipi-academy-cipi-yml-tour#t=65)
 
-Course 04 · Traffic tour · After course 01
-
-### Find a slow page
-
-Three requests failed. Find the app, the page and the time it took to answer. Then see how two downloads account for almost all the bytes.
-
-- 1:31
-- 8 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Find a slow page with cipi traffic, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-traffic.mp4)
-
-#### What you'll learn
-
-- Find the app behind a 5xx in the last hour
-- Tell a missing link from a server error
-- Turn request timing on for every app
-- Read the median and the slowest paths
-- Find the file that sent the most bytes
-
-[Watch in the theater 1:31](https://cipi.sh/academy#traffic) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-traffic-tour) [Next: course 05 · Which query comes first?](https://cipi.sh/academy#slowlog)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-traffic-tour#t=0)
-3. Module 2 **Which app, which page?** 0:14–0:38 · 2 lessons
-4. [0:14 Three errors in the last hour](https://cipi.sh/guides/cipi-academy-traffic-tour#t=14)
-5. [0:26 The orders page and the old link](https://cipi.sh/guides/cipi-academy-traffic-tour#t=26)
-6. Module 3 **Time the next requests** 0:38–1:02 · 2 lessons
-7. [0:38 Turn timing on](https://cipi.sh/guides/cipi-academy-traffic-tour#t=38)
-8. [0:50 Read the same report again](https://cipi.sh/guides/cipi-academy-traffic-tour#t=50)
-9. Module 4 **Time and bandwidth** 1:02–1:31 · 3 lessons
-10. [1:02 Thirteen hits, ten with times](https://cipi.sh/guides/cipi-academy-traffic-tour#t=62)
-11. [1:14 Two downloads of the catalogue](https://cipi.sh/guides/cipi-academy-traffic-tour#t=74)
-12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-traffic-tour#t=86)
-
-Course 05 · Slow query tour · After course 01
-
-### Which query comes first?
-
-One query took nine seconds. Another took two, ten times. Read the digest for shop, find the rows it examined and decide what to test in staging.
-
-- 1:31
-- 8 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Read the slow query log, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-slowlog.mp4)
-
-#### What you'll learn
-
-- Check the slow log before changing it
-- Set a one-second threshold on a test server
-- Read one app’s digest for the last hour
-- Compare total time with the slowest run
-- Test an index against the same workload
-
-[Watch in the theater 1:31](https://cipi.sh/academy#slowlog) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-slowlog-tour) [Next: course 06 · Count visits to one app](https://cipi.sh/academy#analytics)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=0)
-3. Module 2 **Start the log** 0:14–0:38 · 2 lessons
-4. [0:14 Is the slow log on?](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=14)
-5. [0:26 One second for the server](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=26)
-6. Module 3 **Read the digest** 0:38–1:02 · 2 lessons
-7. [0:38 Eleven queries, two shapes](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=38)
-8. [0:50 Two seconds, ten times](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=50)
-9. Module 4 **Check the plan** 1:02–1:31 · 3 lessons
-10. [1:02 What the question marks mean](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=62)
-11. [1:14 Forty thousand rows for one order](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=74)
-12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=86)
-
-Course 06 · Analytics tour · After course 01
-
-### Count visits to one app
-
-A link in an email and one on the home page both lead to the spring collection. Count the visits on your server, then stop counting and read the figures again.
-
-- 1:31
-- 8 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Count visits from the access log, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-analytics.mp4)
-
-#### What you'll learn
-
-- Turn analytics on for one app
-- Choose how long to keep the counts
-- Leave client addresses out of the daily list
-- Read requests, page views and visitors separately
-- Stop counting and keep the figures
-
-[Watch in the theater 1:31](https://cipi.sh/academy#analytics) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-analytics-tour) [Next: course 07 · Which release went live?](https://cipi.sh/academy#audit)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-analytics-tour#t=0)
-3. Module 2 **One app and its settings** 0:14–0:38 · 2 lessons
-4. [0:14 The spring collection](https://cipi.sh/guides/cipi-academy-analytics-tour#t=14)
-5. [0:26 A year of counts, no address list](https://cipi.sh/guides/cipi-academy-analytics-tour#t=26)
-6. Module 3 **From requests to visits** 0:38–1:02 · 2 lessons
-7. [0:38 Start at zero](https://cipi.sh/guides/cipi-academy-analytics-tour#t=38)
-8. [0:50 Thirty requests, eighteen page views](https://cipi.sh/guides/cipi-academy-analytics-tour#t=50)
-9. Module 4 **Read the figures again** 1:02–1:31 · 3 lessons
-10. [1:02 Two links to the same page](https://cipi.sh/guides/cipi-academy-analytics-tour#t=62)
-11. [1:14 Stop counting, keep the figures](https://cipi.sh/guides/cipi-academy-analytics-tour#t=74)
-12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-analytics-tour#t=86)
-
-Course 07 · Deploy audit tour · After course 01
-
-### Which release went live?
-
-Follow a failed deploy from the last three runs to the audit ledger. Find the release that stayed live, the webhook that published it and the commit behind it.
-
-- 1:31
-- 8 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Trace a failed deploy, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-audit.mp4)
-
-#### What you'll learn
-
-- Read the last three finished runs
-- Separate the failed attempt from the active release
-- Check the exit code and starting release
-- Read audit events in time order
-- Find the commit behind a published release
-
-[Watch in the theater 1:31](https://cipi.sh/academy#audit) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-audit-tour) [Next: course 08 · What shipped with the app?](https://cipi.sh/academy#sbom)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-audit-tour#t=0)
-3. Module 2 **The last three runs** 0:14–0:38 · 2 lessons
-4. [0:14 A failed deploy](https://cipi.sh/guides/cipi-academy-audit-tour#t=14)
-5. [0:26 Attempt 43, release 42](https://cipi.sh/guides/cipi-academy-audit-tour#t=26)
-6. Module 3 **History and the audit ledger** 0:38–1:02 · 2 lessons
-7. [0:38 The starting release and exit code](https://cipi.sh/guides/cipi-academy-audit-tour#t=38)
-8. [0:50 Three events in the ledger](https://cipi.sh/guides/cipi-academy-audit-tour#t=50)
-9. Module 4 **What Git adds** 1:02–1:31 · 3 lessons
-10. [1:02 The webhook and the commit](https://cipi.sh/guides/cipi-academy-audit-tour#t=62)
-11. [1:14 Where the title comes from](https://cipi.sh/guides/cipi-academy-audit-tour#t=74)
-12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-audit-tour#t=86)
-
-Course 08 · SBOM tour · After course 01
-
-### What shipped with the app?
-
-Read the software bill of materials of shop. Compare Monolog across two releases, include build tools and save the list as CycloneDX or SPDX.
-
-- 1:31
-- 8 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | List the packages in a release, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-sbom.mp4)
-
-#### What you'll learn
-
-- Identify the release and commit in the report
-- Check which package files Cipi could read
-- Include development dependencies on request
-- Compare two releases still on disk
-- Save an inventory in two standard formats
-
-[Watch in the theater 1:31](https://cipi.sh/academy#sbom) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-sbom-tour) [Next: course 09 · When the first check fails](https://cipi.sh/academy#health)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-sbom-tour#t=0)
-3. Module 2 **Read the live release** 0:14–0:38 · 2 lessons
-4. [0:14 Monolog on the live site](https://cipi.sh/guides/cipi-academy-sbom-tour#t=14)
-5. [0:26 Where the list comes from](https://cipi.sh/guides/cipi-academy-sbom-tour#t=26)
-6. Module 3 **Compare two lists** 0:38–1:02 · 2 lessons
-7. [0:38 Include the build tools](https://cipi.sh/guides/cipi-academy-sbom-tour#t=38)
-8. [0:50 Compare releases 41 and 42](https://cipi.sh/guides/cipi-academy-sbom-tour#t=50)
-9. Module 4 **Hand over the inventory** 1:02–1:31 · 3 lessons
-10. [1:02 Write a CycloneDX file](https://cipi.sh/guides/cipi-academy-sbom-tour#t=62)
-11. [1:14 Write an SPDX file](https://cipi.sh/guides/cipi-academy-sbom-tour#t=74)
-12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-sbom-tour#t=86)
-
-Course 09 · Health checks · After course 01
-
-### When the first check fails
-
-A new release is live. How long should you wait for a healthy response? Measure the warm-up before setting a delay.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | When the first check fails, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-health.mp4)
-
-#### What you'll learn
-
-- A healthy response tells you how the app is doing now.
-- Give the workers time to start before judging the release.
-- A successful retry can change the verdict.
-- Use a longer wait only when the app needs it.
-- A code rollback leaves database migrations in place.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#health) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-health-tour) [Next: course 10 · Before the migration](https://cipi.sh/academy#snapshot)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-health-tour#t=0)
-3. Module 2 **Check the endpoint** 0:14–0:34 · 2 lessons
-4. [0:14 A single request](https://cipi.sh/guides/cipi-academy-health-tour#t=14)
-5. [0:24 A new release](https://cipi.sh/guides/cipi-academy-health-tour#t=24)
-6. Module 3 **Watch the retries** 0:34–0:54 · 2 lessons
-7. [0:34 A second attempt](https://cipi.sh/guides/cipi-academy-health-tour#t=34)
-8. [0:44 A longer warm-up](https://cipi.sh/guides/cipi-academy-health-tour#t=44)
-9. Module 4 **Review rollback** 0:54–1:09 · 2 lessons
-10. [0:54 Before rollback](https://cipi.sh/guides/cipi-academy-health-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-health-tour#t=64)
-
-Course 10 · Database snapshots · After course 01
-
-### Before the migration
-
-A release changes the orders table. Should it proceed if the backup fails? Require the copy when it matters.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Before the migration, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-snapshot.mp4)
-
-#### What you'll learn
-
-- The dump runs before the migration.
-- A warning can leave the release without a fresh restore point.
-- Use the required option for a migration that must have a copy.
-- Read the active release after the failed attempt.
-- Account for writes made after the snapshot.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#snapshot) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-snapshot-tour) [Next: course 11 · One minute before the import](https://cipi.sh/academy#pitr)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=0)
-3. Module 2 **Check the database** 0:14–0:34 · 2 lessons
-4. [0:14 Take the snapshot](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=14)
-5. [0:24 A failed dump](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=24)
-6. Module 3 **Choose a failure policy** 0:34–0:54 · 2 lessons
-7. [0:34 Stop on failure](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=34)
-8. [0:44 Check the release](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=44)
-9. Module 4 **Confirm the release** 0:54–1:09 · 2 lessons
-10. [0:54 Test the copy](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=64)
-
-Course 11 · Point-in-time recovery · After course 01
-
-### One minute before the import
-
-An import changed every price at 11:42. Can you see the old prices without stopping orders? Recover beside the live database.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | One minute before the import, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-pitr.mp4)
-
-#### What you'll learn
-
-- A base and an unbroken log cover the missing interval.
-- Choose a base earlier than the change.
-- Use an unused name and keep the new credentials private.
-- Read the same product in both databases.
-- Keep later orders when correcting the affected prices.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#pitr) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-pitr-tour) [Next: course 12 · Can we get one file back?](https://cipi.sh/academy#backup)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-pitr-tour#t=0)
-3. Module 2 **Check coverage** 0:14–0:34 · 2 lessons
-4. [0:14 The recovery window](https://cipi.sh/guides/cipi-academy-pitr-tour#t=14)
-5. [0:24 Choose the base](https://cipi.sh/guides/cipi-academy-pitr-tour#t=24)
-6. Module 3 **Recover a copy** 0:34–0:54 · 2 lessons
-7. [0:34 Create a copy](https://cipi.sh/guides/cipi-academy-pitr-tour#t=34)
-8. [0:44 Compare one item](https://cipi.sh/guides/cipi-academy-pitr-tour#t=44)
-9. Module 4 **Compare one price** 0:54–1:09 · 2 lessons
-10. [0:54 Plan a correction](https://cipi.sh/guides/cipi-academy-pitr-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-pitr-tour#t=64)
-
-Course 12 · Backup verification · After course 01
-
-### Can we get one file back?
-
-The nightly job finished. A customer needs the original invoice from yesterday. Verify the file by opening it.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Can we get one file back?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-backup.mp4)
-
-#### What you'll learn
-
-- A dry run shows what the profile leaves out.
-- Choose the backup inside the time window.
-- A different run needs its own restore test.
-- Use the actual run name and an empty directory.
-- List the archive first, then open a restored copy.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#backup) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-backup-tour) [Next: course 13 · One upload, two releases](https://cipi.sh/academy#uploads)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-backup-tour#t=0)
-3. Module 2 **Check exclusions** 0:14–0:34 · 2 lessons
-4. [0:14 Check exclusions](https://cipi.sh/guides/cipi-academy-backup-tour#t=14)
-5. [0:24 Pick the run](https://cipi.sh/guides/cipi-academy-backup-tour#t=24)
-6. Module 3 **Verify the archive** 0:34–0:54 · 2 lessons
-7. [0:34 Test the latest](https://cipi.sh/guides/cipi-academy-backup-tour#t=34)
-8. [0:44 Fetch privately](https://cipi.sh/guides/cipi-academy-backup-tour#t=44)
-9. Module 4 **Recover one file** 0:54–1:09 · 2 lessons
-10. [0:54 Open the file](https://cipi.sh/guides/cipi-academy-backup-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-backup-tour#t=64)
-
-Course 13 · Shared directories · After course 01
-
-### One upload, two releases
-
-The product photo arrived after the last deploy. It has never been in Git. Back up the shared folder too.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | One upload, two releases, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-uploads.mp4)
-
-#### What you'll learn
-
-- This package writes outside the default shared directory.
-- Keep every extra directory that the app still needs.
-- This example starts with an empty list.
-- The first deploy copies existing uploads before linking.
-- Open the original URL again and compare the file.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#uploads) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-uploads-tour) [Next: course 14 · A safe checkout preview](https://cipi.sh/academy#preview)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-uploads-tour#t=0)
-3. Module 2 **Inspect the folder** 0:14–0:34 · 2 lessons
-4. [0:14 Locate the upload](https://cipi.sh/guides/cipi-academy-uploads-tour#t=14)
-5. [0:24 Read the list](https://cipi.sh/guides/cipi-academy-uploads-tour#t=24)
-6. Module 3 **Share uploads** 0:34–0:54 · 2 lessons
-7. [0:34 Add the folder](https://cipi.sh/guides/cipi-academy-uploads-tour#t=34)
-8. [0:44 Copy on first deploy](https://cipi.sh/guides/cipi-academy-uploads-tour#t=44)
-9. Module 4 **Check the next release** 0:54–1:09 · 2 lessons
-10. [0:54 Check a second deploy](https://cipi.sh/guides/cipi-academy-uploads-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-uploads-tour#t=64)
-
-Course 14 · Preview environments · After course 01
-
-### A safe checkout preview
-
-A branch needs a test checkout. Which services will it actually call? Confirm the transaction in the sandbox.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | A safe checkout preview, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-preview.mp4)
-
-#### What you'll learn
-
-- Check external services before running the branch.
-- Use the generated preview name for the next steps.
-- Check webhooks and keep credentials out of view.
-- Seed the test database before placing an order.
-- Confirm the result in both the app and the provider dashboard.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#preview) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-preview-tour) [Next: course 15 · The column we missed](https://cipi.sh/academy#privacy)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-preview-tour#t=0)
-3. Module 2 **Pause the deploy** 0:14–0:34 · 2 lessons
-4. [0:14 Hold the first deploy](https://cipi.sh/guides/cipi-academy-preview-tour#t=14)
-5. [0:24 Identify the preview](https://cipi.sh/guides/cipi-academy-preview-tour#t=24)
-6. Module 3 **Isolate services** 0:34–0:54 · 2 lessons
-7. [0:34 Check integrations](https://cipi.sh/guides/cipi-academy-preview-tour#t=34)
-8. [0:44 Try the checkout](https://cipi.sh/guides/cipi-academy-preview-tour#t=44)
-9. Module 4 **Place a test order** 0:54–1:09 · 2 lessons
-10. [0:54 Verify both sides](https://cipi.sh/guides/cipi-academy-preview-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-preview-tour#t=64)
-
-Course 15 · Database anonymisation · After course 01
-
-### The column we missed
-
-A delivery table just gained an address field. Is the next test copy safe to share? Check the data inside the copy.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | The column we missed, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-privacy.mp4)
-
-#### What you'll learn
-
-- The audit compares configured transformations with the schema.
-- A column name alone cannot tell you what people entered.
-- Choose a replacement compatible with the column.
-- Run this check again after a migration.
-- Review notes and nested values before sharing the export.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#privacy) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-privacy-tour) [Next: course 16 · Catch a bad config before a push](https://cipi.sh/academy#validate)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-privacy-tour#t=0)
-3. Module 2 **Audit the schema** 0:14–0:34 · 2 lessons
-4. [0:14 Compare the schema](https://cipi.sh/guides/cipi-academy-privacy-tour#t=14)
-5. [0:24 Look beyond names](https://cipi.sh/guides/cipi-academy-privacy-tour#t=24)
-6. Module 3 **Review the rules** 0:34–0:54 · 2 lessons
-7. [0:34 Review the rules](https://cipi.sh/guides/cipi-academy-privacy-tour#t=34)
-8. [0:44 Validate the rules](https://cipi.sh/guides/cipi-academy-privacy-tour#t=44)
-9. Module 4 **Inspect a test export** 0:54–1:09 · 2 lessons
-10. [0:54 Inspect a sample](https://cipi.sh/guides/cipi-academy-privacy-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-privacy-tour#t=64)
-
-Course 16 · Cipi Agent · After course 01
-
-### Catch a bad config before a push
-
-A broken settings file is about to reach staging. Can the build catch it first? Read the plan before applying changes.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Catch a bad config before a push, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-validate.mp4)
-
-#### What you'll learn
-
-- The agent ships the server parser and validator.
-- Use a deliberately malformed file on a test branch.
-- Recheck the file after the edit.
-- Look for an environment-specific file before reviewing the result.
-- A plan compares the configuration with this server.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#validate) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-validate-tour) [Next: course 17 · Why this page skips the cache](https://cipi.sh/academy#cache)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-validate-tour#t=0)
-3. Module 2 **Validate locally** 0:14–0:34 · 2 lessons
-4. [0:14 Check the rules](https://cipi.sh/guides/cipi-academy-validate-tour#t=14)
-5. [0:24 Test a bad file](https://cipi.sh/guides/cipi-academy-validate-tour#t=24)
-6. Module 3 **Read the defaults** 0:34–0:54 · 2 lessons
-7. [0:34 Close the bracket](https://cipi.sh/guides/cipi-academy-validate-tour#t=34)
-8. [0:44 Read the defaults](https://cipi.sh/guides/cipi-academy-validate-tour#t=44)
-9. Module 4 **Plan on staging** 0:54–1:09 · 2 lessons
-10. [0:54 Check staging](https://cipi.sh/guides/cipi-academy-validate-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-validate-tour#t=64)
-
-Course 17 · Page cache · After course 01
-
-### Why this page skips the cache
-
-A product page is fast until someone filters by colour. What changed? Check the headers and compare the products.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Why this page skips the cache, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-cache.mp4)
-
-#### What you'll learn
-
-- Start with an empty cache on the test page.
-- A hit serves the saved answer.
-- The filter changes which products should appear.
-- The skip header identifies the rule that applied.
-- A filter that changes the answer must remain distinct.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#cache) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-cache-tour) [Next: course 18 · One plugin, one snapshot](https://cipi.sh/academy#wordpress)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-cache-tour#t=0)
-3. Module 2 **Warm the cache** 0:14–0:34 · 2 lessons
-4. [0:14 Read the headers](https://cipi.sh/guides/cipi-academy-cache-tour#t=14)
-5. [0:24 Repeat the request](https://cipi.sh/guides/cipi-academy-cache-tour#t=24)
-6. Module 3 **Add a filter** 0:34–0:54 · 2 lessons
-7. [0:34 Filter by colour](https://cipi.sh/guides/cipi-academy-cache-tour#t=34)
-8. [0:44 Find the reason](https://cipi.sh/guides/cipi-academy-cache-tour#t=44)
-9. Module 4 **Read the skip reason** 0:54–1:09 · 2 lessons
-10. [0:54 Compare the pages](https://cipi.sh/guides/cipi-academy-cache-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-cache-tour#t=64)
-
-Course 18 · WordPress · After course 01
-
-### One plugin, one snapshot
-
-A WooCommerce update is available. Where should the change be made? Test an order after the update.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | One plugin, one snapshot, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-wordpress.mp4)
-
-#### What you'll learn
-
-- Change a Git-managed site in its repository.
-- Confirm that this is the file-managed staging site.
-- The update checks that the site loads afterwards.
-- Go from the product page all the way to the order confirmation.
-- A restore can overwrite newer orders.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#wordpress) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-wordpress-tour) [Next: course 19 · Who filled the disk?](https://cipi.sh/academy#disk)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=0)
-3. Module 2 **Find the source** 0:14–0:34 · 2 lessons
-4. [0:14 Read the source](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=14)
-5. [0:24 Choose one plugin](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=24)
-6. Module 3 **Update one plugin** 0:34–0:54 · 2 lessons
-7. [0:34 Watch the snapshot](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=34)
-8. [0:44 Run a test order](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=44)
-9. Module 4 **Test checkout** 0:54–1:09 · 2 lessons
-10. [0:54 Check later writes](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=64)
-
-Course 19 · Disk usage · After course 01
-
-### Who filled the disk?
-
-The disk is almost full. The largest app uses just three gigabytes. An alert gives you time to act.
-
-- 1:09
-- 7 lessons
-- 4 modules
-- English and Italian captions
-- Free
-
-Video: [Cipi Academy | Who filled the disk?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-disk.mp4)
-
-#### What you'll learn
-
-- Compare the app totals with the filesystem total.
-- The remaining space includes more than app files.
-- A database can occupy space without belonging to a Cipi app.
-- Set a warning for future growth on a test app.
-- A soft limit does not stop writes or free disk space.
-
-[Watch in the theater 1:09](https://cipi.sh/academy#disk) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-disk-tour) [Next: course 20 · A 403 from the panel](https://cipi.sh/academy#access)
-
-**Syllabus**
-
-1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-disk-tour#t=0)
-3. Module 2 **Read the totals** 0:14–0:34 · 2 lessons
-4. [0:14 Read the totals](https://cipi.sh/guides/cipi-academy-disk-tour#t=14)
-5. [0:24 Look outside apps](https://cipi.sh/guides/cipi-academy-disk-tour#t=24)
-6. Module 3 **Check databases** 0:34–0:54 · 2 lessons
-7. [0:34 List databases](https://cipi.sh/guides/cipi-academy-disk-tour#t=34)
-8. [0:44 Set a soft limit](https://cipi.sh/guides/cipi-academy-disk-tour#t=44)
-9. Module 4 **Set a soft limit** 0:54–1:09 · 2 lessons
-10. [0:54 Read the limit](https://cipi.sh/guides/cipi-academy-disk-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-disk-tour#t=64)
-
-Course 20 · API access policy · After course 01
+Connect your first app · API access policy · 20
 
 ### A 403 from the panel
 
@@ -52566,7 +52682,7 @@ Video: [Cipi Academy | A 403 from the panel, 1 minute 9 seconds](https://cipi.sh
 - Compare an allowed app operation with the refused request.
 - Ask the server owner to review the request.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#access) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-access-tour) [Next: course 21 · One bucket, two apps](https://cipi.sh/academy#storage)
+[Watch in the theater 1:09](https://cipi.sh/academy#access) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-access-tour) [Next · Follow a browser address](https://cipi.sh/academy#panelrouting) [Back to this path](https://cipi.sh/academy#path-start)
 
 **Syllabus**
 
@@ -52582,7 +52698,726 @@ Video: [Cipi Academy | A 403 from the panel, 1 minute 9 seconds](https://cipi.sh
 10. [0:54 Record the cause](https://cipi.sh/guides/cipi-academy-access-tour#t=54)
 11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-access-tour#t=64)
 
-Course 21 · Cipi Storage · After course 01
+Connect your first app · Routing · GUI + CLI · 56
+
+### Follow a browser address
+
+The blog has moved. The statistics page still belongs under the shop domain. Both involve another service, but the browser behaves differently.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Follow a browser address, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelrouting.mp4)
+
+#### What you'll learn
+
+- Check the scope
+- Find the blog prefix
+- Read the local upstream
+- Compare the public location with the upstream address.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelrouting) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelrouting-tour) [Next · Two branches, two checkouts](https://cipi.sh/academy#panelpreview) [Back to this path](https://cipi.sh/academy#path-start)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 A narrow change](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=14)
+5. [0:24 A new address](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=24)
+6. [0:34 The same address](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=64)
+
+#### Which path keeps the shop in the address bar?
+
+The proxy on /stats/ A redirect returns a location to the browser. The proxy forwards the request inside the server.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelrouting-tour#t=44)
+
+Test and ship a change · Preview · GUI + CLI · 55
+
+### Two branches, two checkouts
+
+Two people are testing checkout. One changed the cart. The other fixed tax. Let's make sure each person opens the right version.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Two branches, two checkouts, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelpreview.mp4)
+
+#### What you'll learn
+
+- Read one row across
+- Find the Kept badge
+- Start with an empty database
+- Match the review branch to its own hostname.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelpreview) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelpreview-tour) [Next · A safe checkout preview](https://cipi.sh/academy#preview) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Two checkouts](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=14)
+5. [0:24 What remains?](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=24)
+6. [0:34 Review data](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=64)
+
+#### Which preview survives branch deletion?
+
+The tax fix is kept. The cart has its own address. Send it only after checking the new cart opens there.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelpreview-tour#t=44)
+
+Test and ship a change · Preview environments · 14
+
+### A safe checkout preview
+
+A branch needs a test checkout. Which services will it actually call? Confirm the transaction in the sandbox.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | A safe checkout preview, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-preview.mp4)
+
+#### What you'll learn
+
+- Check external services before running the branch.
+- Use the generated preview name for the next steps.
+- Check webhooks and keep credentials out of view.
+- Seed the test database before placing an order.
+- Confirm the result in both the app and the provider dashboard.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#preview) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-preview-tour) [Next · The column we missed](https://cipi.sh/academy#privacy) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-preview-tour#t=0)
+3. Module 2 **Pause the deploy** 0:14–0:34 · 2 lessons
+4. [0:14 Hold the first deploy](https://cipi.sh/guides/cipi-academy-preview-tour#t=14)
+5. [0:24 Identify the preview](https://cipi.sh/guides/cipi-academy-preview-tour#t=24)
+6. Module 3 **Isolate services** 0:34–0:54 · 2 lessons
+7. [0:34 Check integrations](https://cipi.sh/guides/cipi-academy-preview-tour#t=34)
+8. [0:44 Try the checkout](https://cipi.sh/guides/cipi-academy-preview-tour#t=44)
+9. Module 4 **Place a test order** 0:54–1:09 · 2 lessons
+10. [0:54 Verify both sides](https://cipi.sh/guides/cipi-academy-preview-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-preview-tour#t=64)
+
+Test and ship a change · Database anonymisation · 15
+
+### The column we missed
+
+A delivery table just gained an address field. Is the next test copy safe to share? Check the data inside the copy.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | The column we missed, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-privacy.mp4)
+
+#### What you'll learn
+
+- The audit compares configured transformations with the schema.
+- A column name alone cannot tell you what people entered.
+- Choose a replacement compatible with the column.
+- Run this check again after a migration.
+- Review notes and nested values before sharing the export.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#privacy) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-privacy-tour) [Next · Catch a bad config before a push](https://cipi.sh/academy#validate) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-privacy-tour#t=0)
+3. Module 2 **Audit the schema** 0:14–0:34 · 2 lessons
+4. [0:14 Compare the schema](https://cipi.sh/guides/cipi-academy-privacy-tour#t=14)
+5. [0:24 Look beyond names](https://cipi.sh/guides/cipi-academy-privacy-tour#t=24)
+6. Module 3 **Review the rules** 0:34–0:54 · 2 lessons
+7. [0:34 Review the rules](https://cipi.sh/guides/cipi-academy-privacy-tour#t=34)
+8. [0:44 Validate the rules](https://cipi.sh/guides/cipi-academy-privacy-tour#t=44)
+9. Module 4 **Inspect a test export** 0:54–1:09 · 2 lessons
+10. [0:54 Inspect a sample](https://cipi.sh/guides/cipi-academy-privacy-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-privacy-tour#t=64)
+
+Test and ship a change · Cipi Agent · 16
+
+### Catch a bad config before a push
+
+A broken settings file is about to reach staging. Can the build catch it first? Read the plan before applying changes.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Catch a bad config before a push, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-validate.mp4)
+
+#### What you'll learn
+
+- The agent ships the server parser and validator.
+- Use a deliberately malformed file on a test branch.
+- Recheck the file after the edit.
+- Look for an environment-specific file before reviewing the result.
+- A plan compares the configuration with this server.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#validate) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-validate-tour) [Next · Why is the new code missing?](https://cipi.sh/academy#paneldeploy) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-validate-tour#t=0)
+3. Module 2 **Validate locally** 0:14–0:34 · 2 lessons
+4. [0:14 Check the rules](https://cipi.sh/guides/cipi-academy-validate-tour#t=14)
+5. [0:24 Test a bad file](https://cipi.sh/guides/cipi-academy-validate-tour#t=24)
+6. Module 3 **Read the defaults** 0:34–0:54 · 2 lessons
+7. [0:34 Close the bracket](https://cipi.sh/guides/cipi-academy-validate-tour#t=34)
+8. [0:44 Read the defaults](https://cipi.sh/guides/cipi-academy-validate-tour#t=44)
+9. Module 4 **Plan on staging** 0:54–1:09 · 2 lessons
+10. [0:54 Check staging](https://cipi.sh/guides/cipi-academy-validate-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-validate-tour#t=64)
+
+Test and ship a change · Deploy · GUI + CLI · 54
+
+### Why is the new code missing?
+
+The team pushed a fix, but the shop still looks the same. Before starting another deploy, check what should have triggered this one.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Why is the new code missing?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-paneldeploy.mp4)
+
+#### What you'll learn
+
+- Read the branch name
+- Inspect Git webhook
+- Compare the durations
+- Find the last successful release and its commit.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#paneldeploy) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-paneldeploy-tour) [Next · Which release went live?](https://cipi.sh/academy#audit) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 The production shop](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=14)
+5. [0:24 What starts a deploy?](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=24)
+6. [0:34 How long did it take?](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=64)
+
+#### Does a 36-second deploy prove the fix is live?
+
+No. Match the commit. Compare the deployed ID with the fix. If they differ, check the webhook delivery for that push.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-paneldeploy-tour#t=44)
+
+Test and ship a change · Deploy audit tour · 07
+
+### Which release went live?
+
+Follow a failed deploy from the last three runs to the audit ledger. Find the release that stayed live, the webhook that published it and the commit behind it.
+
+- 1:31
+- 8 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Trace a failed deploy, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-audit.mp4)
+
+#### What you'll learn
+
+- Read the last three finished runs
+- Separate the failed attempt from the active release
+- Check the exit code and starting release
+- Read audit events in time order
+- Find the commit behind a published release
+
+[Watch in the theater 1:31](https://cipi.sh/academy#audit) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-audit-tour) [Next · What shipped with the app?](https://cipi.sh/academy#sbom) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-audit-tour#t=0)
+3. Module 2 **The last three runs** 0:14–0:38 · 2 lessons
+4. [0:14 A failed deploy](https://cipi.sh/guides/cipi-academy-audit-tour#t=14)
+5. [0:26 Attempt 43, release 42](https://cipi.sh/guides/cipi-academy-audit-tour#t=26)
+6. Module 3 **History and the audit ledger** 0:38–1:02 · 2 lessons
+7. [0:38 The starting release and exit code](https://cipi.sh/guides/cipi-academy-audit-tour#t=38)
+8. [0:50 Three events in the ledger](https://cipi.sh/guides/cipi-academy-audit-tour#t=50)
+9. Module 4 **What Git adds** 1:02–1:31 · 3 lessons
+10. [1:02 The webhook and the commit](https://cipi.sh/guides/cipi-academy-audit-tour#t=62)
+11. [1:14 Where the title comes from](https://cipi.sh/guides/cipi-academy-audit-tour#t=74)
+12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-audit-tour#t=86)
+
+Test and ship a change · SBOM tour · 08
+
+### What shipped with the app?
+
+Read the software bill of materials of shop. Compare Monolog across two releases, include build tools and save the list as CycloneDX or SPDX.
+
+- 1:31
+- 8 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | List the packages in a release, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-sbom.mp4)
+
+#### What you'll learn
+
+- Identify the release and commit in the report
+- Check which package files Cipi could read
+- Include development dependencies on request
+- Compare two releases still on disk
+- Save an inventory in two standard formats
+
+[Watch in the theater 1:31](https://cipi.sh/academy#sbom) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-sbom-tour) [Next · Read a week of traffic](https://cipi.sh/academy#panelanalytics) [Back to this path](https://cipi.sh/academy#path-ship)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-sbom-tour#t=0)
+3. Module 2 **Read the live release** 0:14–0:38 · 2 lessons
+4. [0:14 Monolog on the live site](https://cipi.sh/guides/cipi-academy-sbom-tour#t=14)
+5. [0:26 Where the list comes from](https://cipi.sh/guides/cipi-academy-sbom-tour#t=26)
+6. Module 3 **Compare two lists** 0:38–1:02 · 2 lessons
+7. [0:38 Include the build tools](https://cipi.sh/guides/cipi-academy-sbom-tour#t=38)
+8. [0:50 Compare releases 41 and 42](https://cipi.sh/guides/cipi-academy-sbom-tour#t=50)
+9. Module 4 **Hand over the inventory** 1:02–1:31 · 3 lessons
+10. [1:02 Write a CycloneDX file](https://cipi.sh/guides/cipi-academy-sbom-tour#t=62)
+11. [1:14 Write an SPDX file](https://cipi.sh/guides/cipi-academy-sbom-tour#t=74)
+12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-sbom-tour#t=86)
+
+Find a slow or failing page · Analytics · GUI + CLI · 57
+
+### Read a week of traffic
+
+A weekly report shows over a hundred and sixty thousand requests. Did that many people visit the shop? Let's check the figures.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Read a week of traffic, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelanalytics.mp4)
+
+#### What you'll learn
+
+- Set the comparison window
+- Compare visits and views
+- Read the bot count
+- Use the dates in the panel. Substitute your own interval.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelanalytics) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelanalytics-tour) [Next · Count visits to one app](https://cipi.sh/academy#analytics) [Back to this path](https://cipi.sh/academy#path-diagnose)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 One week](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=14)
+5. [0:24 People and pages](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=24)
+6. [0:34 Automated traffic](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=64)
+
+#### Where should you start looking for outages?
+
+Find the 29 errors. Start with the same seven days. Narrow the window and find the paths returning a 5xx response.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelanalytics-tour#t=44)
+
+Find a slow or failing page · Analytics tour · 06
+
+### Count visits to one app
+
+A link in an email and one on the home page both lead to the spring collection. Count the visits on your server, then stop counting and read the figures again.
+
+- 1:31
+- 8 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Count visits from the access log, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-analytics.mp4)
+
+#### What you'll learn
+
+- Turn analytics on for one app
+- Choose how long to keep the counts
+- Leave client addresses out of the daily list
+- Read requests, page views and visitors separately
+- Stop counting and keep the figures
+
+[Watch in the theater 1:31](https://cipi.sh/academy#analytics) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-analytics-tour) [Next · Find a slow page](https://cipi.sh/academy#traffic) [Back to this path](https://cipi.sh/academy#path-diagnose)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-analytics-tour#t=0)
+3. Module 2 **One app and its settings** 0:14–0:38 · 2 lessons
+4. [0:14 The spring collection](https://cipi.sh/guides/cipi-academy-analytics-tour#t=14)
+5. [0:26 A year of counts, no address list](https://cipi.sh/guides/cipi-academy-analytics-tour#t=26)
+6. Module 3 **From requests to visits** 0:38–1:02 · 2 lessons
+7. [0:38 Start at zero](https://cipi.sh/guides/cipi-academy-analytics-tour#t=38)
+8. [0:50 Thirty requests, eighteen page views](https://cipi.sh/guides/cipi-academy-analytics-tour#t=50)
+9. Module 4 **Read the figures again** 1:02–1:31 · 3 lessons
+10. [1:02 Two links to the same page](https://cipi.sh/guides/cipi-academy-analytics-tour#t=62)
+11. [1:14 Stop counting, keep the figures](https://cipi.sh/guides/cipi-academy-analytics-tour#t=74)
+12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-analytics-tour#t=86)
+
+Find a slow or failing page · Traffic tour · 04
+
+### Find a slow page
+
+Three requests failed. Find the app, the page and the time it took to answer. Then see how two downloads account for almost all the bytes.
+
+- 1:31
+- 8 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Find a slow page with cipi traffic, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-traffic.mp4)
+
+#### What you'll learn
+
+- Find the app behind a 5xx in the last hour
+- Tell a missing link from a server error
+- Turn request timing on for every app
+- Read the median and the slowest paths
+- Find the file that sent the most bytes
+
+[Watch in the theater 1:31](https://cipi.sh/academy#traffic) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-traffic-tour) [Next · Which query comes first?](https://cipi.sh/academy#slowlog) [Back to this path](https://cipi.sh/academy#path-diagnose)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-traffic-tour#t=0)
+3. Module 2 **Which app, which page?** 0:14–0:38 · 2 lessons
+4. [0:14 Three errors in the last hour](https://cipi.sh/guides/cipi-academy-traffic-tour#t=14)
+5. [0:26 The orders page and the old link](https://cipi.sh/guides/cipi-academy-traffic-tour#t=26)
+6. Module 3 **Time the next requests** 0:38–1:02 · 2 lessons
+7. [0:38 Turn timing on](https://cipi.sh/guides/cipi-academy-traffic-tour#t=38)
+8. [0:50 Read the same report again](https://cipi.sh/guides/cipi-academy-traffic-tour#t=50)
+9. Module 4 **Time and bandwidth** 1:02–1:31 · 3 lessons
+10. [1:02 Thirteen hits, ten with times](https://cipi.sh/guides/cipi-academy-traffic-tour#t=62)
+11. [1:14 Two downloads of the catalogue](https://cipi.sh/guides/cipi-academy-traffic-tour#t=74)
+12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-traffic-tour#t=86)
+
+Find a slow or failing page · Slow query tour · 05
+
+### Which query comes first?
+
+One query took nine seconds. Another took two, ten times. Read the digest for shop, find the rows it examined and decide what to test in staging.
+
+- 1:31
+- 8 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Read the slow query log, 1 minute 31 seconds](https://cipi.sh/video/cipi-academy-slowlog.mp4)
+
+#### What you'll learn
+
+- Check the slow log before changing it
+- Set a one-second threshold on a test server
+- Read one app’s digest for the last hour
+- Compare total time with the slowest run
+- Test an index against the same workload
+
+[Watch in the theater 1:31](https://cipi.sh/academy#slowlog) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-slowlog-tour) [Next · When the first check fails](https://cipi.sh/academy#health) [Back to this path](https://cipi.sh/academy#path-diagnose)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=0)
+3. Module 2 **Start the log** 0:14–0:38 · 2 lessons
+4. [0:14 Is the slow log on?](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=14)
+5. [0:26 One second for the server](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=26)
+6. Module 3 **Read the digest** 0:38–1:02 · 2 lessons
+7. [0:38 Eleven queries, two shapes](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=38)
+8. [0:50 Two seconds, ten times](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=50)
+9. Module 4 **Check the plan** 1:02–1:31 · 3 lessons
+10. [1:02 What the question marks mean](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=62)
+11. [1:14 Forty thousand rows for one order](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=74)
+12. [1:26 What to check](https://cipi.sh/guides/cipi-academy-slowlog-tour#t=86)
+
+Find a slow or failing page · Health checks · 09
+
+### When the first check fails
+
+A new release is live. How long should you wait for a healthy response? Measure the warm-up before setting a delay.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | When the first check fails, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-health.mp4)
+
+#### What you'll learn
+
+- A healthy response tells you how the app is doing now.
+- Give the workers time to start before judging the release.
+- A successful retry can change the verdict.
+- Use a longer wait only when the app needs it.
+- A code rollback leaves database migrations in place.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#health) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-health-tour) [Next · A fast blog and a private cart](https://cipi.sh/academy#panelcache) [Back to this path](https://cipi.sh/academy#path-diagnose)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-health-tour#t=0)
+3. Module 2 **Check the endpoint** 0:14–0:34 · 2 lessons
+4. [0:14 A single request](https://cipi.sh/guides/cipi-academy-health-tour#t=14)
+5. [0:24 A new release](https://cipi.sh/guides/cipi-academy-health-tour#t=24)
+6. Module 3 **Watch the retries** 0:34–0:54 · 2 lessons
+7. [0:34 A second attempt](https://cipi.sh/guides/cipi-academy-health-tour#t=34)
+8. [0:44 A longer warm-up](https://cipi.sh/guides/cipi-academy-health-tour#t=44)
+9. Module 4 **Review rollback** 0:54–1:09 · 2 lessons
+10. [0:54 Before rollback](https://cipi.sh/guides/cipi-academy-health-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-health-tour#t=64)
+
+Speed up a storefront · Cache · GUI + CLI · 58
+
+### A fast blog and a private cart
+
+A public blog post and a private shopping cart need different treatment. Let's read the two cache cards in a WordPress app.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | A fast blog and a private cart, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelcache.mp4)
+
+#### What you'll learn
+
+- Read the current state
+- Look beyond the size limit
+- Check WordPress object cache
+- Compare the page setting with the WordPress connection.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelcache) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelcache-tour) [Next · Why this page skips the cache](https://cipi.sh/academy#cache) [Back to this path](https://cipi.sh/academy#path-speed)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 A public article](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=14)
+5. [0:24 The cost in RAM](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=24)
+6. [0:34 A private checkout](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=64)
+
+#### Can a cache help without sharing an entire cart?
+
+Yes. Reuse objects. Put one item in a test cart. Confirm that a second account still has an empty cart.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelcache-tour#t=44)
+
+Speed up a storefront · Page cache · 17
+
+### Why this page skips the cache
+
+A product page is fast until someone filters by colour. What changed? Check the headers and compare the products.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Why this page skips the cache, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-cache.mp4)
+
+#### What you'll learn
+
+- Start with an empty cache on the test page.
+- A hit serves the saved answer.
+- The filter changes which products should appear.
+- The skip header identifies the rule that applied.
+- A filter that changes the answer must remain distinct.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#cache) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-cache-tour) [Next · One plugin, one snapshot](https://cipi.sh/academy#wordpress) [Back to this path](https://cipi.sh/academy#path-speed)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-cache-tour#t=0)
+3. Module 2 **Warm the cache** 0:14–0:34 · 2 lessons
+4. [0:14 Read the headers](https://cipi.sh/guides/cipi-academy-cache-tour#t=14)
+5. [0:24 Repeat the request](https://cipi.sh/guides/cipi-academy-cache-tour#t=24)
+6. Module 3 **Add a filter** 0:34–0:54 · 2 lessons
+7. [0:34 Filter by colour](https://cipi.sh/guides/cipi-academy-cache-tour#t=34)
+8. [0:44 Find the reason](https://cipi.sh/guides/cipi-academy-cache-tour#t=44)
+9. Module 4 **Read the skip reason** 0:54–1:09 · 2 lessons
+10. [0:54 Compare the pages](https://cipi.sh/guides/cipi-academy-cache-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-cache-tour#t=64)
+
+Speed up a storefront · WordPress · 18
+
+### One plugin, one snapshot
+
+A WooCommerce update is available. Where should the change be made? Test an order after the update.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | One plugin, one snapshot, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-wordpress.mp4)
+
+#### What you'll learn
+
+- Change a Git-managed site in its repository.
+- Confirm that this is the file-managed staging site.
+- The update checks that the site loads afterwards.
+- Go from the product page all the way to the order confirmation.
+- A restore can overwrite newer orders.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#wordpress) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-wordpress-tour) [Next · One upload, two releases](https://cipi.sh/academy#uploads) [Back to this path](https://cipi.sh/academy#path-speed)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=0)
+3. Module 2 **Find the source** 0:14–0:34 · 2 lessons
+4. [0:14 Read the source](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=14)
+5. [0:24 Choose one plugin](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=24)
+6. Module 3 **Update one plugin** 0:34–0:54 · 2 lessons
+7. [0:34 Watch the snapshot](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=34)
+8. [0:44 Run a test order](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=44)
+9. Module 4 **Test checkout** 0:54–1:09 · 2 lessons
+10. [0:54 Check later writes](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-wordpress-tour#t=64)
+
+Protect and recover data · Shared directories · 13
+
+### One upload, two releases
+
+The product photo arrived after the last deploy. It has never been in Git. Back up the shared folder too.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | One upload, two releases, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-uploads.mp4)
+
+#### What you'll learn
+
+- This package writes outside the default shared directory.
+- Keep every extra directory that the app still needs.
+- This example starts with an empty list.
+- The first deploy copies existing uploads before linking.
+- Open the original URL again and compare the file.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#uploads) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-uploads-tour) [Next · Where did the export go?](https://cipi.sh/academy#panelstorage) [Back to this path](https://cipi.sh/academy#path-recover)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-uploads-tour#t=0)
+3. Module 2 **Inspect the folder** 0:14–0:34 · 2 lessons
+4. [0:14 Locate the upload](https://cipi.sh/guides/cipi-academy-uploads-tour#t=14)
+5. [0:24 Read the list](https://cipi.sh/guides/cipi-academy-uploads-tour#t=24)
+6. Module 3 **Share uploads** 0:34–0:54 · 2 lessons
+7. [0:34 Add the folder](https://cipi.sh/guides/cipi-academy-uploads-tour#t=34)
+8. [0:44 Copy on first deploy](https://cipi.sh/guides/cipi-academy-uploads-tour#t=44)
+9. Module 4 **Check the next release** 0:54–1:09 · 2 lessons
+10. [0:54 Check a second deploy](https://cipi.sh/guides/cipi-academy-uploads-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-uploads-tour#t=64)
+
+Protect and recover data · Storage · GUI + CLI · 61
+
+### Where did the export go?
+
+Yesterday's export opens. Last month's file is gone. Before assuming the upload failed, check how long this bucket keeps its objects.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Where did the export go?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelstorage.mp4)
+
+#### What you'll learn
+
+- Locate the exports row
+- Read the expiry line
+- Compare the Apps column
+- Check the expiry interval and any prefix on the rule.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelstorage) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelstorage-tour) [Next · One bucket, two apps](https://cipi.sh/academy#storage) [Back to this path](https://cipi.sh/academy#path-recover)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Two buckets](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=14)
+5. [0:24 One rule](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=24)
+6. [0:34 Two apps](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=64)
+
+#### Will a new rule bring back an expired export?
+
+No. Look for a backup. Compare the object date with the rule. For an expired file, find a copy made before expiry.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelstorage-tour#t=44)
+
+Protect and recover data · Cipi Storage · 21
 
 ### One bucket, two apps
 
@@ -52604,7 +53439,7 @@ Video: [Cipi Academy | One bucket, two apps, 1 minute 9 seconds](https://cipi.sh
 - Use a new object with a recognisable test image.
 - Compare the object in each app and review the scopes.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#storage) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-storage-tour) [Next: course 22 · Take one backend out for a deploy](https://cipi.sh/academy#drain)
+[Watch in the theater 1:09](https://cipi.sh/academy#storage) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-storage-tour) [Next · Can we get one file back?](https://cipi.sh/academy#backup) [Back to this path](https://cipi.sh/academy#path-recover)
 
 **Syllabus**
 
@@ -52620,11 +53455,11 @@ Video: [Cipi Academy | One bucket, two apps, 1 minute 9 seconds](https://cipi.sh
 10. [0:54 Check both links](https://cipi.sh/guides/cipi-academy-storage-tour#t=54)
 11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-storage-tour#t=64)
 
-Course 22 · Load balancing · After course 01
+Protect and recover data · Backup verification · 12
 
-### Take one backend out for a deploy
+### Can we get one file back?
 
-Two servers answer for the shop. One needs a new release. Check both backends after the deploy.
+The nightly job finished. A customer needs the original invoice from yesterday. Verify the file by opening it.
 
 - 1:09
 - 7 lessons
@@ -52632,33 +53467,152 @@ Two servers answer for the shop. One needs a new release. Check both backends af
 - English and Italian captions
 - Free
 
-Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-drain.mp4)
+Video: [Cipi Academy | Can we get one file back?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-backup.mp4)
 
 #### What you'll learn
 
-- Make sure either server can take the full load.
-- Wait for existing requests to finish.
-- Compare successive samples while traffic continues.
-- Test the drained server directly before returning it to service.
-- Confirm both backends answer new requests.
+- A dry run shows what the profile leaves out.
+- Choose the backup inside the time window.
+- A different run needs its own restore test.
+- Use the actual run name and an empty directory.
+- List the archive first, then open a restored copy.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [Next: course 23 · Can the invoice run on Lambda?](https://cipi.sh/academy#lambda)
+[Watch in the theater 1:09](https://cipi.sh/academy#backup) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-backup-tour) [Next · Before the migration](https://cipi.sh/academy#snapshot) [Back to this path](https://cipi.sh/academy#path-recover)
 
 **Syllabus**
 
 1. Module 1 **Start here** 0:00–0:14 · 1 lesson
-2. [0:00 The case](https://cipi.sh/guides/cipi-academy-drain-tour#t=0)
-3. Module 2 **Check capacity** 0:14–0:34 · 2 lessons
-4. [0:14 Check both servers](https://cipi.sh/guides/cipi-academy-drain-tour#t=14)
-5. [0:24 Stop new requests](https://cipi.sh/guides/cipi-academy-drain-tour#t=24)
-6. Module 3 **Drain one server** 0:34–0:54 · 2 lessons
-7. [0:34 Watch the counters](https://cipi.sh/guides/cipi-academy-drain-tour#t=34)
-8. [0:44 Deploy on the first](https://cipi.sh/guides/cipi-academy-drain-tour#t=44)
-9. Module 4 **Bring it back** 0:54–1:09 · 2 lessons
-10. [0:54 Restore traffic](https://cipi.sh/guides/cipi-academy-drain-tour#t=54)
-11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-drain-tour#t=64)
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-backup-tour#t=0)
+3. Module 2 **Check exclusions** 0:14–0:34 · 2 lessons
+4. [0:14 Check exclusions](https://cipi.sh/guides/cipi-academy-backup-tour#t=14)
+5. [0:24 Pick the run](https://cipi.sh/guides/cipi-academy-backup-tour#t=24)
+6. Module 3 **Verify the archive** 0:34–0:54 · 2 lessons
+7. [0:34 Test the latest](https://cipi.sh/guides/cipi-academy-backup-tour#t=34)
+8. [0:44 Fetch privately](https://cipi.sh/guides/cipi-academy-backup-tour#t=44)
+9. Module 4 **Recover one file** 0:54–1:09 · 2 lessons
+10. [0:54 Open the file](https://cipi.sh/guides/cipi-academy-backup-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-backup-tour#t=64)
 
-Course 23 · Laravel on AWS · After course 01
+Protect and recover data · Database snapshots · 10
+
+### Before the migration
+
+A release changes the orders table. Should it proceed if the backup fails? Require the copy when it matters.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Before the migration, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-snapshot.mp4)
+
+#### What you'll learn
+
+- The dump runs before the migration.
+- A warning can leave the release without a fresh restore point.
+- Use the required option for a migration that must have a copy.
+- Read the active release after the failed attempt.
+- Account for writes made after the snapshot.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#snapshot) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-snapshot-tour) [Next · One minute before the import](https://cipi.sh/academy#pitr) [Back to this path](https://cipi.sh/academy#path-recover)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=0)
+3. Module 2 **Check the database** 0:14–0:34 · 2 lessons
+4. [0:14 Take the snapshot](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=14)
+5. [0:24 A failed dump](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=24)
+6. Module 3 **Choose a failure policy** 0:34–0:54 · 2 lessons
+7. [0:34 Stop on failure](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=34)
+8. [0:44 Check the release](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=44)
+9. Module 4 **Confirm the release** 0:54–1:09 · 2 lessons
+10. [0:54 Test the copy](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-snapshot-tour#t=64)
+
+Protect and recover data · Point-in-time recovery · 11
+
+### One minute before the import
+
+An import changed every price at 11:42. Can you see the old prices without stopping orders? Recover beside the live database.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | One minute before the import, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-pitr.mp4)
+
+#### What you'll learn
+
+- A base and an unbroken log cover the missing interval.
+- Choose a base earlier than the change.
+- Use an unused name and keep the new credentials private.
+- Read the same product in both databases.
+- Keep later orders when correcting the affected prices.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#pitr) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-pitr-tour) [Next · Find the PDF service](https://cipi.sh/academy#paneldocker) [Back to this path](https://cipi.sh/academy#path-recover)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-pitr-tour#t=0)
+3. Module 2 **Check coverage** 0:14–0:34 · 2 lessons
+4. [0:14 The recovery window](https://cipi.sh/guides/cipi-academy-pitr-tour#t=14)
+5. [0:24 Choose the base](https://cipi.sh/guides/cipi-academy-pitr-tour#t=24)
+6. Module 3 **Recover a copy** 0:34–0:54 · 2 lessons
+7. [0:34 Create a copy](https://cipi.sh/guides/cipi-academy-pitr-tour#t=34)
+8. [0:44 Compare one item](https://cipi.sh/guides/cipi-academy-pitr-tour#t=44)
+9. Module 4 **Compare one price** 0:54–1:09 · 2 lessons
+10. [0:54 Plan a correction](https://cipi.sh/guides/cipi-academy-pitr-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-pitr-tour#t=64)
+
+Keep services running · Docker · GUI + CLI · 59
+
+### Find the PDF service
+
+The shop accepted an order, but the invoice never arrived. Let's check the document converter before changing any mail settings.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Find the PDF service, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-paneldocker.mp4)
+
+#### What you'll learn
+
+- Count the running services
+- Locate the pdf row
+- Follow the local port
+- Match the local port to the address used by the app.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#paneldocker) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-paneldocker-tour) [Next · Can the invoice run on Lambda?](https://cipi.sh/academy#lambda) [Back to this path](https://cipi.sh/academy#path-operate)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Five services](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=14)
+5. [0:24 One converter](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=24)
+6. [0:34 Read the mapping](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=64)
+
+#### Should the shop connect to port 3000 or 41001?
+
+Use 41001 on the host. The server forwards that local port to 3000 in the container. Try a sample PDF before checking mail.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-paneldocker-tour#t=44)
+
+Keep services running · Laravel on AWS · 23
 
 ### Can the invoice run on Lambda?
 
@@ -52680,7 +53634,7 @@ Video: [Cipi Academy | Can the invoice run on Lambda?, 1 minute 9 seconds](https
 - Inspect an existing configuration before planning changes.
 - Compare response times under the same burst of traffic.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#lambda) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-lambda-tour) [What to do next](https://cipi.sh/academy#next)
+[Watch in the theater 1:09](https://cipi.sh/academy#lambda) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-lambda-tour) [Next · Who filled the disk?](https://cipi.sh/academy#disk) [Back to this path](https://cipi.sh/academy#path-operate)
 
 **Syllabus**
 
@@ -52695,6 +53649,125 @@ Video: [Cipi Academy | Can the invoice run on Lambda?, 1 minute 9 seconds](https
 9. Module 4 **Review the routes** 0:54–1:09 · 2 lessons
 10. [0:54 Compare two routes](https://cipi.sh/guides/cipi-academy-lambda-tour#t=54)
 11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-lambda-tour#t=64)
+
+Keep services running · Disk usage · 19
+
+### Who filled the disk?
+
+The disk is almost full. The largest app uses just three gigabytes. An alert gives you time to act.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Who filled the disk?, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-disk.mp4)
+
+#### What you'll learn
+
+- Compare the app totals with the filesystem total.
+- The remaining space includes more than app files.
+- A database can occupy space without belonging to a Cipi app.
+- Set a warning for future growth on a test app.
+- A soft limit does not stop writes or free disk space.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#disk) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-disk-tour) [Next · One backend is down](https://cipi.sh/academy#panelbalancers) [Back to this path](https://cipi.sh/academy#path-operate)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-disk-tour#t=0)
+3. Module 2 **Read the totals** 0:14–0:34 · 2 lessons
+4. [0:14 Read the totals](https://cipi.sh/guides/cipi-academy-disk-tour#t=14)
+5. [0:24 Look outside apps](https://cipi.sh/guides/cipi-academy-disk-tour#t=24)
+6. Module 3 **Check databases** 0:34–0:54 · 2 lessons
+7. [0:34 List databases](https://cipi.sh/guides/cipi-academy-disk-tour#t=34)
+8. [0:44 Set a soft limit](https://cipi.sh/guides/cipi-academy-disk-tour#t=44)
+9. Module 4 **Set a soft limit** 0:54–1:09 · 2 lessons
+10. [0:54 Read the limit](https://cipi.sh/guides/cipi-academy-disk-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-disk-tour#t=64)
+
+Keep services running · Balancers · GUI + CLI · 60
+
+### One backend is down
+
+A dashboard says one backend is down. Before declaring an outage, find the affected pool and work out how much capacity remains.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | One backend is down, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-panelbalancers.mp4)
+
+#### What you'll learn
+
+- Identify both protocols
+- Read the combined count
+- Compare web and database
+- Identify the affected backend and its check in this pool.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#panelbalancers) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-panelbalancers-tour) [Next · Take one backend out for a deploy](https://cipi.sh/academy#drain) [Back to this path](https://cipi.sh/academy#path-operate)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Which pool?](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=14)
+5. [0:24 A fleet total](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=24)
+6. [0:34 Look one row lower](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=64)
+
+#### Should the incident report say the database is down?
+
+No. Check the shop. The database has both backends. Test a shop page and confirm the fourth web backend returns.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-panelbalancers-tour#t=44)
+
+Keep services running · Load balancing · 22
+
+### Take one backend out for a deploy
+
+Two servers answer for the shop. One needs a new release. Check both backends after the deploy.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-drain.mp4)
+
+#### What you'll learn
+
+- Make sure either server can take the full load.
+- Wait for existing requests to finish.
+- Compare successive samples while traffic continues.
+- Test the drained server directly before returning it to service.
+- Confirm both backends answer new requests.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [What to do next](https://cipi.sh/academy#next) [Back to this path](https://cipi.sh/academy#path-operate)
+
+**Syllabus**
+
+1. Module 1 **Start here** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-drain-tour#t=0)
+3. Module 2 **Check capacity** 0:14–0:34 · 2 lessons
+4. [0:14 Check both servers](https://cipi.sh/guides/cipi-academy-drain-tour#t=14)
+5. [0:24 Stop new requests](https://cipi.sh/guides/cipi-academy-drain-tour#t=24)
+6. Module 3 **Drain one server** 0:34–0:54 · 2 lessons
+7. [0:34 Watch the counters](https://cipi.sh/guides/cipi-academy-drain-tour#t=34)
+8. [0:44 Deploy on the first](https://cipi.sh/guides/cipi-academy-drain-tour#t=44)
+9. Module 4 **Bring it back** 0:54–1:09 · 2 lessons
+10. [0:54 Restore traffic](https://cipi.sh/guides/cipi-academy-drain-tour#t=54)
+11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-drain-tour#t=64)
 
 After the courses
 
@@ -52712,7 +53785,7 @@ Yes, like the rest of Cipi. No account, no sign-up: open a course and press play
 
 #### In which order should I watch the courses?
 
-Start with the command line in 01, the panel in 02 or cipi.yml in 03. Investigate the shop in 04–08, plan a recovery in 09–13, test changes in 14–18 or run several apps in 19–23.
+Choose a [learning path](https://cipi.sh/academy#path). Each path puts videos in the order you need them and gives you exercises to try. The numbers identify the original courses, so you can still find one someone shared.
 
 #### Where is my progress kept?
 
@@ -52720,7 +53793,7 @@ In this browser only (localStorage), nothing is sent anywhere. A lesson is ticke
 
 #### Are there captions?
 
-Every video has English captions. Courses 04–23 also have Italian captions. Choose a language in the player.
+All courses have English captions. The short courses also have Italian captions. Choose a language in the player.
 
 #### Can I link to one lesson?
 
@@ -52732,11 +53805,11 @@ Yes. Download the MP4 and the caption files below the player in each guide.
 
 #### How were the examples recorded?
 
-The first tours use a fresh server, the demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples with sample values. Try changes on a test server first.
+The introductory tours use a fresh server, the earlier demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples. The GUI + CLI cases use demo screens from the React panel with commands to check on a test server.
 
 #### Can I practise without watching a video?
 
-Yes. Choose one of the [30 written exercises](https://cipi.sh/academy#practice). Each gives you a problem, commands to try on a test server and a way to check the result.
+Yes. Open the [exercises](https://cipi.sh/academy#practice) for a topic. Each starts with a problem, gives you commands for a test server and explains how to check your result.
 
 #### Will there be more courses?
 
@@ -55144,7 +56217,7 @@ Start here
 
 - [Quickstart](https://cipi.sh/quickstart): Guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more. Pick a path
 
-- [Cipi Academy](https://cipi.sh/academy): 23 video courses and 30 written exercises. Deploy an app, find a slow page and recover a file. Start a course
+- [Cipi Academy](https://cipi.sh/academy): 31 videos and 42 exercises in six paths. Follow the same app from the panel to the command line. Start a course
 
 - [Documentation](https://cipi.sh/docs/): Every command, flag and screen, grouped by topic, with animated terminals and a search across everything. Open the docs
 

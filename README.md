@@ -138,8 +138,15 @@ python3 scripts/build.py                                         # the length co
 
 ## Cipi Academy
 
+The order on the page, in the modal and in the guides comes from `_source/academy/paths.json`.
+Each path lists video IDs in learning order and exercise numbers. The video ID is the permanent player link
+and progress key. A video's original number stays on its title card, independent of its position in a path.
+The GUI + CLI cases have a question and answer below the player. A section links back to its own path.
+Run `python3 scripts/test-academy.py` after rebuilding to check the links.
+
 Three introductory tours cover the shell (`shell`), the web panel (`gui`) and cipi.yml (`yml`). Courses 04–23
-follow an app through slow requests, releases, recovery and maintenance. Each course has an entry in `_source/academy/videos.json`
+follow an app through slow requests, releases, recovery and maintenance. Courses 54–61 pair the web panel and the shell.
+Each course has an entry in `_source/academy/videos.json`
 with its chapters (`[seconds, "title"]`, the lessons) and modules (`[seconds, "title"]`, where each module starts),
 plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns that file into everything else:
 
@@ -166,8 +173,8 @@ per course, a "Completed" stamp and "Continue" for the last video played (`cipi-
 (`/academy` and each course's guide), `sitemap.xml` `<video:video>` entries for the guides and `/academy`, and the Markdown copies the MP4 link and chapters.
 
 The English captions are in `captions`. Add `captions_it` for an Italian track in both players. The written exercises
-are in `_source/guides/cipi-academy-*-practice.md`. Link each heading from the practice section of the Academy
-landing using its permanent `#note-<number>` anchor. Run `python3 scripts/test-academy.py` after the build to check
+are in `_source/guides/cipi-academy-*-practice.md`. Use `## N. Title {#note-N}` for each heading, then add its
+number to the relevant path in `_source/academy/paths.json`. Run `python3 scripts/test-academy.py` after the build to check
 the media, chapters and exercise links.
 
 To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
