@@ -38,6 +38,18 @@ class AcademyTests(unittest.TestCase):
                     self.assertIn(asset, self.page)
                 self.assertEqual('srclang="it"' in guide, bool(video.get("captions_it")))
 
+    def test_learning_paths(self):
+        self.assertCountEqual(academy.ORDER, academy.VIDEOS.keys())
+        self.assertEqual(len(set(academy.NUMBER.values())), len(academy.ORDER))
+        self.assertEqual(re.findall(r'data-course-link="(\w+)"', self.page), academy.ORDER)
+        for key, following in zip(academy.ORDER, academy.ORDER[1:]):
+            self.assertIn(f'href="#{following}">Next', academy.course_html(key))
+        for path in academy.PATHS:
+            self.assertTrue(path["exercises"])
+            self.assertTrue(any("question" in academy.VIDEOS[k] for k in path["videos"]))
+            for key in path["videos"]:
+                self.assertIn(f'href="#path-{path["id"]}"', academy.course_html(key))
+
     def test_exercises(self):
         links = re.findall(r'href="/guides/([\w-]+-practice)#(note-\d+)"', self.page)
         self.assertTrue(links)

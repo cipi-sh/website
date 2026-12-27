@@ -18,7 +18,7 @@ Start here
 
 - [Quickstart](https://cipi.sh/quickstart): Guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more. Pick a path
 
-- [Cipi Academy](https://cipi.sh/academy): 23 video courses and 30 written exercises. Deploy an app, find a slow page and recover a file. Start a course
+- [Cipi Academy](https://cipi.sh/academy): 31 videos and 42 exercises in six paths. Follow the same app from the panel to the command line. Start a course
 
 - [Documentation](https://cipi.sh/docs/): Every command, flag and screen, grouped by topic, with animated terminals and a search across everything. Open the docs
 
