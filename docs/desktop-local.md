@@ -2,7 +2,7 @@
 
 > Serve every project at its own .test address with HTTPS: PHP and Node per site, MySQL, PostgreSQL and Redis without Docker, mail capture, Xdebug, public links.
 
-URL: https://cipi.sh/docs/desktop-local · Last updated: 2026-12-22 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-local · Last updated: 2026-12-28 · Section: Cipi Desktop
 
 Every project in your folder is a site at its own `.test` address, on real HTTPS, with the PHP and Node versions it needs. The services behind it run as normal programs of your user, not in Docker.
 
@@ -113,7 +113,7 @@ MAIL_PORT=2525
 
 ## The cipi-local command
 
-Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all; `cipi-local doctor` is the one to remember.
+Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all, the [command reference](https://desktop.cipi.sh/docs/cli/) explains it, and `cipi-local doctor` is the one to remember.
 
 There are three commands with similar names, for three places:
 

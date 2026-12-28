@@ -2,7 +2,7 @@
 
 > Download the Cipi logo, mark, app icons, favicons and social images in SVG and PNG, with the official colours, the typefaces and how to use them.
 
-URL: https://cipi.sh/docs/brand · Last updated: 2026-12-11 · Section: About
+URL: https://cipi.sh/docs/brand · Last updated: 2026-12-28 · Section: About
 
 Everything you need to show Cipi in an article, a talk, a client proposal, an integration or your own project's README: the logo in every version, the official colours, the typefaces, and a few rules that keep it recognisable. Free to use for referring to Cipi.
 
@@ -100,6 +100,34 @@ The mark on a square background, ready for a GitHub organisation, a Telegram cha
 ![Light favicon](https://cipi.sh/favicon-light-192.png)![Dark favicon](https://cipi.sh/favicon-dark-192.png)
 
 ***Favicons** [SVG adaptive](https://cipi.sh/brand/favicon.svg) [PNG light](https://cipi.sh/favicon-light-192.png) [PNG dark](https://cipi.sh/favicon-dark-192.png)*
+
+## Cipi Desktop
+
+[Cipi Desktop](https://cipi.sh/docs/desktop-overview) has a mark of its own: the same four cells, with a screen in the lime one where Cipi has the prompt. Use it for the app, and the Cipi logo for everything else. The rules on this page apply to both.
+
+![Cipi Desktop logo for light backgrounds: the mark with a screen in the lime cell, the wordmark cipi, and DESKTOP on a dark bar](https://cipi.sh/brand/cipi-desktop.svg)
+
+***Light backgrounds** [SVG](https://cipi.sh/brand/cipi-desktop.svg) [PNG 1200](https://cipi.sh/brand/cipi-desktop-1200.png)*
+
+![Cipi Desktop logo for dark backgrounds](https://cipi.sh/brand/cipi-desktop-dark.svg)
+
+***Dark backgrounds** [SVG](https://cipi.sh/brand/cipi-desktop-dark.svg) [PNG 1200](https://cipi.sh/brand/cipi-desktop-dark-1200.png)*
+
+![Cipi Desktop mark for light backgrounds](https://cipi.sh/brand/cipi-desktop-mark.svg)
+
+***Mark, light** [SVG](https://cipi.sh/brand/cipi-desktop-mark.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-mark-1024.png) [256](https://cipi.sh/brand/cipi-desktop-mark-256.png)*
+
+![Cipi Desktop mark for dark backgrounds](https://cipi.sh/brand/cipi-desktop-mark-dark.svg)
+
+***Mark, dark** [SVG](https://cipi.sh/brand/cipi-desktop-mark-dark.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-mark-dark-1024.png) [256](https://cipi.sh/brand/cipi-desktop-mark-dark-256.png)*
+
+![Cipi Desktop icon on the dark terminal colour](https://cipi.sh/brand/cipi-desktop-icon.svg)
+
+***Icon, terminal** [SVG](https://cipi.sh/brand/cipi-desktop-icon.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-icon-1024.png) [512](https://cipi.sh/brand/cipi-desktop-icon-512.png)*
+
+![Cipi Desktop icon on paper](https://cipi.sh/brand/cipi-desktop-icon-light.svg)
+
+***Icon, paper** [SVG](https://cipi.sh/brand/cipi-desktop-icon-light.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-icon-light-1024.png) [512](https://cipi.sh/brand/cipi-desktop-icon-light-512.png)*
 
 ## Colours
 

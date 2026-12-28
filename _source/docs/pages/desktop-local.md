@@ -121,7 +121,7 @@ MAIL_PORT=2525
 
 ## The cipi-local command {#cipi-local}
 
-Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all; `cipi-local doctor` is the one to remember.
+Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all, the [command reference](https://desktop.cipi.sh/docs/cli/) explains it, and `cipi-local doctor` is the one to remember.
 
 There are three commands with similar names, for three places:
 

@@ -180,7 +180,8 @@ the media, chapters and exercise links.
 To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
 poster (`ffmpeg -ss 100 -i video/cipi-academy-shell.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 video/cipi-academy-shell.jpg`)
 and captions (`ffmpeg -i tour.srt video/cipi-academy-shell.vtt`), then run the build. The logo is
-`brand/cipi-academy.svg` (light), `brand/cipi-academy-dark.svg` and `brand/cipi-academy-mark.svg`.
+`brand/cipi-academy.svg` (light), `brand/cipi-academy-dark.svg` and `brand/cipi-academy-mark.svg`. Cipi Desktop has the same set
+(`brand/cipi-desktop*`), made by `scripts/brand.py`.
 
 ## Old URLs
 

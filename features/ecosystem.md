@@ -169,7 +169,7 @@ One app for your computer. It runs your projects at `https://shop.test`, manages
 
 ![Cipi Desktop: local sites, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)
 
-[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
+[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Only for local sites](https://desktop.cipi.sh/) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
 
 #### Web panel
 
