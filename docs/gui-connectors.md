@@ -395,7 +395,7 @@ In the panel: Databases · Users · Copies · Tasks.
 
 The account asks for **Panel address**, **API token**.
 
-1. Mario panel → Settings → API tokens → a new token, or on its server: `mario token you@example.com`.
+1. Mario panel → Settings → API tokens → a new token, or on its server: `sudo mario token you@example.com`.
 2. The token does what its owner may do. Creating and deleting databases, and their size limit, need an administrator of the panel.
 3. A token can be limited: read only, some databases, some addresses, until a date. If you limit the addresses, include the panel's own.
 
