@@ -153,6 +153,18 @@ An optional, self-hosted panel that manages one or many Cipi servers from the br
 - [Update & remove](https://cipi.sh/docs/gui-maintenance): Keep the web panel current with Composer and migrations, upgrade it, repair an install or remove it, and keep each server's API in step with it.
 - [Panel architecture](https://cipi.sh/docs/gui-architecture): How the panel works: a Laravel app (cipi/gui) that holds no state about your servers, authenticates to each server's API, submits jobs and polls them.
 
+## [Cipi Desktop](https://cipi.sh/docs/desktop)
+
+One app for macOS and Linux: local sites, your Cipi servers, and a vault for passwords, SSH and databases.
+
+- [Overview](https://cipi.sh/docs/desktop-overview): Cipi Desktop runs your PHP sites on a Mac or Linux computer, manages your Cipi servers, and keeps passwords, SSH connections and databases. Free and MIT.
+- [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac): Uninstall Laravel Herd, Valet, Yerd, Flock, Lerd or EnvKit from a Mac completely: databases saved first, then ports, .test resolver, certificates and PATH.
+- [Install](https://cipi.sh/docs/desktop-install): Install Cipi Desktop on an Apple silicon Mac, Ubuntu, Debian, Fedora or Arch: the download, the three first-run steps, what the password is for, the checks.
+- [Local sites](https://cipi.sh/docs/desktop-local): Serve every project at its own .test address with HTTPS: PHP and Node per site, MySQL, PostgreSQL and Redis without Docker, mail capture, Xdebug, public links.
+- [Servers & Git](https://cipi.sh/docs/desktop-servers): Connect Cipi servers to the desktop app with an API token: deploys, .env, domains, databases, logs, 29 providers, and Git with what each server runs.
+- [Vault, SSH & databases](https://cipi.sh/docs/desktop-vault): An encrypted vault on your computer: passwords with TOTP codes, an SSH terminal and SFTP, a client for MySQL, PostgreSQL and Redis, projects, import, export.
+- [Update & uninstall](https://cipi.sh/docs/desktop-maintenance): Update Cipi Desktop, find out what is wrong with Doctor, move from Cipi for Mac 2 with its sites and databases, or uninstall it with nothing left behind.
+
 ## [API & integrations](https://cipi.sh/docs/integrations)
 
 Drive Cipi from code: REST API, a CLI for your laptop, a PHP SDK and WHMCS.
