@@ -16,7 +16,7 @@ $ sudo cipi db uninstall mariadb    # asks: switch to MySQL, or no database serv
 | | MariaDB | PostgreSQL |
 | --- | --- | --- |
 | Port | 3306 (localhost) | 5432 (localhost) |
-| Installed | By default ([it can be removed](#uninstall)) | `sudo cipi db install pgsql` |
+| Installed | By default ([a new server can go without](/docs/installation#database), and [it can be removed](#uninstall)) | `sudo cipi db install pgsql` |
 | Laravel `DB_CONNECTION` | `mysql` | `pgsql` |
 | Why choose it | [Design decisions](/docs/design-decisions#why-mariadb) | [Design decisions](/docs/design-decisions#why-postgresql) |
 
@@ -46,7 +46,7 @@ Step by step, with what to check in your code first: [Run Laravel on MySQL inste
 
 ## Remove the local database server {#uninstall}
 
-For a server whose apps read their database somewhere else — [Amazon RDS](/docs/aws#data), a managed database, another machine — the local server can go. `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
+For a server whose apps read their database somewhere else — [Amazon RDS](/docs/aws#data), a managed database, another machine — the local server can go. (A new server can be [installed without one](/docs/installation#database).) `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
 
 ```bash
 $ sudo cipi db uninstall mariadb --plan      # changes nothing: databases, apps, what each choice would do
@@ -60,7 +60,7 @@ $ sudo cipi db install mariadb               # bring one back
 | --- | --- |
 | Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
 | Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
-| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`) |
+| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`), and the first engine installed later is the default |
 | New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](/docs/notifications) is sent |

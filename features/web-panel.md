@@ -1,8 +1,8 @@
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 29 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 30 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-21
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-28
 
 Web panel · free and self-hosted
 
@@ -140,7 +140,7 @@ Connectors
 
 ### And the providers around your servers
 
-29 connectors for clouds and VPS, DNS, object storage, email, monitoring and security scanners. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+30 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 

@@ -214,7 +214,7 @@ Open https://panel.example.com
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-21 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-28 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -308,9 +308,9 @@ $ wget -O - https://cipi.sh/setup.sh | bash
 
 On AWS, `sudo -s` again. The installer then:
 
-1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
+1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague). Then which [database server](https://cipi.sh/docs/installation#database) you want: Enter keeps MariaDB. All of it before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
-3. Installs Nginx, PHP, MariaDB, Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
+3. Installs Nginx, PHP, MariaDB (unless you chose none), Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
 4. Prints the credentials (root, MariaDB, Valkey) and waits until you confirm you saved them.
 5. Offers the optional extras: a Git provider token (so deploy keys and webhooks are set up for you), the panel API and the web panel.
 
@@ -326,6 +326,7 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | --- | --- | --- |
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
+| `DATABASE` | `mariadb` or `none`: [the database server](https://cipi.sh/docs/installation#database) | `mariadb` |
 | `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
 
 From cloud-init, the user data most providers take at creation, the [update](https://cipi.sh/docs/installation#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
@@ -402,6 +403,28 @@ $ sudo cipi server ip auto          # forget it: found by itself again
 
 > [!NOTE]
 > Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](https://cipi.sh/docs/ssl#acme), through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](https://cipi.sh/guides/cipi-private-network).
+
+### The database server
+
+The installer asks where the databases of your apps live. **Enter keeps MariaDB**, and so does an install without a terminal: only an explicit `none` leaves it out.
+
+| | MariaDB (default) | None |
+| --- | --- | --- |
+| On this server | MariaDB, on port 3306 of localhost | The command-line client alone, which `schema:dump` and dumps of a remote database need |
+| A new Laravel app | Gets a database and a user of its own | Is created without one: the `DB_*` lines are in its `.env`, for you to point at yours |
+| A new WordPress, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | Add `--no-db`, then point it at yours in its `.env` |
+| Credentials to save | Root, MariaDB, Valkey | Root, Valkey |
+
+None is for a server whose apps read their database somewhere else: [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another server, or one you manage with [Mario](https://mario.web.ap.it). MariaDB then takes no memory here.
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | DATABASE=none bash   # at install
+$ sudo cipi db engines             # which database servers are here
+$ sudo cipi app env myapp          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+$ sudo cipi db install mariadb     # a server here after all
+```
+
+For PostgreSQL alone, choose none and run `sudo cipi db install pgsql`: the first engine installed is the default one. A server that already has MariaDB gets to the same place with [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall).
 
 ## Log in after the install
 
@@ -519,7 +542,7 @@ Cipi writes `.env` with every credential and `APP_KEY`; change it with [cipi app
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-28 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -656,7 +679,7 @@ The summary shows the server IP for DNS, the deploy key, the database credential
    Once DNS points at the server, `sudo cipi ssl install myapp` issues the certificate and switches `APP_URL` to `https://`.
 
 > [!TIP]
-> With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git).
+> With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git). Give the server [a domain of its own](https://cipi.sh/docs/server-domain#which) before its first app: every webhook then answers there, whatever the type of app.
 
 ## The branch
 
@@ -3265,7 +3288,7 @@ toolchain go1.27.2
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-28 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
@@ -3280,6 +3303,7 @@ Custom apps host anything that has no type of its own: plain PHP, static files, 
 | Database, `.env` | Created and written | A database on request: [`--db=NAME`](https://cipi.sh/docs/custom-apps#database) when creating, `sudo cipi db create` later |
 | Workers, scheduler | Laravel: yes | No |
 | Git | Required | Optional (SFTP-only works) |
+| Deploy on push | Yes | Yes, on a server with [its own domain](https://cipi.sh/docs/custom-apps#push) |
 
 ## Create one
 
@@ -3346,6 +3370,30 @@ For a site that changes a few times a month this is fine: keep changes backward 
 
 The app is created with the document root inside `current` (`--docroot=current/web` for Craft or Drupal, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Craft CMS, Drupal, CodeIgniter and plain PHP: [zero-downtime deploys for any PHP app](https://cipi.sh/guides/zero-downtime-php-deploys). WordPress and Symfony don't need it: their [app](https://cipi.sh/docs/wordpress-apps) [types](https://cipi.sh/docs/symfony-apps) have releases built in.
 
+## Deploy on push
+
+A custom app with a repository deploys on push when the server has [a domain of its own](https://cipi.sh/docs/server-domain). Cipi answers the webhook there; nothing in a plain PHP app could.
+
+```bash
+# once per server: a wildcard record that points at it, best on a domain no app uses
+$ sudo cipi server domain set '*.example.net'
+# then the app: its webhook is https://webhooks.example.net/mysite
+$ sudo cipi app create --custom --user=mysite --domain=mysite.com \
+    --repository=git@github.com:you/mysite.git
+```
+
+| | |
+| --- | --- |
+| With a [Git token](https://cipi.sh/docs/git) on the server | The webhook is registered on the repository when the app is created |
+| Without one | The summary prints the URL and the secret to add by hand; `sudo cipi app webhook show mysite` prints them again |
+| The app was there before the server's domain | It does not start to deploy by itself: `sudo cipi app webhook auto mysite on` |
+| A site that came over SFTP | Its first repository gives it the webhook: `sudo cipi app edit mysite --repository=…` |
+| What a push runs | `sudo cipi deploy mysite`: the pull into `htdocs`, then `deploy.post` |
+| No server domain | No webhook. Deploy by hand, from the panel or from [CI](https://cipi.sh/docs/ci-pipelines) |
+
+> [!WARNING]
+> `https://mysite.com/cipi/webhook` is the address of [`cipi/agent`](https://cipi.sh/docs/agent-install), a Laravel package: in a custom app nothing answers there. If you added it to the repository of a custom app, remove it.
+
 ## The Coming soon page
 
 An app created without a repository has no files yet: they come later, over SFTP. Until then its domain answers with a page of its own instead of an error.
@@ -3371,6 +3419,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 | Question | Answer |
 | --- | --- |
 | Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place. A WordPress or Symfony project in Git gets releases with [its own type](https://cipi.sh/docs/create-app#types); for anything else keep changes backward compatible — or give the app [releases of its own](https://cipi.sh/docs/custom-apps#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](https://cipi.sh/guides/zero-downtime-php-deploys)). |
+| Can it deploy when I push? | Yes, on a server with [its own domain](https://cipi.sh/docs/custom-apps#push). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](https://cipi.sh/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |
@@ -4157,7 +4206,7 @@ Disabling app logins does not affect deploys or the admin path. See [SSH keys](h
 
 > A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 
-URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-11 · Section: Deploy
+URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-28 · Section: Deploy
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
@@ -4172,7 +4221,7 @@ What changes from one setup to another is only **who says "deploy now"**. There 
 | --- | --- | --- |
 | In one sentence | Every push to the deploy branch goes live by itself | Your CI decides when to deploy, usually after the tests pass |
 | Who starts the deploy | Your Git provider, through a signed webhook | A job in GitHub Actions, GitLab CI, Jenkins, AWS CodeDeploy… |
-| What your app needs | The [`cipi/agent`](https://cipi.sh/docs/agent-install) package (Laravel), or nothing for Node apps | Nothing |
+| What your app needs | Nothing, on a server with [its own domain](https://cipi.sh/docs/server-domain). Without one, the [`cipi/agent`](https://cipi.sh/docs/agent-install) package in a Laravel app | Nothing |
 | What CI needs | Nothing | An SSH key, or an API token with only `deploy-manage` |
 | Tests before going live | No: the push deploys anyway | Yes: the deploy job runs only if tests pass |
 | Setup time | About 2 minutes | 10 to 30 minutes, once |
@@ -4217,7 +4266,7 @@ Why it is built this way:
 - **Instant answer, safe deploy.** The webhook returns in milliseconds, so providers never time out, and the deploy runs with the same rights as `sudo cipi deploy`.
 - **Set up for you.** With a provider token saved (`sudo cipi git github-token …`), Cipi creates the webhook and the secret when you create the app. See [Git providers](https://cipi.sh/docs/git).
 
-Node apps don't need the agent: Cipi installs a built-in receiver for them. Full details: [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
+**The agent is optional.** Give the server [a domain of its own](https://cipi.sh/docs/server-domain#which), best one no app uses, and Cipi answers the webhook of every app at `webhooks.example.net/<app>`: a Laravel app without the agent and a [custom PHP app](https://cipi.sh/docs/custom-apps#push) included. WordPress, Symfony, Node, Laravel Rust and Laravel Go apps have Cipi's receiver either way. Full details: [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
 
 ## Pipeline mode
 
@@ -4279,7 +4328,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 | Does a failed deploy block the next push? | No. The failed commit is [paused](https://cipi.sh/docs/deploying#paused) so a retry doesn't build it again, but any new commit deploys. |
 | Can I see who deployed? | `sudo cipi deploy shop --audit` lists every deploy with its origin (webhook, CLI, panel, API), the operator and the IP. See [Deploy audit](https://cipi.sh/docs/deploy-audit). |
 | How do I go back? | `sudo cipi deploy shop --rollback` switches to the previous release in a second. Migrations are not undone. |
-| Do I need the agent for pipeline mode? | No. The agent is needed only for push to deploy in Laravel apps (and for its health, MCP and anonymizer endpoints). |
+| Do I need the agent for pipeline mode? | No. The agent is needed only for push to deploy in Laravel apps on a server without [a domain of its own](https://cipi.sh/docs/server-domain) (and for its health, MCP and anonymizer endpoints). |
 
 
 # Deploy & roll back
@@ -4592,13 +4641,13 @@ The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is 
 
 > Connect a repository on GitHub, GitLab, Bitbucket, Azure DevOps or any Git server: read-only deploy keys and signed webhooks, created and rotated for you.
 
-URL: https://cipi.sh/docs/git · Last updated: 2026-12-17 · Section: Deploy
+URL: https://cipi.sh/docs/git · Last updated: 2026-12-28 · Section: Deploy
 
-Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
+Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you. On [Hub](https://cipi.sh/docs/git#hub), which has no SSH, a read-only **deploy token** takes the place of the key.
 
 ## Supported providers
 
-The provider is recognised from the SSH clone URL.
+The provider is recognised from the clone URL.
 
 | Provider | Deploy key | Push webhook |
 | --- | --- | --- |
@@ -4606,6 +4655,7 @@ The provider is recognised from the SSH clone URL.
 | GitLab (cloud or self-hosted) | Automatic | Automatic, secret token |
 | Bitbucket Cloud | Automatic | Automatic, HMAC-signed |
 | Azure DevOps | Automatic | Automatic (service hook) |
+| [Hub](https://cipi.sh/docs/git#hub) (your own) | Automatic: a deploy token, over `https` | Automatic, HMAC-signed |
 | Cursor Origin | Automatic | None: deploy with `sudo cipi deploy` or CI |
 | AWS CodeCommit | Automatic (IAM RSA key) | None: deploy with `sudo cipi deploy` or CI |
 | Anything else (Gitea, Forgejo…) | Manual | Manual |
@@ -4629,6 +4679,8 @@ $ sudo cipi git gitlab-url https://gitlab.example.com  # self-hosted only
 $ sudo cipi git gitlab-token glpat-xxx
 $ sudo cipi git bitbucket-token <token>            # or email:token
 $ sudo cipi git azure-token <pat>
+$ sudo cipi git hub-url https://hub.example.com        # your own Hub
+$ sudo cipi git hub-token hub_pat_xxx
 $ sudo cipi git origin-token <token>
 $ sudo cipi git codecommit-token <access-key> <secret-key> <iam-user>
 $ sudo cipi git remove-github                      # remove-gitlab, -bitbucket, …
@@ -4640,9 +4692,13 @@ $ sudo cipi git remove-github                      # remove-gitlab, -bitbucket, 
 | GitLab | `api` |
 | Bitbucket | Manage repository access keys and webhooks |
 | Azure DevOps | Code (read & write) |
+| Hub | *Use the API too* ticked, from an owner or a maintainer of the project |
 | CodeCommit | IAM `UploadSSHPublicKey` (max 5 SSH keys per IAM user) |
 
 Tokens are stored encrypted on the server ([Vault](https://cipi.sh/docs/vault)).
+
+> [!TIP]
+> Give the server [a domain of its own](https://cipi.sh/docs/server-domain#which) before the first app: the webhooks Cipi registers then answer at `webhooks.example.net/<app>`, for every type of app, and none of them depends on an app's domain.
 
 ## What happens automatically
 
@@ -4660,6 +4716,42 @@ Tokens are stored encrypted on the server ([Vault](https://cipi.sh/docs/vault)).
 | `sudo cipi git refresh --rotate-keys` | New deploy keys for every app |
 | `sudo cipi app deploy-key myapp` | [One app's key](https://cipi.sh/docs/git#deploy-key): show it, or `--regenerate` it |
 | `sudo cipi git refresh --rotate-secret` | New webhook secrets |
+
+## Hub: a Git host of your own
+
+[Hub](https://hub.web.ap.it) is a Git platform you host yourself: repositories, pipelines, webhooks, deploy tokens. Connect a server to it once:
+
+```bash
+$ sudo cipi git hub-url https://hub.example.com
+$ sudo cipi git hub-token hub_pat_xxx     # Hub: Settings → Access tokens, "Use the API too"
+```
+
+Cipi asks Hub before it saves the token: one for Git only, or a mistyped one, is refused there and then. From then on, give an app the address that Hub's **Clone** button copies:
+
+```bash
+$ sudo cipi app create --user=shop --domain=shop.example.com \
+    --repository=https://hub.example.com/git/acme/shop.git
+```
+
+| | GitHub, GitLab, Bitbucket… | Hub |
+| --- | --- | --- |
+| The repository's address | `git@…`, over SSH | `https://hub.example.com/git/<project>/<repository>.git` |
+| What the app reads it with | Its deploy key | A deploy token of its own, `cipi:shop`, which reads that repository and nothing else |
+| Where it is kept | `~/.ssh` of the app's user | `~/.cipi/git-credentials`, readable by the app's user only. Git sends it for that repository only |
+| Webhook | Registered, signed | Registered, signed |
+| `sudo cipi git refresh shop` | Makes them again | A new token first, then the old one goes: one that fails leaves the app reading its repository |
+| `sudo cipi app delete shop` | Takes them off the repository | The same |
+
+The token of the server stays with Cipi and never reaches an app. `sudo cipi git remove-hub` forgets the token and the address; the apps keep their deploy tokens.
+
+**Without a token of Hub's on the server**, save its address with `hub-url`, create the app, make a deploy token in Hub (repository → *Integrations*) and give it to the app:
+
+```bash
+$ sudo cipi git hub-deploy-token shop hub_dep_xxx   # refused when it can't read the repository
+$ sudo cipi app webhook show shop                   # the URL and the secret, for Hub's Integrations page
+```
+
+Hub calls public `https://` addresses: the webhook of an app needs a certificate, which the [server's own domain](https://cipi.sh/docs/server-domain) has. In the web panel, the [Hub connector](https://cipi.sh/docs/gui-connectors#hub) shows its repositories, pipelines, webhooks and deploy tokens.
 
 ## The deploy key of an app
 
@@ -4749,6 +4841,7 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 | --- | --- |
 | `git check` fails | Deploy key not added, or added to the wrong repository: `sudo cipi app deploy-key myapp` shows it and where it goes |
 | The deploy key may have leaked | `sudo cipi app deploy-key myapp --regenerate`: a new one, and the old one off the repository |
+| A repository on Hub is not read | `sudo cipi git check myapp` says why; `sudo cipi git refresh myapp` gives the app a new deploy token |
 | Self-hosted Git on another port | `sudo cipi deploy myapp --trust-host=git.example.com:2222` |
 | Private Composer packages | Add credentials with `sudo cipi auth` (`auth.json`) |
 
@@ -4758,14 +4851,14 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 | --- | --- |
 | Do I need a provider token? | No, but with one Cipi adds and rotates deploy keys and webhooks for you. |
 | I lost the deploy key. | It's on the server: `sudo cipi app deploy-key myapp`. |
-| Can I use HTTPS URLs? | Use SSH URLs (`git@…`): deploy keys are read-only and per app. |
+| Can I use HTTPS URLs? | Use SSH URLs (`git@…`): deploy keys are read-only and per app. Two exceptions: [Hub](https://cipi.sh/docs/git#hub), and [a public repository that is not yours](https://cipi.sh/docs/auto-deploy#public). |
 
 
 # Auto-deploy on push
 
 > Push to your branch and the app is live a minute later: the signed webhook Cipi sets up, how the deploy runs on the server, and why CI needs no SSH key.
 
-URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-19 · Section: Deploy
+URL: https://cipi.sh/docs/auto-deploy · Last updated: 2026-12-28 · Section: Deploy
 
 Push to your branch and the app is live a minute later. The Git provider calls a signed webhook; the deploy itself runs on the server as the app user. CI needs no SSH key and the server opens no extra port.
 
@@ -4784,7 +4877,7 @@ Deploy history — shop
 1. **git push** — to the deploy branch
    You push commits to the app's deploy branch (`main` by default). Pushes to other branches are acknowledged and ignored.
 2. **Provider → webhook** — signed request over HTTPS
-   GitHub, GitLab, Bitbucket, Gitea or Azure DevOps call the app's webhook URL over HTTPS, signed with the app's secret.
+   GitHub, GitLab, Bitbucket, Gitea, Azure DevOps or [Hub](/docs/git#hub) call the app's webhook URL over HTTPS, signed with the app's secret.
 3. **Verify & queue** — signature, branch; answers at once
    Cipi checks the signature and the branch. If both are right it leaves a small trigger and answers immediately, so the provider never times out.
 4. **Cron, within a minute** — starts the deploy as the app user
@@ -4796,16 +4889,20 @@ The webhook only drops a trigger file; it never runs the deploy itself. That kee
 
 ## Who answers the webhook
 
-Every type of app that deploys releases can deploy on push — Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. A [custom app](https://cipi.sh/docs/custom-apps) has no webhook: deploy it by hand, from the panel or from CI. What differs is the address the provider calls:
+Every type of app can deploy on push. What differs is the address the provider calls:
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| Any of those apps, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
+| **Any app with a repository**, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/myapp` | Cipi. Nothing to install in the app |
 | WordPress, Symfony, Node, Laravel Rust, Laravel Go — no server domain | `https://myapp.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](https://cipi.sh/docs/agent-install) | `https://myapp.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | none | Nobody: set a server domain, or install the agent |
+| [Custom PHP](https://cipi.sh/docs/custom-apps#push), no server domain | none | Nobody: set a server domain |
 
-Both receivers verify the same things: the HMAC signature of GitHub, Bitbucket and Gitea, the secret token of GitLab and Azure DevOps.
+> [!TIP]
+> **Give the server a domain of its own, one no app uses** ([why](https://cipi.sh/docs/server-domain#which)). It is one DNS record and one command, and from then on no webhook depends on an app: not on its code, its domain, its certificate or its password.
+
+Both receivers verify the same things: the HMAC signature of GitHub, Bitbucket, Gitea and Hub, the secret token of GitLab and Azure DevOps.
 
 ```bash
 $ sudo cipi app webhook show myapp
@@ -4822,9 +4919,11 @@ tells you which row an app is in: the URL, who answers, the branch, whether push
 $ sudo cipi server domain set '*.example.com'
 # then, for each app: is the webhook registered?
 $ sudo cipi app webhook show myapp
+# a custom PHP app that was there before the domain
+$ sudo cipi app webhook auto mysite on
 ```
 
-With a [Git token](https://cipi.sh/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab, Bitbucket or Azure DevOps by itself when the app is created. Without one — or on Gitea and Forgejo — add it by hand with the URL and the secret that `show` prints. In the panel, the same is the **Git webhook** card of the app's Deploy section:
+With a [Git token](https://cipi.sh/docs/git) on the server, Cipi registers the webhook on GitHub, GitLab, Bitbucket, Azure DevOps or Hub by itself when the app is created. Without one — or on Gitea and Forgejo — add it by hand with the URL and the secret that `show` prints. In the panel, the same is the **Git webhook** card of the app's Deploy section:
 
 ![The Git webhook card of an app in the panel: answered by Cipi on the server's domain, Deploy automatically on push, the payload URL, the secret behind Show, registered on GitHub by Cipi, New secret and Recreate on the provider](https://cipi.sh/img/gui/app-webhook-light.webp)
 
@@ -4845,6 +4944,7 @@ $ sudo cipi app webhook show myapp
 | GitHub | the URL from `show` | the secret from `show` | push | `application/json` |
 | GitLab | same | Secret token: same value | Push events | — |
 | Bitbucket, Gitea | same | same | push | `application/json` |
+| Hub (repository → Integrations) | same | same | push | — |
 
 Only pushes to the app's branch deploy; others are ignored. Cipi keeps the branch in step with `sudo cipi app edit --branch`.
 
@@ -6345,7 +6445,7 @@ The panel shows the ledger on each app's Deploy tab; the API serves it at `GET /
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-19 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-28 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
@@ -6515,7 +6615,7 @@ After the first deploy, new pushes to the branch must reach the preview. There a
 | | Webhook (default) | Deploy from the script |
 | --- | --- | --- |
 | How | Cipi gives each preview its own webhook; a push to the branch deploys it within a minute | CI runs the script on every push, and the script deploys |
-| Use it when | The app has [`cipi/agent`](https://cipi.sh/docs/agent-install) (Laravel), or it's a Node app | The app has no agent, or the preview is behind basic auth |
+| Use it when | The preview server has [its own domain](https://cipi.sh/docs/server-domain), the app has [`cipi/agent`](https://cipi.sh/docs/agent-install) (Laravel), or it's a Node app | None of those, or the preview is behind basic auth on a server without a domain |
 | CI work per push | None | One deploy step |
 | Set with | `PREVIEW_MODE=webhook` | `PREVIEW_MODE=deploy` |
 
@@ -6978,7 +7078,7 @@ The script sets `MAIL_MAILER=log`, so previews never e-mail anyone. Do the same 
 | Problem | Cause | Fix |
 | --- | --- | --- |
 | `Invalid username` | A hand-made name with `-` or capitals | Let the script compute it: `pv` + 10 hex characters |
-| Preview created but not updating | No agent in the app, or basic auth on | Add `cipi/agent`, or set `PREVIEW_MODE=deploy` |
+| Preview created but not updating | No agent in the app, or basic auth on | Give the server [its own domain](https://cipi.sh/docs/server-domain), add `cipi/agent`, or set `PREVIEW_MODE=deploy` |
 | "Could not add the webhook" on create | GitHub's 20-webhook limit, or the Git token lacks webhook rights | Close stale previews; check the token ([Git providers](https://cipi.sh/docs/git)) |
 | Certificate fails | Wildcard DNS missing, or the Let's Encrypt weekly limit | `dig +short x.preview.example.com`; use a separate preview domain |
 | Deploy key can't read the repository | No Git token on the preview server | `sudo cipi git github-token …` on the preview server, then `.cipi/preview.sh down` and `up` again |
@@ -7571,7 +7671,7 @@ $ sudo cipi nginx wildcards
 
 > Point one wildcard DNS record at the server and Cipi answers every app's Git webhook itself, gives each branch a preview URL and suggests a name for the API.
 
-URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-19 · Section: Domains & SSL
+URL: https://cipi.sh/docs/server-domain · Last updated: 2026-12-28 · Section: Domains & SSL
 
 Give the server **a domain of its own** — one wildcard DNS record — and Cipi makes the names it needs under it: an address that answers every app's Git webhook, a name for the API, and a URL for the preview of any branch. Your apps keep the domains they have.
 
@@ -7585,7 +7685,24 @@ $ sudo cipi server domain set '*.example.com'
 | `<app>-<branch>-<random>.example.com` | The [preview of a branch](https://cipi.sh/docs/preview-environments) | A live copy of a branch, with its own database, gone when the branch is deleted |
 | `api.example.com` | The name `sudo cipi api` suggests | One less name to invent when you install the [REST API](https://cipi.sh/docs/api) |
 
-The domain is optional. A server without one works as it always did.
+The domain is optional, and **recommended on every server that deploys on push**. Without one, the webhook of each app is on that app's own domain and lives or dies with it; a Laravel app needs a package to have one, and a [custom PHP app](https://cipi.sh/docs/custom-apps#push) has none.
+
+## Use a domain no app uses
+
+The best domain for the server is one that serves no app: a domain you keep for infrastructure, such as `*.example.net` when the sites are on `example.com`. One domain is enough for all your servers, with a level for each: `*.srv1.example.net`, `*.srv2.example.net`.
+
+| What happens | Webhook on the app's domain | Webhook on a domain of the server's own |
+| --- | --- | --- |
+| A release breaks the app | `cipi/agent` breaks with it: the push that carries the fix does not deploy | It deploys: Cipi answers, not the app |
+| The app changes domain, or its domain expires | Cipi moves a webhook it registered; one added by hand calls an address that is gone | Nothing changes |
+| The app goes behind a password, a CDN or a firewall rule | The provider may be stopped at the door | Nothing changes |
+| The app has no certificate yet | The provider refuses the call | The webhooks have a certificate of their own |
+| The app is not Laravel, or has no `cipi/agent` | It depends on the type of app | The same address for every type: `webhooks.example.net/<app>` |
+
+No domain to spare? A level down of one you have (`*.cipi.example.com`) gives you the same, as long as you keep that domain.
+
+> [!TIP]
+> Set the domain **before the first app**: every webhook is then registered in the right place from the start. On a server with apps, set it now: Cipi moves the webhooks it registered.
 
 ## 1. Create the DNS record
 
@@ -7623,7 +7740,7 @@ Write the record with or without its `*.`: `example.com` means the same. Quote i
 3. **Webhook address** — one vhost, one certificate
    Cipi creates `webhooks.example.com`, with one location per app, and asks Let's Encrypt for its certificate.
 4. **Move the webhooks** — on your Git provider
-   Webhooks Cipi registered on GitHub, GitLab or Gitea are moved to the new address. Webhooks you added by hand are listed, with the URL to set.
+   Webhooks Cipi registered on GitHub, GitLab, Bitbucket, Azure DevOps or Hub are moved to the new address. Webhooks you added by hand are listed, with the URL to set.
 5. **Watch for deleted branches** — every five minutes
    A small job starts checking whether the branch of a preview still exists.
 
@@ -7654,7 +7771,8 @@ Nothing changes in how an app is served. What changes is **who answers the Git w
 | --- | --- | --- |
 | Laravel, **without** `cipi/agent` | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>` |
 | Laravel, **with** `cipi/agent` | The agent answers at `https://<app domain>/cipi/webhook` | The same: the agent comes first wherever it is installed |
-| WordPress, Symfony, Node, Laravel Rust, Laravel Go, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| WordPress, Symfony, Node, Laravel Rust, Laravel Go | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| [Custom PHP](https://cipi.sh/docs/custom-apps#push), with a repository | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>`. An app from before the domain: `sudo cipi app webhook auto <app> on` |
 
 So the [Cipi Agent](https://cipi.sh/docs/agent-install) becomes **optional**: install it for what only it does — the health endpoint, the MCP server, the database anonymizer — not to deploy on push.
 
@@ -7680,7 +7798,7 @@ $ sudo cipi server domain remove
 | When you | What happens |
 | --- | --- |
 | Set another domain | The webhook address moves, with a new certificate. Refused while previews live under the present domain: delete them first |
-| Remove the domain | The webhook address and its certificate are removed. Webhooks go back to each app's own domain — where a Laravel app needs `cipi/agent` again to deploy on push. Refused while previews exist |
+| Remove the domain | The webhook address and its certificate are removed. Webhooks go back to each app's own domain — where a Laravel app needs `cipi/agent` again to deploy on push, and a custom PHP app has none. Refused while previews exist |
 
 ## From the panel, the API and the CLI client
 
@@ -7706,6 +7824,7 @@ $ sudo cipi server domain remove
 
 | Question | Answer |
 | --- | --- |
+| Which domain should I use? | [One that no app uses](https://cipi.sh/docs/server-domain#which), so that the webhooks don't depend on any app |
 | Do I need a wildcard certificate? | No. Cipi asks one normal certificate for `webhooks.example.com`, and one for each preview when it is created. No DNS API token is needed |
 | Can two servers share one domain? | Not the same record: a name reaches one server. Give each its own level: `*.eu.example.com`, `*.us.example.com` |
 | Does it expose anything new? | One HTTPS address that accepts signed pushes and nothing else. Every app has its own secret, and a request with a wrong signature is refused |
@@ -8646,7 +8765,7 @@ Runtimes live in `/opt/cipi/node/<version>` behind an atomic symlink per major, 
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-22 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-28 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -8673,7 +8792,7 @@ $ sudo cipi db uninstall mariadb    # asks: switch to MySQL, or no database serv
 | | MariaDB | PostgreSQL |
 | --- | --- | --- |
 | Port | 3306 (localhost) | 5432 (localhost) |
-| Installed | By default ([it can be removed](https://cipi.sh/docs/databases#uninstall)) | `sudo cipi db install pgsql` |
+| Installed | By default ([a new server can go without](https://cipi.sh/docs/installation#database), and [it can be removed](https://cipi.sh/docs/databases#uninstall)) | `sudo cipi db install pgsql` |
 | Laravel `DB_CONNECTION` | `mysql` | `pgsql` |
 | Why choose it | [Design decisions](https://cipi.sh/docs/design-decisions#why-mariadb) | [Design decisions](https://cipi.sh/docs/design-decisions#why-postgresql) |
 
@@ -8703,7 +8822,7 @@ Step by step, with what to check in your code first: [Run Laravel on MySQL inste
 
 ## Remove the local database server
 
-For a server whose apps read their database somewhere else — [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another machine — the local server can go. `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
+For a server whose apps read their database somewhere else — [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another machine — the local server can go. (A new server can be [installed without one](https://cipi.sh/docs/installation#database).) `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
 
 ```bash
 $ sudo cipi db uninstall mariadb --plan      # changes nothing: databases, apps, what each choice would do
@@ -8717,7 +8836,7 @@ $ sudo cipi db install mariadb               # bring one back
 | --- | --- |
 | Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
 | Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
-| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`) |
+| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`), and the first engine installed later is the default |
 | New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
@@ -15207,7 +15326,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-27 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-28 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -15270,7 +15389,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 | Audit trail | **Server → Audit trail** (Access): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
-| Infrastructure | [29 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly |
+| Infrastructure | [30 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly; [Hub](https://cipi.sh/docs/gui-connectors#hub), your own Git host |
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](https://cipi.sh/docs/gui-install#two-factor-required); [passkeys](https://cipi.sh/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](https://cipi.sh/docs/gui-sso) over OpenID Connect |
 
@@ -15431,7 +15550,7 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [29 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [30 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 ![Cloudflare DNS records with addresses shown as servers of the panel](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15623,11 +15742,11 @@ An admin clicks **Reset 2FA** on the account in Team (not for your own account):
 
 # Connectors
 
-> 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
+> 30 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-21 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-28 · Section: Web panel
 
-The providers around your servers, driven from the panel: **29 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **30 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15704,9 +15823,15 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Aikido](https://cipi.sh/docs/gui-connectors#aikido) | Open issues by severity with how to fix them, ignore or snooze; repositories and their scans; containers; domains scanned from outside; Zen firewall apps. |
 | [Hackly](https://cipi.sh/docs/gui-connectors#hackly) | Your scanner (hackly.web.ap.it): posture score, targets with their ownership TXT published on Cloudflare, repositories, scans with reports, findings to triage. |
 
+### Code
+
+| Connector | What the panel does with it |
+| --- | --- |
+| [Hub](https://cipi.sh/docs/gui-connectors#hub) | Your own Git host (hub.web.ap.it): repositories and the address to deploy them from, pipelines, the webhooks a push calls with a test call, deploy tokens. |
+
 ## Add an account
 
-**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
+**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security, code — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
 ![Integrations: every provider by group, with how many accounts each has or Not connected](https://cipi.sh/img/gui/infra-connectors-light.webp)
 
@@ -16263,6 +16388,31 @@ The account asks for **Hackly address**, **API token**.
 3. Targets need their ownership TXT record before Hackly scans them: with a Cloudflare account in the panel, "Publish DNS on Cloudflare" writes it.
 
 Hackly's own guide: [hackly.web.ap.it](https://hackly.web.ap.it/#docs).
+
+## Code
+
+### Hub
+
+Your own Git host (hub.web.ap.it): repositories and the address to deploy them from, pipelines, the webhooks a push calls with a test call, deploy tokens.
+
+In the panel: Repositories · Projects; from a repository, its Pipelines, Webhooks, Deploy tokens and Branches.
+
+The account asks for **Address of Hub**, **Access token**.
+
+1. Hub → Settings → Access tokens → a new token with "Use the API too" ticked: one for Git only is refused here.
+2. The token acts as the person it belongs to and sees their projects. Webhooks and deploy tokens need an owner or a maintainer of the project.
+3. For apps to deploy from Hub, connect their server too, from its shell: `sudo cipi git hub-url https://hub.example.com`, then `sudo cipi git hub-token` with a token of its own ([Hub in Git providers](https://cipi.sh/docs/git#hub)).
+
+- **Address of Hub** — The one you open in the browser; the API is under /api/v1.
+
+| On a repository | What it does |
+| --- | --- |
+| Deploy with Cipi | The address to paste in *New app*, and the commands for the server |
+| Pipelines | The last 50 runs, with their state, branch and commit, each a link to Hub |
+| Webhooks | The addresses a push calls, whether the last call was answered and why not. *Test call* calls one now |
+| Deploy tokens | One per app, called `cipi:<app>`, with when it was last used. A new one is shown once |
+
+Hub's own guide: [hub.web.ap.it](https://hub.web.ap.it/docs/api/).
 
 ## What stays out
 
@@ -17220,7 +17370,7 @@ On a server, delete the token the app used: `sudo cipi api token list`, then `su
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-23 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-28 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -17695,7 +17845,7 @@ For every type of app (ability `apps-edit` — the answer contains the secret):
 | `POST /api/apps/{name}/webhook/rotate` | A new secret. `registered` says whether the Git provider already has it |
 | `POST /api/apps/{name}/webhook/recreate` | Makes the webhook again on the provider (a job) |
 
-An app with no webhook — no repository, or a public repository that is not yours — answers `available: false` with the `reason`.
+An app with no webhook — no repository, a public repository that is not yours, or a [custom PHP app](https://cipi.sh/docs/custom-apps#push) on a server without a domain — answers `available: false` with the `reason`. `can_enable: true` says that `PUT …/webhook/auto` with `true` gives it one.
 
 ### Previews of a branch
 
@@ -21886,11 +22036,11 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 > Deploy Laravel, WordPress, Symfony and Node apps on every git push — signed webhooks answered by Cipi on the server's own domain (no package in the app) or by the Cipi Agent, branch filtering, automatic deploys on and off, secret rotation and an audit trail of who pushed.
 
-URL: https://cipi.sh/guides/cipi-agent-webhook-deploy · Last updated: 2026-12-03 · By Andrea Pollastri · 5 min read · Category: Get started
+URL: https://cipi.sh/guides/cipi-agent-webhook-deploy · Last updated: 2026-12-28 · By Andrea Pollastri · 6 min read · Category: Get started
 
 A push to the app's branch, and a minute later it is live — with zero downtime, and nothing to click. Cipi gives every app a **Git webhook**: the provider calls it after each push, Cipi checks the signature and the branch, and the deploy runs on the server as the app's own user.
 
-With a provider token saved, Cipi sets the webhook up on GitHub, GitLab, Bitbucket and Azure DevOps by itself. This guide shows what happens behind it, where the webhook lives for each kind of app, how to control it, and how to wire Gitea or Forgejo by hand.
+With a provider token saved, Cipi sets the webhook up on GitHub, GitLab, Bitbucket, Azure DevOps and Hub by itself. This guide shows what happens behind it, where the webhook lives for each kind of app, how to control it, and how to wire Gitea or Forgejo by hand.
 
 ## Key ideas, in plain words
 
@@ -21918,18 +22068,19 @@ The request never runs the deploy itself. A slow build can't time out a webhook,
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| Any app that deploys releases, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/shop` | Cipi. Nothing to install in the app |
+| Any app with a repository, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/shop` | Cipi. Nothing to install in the app |
 | WordPress, Symfony, Node, Laravel Rust — no server domain | `https://blog.example.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](https://cipi.sh/docs/agent-install) | `https://shop.example.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | — | Nobody: set a server domain, or install the agent |
+| [Custom PHP](https://cipi.sh/docs/custom-apps#push), no server domain | — | Nobody: set a server domain |
 
-**The server's domain is the simple path.** One wildcard DNS record pointing at the server, then:
+**The server's domain is the simple path, and the one to choose.** One wildcard DNS record pointing at the server, best on [a domain no app uses](https://cipi.sh/docs/server-domain#which), then:
 
 ```bash
 $ sudo cipi server domain set '*.example.com'
 ```
 
-Every app's webhook moves to `webhooks.example.com/<app>`, with a certificate of its own — so it works before an app has HTTPS, behind [basic auth](https://cipi.sh/docs/basic-auth), and for a Laravel app without the agent. The same record gives you [previews of a branch](https://cipi.sh/guides/preview-branches). Webhooks Cipi registered are moved on the provider then and there.
+Every app's webhook moves to `webhooks.example.com/<app>`, with a certificate of its own — so it works before an app has HTTPS, behind [basic auth](https://cipi.sh/docs/basic-auth), for a Laravel app without the agent, and for a custom PHP app. On a domain no app uses it also keeps working while an app is broken, or after it changes domain. The same record gives you [previews of a branch](https://cipi.sh/guides/preview-branches). Webhooks Cipi registered are moved on the provider then and there.
 
 ## 2. Let Cipi register it
 
@@ -21938,6 +22089,7 @@ Save a token for your provider once per server ([Git providers](https://cipi.sh/
 ```bash
 $ sudo cipi git github-token ghp_…       # or gitlab-token, bitbucket-token, azure-token
 $ sudo cipi git gitlab-url https://git.example.com   # a GitLab of your own
+$ sudo cipi git hub-url https://hub.example.com      # a Hub of your own, then hub-token
 ```
 
 From then on every new app gets a read-only deploy key and its webhook on the repository, and both are removed with the app. For apps created before the token: `sudo cipi git refresh shop`.
@@ -21948,6 +22100,7 @@ From then on every new app gets a read-only deploy key and its webhook on the re
 | GitLab, GitLab self-hosted | Yes | Secret token |
 | Bitbucket Cloud | Yes | HMAC signature |
 | Azure DevOps | Yes | Secret token |
+| [Hub](https://cipi.sh/docs/git#hub) | Yes | HMAC signature |
 | Gitea, Forgejo | By hand ([step 3](https://cipi.sh/guides/cipi-agent-webhook-deploy#by-hand)) | HMAC signature |
 | AWS CodeCommit | No HTTP webhook: deploy from [CodeDeploy](https://cipi.sh/guides/laravel-aws-codedeploy) or CI | — |
 
@@ -22031,6 +22184,7 @@ $ sudo cipi deploy shop --audit
 | Problem | Fix |
 | --- | --- |
 | Provider shows 401/403 | Secret mismatch: copy it again from `sudo cipi app webhook show shop`, or `rotate` |
+| 404 on `/cipi/webhook` of a custom PHP app | Nothing answers there: set the server's domain, then `sudo cipi app webhook auto shop on` |
 | Provider shows a TLS or connection error | The URL has no certificate yet. On the server's domain: `sudo cipi server domain set '*.example.com'` again; on the app's domain: `sudo cipi ssl install shop` |
 | 404 on `/cipi/webhook` of a Laravel app | No agent and no server domain: set the server's domain, or `composer require cipi/agent` and deploy once |
 | 202 but no deploy | Automatic deploys are off (`webhook show` says so), or the push was to another branch |
@@ -22070,7 +22224,7 @@ Yes: `sudo cipi app webhook auto shop off`. Pushes are then acknowledged and ign
 
 ### Which apps can't deploy on push?
 
-A custom app — it has no releases — and a repository that is public and not yours, where only its owner can add a webhook. Deploy those by hand, from the panel or from CI.
+A repository that is public and not yours, where only its owner can add a webhook; and, on a server without [its own domain](https://cipi.sh/docs/server-domain), a custom PHP app and a Laravel app without the agent. Deploy those by hand, from the panel or from CI.
 
 ### Will this affect other apps on the server?
 
@@ -44561,7 +44715,7 @@ No. Every step works from the CLI. The optional [web panel](https://cipi.sh/feat
 
 > Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
 
-URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-28 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
 
@@ -44621,7 +44775,7 @@ $ rsync -avz ./site/ legacy@203.0.113.10:htdocs/
 $ sudo cipi deploy docs
 ```
 
-A custom app has no Git webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](https://cipi.sh/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
+To deploy on every push, give the server [a domain of its own](https://cipi.sh/docs/server-domain#which), once: `sudo cipi server domain set '*.example.net'`, best on a domain no app uses. An app made after it has its webhook; for one made before, `sudo cipi app webhook auto docs on`. Without a server domain a custom app has no webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](https://cipi.sh/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
 
 ```yaml
 version: 1
@@ -44703,7 +44857,7 @@ Yes, in the app user's crontab. Long-running workers are for Laravel and Symfony
 
 ### Does a push deploy it?
 
-No: a custom app has no Git webhook. Deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](https://cipi.sh/docs/api). Push-to-deploy comes with the app types that deploy releases.
+Yes, on a server with [its own domain](https://cipi.sh/docs/server-domain): Cipi answers the webhook of a custom app there. Without one, deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](https://cipi.sh/docs/api).
 
 ### Does Node build a static site here?
 
@@ -56270,9 +56424,9 @@ Cipi is free. AWS bills Lambda, CloudFront, API Gateway and any RDS or ElastiCac
 
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 29 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 30 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-21
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-28
 
 Web panel · free and self-hosted
 
@@ -56410,7 +56564,7 @@ Connectors
 
 ### And the providers around your servers
 
-29 connectors for clouds and VPS, DNS, object storage, email, monitoring and security scanners. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+30 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 
@@ -56770,7 +56924,7 @@ Related
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-22
+URL: https://cipi.sh/features · Last updated: 2026-12-28
 
 Features
 
@@ -56928,7 +57082,7 @@ One engine, many ways in. Use the ones you like.
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
 - [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
-- [**29 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
+- [**30 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
 Videos
 
@@ -57450,7 +57604,7 @@ Cipi updates itself nightly from GitHub and backs up first. You can add a delay 
 
 > For agencies: many client apps per server, each walled off with its own user, database and certificate; team accounts with a level per server and abilities per app, 2FA and SSO; previews for client review, alerts and backups. Free and self-hosted.
 
-URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-21
+URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-28
 
 Solutions · Agencies
 
@@ -57607,7 +57761,7 @@ Also for you
 
 - [Backups & alerts](https://cipi.sh/features/operations): Encrypted backups and alerts on Slack or Telegram. Operations
 
-- [29 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+- [30 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
 
 Docs & guides
 
@@ -58067,7 +58221,7 @@ Cipi updates nightly from GitHub and backs up first. You can [add a delay](https
 
 > For hosting providers: sell Laravel and PHP hosting on servers you control. The WHMCS module creates, suspends and terminates isolated apps with auto-SSL; the REST API and PHP SDK let you build your own panel. MIT licensed, no per-account fees.
 
-URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-21
+URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-28
 
 Solutions · Web hosters
 
@@ -58203,7 +58357,7 @@ Operations
 
 #### A fleet your NOC can watch
 
-Every server in one panel with 29 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
+Every server in one panel with 30 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits

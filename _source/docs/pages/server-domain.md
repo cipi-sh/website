@@ -12,7 +12,23 @@ $ sudo cipi server domain set '*.example.com'
 | `<app>-<branch>-<random>.example.com` | The [preview of a branch](/docs/preview-environments) | A live copy of a branch, with its own database, gone when the branch is deleted |
 | `api.example.com` | The name `sudo cipi api` suggests | One less name to invent when you install the [REST API](/docs/api) |
 
-The domain is optional. A server without one works as it always did.
+The domain is optional, and **recommended on every server that deploys on push**. Without one, the webhook of each app is on that app's own domain and lives or dies with it; a Laravel app needs a package to have one, and a [custom PHP app](/docs/custom-apps#push) has none.
+
+## Use a domain no app uses {#which}
+
+The best domain for the server is one that serves no app: a domain you keep for infrastructure, such as `*.example.net` when the sites are on `example.com`. One domain is enough for all your servers, with a level for each: `*.srv1.example.net`, `*.srv2.example.net`.
+
+| What happens | Webhook on the app's domain | Webhook on a domain of the server's own |
+| --- | --- | --- |
+| A release breaks the app | `cipi/agent` breaks with it: the push that carries the fix does not deploy | It deploys: Cipi answers, not the app |
+| The app changes domain, or its domain expires | Cipi moves a webhook it registered; one added by hand calls an address that is gone | Nothing changes |
+| The app goes behind a password, a CDN or a firewall rule | The provider may be stopped at the door | Nothing changes |
+| The app has no certificate yet | The provider refuses the call | The webhooks have a certificate of their own |
+| The app is not Laravel, or has no `cipi/agent` | It depends on the type of app | The same address for every type: `webhooks.example.net/<app>` |
+
+No domain to spare? A level down of one you have (`*.cipi.example.com`) gives you the same, as long as you keep that domain.
+
+> [!tip] Set the domain **before the first app**: every webhook is then registered in the right place from the start. On a server with apps, set it now: Cipi moves the webhooks it registered.
 
 ## 1. Create the DNS record {#dns}
 
@@ -51,7 +67,7 @@ Save the domain | on the server
 Webhook address | one vhost, one certificate
 > Cipi creates `webhooks.example.com`, with one location per app, and asks Let's Encrypt for its certificate.
 Move the webhooks | on your Git provider
-> Webhooks Cipi registered on GitHub, GitLab or Gitea are moved to the new address. Webhooks you added by hand are listed, with the URL to set.
+> Webhooks Cipi registered on GitHub, GitLab, Bitbucket, Azure DevOps or Hub are moved to the new address. Webhooks you added by hand are listed, with the URL to set.
 Watch for deleted branches | every five minutes
 > A small job starts checking whether the branch of a preview still exists.
 ```
@@ -88,7 +104,8 @@ Nothing changes in how an app is served. What changes is **who answers the Git w
 | --- | --- | --- |
 | Laravel, **without** `cipi/agent` | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>` |
 | Laravel, **with** `cipi/agent` | The agent answers at `https://<app domain>/cipi/webhook` | The same: the agent comes first wherever it is installed |
-| WordPress, Symfony, Node, Laravel Rust, Laravel Go, custom | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| WordPress, Symfony, Node, Laravel Rust, Laravel Go | Cipi answers on the app's own domain | Cipi answers at `webhooks.example.com/<app>` |
+| [Custom PHP](/docs/custom-apps#push), with a repository | No webhook: pushes don't deploy | Cipi answers at `webhooks.example.com/<app>`. An app from before the domain: `sudo cipi app webhook auto <app> on` |
 
 So the [Cipi Agent](/docs/agent-install) becomes **optional**: install it for what only it does — the health endpoint, the MCP server, the database anonymizer — not to deploy on push.
 
@@ -114,7 +131,7 @@ $ sudo cipi server domain remove
 | When you | What happens |
 | --- | --- |
 | Set another domain | The webhook address moves, with a new certificate. Refused while previews live under the present domain: delete them first |
-| Remove the domain | The webhook address and its certificate are removed. Webhooks go back to each app's own domain — where a Laravel app needs `cipi/agent` again to deploy on push. Refused while previews exist |
+| Remove the domain | The webhook address and its certificate are removed. Webhooks go back to each app's own domain — where a Laravel app needs `cipi/agent` again to deploy on push, and a custom PHP app has none. Refused while previews exist |
 
 ## From the panel, the API and the CLI client {#clients}
 
@@ -140,6 +157,7 @@ $ sudo cipi server domain remove
 
 | Question | Answer |
 | --- | --- |
+| Which domain should I use? | [One that no app uses](#which), so that the webhooks don't depend on any app |
 | Do I need a wildcard certificate? | No. Cipi asks one normal certificate for `webhooks.example.com`, and one for each preview when it is created. No DNS API token is needed |
 | Can two servers share one domain? | Not the same record: a name reaches one server. Give each its own level: `*.eu.example.com`, `*.us.example.com` |
 | Does it expose anything new? | One HTTPS address that accepts signed pushes and nothing else. Every app has its own secret, and a request with a wrong signature is refused |

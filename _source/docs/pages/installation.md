@@ -73,9 +73,9 @@ $ wget -O - https://cipi.sh/setup.sh | bash
 
 On AWS, `sudo -s` again. The installer then:
 
-1. Asks how far to [harden SSH](#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
+1. Asks how far to [harden SSH](#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague). Then which [database server](#database) you want: Enter keeps MariaDB. All of it before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
-3. Installs Nginx, PHP, MariaDB, Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
+3. Installs Nginx, PHP, MariaDB (unless you chose none), Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
 4. Prints the credentials (root, MariaDB, Valkey) and waits until you confirm you saved them.
 5. Offers the optional extras: a Git provider token (so deploy keys and webhooks are set up for you), the panel API and the web panel.
 
@@ -91,6 +91,7 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | --- | --- | --- |
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](#ssh-level) | `high` |
+| `DATABASE` | `mariadb` or `none`: [the database server](#database) | `mariadb` |
 | `SERVER_IP` | [The server's address](#address), when it is not the one the installer finds | Found by itself |
 
 From cloud-init, the user data most providers take at creation, the [update](#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
@@ -166,6 +167,28 @@ $ sudo cipi server ip auto          # forget it: found by itself again
 ```
 
 > [!note] Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](/docs/ssl#acme), through [Cloudflare DNS](/docs/ssl#validation), or serves [a certificate of your own](/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](/guides/cipi-private-network).
+
+### The database server {#database}
+
+The installer asks where the databases of your apps live. **Enter keeps MariaDB**, and so does an install without a terminal: only an explicit `none` leaves it out.
+
+| | MariaDB (default) | None |
+| --- | --- | --- |
+| On this server | MariaDB, on port 3306 of localhost | The command-line client alone, which `schema:dump` and dumps of a remote database need |
+| A new Laravel app | Gets a database and a user of its own | Is created without one: the `DB_*` lines are in its `.env`, for you to point at yours |
+| A new WordPress, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | Add `--no-db`, then point it at yours in its `.env` |
+| Credentials to save | Root, MariaDB, Valkey | Root, Valkey |
+
+None is for a server whose apps read their database somewhere else: [Amazon RDS](/docs/aws#data), a managed database, another server, or one you manage with [Mario](https://mario.web.ap.it). MariaDB then takes no memory here.
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | DATABASE=none bash   # at install
+$ sudo cipi db engines             # which database servers are here
+$ sudo cipi app env myapp          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+$ sudo cipi db install mariadb     # a server here after all
+```
+
+For PostgreSQL alone, choose none and run `sudo cipi db install pgsql`: the first engine installed is the default one. A server that already has MariaDB gets to the same place with [`sudo cipi db uninstall mariadb --remove`](/docs/databases#uninstall).
 
 ## Log in after the install {#post-install}
 

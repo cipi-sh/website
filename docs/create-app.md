@@ -2,7 +2,7 @@
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-28 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -139,7 +139,7 @@ The summary shows the server IP for DNS, the deploy key, the database credential
    Once DNS points at the server, `sudo cipi ssl install myapp` issues the certificate and switches `APP_URL` to `https://`.
 
 > [!TIP]
-> With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git).
+> With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](https://cipi.sh/docs/git). Give the server [a domain of its own](https://cipi.sh/docs/server-domain#which) before its first app: every webhook then answers there, whatever the type of app.
 
 ## The branch
 
