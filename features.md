@@ -160,7 +160,7 @@ One engine, many ways in. Use the ones you like.
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
 - [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
-- [**30 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
+- [**33 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
 Videos
 

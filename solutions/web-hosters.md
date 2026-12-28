@@ -138,7 +138,7 @@ Operations
 
 #### A fleet your NOC can watch
 
-Every server in one panel with 30 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
+Every server in one panel with 33 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits
