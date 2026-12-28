@@ -1,10 +1,10 @@
 @section git-providers
 
-Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you.
+Cipi reads the repository with a per-app **read-only SSH deploy key** and deploys on push through a **signed webhook**. With a provider token, both are created, rotated and removed for you. On [Hub](#hub), which has no SSH, a read-only **deploy token** takes the place of the key.
 
 ## Supported providers {#providers}
 
-The provider is recognised from the SSH clone URL.
+The provider is recognised from the clone URL.
 
 | Provider | Deploy key | Push webhook |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ The provider is recognised from the SSH clone URL.
 | GitLab (cloud or self-hosted) | Automatic | Automatic, secret token |
 | Bitbucket Cloud | Automatic | Automatic, HMAC-signed |
 | Azure DevOps | Automatic | Automatic (service hook) |
+| [Hub](#hub) (your own) | Automatic: a deploy token, over `https` | Automatic, HMAC-signed |
 | Cursor Origin | Automatic | None: deploy with `sudo cipi deploy` or CI |
 | AWS CodeCommit | Automatic (IAM RSA key) | None: deploy with `sudo cipi deploy` or CI |
 | Anything else (Gitea, Forgejo…) | Manual | Manual |
@@ -37,6 +38,8 @@ $ sudo cipi git gitlab-url https://gitlab.example.com  # self-hosted only
 $ sudo cipi git gitlab-token glpat-xxx
 $ sudo cipi git bitbucket-token <token>            # or email:token
 $ sudo cipi git azure-token <pat>
+$ sudo cipi git hub-url https://hub.example.com        # your own Hub
+$ sudo cipi git hub-token hub_pat_xxx
 $ sudo cipi git origin-token <token>
 $ sudo cipi git codecommit-token <access-key> <secret-key> <iam-user>
 $ sudo cipi git remove-github                      # remove-gitlab, -bitbucket, …
@@ -48,9 +51,12 @@ $ sudo cipi git remove-github                      # remove-gitlab, -bitbucket, 
 | GitLab | `api` |
 | Bitbucket | Manage repository access keys and webhooks |
 | Azure DevOps | Code (read & write) |
+| Hub | *Use the API too* ticked, from an owner or a maintainer of the project |
 | CodeCommit | IAM `UploadSSHPublicKey` (max 5 SSH keys per IAM user) |
 
 Tokens are stored encrypted on the server ([Vault](/docs/vault)).
+
+> [!tip] Give the server [a domain of its own](/docs/server-domain#which) before the first app: the webhooks Cipi registers then answer at `webhooks.example.net/<app>`, for every type of app, and none of them depends on an app's domain.
 
 ## What happens automatically {#lifecycle}
 
@@ -68,6 +74,42 @@ Tokens are stored encrypted on the server ([Vault](/docs/vault)).
 | `sudo cipi git refresh --rotate-keys` | New deploy keys for every app |
 | `sudo cipi app deploy-key myapp` | [One app's key](#deploy-key): show it, or `--regenerate` it |
 | `sudo cipi git refresh --rotate-secret` | New webhook secrets |
+
+## Hub: a Git host of your own {#hub}
+
+[Hub](https://hub.web.ap.it) is a Git platform you host yourself: repositories, pipelines, webhooks, deploy tokens. Connect a server to it once:
+
+```bash
+$ sudo cipi git hub-url https://hub.example.com
+$ sudo cipi git hub-token hub_pat_xxx     # Hub: Settings → Access tokens, "Use the API too"
+```
+
+Cipi asks Hub before it saves the token: one for Git only, or a mistyped one, is refused there and then. From then on, give an app the address that Hub's **Clone** button copies:
+
+```bash
+$ sudo cipi app create --user=shop --domain=shop.example.com \
+    --repository=https://hub.example.com/git/acme/shop.git
+```
+
+| | GitHub, GitLab, Bitbucket… | Hub |
+| --- | --- | --- |
+| The repository's address | `git@…`, over SSH | `https://hub.example.com/git/<project>/<repository>.git` |
+| What the app reads it with | Its deploy key | A deploy token of its own, `cipi:shop`, which reads that repository and nothing else |
+| Where it is kept | `~/.ssh` of the app's user | `~/.cipi/git-credentials`, readable by the app's user only. Git sends it for that repository only |
+| Webhook | Registered, signed | Registered, signed |
+| `sudo cipi git refresh shop` | Makes them again | A new token first, then the old one goes: one that fails leaves the app reading its repository |
+| `sudo cipi app delete shop` | Takes them off the repository | The same |
+
+The token of the server stays with Cipi and never reaches an app. `sudo cipi git remove-hub` forgets the token and the address; the apps keep their deploy tokens.
+
+**Without a token of Hub's on the server**, save its address with `hub-url`, create the app, make a deploy token in Hub (repository → *Integrations*) and give it to the app:
+
+```bash
+$ sudo cipi git hub-deploy-token shop hub_dep_xxx   # refused when it can't read the repository
+$ sudo cipi app webhook show shop                   # the URL and the secret, for Hub's Integrations page
+```
+
+Hub calls public `https://` addresses: the webhook of an app needs a certificate, which the [server's own domain](/docs/server-domain) has. In the web panel, the [Hub connector](/docs/gui-connectors#hub) shows its repositories, pipelines, webhooks and deploy tokens.
 
 ## The deploy key of an app {#deploy-key}
 
@@ -140,6 +182,7 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 | --- | --- |
 | `git check` fails | Deploy key not added, or added to the wrong repository: `sudo cipi app deploy-key myapp` shows it and where it goes |
 | The deploy key may have leaked | `sudo cipi app deploy-key myapp --regenerate`: a new one, and the old one off the repository |
+| A repository on Hub is not read | `sudo cipi git check myapp` says why; `sudo cipi git refresh myapp` gives the app a new deploy token |
 | Self-hosted Git on another port | `sudo cipi deploy myapp --trust-host=git.example.com:2222` |
 | Private Composer packages | Add credentials with `sudo cipi auth` (`auth.json`) |
 
@@ -149,4 +192,4 @@ Non-interactive flags (`--file=`, `--json`, `--force`) serve scripts and the pan
 | --- | --- |
 | Do I need a provider token? | No, but with one Cipi adds and rotates deploy keys and webhooks for you. |
 | I lost the deploy key. | It's on the server: `sudo cipi app deploy-key myapp`. |
-| Can I use HTTPS URLs? | Use SSH URLs (`git@…`): deploy keys are read-only and per app. |
+| Can I use HTTPS URLs? | Use SSH URLs (`git@…`): deploy keys are read-only and per app. Two exceptions: [Hub](#hub), and [a public repository that is not yours](/docs/auto-deploy#public). |

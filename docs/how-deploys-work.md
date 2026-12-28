@@ -2,7 +2,7 @@
 
 > A Cipi deploy always runs on your server as the app user. Compare push-to-deploy through the Cipi Agent with deploys from your CI pipeline, and pick one.
 
-URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-11 · Section: Deploy
+URL: https://cipi.sh/docs/how-deploys-work · Last updated: 2026-12-28 · Section: Deploy
 
 A Cipi deploy always runs **on your server**, as the app's own Linux user. The server pulls the code from Git, builds a new release next to the live one and switches to it in one step. Nothing is uploaded from your laptop or your CI, and no build artifacts travel over the network.
 
@@ -17,7 +17,7 @@ What changes from one setup to another is only **who says "deploy now"**. There 
 | --- | --- | --- |
 | In one sentence | Every push to the deploy branch goes live by itself | Your CI decides when to deploy, usually after the tests pass |
 | Who starts the deploy | Your Git provider, through a signed webhook | A job in GitHub Actions, GitLab CI, Jenkins, AWS CodeDeploy… |
-| What your app needs | The [`cipi/agent`](https://cipi.sh/docs/agent-install) package (Laravel), or nothing for Node apps | Nothing |
+| What your app needs | Nothing, on a server with [its own domain](https://cipi.sh/docs/server-domain). Without one, the [`cipi/agent`](https://cipi.sh/docs/agent-install) package in a Laravel app | Nothing |
 | What CI needs | Nothing | An SSH key, or an API token with only `deploy-manage` |
 | Tests before going live | No: the push deploys anyway | Yes: the deploy job runs only if tests pass |
 | Setup time | About 2 minutes | 10 to 30 minutes, once |
@@ -62,7 +62,7 @@ Why it is built this way:
 - **Instant answer, safe deploy.** The webhook returns in milliseconds, so providers never time out, and the deploy runs with the same rights as `sudo cipi deploy`.
 - **Set up for you.** With a provider token saved (`sudo cipi git github-token …`), Cipi creates the webhook and the secret when you create the app. See [Git providers](https://cipi.sh/docs/git).
 
-Node apps don't need the agent: Cipi installs a built-in receiver for them. Full details: [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
+**The agent is optional.** Give the server [a domain of its own](https://cipi.sh/docs/server-domain#which), best one no app uses, and Cipi answers the webhook of every app at `webhooks.example.net/<app>`: a Laravel app without the agent and a [custom PHP app](https://cipi.sh/docs/custom-apps#push) included. WordPress, Symfony, Node, Laravel Rust and Laravel Go apps have Cipi's receiver either way. Full details: [Auto-deploy on push](https://cipi.sh/docs/auto-deploy).
 
 ## Pipeline mode
 
@@ -124,7 +124,7 @@ Recipes for every popular CI are in [CI/CD pipelines](https://cipi.sh/docs/ci-pi
 | Does a failed deploy block the next push? | No. The failed commit is [paused](https://cipi.sh/docs/deploying#paused) so a retry doesn't build it again, but any new commit deploys. |
 | Can I see who deployed? | `sudo cipi deploy shop --audit` lists every deploy with its origin (webhook, CLI, panel, API), the operator and the IP. See [Deploy audit](https://cipi.sh/docs/deploy-audit). |
 | How do I go back? | `sudo cipi deploy shop --rollback` switches to the previous release in a second. Migrations are not undone. |
-| Do I need the agent for pipeline mode? | No. The agent is needed only for push to deploy in Laravel apps (and for its health, MCP and anonymizer endpoints). |
+| Do I need the agent for pipeline mode? | No. The agent is needed only for push to deploy in Laravel apps on a server without [a domain of its own](https://cipi.sh/docs/server-domain) (and for its health, MCP and anonymizer endpoints). |
 
 ---
 

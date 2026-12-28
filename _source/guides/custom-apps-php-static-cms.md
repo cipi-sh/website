@@ -4,7 +4,7 @@ description: Run a legacy PHP site, a static site built by Hugo, Astro or Eleven
 category: php
 order: 3
 published: 2026-11-28
-updated: 2026-12-03
+updated: 2026-12-28
 howto: yes
 keywords: host php site vps, static site nginx vps, host drupal joomla vps, legacy php hosting, sftp only website vps, astro hugo static hosting nginx
 related:
@@ -17,7 +17,7 @@ faq:
   - Are deploys zero-downtime? | Not the built-in one: zero-downtime releases are built into the Laravel, WordPress, Symfony, Node and Laravel Rust types, and a custom app pulls into `htdocs` in place. To give another PHP app atomic releases with rollback, with Deployer, GitHub Actions or GitLab CI: [zero-downtime deploys for any PHP app](/guides/zero-downtime-php-deploys).
   - Can it have a database? | Yes: `--db=NAME` when creating it, or `sudo cipi db create --name=… --app=…` later. MariaDB, MySQL or PostgreSQL.
   - Can it run cron jobs? | Yes, in the app user's crontab. Long-running workers are for Laravel and Symfony apps.
-  - Does a push deploy it? | No: a custom app has no Git webhook. Deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](/docs/api). Push-to-deploy comes with the app types that deploy releases.
+  - Does a push deploy it? | Yes, on a server with [its own domain](/docs/server-domain): Cipi answers the webhook of a custom app there. Without one, deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](/docs/api).
   - Does Node build a static site here? | A custom app doesn't build. Build in CI and push the output, or use a Node app (SPA or static), which builds on every deploy.
   - What if a step fails? | Read the troubleshooting table below first. Then check the matching [docs](/docs/) page, open a GitHub issue, or ask in the community.
 docs:
@@ -83,7 +83,7 @@ $ rsync -avz ./site/ legacy@203.0.113.10:htdocs/
 $ sudo cipi deploy docs
 ```
 
-A custom app has no Git webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
+To deploy on every push, give the server [a domain of its own](/docs/server-domain#which), once: `sudo cipi server domain set '*.example.net'`, best on a domain no app uses. An app made after it has its webhook; for one made before, `sudo cipi app webhook auto docs on`. Without a server domain a custom app has no webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
 
 ```yaml
 version: 1

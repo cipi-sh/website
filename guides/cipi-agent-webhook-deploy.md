@@ -2,11 +2,11 @@
 
 > Deploy Laravel, WordPress, Symfony and Node apps on every git push — signed webhooks answered by Cipi on the server's own domain (no package in the app) or by the Cipi Agent, branch filtering, automatic deploys on and off, secret rotation and an audit trail of who pushed.
 
-URL: https://cipi.sh/guides/cipi-agent-webhook-deploy · Last updated: 2026-12-03 · By Andrea Pollastri · 5 min read · Category: Get started
+URL: https://cipi.sh/guides/cipi-agent-webhook-deploy · Last updated: 2026-12-28 · By Andrea Pollastri · 6 min read · Category: Get started
 
 A push to the app's branch, and a minute later it is live — with zero downtime, and nothing to click. Cipi gives every app a **Git webhook**: the provider calls it after each push, Cipi checks the signature and the branch, and the deploy runs on the server as the app's own user.
 
-With a provider token saved, Cipi sets the webhook up on GitHub, GitLab, Bitbucket and Azure DevOps by itself. This guide shows what happens behind it, where the webhook lives for each kind of app, how to control it, and how to wire Gitea or Forgejo by hand.
+With a provider token saved, Cipi sets the webhook up on GitHub, GitLab, Bitbucket, Azure DevOps and Hub by itself. This guide shows what happens behind it, where the webhook lives for each kind of app, how to control it, and how to wire Gitea or Forgejo by hand.
 
 ## Key ideas, in plain words
 
@@ -34,18 +34,19 @@ The request never runs the deploy itself. A slow build can't time out a webhook,
 
 | The app | Webhook URL | Answered by |
 | --- | --- | --- |
-| Any app that deploys releases, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/shop` | Cipi. Nothing to install in the app |
+| Any app with a repository, on a server with [its own domain](https://cipi.sh/docs/server-domain) | `https://webhooks.example.com/shop` | Cipi. Nothing to install in the app |
 | WordPress, Symfony, Node, Laravel Rust — no server domain | `https://blog.example.com/cipi/webhook` | Cipi, on the app's own domain |
 | Laravel with [`cipi/agent`](https://cipi.sh/docs/agent-install) | `https://shop.example.com/cipi/webhook` | The agent, inside the app. It comes first wherever it is installed |
 | Laravel without the agent, no server domain | — | Nobody: set a server domain, or install the agent |
+| [Custom PHP](https://cipi.sh/docs/custom-apps#push), no server domain | — | Nobody: set a server domain |
 
-**The server's domain is the simple path.** One wildcard DNS record pointing at the server, then:
+**The server's domain is the simple path, and the one to choose.** One wildcard DNS record pointing at the server, best on [a domain no app uses](https://cipi.sh/docs/server-domain#which), then:
 
 ```bash
 $ sudo cipi server domain set '*.example.com'
 ```
 
-Every app's webhook moves to `webhooks.example.com/<app>`, with a certificate of its own — so it works before an app has HTTPS, behind [basic auth](https://cipi.sh/docs/basic-auth), and for a Laravel app without the agent. The same record gives you [previews of a branch](https://cipi.sh/guides/preview-branches). Webhooks Cipi registered are moved on the provider then and there.
+Every app's webhook moves to `webhooks.example.com/<app>`, with a certificate of its own — so it works before an app has HTTPS, behind [basic auth](https://cipi.sh/docs/basic-auth), for a Laravel app without the agent, and for a custom PHP app. On a domain no app uses it also keeps working while an app is broken, or after it changes domain. The same record gives you [previews of a branch](https://cipi.sh/guides/preview-branches). Webhooks Cipi registered are moved on the provider then and there.
 
 ## 2. Let Cipi register it
 
@@ -54,6 +55,7 @@ Save a token for your provider once per server ([Git providers](https://cipi.sh/
 ```bash
 $ sudo cipi git github-token ghp_…       # or gitlab-token, bitbucket-token, azure-token
 $ sudo cipi git gitlab-url https://git.example.com   # a GitLab of your own
+$ sudo cipi git hub-url https://hub.example.com      # a Hub of your own, then hub-token
 ```
 
 From then on every new app gets a read-only deploy key and its webhook on the repository, and both are removed with the app. For apps created before the token: `sudo cipi git refresh shop`.
@@ -64,6 +66,7 @@ From then on every new app gets a read-only deploy key and its webhook on the re
 | GitLab, GitLab self-hosted | Yes | Secret token |
 | Bitbucket Cloud | Yes | HMAC signature |
 | Azure DevOps | Yes | Secret token |
+| [Hub](https://cipi.sh/docs/git#hub) | Yes | HMAC signature |
 | Gitea, Forgejo | By hand ([step 3](https://cipi.sh/guides/cipi-agent-webhook-deploy#by-hand)) | HMAC signature |
 | AWS CodeCommit | No HTTP webhook: deploy from [CodeDeploy](https://cipi.sh/guides/laravel-aws-codedeploy) or CI | — |
 
@@ -147,6 +150,7 @@ $ sudo cipi deploy shop --audit
 | Problem | Fix |
 | --- | --- |
 | Provider shows 401/403 | Secret mismatch: copy it again from `sudo cipi app webhook show shop`, or `rotate` |
+| 404 on `/cipi/webhook` of a custom PHP app | Nothing answers there: set the server's domain, then `sudo cipi app webhook auto shop on` |
 | Provider shows a TLS or connection error | The URL has no certificate yet. On the server's domain: `sudo cipi server domain set '*.example.com'` again; on the app's domain: `sudo cipi ssl install shop` |
 | 404 on `/cipi/webhook` of a Laravel app | No agent and no server domain: set the server's domain, or `composer require cipi/agent` and deploy once |
 | 202 but no deploy | Automatic deploys are off (`webhook show` says so), or the push was to another branch |
@@ -186,7 +190,7 @@ Yes: `sudo cipi app webhook auto shop off`. Pushes are then acknowledged and ign
 
 ### Which apps can't deploy on push?
 
-A custom app — it has no releases — and a repository that is public and not yours, where only its owner can add a webhook. Deploy those by hand, from the panel or from CI.
+A repository that is public and not yours, where only its owner can add a webhook; and, on a server without [its own domain](https://cipi.sh/docs/server-domain), a custom PHP app and a Laravel app without the agent. Deploy those by hand, from the panel or from CI.
 
 ### Will this affect other apps on the server?
 

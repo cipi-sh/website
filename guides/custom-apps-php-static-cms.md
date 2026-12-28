@@ -2,7 +2,7 @@
 
 > Run a legacy PHP site, a static site built by Hugo, Astro or Eleventy, or a CMS such as Joomla, Drupal, Grav or Kirby on the same server as your Laravel apps — from Git or SFTP, with its own user, database, HTTPS, page cache and backups.
 
-URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/custom-apps-php-static-cms · Last updated: 2026-12-28 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
 
 Not everything on a server is Laravel. The marketing site from 2014, the client's Joomla, a static site built by Astro, a PHP script that just works: Cipi hosts them as **custom apps** — each with its own Linux user, PHP-FPM pool, Nginx vhost, certificate and (if wanted) database, isolated from your Laravel apps on the same machine.
 
@@ -62,7 +62,7 @@ $ rsync -avz ./site/ legacy@203.0.113.10:htdocs/
 $ sudo cipi deploy docs
 ```
 
-A custom app has no Git webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](https://cipi.sh/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
+To deploy on every push, give the server [a domain of its own](https://cipi.sh/docs/server-domain#which), once: `sudo cipi server domain set '*.example.net'`, best on a domain no app uses. An app made after it has its webhook; for one made before, `sudo cipi app webhook auto docs on`. Without a server domain a custom app has no webhook: deploy it with `sudo cipi deploy docs`, the panel's **Deploy** button, or from your pipeline ([CI/CD](https://cipi.sh/docs/ci-pipelines)). Steps to run after a pull — `composer install`, a cache clear, a migration — go in `deploy.post` of a `cipi.yml` in the repository:
 
 ```yaml
 version: 1
@@ -144,7 +144,7 @@ Yes, in the app user's crontab. Long-running workers are for Laravel and Symfony
 
 ### Does a push deploy it?
 
-No: a custom app has no Git webhook. Deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](https://cipi.sh/docs/api). Push-to-deploy comes with the app types that deploy releases.
+Yes, on a server with [its own domain](https://cipi.sh/docs/server-domain): Cipi answers the webhook of a custom app there. Without one, deploy with `sudo cipi deploy docs`, from the panel, or from your pipeline over SSH or the [API](https://cipi.sh/docs/api).
 
 ### Does Node build a static site here?
 

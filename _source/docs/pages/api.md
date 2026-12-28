@@ -466,7 +466,7 @@ For every type of app (ability `apps-edit` — the answer contains the secret):
 | `POST /api/apps/{name}/webhook/rotate` | A new secret. `registered` says whether the Git provider already has it |
 | `POST /api/apps/{name}/webhook/recreate` | Makes the webhook again on the provider (a job) |
 
-An app with no webhook — no repository, or a public repository that is not yours — answers `available: false` with the `reason`.
+An app with no webhook — no repository, a public repository that is not yours, or a [custom PHP app](/docs/custom-apps#push) on a server without a domain — answers `available: false` with the `reason`. `can_enable: true` says that `PUT …/webhook/auto` with `true` gives it one.
 
 ### Previews of a branch {#previews}
 
