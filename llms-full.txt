@@ -214,7 +214,7 @@ Open https://panel.example.com
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-21 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-28 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -308,9 +308,9 @@ $ wget -O - https://cipi.sh/setup.sh | bash
 
 On AWS, `sudo -s` again. The installer then:
 
-1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague), before installing anything.
+1. Asks how far to [harden SSH](https://cipi.sh/docs/installation#ssh-level) — Enter keeps the strict default — and for your public key (and any more: a second laptop, a colleague). Then which [database server](https://cipi.sh/docs/installation#database) you want: Enter keeps MariaDB. All of it before installing anything.
 2. Shows its plan: IP, OS, SSH access, stack, passwords. Answer `n` and nothing has changed.
-3. Installs Nginx, PHP, MariaDB, Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
+3. Installs Nginx, PHP, MariaDB (unless you chose none), Valkey, Supervisor, Composer, Deployer, Certbot, UFW and Fail2ban, and hardens SSH.
 4. Prints the credentials (root, MariaDB, Valkey) and waits until you confirm you saved them.
 5. Offers the optional extras: a Git provider token (so deploy keys and webhooks are set up for you), the panel API and the web panel.
 
@@ -326,6 +326,7 @@ $ wget -O - https://cipi.sh/setup.sh | SSH_PUBKEY="ssh-ed25519 AAAA..." bash
 | --- | --- | --- |
 | `SSH_PUBKEY` | The public key of the `cipi` user; several, one per line | Asked at a terminal |
 | `SSH_HARDENING` | `high` or `low`: [the SSH level](https://cipi.sh/docs/installation#ssh-level) | `high` |
+| `DATABASE` | `mariadb` or `none`: [the database server](https://cipi.sh/docs/installation#database) | `mariadb` |
 | `SERVER_IP` | [The server's address](https://cipi.sh/docs/installation#address), when it is not the one the installer finds | Found by itself |
 
 From cloud-init, the user data most providers take at creation, the [update](https://cipi.sh/docs/installation#update-first) comes first too. cloud-init upgrades Ubuntu (a `full-upgrade`), restarts if the update needs it, and runs the installer after:
@@ -402,6 +403,28 @@ $ sudo cipi server ip auto          # forget it: found by itself again
 
 > [!NOTE]
 > Let's Encrypt validates from the public internet. A server only a private network reaches gets its certificates from [your company's ACME CA](https://cipi.sh/docs/ssl#acme), through [Cloudflare DNS](https://cipi.sh/docs/ssl#validation), or serves [a certificate of your own](https://cipi.sh/docs/ssl#custom). The whole setup, step by step: [Cipi on a private network](https://cipi.sh/guides/cipi-private-network).
+
+### The database server
+
+The installer asks where the databases of your apps live. **Enter keeps MariaDB**, and so does an install without a terminal: only an explicit `none` leaves it out.
+
+| | MariaDB (default) | None |
+| --- | --- | --- |
+| On this server | MariaDB, on port 3306 of localhost | The command-line client alone, which `schema:dump` and dumps of a remote database need |
+| A new Laravel app | Gets a database and a user of its own | Is created without one: the `DB_*` lines are in its `.env`, for you to point at yours |
+| A new WordPress, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | Add `--no-db`, then point it at yours in its `.env` |
+| Credentials to save | Root, MariaDB, Valkey | Root, Valkey |
+
+None is for a server whose apps read their database somewhere else: [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another server, or one you manage with [Mario](https://mario.web.ap.it). MariaDB then takes no memory here.
+
+```bash
+$ wget -O - https://cipi.sh/setup.sh | DATABASE=none bash   # at install
+$ sudo cipi db engines             # which database servers are here
+$ sudo cipi app env myapp          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+$ sudo cipi db install mariadb     # a server here after all
+```
+
+For PostgreSQL alone, choose none and run `sudo cipi db install pgsql`: the first engine installed is the default one. A server that already has MariaDB gets to the same place with [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall).
 
 ## Log in after the install
 
@@ -8646,7 +8669,7 @@ Runtimes live in `/opt/cipi/node/<version>` behind an atomic symlink per major, 
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-22 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-28 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -8673,7 +8696,7 @@ $ sudo cipi db uninstall mariadb    # asks: switch to MySQL, or no database serv
 | | MariaDB | PostgreSQL |
 | --- | --- | --- |
 | Port | 3306 (localhost) | 5432 (localhost) |
-| Installed | By default ([it can be removed](https://cipi.sh/docs/databases#uninstall)) | `sudo cipi db install pgsql` |
+| Installed | By default ([a new server can go without](https://cipi.sh/docs/installation#database), and [it can be removed](https://cipi.sh/docs/databases#uninstall)) | `sudo cipi db install pgsql` |
 | Laravel `DB_CONNECTION` | `mysql` | `pgsql` |
 | Why choose it | [Design decisions](https://cipi.sh/docs/design-decisions#why-mariadb) | [Design decisions](https://cipi.sh/docs/design-decisions#why-postgresql) |
 
@@ -8703,7 +8726,7 @@ Step by step, with what to check in your code first: [Run Laravel on MySQL inste
 
 ## Remove the local database server
 
-For a server whose apps read their database somewhere else — [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another machine — the local server can go. `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
+For a server whose apps read their database somewhere else — [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another machine — the local server can go. (A new server can be [installed without one](https://cipi.sh/docs/installation#database).) `sudo cipi db uninstall` takes the name of the server that runs (`mariadb`, `mysql` or `pgsql`) and, for the one on port 3306, asks what you mean:
 
 ```bash
 $ sudo cipi db uninstall mariadb --plan      # changes nothing: databases, apps, what each choice would do
@@ -8717,7 +8740,7 @@ $ sudo cipi db install mariadb               # bring one back
 | --- | --- |
 | Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
 | Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
-| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`) |
+| The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`), and the first engine installed later is the default |
 | New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
