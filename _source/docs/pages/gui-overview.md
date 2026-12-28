@@ -18,7 +18,7 @@ The [Academy learning paths](/academy#path) pair screens from the React panel wi
 <figcaption>Academy on Deploy. The command is an example to read, and never runs from the panel.</figcaption>
 </figure>
 
-> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
+> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">

@@ -2,7 +2,7 @@
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-21
+URL: https://cipi.sh/features · Last updated: 2026-12-22
 
 Features
 
@@ -39,7 +39,7 @@ Each area has its own page, with the explainer video, real screens and the comma
 
 - [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
 
-- [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
+- [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the desktop app, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
 
 Feature index
 
@@ -155,6 +155,7 @@ One engine, many ways in. Use the ones you like.
 - [**Web panel** Many servers, roles, SSO, passkeys](https://cipi.sh/features/web-panel)
 - [**REST API** Scoped tokens, jobs, audit trail](https://cipi.sh/features/api)
 - [**PHP SDK** cipi/sdk for Laravel and any PHP](https://cipi.sh/docs/php-sdk)
+- [**Cipi Desktop** Local sites, servers and a vault, on your computer](https://cipi.sh/docs/desktop-overview)
 - [**cipi-cli** Your servers from your own terminal](https://cipi.sh/docs/cli-client)
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)

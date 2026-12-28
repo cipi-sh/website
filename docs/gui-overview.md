@@ -17,7 +17,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 *Academy on Deploy. The command is an example to read, and never runs from the panel.*
 
 > [!TIP]
-> **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
+> **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](https://cipi.sh/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 ![Cipi control panel dashboard with three connected servers, CPU, memory and disk](https://cipi.sh/img/gui/dashboard-light.webp)
 

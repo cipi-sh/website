@@ -4,7 +4,7 @@
 
 <cipi-term name="cli-client"></cipi-term>
 
-> [!info] Each server needs [`sudo cipi api`](/docs/api) installed, and a token from `sudo cipi api token create`.
+> [!info] Each server needs [`sudo cipi api`](/docs/api) installed, and a token from `sudo cipi api token create`. Prefer windows to commands? [Cipi Desktop](/docs/desktop-overview) manages the same servers, and imports the ones you have here.
 
 ## Install {#install}
 
