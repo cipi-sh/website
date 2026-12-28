@@ -39,14 +39,14 @@ Token permissions: Account · Cloudflare Tunnel: Edit, Account · Access: Apps a
 
 | Command | Effect | Reversible with |
 | --- | --- | --- |
-| `enable` | Installs `cloudflared`, a locally-managed tunnel, Nginx real-IP from Cloudflare's ranges (refreshed daily); Fail2ban/CrowdSec learn the ranges. **No port is closed** | `disable` |
+| `enable` | Installs `cloudflared`, a locally-managed tunnel, Nginx real-IP from Cloudflare's ranges and [the tunnel](#visitors) (refreshed daily); Fail2ban/CrowdSec learn the ranges. **No port is closed** | `disable` |
 | `hostname add <app\|--gui\|--api>` | DNS CNAME to the tunnel, ingress to Nginx; `--api` for the [REST API](/docs/api) | `hostname remove` |
 | `access enable <app\|--gui\|--api>` | Cloudflare Access login in front: the whole site or [some paths, for some people](#access); `/cipi/webhook` bypassed so pushes still deploy | `access disable` |
 | `service-token create <name> --for=…` | A [token for machines](#service-tokens): CI, monitors, the panel | `service-token revoke` |
 | `tcp add <service> --hostname=…` | A [database or Valkey](#tcp) reachable from your laptop, behind Access | `tcp remove` |
 | `ssh enable` | SSH through the tunnel + Access; prints your `~/.ssh/config` | `ssh disable` |
 | `ssh cert enable --principals=…` | SSH with [short-lived certificates](#ssh-cert) instead of keys | `ssh cert disable` |
-| `lock http` | 80/443 closed when everything is on the tunnel, else allowed from Cloudflare only. With [HTTP/3](/docs/nginx#protocols) on, 443/udp closes with them: Cloudflare reaches the server over TCP, and gives visitors HTTP/3 itself | `unlock http` |
+| `lock http` | 80/443 closed when every app, the panel and the API are on the tunnel, else allowed from Cloudflare only. With [HTTP/3](/docs/nginx#protocols) on, 443/udp closes with them: Cloudflare reaches the server over TCP, and gives visitors HTTP/3 itself | `unlock http` |
 | `lock ssh` | Port 22 closed (only if the tunnel already carries SSH) | `ssh unlock` |
 | `lockdown` | [Every app, the panel and the API on the tunnel](#lockdown), then 80/443 and 22 closed | `unlock http`, `ssh unlock` |
 | `preview create <app> --branch=…` | A [preview of a branch](#previews) on its own hostname | `preview remove` |
@@ -62,6 +62,15 @@ Host ssh.example.com
 ```
 
 > [!warning] Lock SSH only after `ssh ssh.example.com` works through the tunnel from your machine, and keep your provider's web console at hand. Deploys are unaffected (they use `localhost`).
+
+## Who the visitor is {#visitors}
+
+The tunnel's requests come from `cloudflared`, on the server itself. For everything on the tunnel — apps, panel, API — Nginx takes the visitor's address from Cloudflare's `CF-Connecting-IP`: the logs, the [shield](/docs/shield)'s limits and IP rules and the [API's allowlist](/docs/api#cipi-api-ip-whitelist) see each visitor. PHP apps read it as `REMOTE_ADDR`, Octane and Node apps in `X-Forwarded-For`.
+
+- Only what is on the tunnel believes an address claimed from the server itself. An app that is not on it does not, so a compromised app cannot pass for somebody else there.
+- A ban in the firewall does not stop who comes through the tunnel: their packets come from `cloudflared`. Block them at Cloudflare, or with `sudo cipi shield <app>`.
+
+> [!note] Before Cipi 6.1.0 every visitor on the tunnel was `127.0.0.1`. If you set the shield's limits by trial on such an app, look at them again after the update.
 
 ## Access on some paths, for some people {#access}
 
@@ -138,6 +147,28 @@ $ sudo cipi zt lockdown       # asks first; --yes to skip, --force to accept an 
 ```
 
 Every app, the panel and the API go on the tunnel, then 80/443 close and, when SSH runs through the tunnel, port 22: the shape of a server behind NAT with no port forwarding. It stops at the first step that fails, and it still refuses to close port 80 while a certificate renews over HTTP-01 (see [certificates](#cli-zt-origin-cert)). At the end it prints the inbound ports still open — none, if SSH was on the tunnel.
+
+## The panel and the API, through Cloudflare only {#panel-api}
+
+Both can be reached through the tunnel and nowhere else: people sign in to Cloudflare Access before they see the panel, and the panel is the only one that calls the API.
+
+```bash
+$ sudo cipi zt enable
+$ sudo cipi zt hostname add --gui
+$ sudo cipi zt access enable --gui --allow=me@example.com    # who may see the sign-in page
+$ sudo cipi zt hostname add --api
+$ sudo cipi zt access enable --api --allow=none              # service tokens only
+$ sudo cipi zt service-token create panel --for=api          # for Connections → the server
+$ sudo cipi zt lockdown                                      # apps too, then 80/443 closed
+```
+
+- **`hostname add` alone is not a wall.** It puts the name behind Cloudflare, open to everyone. Access is the wall.
+- **Access is checked by Cloudflare, not by the server.** Close 80/443, or whoever knows the server's address goes around it. `lock http` closes them to everyone only when every app, the panel and the API are on the tunnel; otherwise they stay open to Cloudflare's addresses, and it says what is missing.
+- **On more than one server** the panel is on one and each server has its API: every command but the two with `--gui` goes on each server, and each has a service token of its own.
+- **`cipi-cli`, the PHP SDK and the WHMCS module do not send a service token.** For them, leave the API on the tunnel without Access and restrict it by address: the [IP allowlist](/docs/api#cipi-api-ip-whitelist) sees the caller's own address there.
+- **Before `cipi gui move` or `cipi api move`**, take the name off the tunnel: `sudo cipi zt hostname remove --gui` (or `--api`), then add the new one.
+
+> [!warning] Before Cipi 6.1.0 the panel and the API answered the tunnel with *too many redirects* once they had a certificate. Update first: `sudo cipi self-update`.
 
 ## Previews of a branch {#previews}
 

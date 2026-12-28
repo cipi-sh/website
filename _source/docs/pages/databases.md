@@ -116,6 +116,10 @@ Or schedule it with [cipi autoupdate](/docs/stack-upgrades).
 
 Every database on every server, with backup, restore and password rotation. The [web panel](/docs/gui) is optional; everything here also works from the CLI.
 
+### Download a backup {#download}
+
+When a backup ends, the dialog says where its dump is on the server and, from Cipi 6.0.5, has a **Download** next to it. It is off until you allow it: the panel's token on that server has to [name the `dbs-download` ability](/docs/api#by-name), which full access does not cover. Without it the dialog shows the command that makes such a token; put it in **Servers → Edit or rotate token**. A dump over 1 GB is copied from the server instead, for example with `scp`.
+
 <cipi-clips name="databases"></cipi-clips>
 
 ## Common problems {#problems}

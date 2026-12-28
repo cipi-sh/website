@@ -14,6 +14,8 @@ $ sudo cipi self-update policy --verify=on --fingerprint=SHA256:…  # signed re
 $ sudo cipi self-update policy --delay=off --verify=off   # back to the default
 ```
 
+**What a server installs is always a release.** Cipi moves its `latest` branch, the one servers follow, to each release when its tests pass; the API and the web panel are updated to their latest tagged version (from Cipi 6.0.5), never to what is still in development.
+
 Nothing else changes: the nightly update, `sudo cipi self-update` at the shell, the backup of the installation before it and the migrations after it work as before. From the [panel](#panel), the API, `cipi-cli` and the PHP SDK too.
 
 ## Signed releases only {#verify}
@@ -93,7 +95,7 @@ The signature is checked first, on what was downloaded; the delay is counted aft
 
 | | |
 | --- | --- |
-| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy |
+| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy. With the [access commands](/docs/api#access-commands) off, the panel can only make it stricter |
 | **Check what isn't Cipi** | Ubuntu's packages, PHP, Node and the rest come from their own signed repositories (`unattended-upgrades`) |
 | **Replace the signing key's safety** | A signature is as safe as the key that makes it. Cipi's is kept off GitHub; a server trusts only the keys it was given |
 | **Start an update from the panel** | Neither the panel nor the API can start a self-update: they read and set the policy only |

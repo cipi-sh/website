@@ -57,7 +57,7 @@ All on by default; every event is also written to `/var/log/cipi/events.log` (ke
 | Deploy | `deploy_success`, `deploy_fail`, `deploy_rollback`, `deploy_snapshot_fail`, `deploy_health_fail` |
 | Health & monitor | `health_fail`, `monitor_disk`, `monitor_app_disk`, `monitor_ssl`, `monitor_services`, `monitor_workers`, `monitor_http_5xx`, `monitor_fs`, `monitor_load`, `monitor_opcache`, `monitor_tunnel`, `monitor_mesh`, `monitor_ok` |
 | Backups & cron | `backup_fail`, `backup_stale`, `cron_fail` |
-| Security | `ssh_login`, `sudo`, `su`, `ssh_key_add`, `ssh_key_remove`, `ssh_key_rename`, `credentials_show`, `backup_config` (where backups go, or their key, changed — [backups](/docs/backups#panel)), `zt_*` |
+| Security | `ssh_login`, `sudo`, `su`, `ssh_key_add`, `ssh_key_remove`, `ssh_key_rename`, `credentials_show`, `backup_config` (where backups go, or their key, changed — [backups](/docs/backups#panel)), `sync_trust` (another server's key trusted), `self_update_policy`, `api_access` (the API's [allowlist](/docs/api#cipi-api-ip-whitelist), or what [the panel may do](/docs/api#access-commands)), `zt_*` |
 | Apps & domains | `app_create`, `app_edit`, `app_delete`, `app_suspend`, `alias_*`, `www_*`, `redirect_change`, `proxy_change`, `basicauth_*` |
 | Updates | `self_update`, `php_upgrade`, `nginx_upgrade`, `mariadb_upgrade`, `pgsql_upgrade`, `valkey_upgrade`, `node_upgrade`, `composer_upgrade`, `frankenphp_upgrade`, `pending_report` |
 | Config | `ini_set`, `app_jit`, `yml_apply`, `yml_fail`, `yml_post_fail`, `node_default` |
@@ -170,7 +170,9 @@ Over the API: `GET /api/notifications`, `POST|PUT|DELETE /api/notifications/chan
 | `sudo` / `su` | Who, target user, TTY, key, IP |
 | SSH key added, removed, renamed | Fingerprint, comment, remaining keys |
 
-They run in the background through PAM, so they never slow a login, and they reach every channel that takes them. Wrap your own cron jobs with `cipi-cron-notify` to be alerted when they exit non-zero.
+**A change of the channels or the triggers is told to the channels first.** Whoever turns a channel off, removes it or mutes a trigger, from the shell or the panel, sends one last notice to every channel that is on, with who made the change. It goes to all of them, whatever each one takes.
+
+The login and `sudo` alerts run in the background through PAM, so they never slow a login, and they reach every channel that takes them. Wrap your own cron jobs with `cipi-cron-notify` to be alerted when they exit non-zero.
 
 ## Common problems {#problems}
 

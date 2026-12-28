@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cipi Academy: the video courses (core, web panel, cipi.yml), stdlib only.
+"""Cipi Academy: the introductory tours and short courses, stdlib only.
 
 Source: _source/academy/videos.json (title, files, chapters). Media: /video/cipi-academy-<id>.{mp4,jpg,vtt}.
 
@@ -17,6 +17,7 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import seo  # noqa: E402
@@ -25,7 +26,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://cipi.sh"
 DATA = json.load(open(os.path.join(ROOT, "_source", "academy", "videos.json"), encoding="utf-8"))
 VIDEOS = {v["id"]: v for v in DATA["videos"]}
-ORDER = [v["id"] for v in DATA["videos"]]
+# Publication numbers also appear inside the videos. A learning path can change without renumbering them.
+NUMBER = {v["id"]: v.get("number", i) for i, v in enumerate(DATA["videos"], 1)}
+PATHS = json.loads((Path(ROOT) / "_source/academy/paths.json").read_text(encoding="utf-8"))
+ORDER = [key for path in PATHS for key in path["videos"]]
+TOPIC = {key: path for path in PATHS for key in path["videos"]}
+INTRO = ("shell", "gui", "yml")
+if sorted(ORDER) != sorted(VIDEOS):
+    raise ValueError("Every Academy video must appear in one learning path")
 JS = os.path.join(ROOT, "assets", "js", "academy.js")
 
 
@@ -47,7 +55,7 @@ def iso(sec: int) -> str:
 
 def spoken(sec: int) -> str:
     m, s = divmod(int(sec), 60)
-    return f"{m} minutes {s} seconds" if s else f"{m} minutes"
+    return " ".join(f"{n} {unit}{'s' if n != 1 else ''}" for n, unit in ((m, "minute"), (s, "second")) if n)
 
 
 def minutes(sec: int) -> str:
@@ -93,10 +101,12 @@ def chapters_html(vid: str) -> str:
 
 def video_tag(vid: str, *, eager: bool = False) -> str:
     v = VIDEOS[vid]
+    it_track = (f'<track kind="captions" src="{v["captions_it"]}" srclang="it" label="Italiano">'
+                if v.get("captions_it") else "")
     return (f'<video class="ac-video" data-academy-video="{vid}" controls playsinline preload="{"metadata" if eager else "none"}" '
             f'poster="{v["poster"]}" width="1280" height="720" aria-label="{esc(v["title"])}, {spoken(v["seconds"])}">'
             f'<source src="{v["file"]}" type="video/mp4">'
-            f'<track kind="captions" src="{v["captions"]}" srclang="en" label="English">'
+            f'<track kind="captions" src="{v["captions"]}" srclang="en" label="English">{it_track}'
             f'<p>Your browser can\'t play this video. <a href="{v["file"]}">Download it (MP4)</a>.</p></video>')
 
 
@@ -112,12 +122,13 @@ def screen_html(vid: str) -> str:
 def player_html(vid: str) -> str:
     """The inline player for guides and docs: the video, then its chapters beside it on a wide screen."""
     v = VIDEOS[vid]
+    extra = (f' · <a href="{v["captions_it"]}" download>Italian captions</a>' if v.get("captions_it") else "")
     return (f'<figure class="ac-player" data-academy-player="{vid}">{screen_html(vid)}'
             f'<div class="ac-side"><div class="ac-side-h"><span>Chapters</span>'
             f'<button type="button" class="ac-theater" data-academy-open="{vid}">Watch in the theater</button></div>'
             f'{chapters_html(vid)}</div>'
-            f'<figcaption>{logo_html("ac-logo--sm")} {esc(v["title"].split(": ", 1)[-1].capitalize())}, '
-            f'{clock(v["seconds"])}. Captions in English. <a href="{v["file"]}" download>Download the MP4</a></figcaption></figure>')
+            f'<figcaption>{logo_html("ac-logo--sm")} {esc(v["title"].split(": ", 1)[-1].split(" | ", 1)[-1])}, '
+            f'{clock(v["seconds"])}. <a href="{v["file"]}" download>Download the MP4</a> · <a href="{v["captions"]}" download>English captions</a>{extra}</figcaption></figure>')
 
 
 def cta_html(vid: str) -> str:
@@ -136,12 +147,12 @@ def sidebar_html() -> str:
     """For the docs sidebar."""
     return ('<div class="side-academy"><a class="side-academy-logo" href="/academy">' + logo_html("ac-logo--sm") + "</a>" + "".join(
         f'<a href="/academy#{i}" data-academy-open="{i}"><span class="ac-btn-play">{PLAY}</span>'
-        f'{esc(VIDEOS[i]["label"])}<small>{clock(VIDEOS[i]["seconds"])}</small></a>' for i in ORDER) + "</div>")
+        f'{esc(VIDEOS[i]["label"])}<small>{clock(VIDEOS[i]["seconds"])}</small></a>' for i in INTRO) + "</div>")
 
 
 def buttons_html() -> str:
-    """Every tour as a button (the quickstart hero)."""
-    return '<div class="ac-btns">' + "".join(open_button(i) for i in ORDER) + "</div>"
+    """The introductory tours as buttons (the quickstart hero)."""
+    return '<div class="ac-btns">' + "".join(open_button(i) for i in INTRO) + "</div>"
 
 
 WORDS = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
@@ -155,13 +166,13 @@ def promo_html() -> str:
         f'<img src="{VIDEOS[vid]["poster"]}" width="1280" height="720" alt="" loading="lazy" decoding="async">'
         f'<span class="ac-promo-play">{PLAY}</span>'
         f'<span class="ac-promo-cap"><small>Course {n:02d} · {clock(VIDEOS[vid]["seconds"])}</small><b>{esc(VIDEOS[vid]["course"])}</b></span></a>'
-        for n, vid in enumerate(ORDER, 1))
+        for n, vid in enumerate(INTRO, 1))
     return (
         f'<div class="ac-promo">'
         f'<div class="ac-promo-copy"><a class="ac-promo-logo" href="/academy">{logo_html("ac-logo--lg")}</a>'
         f'<h2 id="academy-title">Learn Cipi by <span>watching it run.</span></h2>'
-        f'<p>{WORDS.get(t["courses"], str(t["courses"]))} free, narrated video courses on the real thing: the core on a fresh server, the web panel, '
-        f'and server settings in Git. Short lessons, English captions, and your progress kept in your browser.</p>'
+        f'<p>{WORDS.get(t["courses"], str(t["courses"]))} free video courses. Deploy an app from the shell or the panel, '
+        f'then follow one issue through both. Six paths pair short videos with exercises you can try on a test server.</p>'
         f'<ul class="ac-promo-stats"><li><b>{t["courses"]}</b> courses</li><li><b>{t["minutes"]}</b> minutes</li>'
         f'<li><b>{t["lessons"]}</b> lessons</li></ul>'
         f'<a class="btn btn-lime ac-promo-go" href="/academy">Open the Academy'
@@ -198,16 +209,20 @@ def progress_html(vid: str, *, compact: bool = False) -> str:
 def cards_html() -> str:
     """The hero's course cards: poster, title, length, progress."""
     out = []
-    for n, vid in enumerate(ORDER, 1):
+    for vid in ("paneldeploy", "panelanalytics", "panelbalancers"):
+        n = NUMBER[vid]
         v = VIDEOS[vid]
         out.append(
             f'<article class="acp-card">'
             f'<a class="acp-card-thumb" href="#{vid}" data-academy-open="{vid}" aria-label="Play course {n:02d}: {esc(v["course"])}">'
-            f'<img src="{v["poster"]}" width="1280" height="720" alt="" decoding="async"{"" if n == 1 else " loading=\"lazy\""}>'
+            f'<img src="{v["poster"]}" width="1280" height="720" alt="" decoding="async"{"" if not out else " loading=\"lazy\""}>'
             f'<span class="acp-card-play">{PLAY}</span><span class="acp-card-len">{clock(v["seconds"])}</span></a>'
-            f'<div class="acp-card-b"><span class="acp-kick">Course {n:02d} · {esc(v["level"])}</span>'
+            f'<div class="acp-card-b"><span class="acp-kick">{esc(v["label"])}</span>'
             f'<h2 class="acp-card-t"><a href="#{vid}">{esc(v["course"])}</a></h2>'
             f'<p>{len(v["chapters"])} lessons in {len(v["modules"])} modules</p>{progress_html(vid, compact=True)}</div></article>')
+    exercises = sum(len(p["exercises"]) for p in PATHS)
+    out.append('<div class="acp-labs"><a href="#shell">Your first server<small>Start course 01 ↓</small></a>'
+               f'<a href="#practice">Try it yourself<small>{exercises} exercises ↓</small></a></div>')
     return '<div class="acp-cards">' + "".join(out) + "</div>"
 
 
@@ -223,43 +238,78 @@ def syllabus_html(vid: str) -> str:
             k, title = starts[t]
             count = sum(1 for c in ch if bounds[k] <= c[0] < bounds[k + 1])
             rows.append(f'<li class="acp-mod"><span>Module {k + 1}</span><b>{esc(title)}</b>'
-                        f'<small>{clock(bounds[k])}–{clock(bounds[k + 1])} · {count} lessons</small></li>')
+                        f'<small>{clock(bounds[k])}–{clock(bounds[k + 1])} · {count} {"lesson" if count == 1 else "lessons"}</small></li>')
         rows.append(f'<li><a href="/guides/{v["guide"]}#t={t}" data-academy-seek="{t}"><span class="acp-n">{i + 1:02d}</span>'
                     f'<time datetime="{iso(t)}">{clock(t)}</time><span class="acp-l">{esc(name)}</span>'
                     f'<i class="acp-st">{CHECK}</i></a></li>')
     return f'<ol class="ac-chapters acp-lessons" aria-label="Lessons of course: {esc(v["course"])}">{"".join(rows)}</ol>'
 
 
+def question_html(video: dict) -> str:
+    if "question" not in video:
+        return ""
+    return (f'<details class="acp-answer"><summary>{esc(video["question"])}</summary>'
+            f'<p>{esc(video["answer"])}</p>'
+            f'<a href="/guides/{video["guide"]}#t=44">Review the command at 0:44</a></details>')
+
+
+def paths_html() -> str:
+    # Take the title and the permanent link from the same heading the guide uses.
+    exercises = {}
+    for guide in (Path(ROOT) / "_source/guides").glob("cipi-academy-*-practice.md"):
+        for no, title in re.findall(r"^## (\d+)\. (.+?) \{#note-\1\}", guide.read_text(encoding="utf-8"), re.M):
+            exercises[int(no)] = (guide.stem, title)
+    out = ['<div class="acp-paths">']
+    for i, path in enumerate(PATHS, 1):
+        out.append(f'<article class="acp-topic" id="path-{path["id"]}">'
+                   f'<span class="acp-kick">Path {i:02d} · {len(path["videos"])} videos</span>'
+                   f'<h3>{esc(path["title"])}</h3><p>{esc(path["intro"])}</p><ol>')
+        for key in path["videos"]:
+            v = VIDEOS[key]
+            kind = "GUI + CLI" if "question" in v else ("GUI" if key == "gui" else "CLI")
+            out.append(f'<li><a href="#{key}" data-course-link="{key}"><span>{esc(v["course"])}</span>'
+                       f'<small>{kind}</small><time datetime="{iso(v["seconds"])}">{clock(v["seconds"])}</time></a></li>')
+        out.append(f'</ol><details><summary>{len(path["exercises"])} exercises</summary>')
+        for n in path["exercises"]:
+            slug, title = exercises[n]
+            out.append(f'<a href="/guides/{slug}#note-{n}"><small>{n}</small> {esc(title)}</a>')
+        out.append('</details></article>')
+    return "".join(out) + "</div>"
+
+
 def course_html(vid: str) -> str:
     n = ORDER.index(vid) + 1
+    topic = TOPIC[vid]
     v = VIDEOS[vid]
+    languages = "English and Italian" if v.get("captions_it") else "English"
     learn = "".join(f"<li>{esc(x)}</li>" for x in v["learn"])
     nxt_id = ORDER[n] if n < len(ORDER) else None  # n is 1-based: ORDER[n] is the next course
-    nxt = (f'<a class="link-arrow" href="#{nxt_id}">Next: course {n + 1:02d} · {esc(VIDEOS[nxt_id]["course"])}</a>'
+    nxt = (f'<a class="link-arrow" href="#{nxt_id}">Next · {esc(VIDEOS[nxt_id]["course"])}</a>'
            if n < len(ORDER) else '<a class="link-arrow" href="#next">What to do next</a>')
     return (
         f'<section class="acp-course{" acp-course--alt" if n % 2 == 0 else ""}" id="{vid}" data-academy-player="{vid}" aria-labelledby="acp-{vid}-t">'
         f'<div class="page-w">'
-        f'<header class="acp-course-h"><div><span class="acp-kick">Course {n:02d} · {esc(v["label"])} · {esc(v["level"])}</span>'
+        f'<header class="acp-course-h"><div><span class="acp-kick">{esc(topic["title"])} · {esc(v["label"])} · {NUMBER[vid]:02d}</span>'
         f'<h2 id="acp-{vid}-t">{esc(v["course"])}</h2><p>{esc(v["summary"])}</p></div>'
         f'<span class="acp-stamp" aria-hidden="true">{CHECK}Completed</span></header>'
         f'<ul class="acp-meta"><li>{clock(v["seconds"])}</li><li>{len(v["chapters"])} lessons</li><li>{len(v["modules"])} modules</li>'
-        f'<li>English captions</li><li>Free</li></ul>'
+        f'<li>{languages} captions</li><li>Free</li></ul>'
         f'<div class="acp-course-grid">'
         f'<div class="acp-stage"><div class="acp-screen">{screen_html(vid)}</div>'
         f'<div class="acp-under"><div class="acp-learn"><h3>What you\'ll learn</h3><ul>{learn}</ul></div>'
         f'<div class="acp-actions">{open_button(vid, cls="ac-btn ac-btn--solid", label='<span class="ac-btn-t">Watch in the theater</span>')}'
-        f'<a class="link-arrow" href="/guides/{v["guide"]}">Notes for every lesson</a>{nxt}</div></div></div>'
+        f'<a class="link-arrow" href="/guides/{v["guide"]}">Notes for every lesson</a>{nxt}'
+        f'<a class="link-arrow" href="#path-{topic["id"]}">Back to this path</a></div></div></div>'
         f'<aside class="acp-syl" aria-label="Syllabus"><div class="acp-syl-h"><b>Syllabus</b>{progress_html(vid)}</div>'
         f'{syllabus_html(vid)}<p class="acp-syl-f">A lesson is ticked once it has played to its end. Progress stays in this browser.</p></aside>'
-        f'</div></div></section>')
+        f'</div>{question_html(v)}</div></section>')
 
 
 def page_ld(url: str) -> list[dict]:
     """The Academy page: a collection of the courses, each a VideoObject."""
     vids = [video_ld(i) for i in ORDER]
     return [{"@type": "CollectionPage", "@id": f"{url}#webpage", "url": url, "name": "Cipi Academy",
-             "description": "Free video courses on Cipi: the core (its command line), the web panel and cipi.yml, lesson by lesson.",
+             "description": "Six paths pair panel screens and shell commands with exercises, from the first deploy to recovery.",
              "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": seo.SOFTWARE_ID},
              "breadcrumb": {"@id": f"{url}#breadcrumb"},
              "mainEntity": {"@type": "ItemList", "numberOfItems": len(vids), "itemListElement": [
@@ -277,6 +327,10 @@ def expand(body: str) -> tuple[str, bool]:
     body = body.replace("<cipi-academy-logo></cipi-academy-logo>", logo_html("ac-logo--lg"))
     body = body.replace("<cipi-academy-stats></cipi-academy-stats>", stats_html())
     body = body.replace("<cipi-academy-cards></cipi-academy-cards>", cards_html())
+    if "<cipi-academy-paths>" in body:
+        body = body.replace("<cipi-academy-paths></cipi-academy-paths>", paths_html())
+    if "<cipi-academy-library>" in body:
+        body = body.replace("<cipi-academy-library></cipi-academy-library>", "".join(course_html(i) for i in ORDER))
     body = re.sub(r'<cipi-academy-course video="(\w+)"></cipi-academy-course>', lambda m: course_html(m.group(1)), body)
     return body, bool(n1 or n2)
 
@@ -303,7 +357,8 @@ def video_ld(vid: str, page_url: str | None = None) -> dict:
 def video_md(vid: str, page_url: str | None = None) -> str:
     v = VIDEOS[vid]
     base = page_url or f'{SITE}/guides/{v["guide"]}'
-    lines = [f'**Video: [{v["title"]}]({SITE}{v["file"]})** ({clock(v["seconds"])}, English captions: {SITE}{v["captions"]})', "",
+    extra = f', Italian captions: {SITE}{v["captions_it"]}' if v.get("captions_it") else ""
+    lines = [f'**Video: [{v["title"]}]({SITE}{v["file"]})** ({clock(v["seconds"])}, English captions: {SITE}{v["captions"]}{extra})', "",
              v["summary"], "", "Chapters:", ""]
     lines += [f"- [{clock(t)}]({base}#t={t}) {name}" for t, name in v["chapters"]]
     return "\n".join(lines)
@@ -321,9 +376,9 @@ def md_components(block: str, base: str) -> str:
 # --------------------------------------------------------------------------- the modal's data, inside academy.js
 
 def sync_js() -> bool:
-    data = {i: {"label": VIDEOS[i]["label"], "course": VIDEOS[i]["course"], "title": VIDEOS[i]["title"], "summary": VIDEOS[i]["summary"],
+    data = {i: {"number": f"{NUMBER[i]:02d}", "path": TOPIC[i]["title"], "label": VIDEOS[i]["label"], "course": VIDEOS[i]["course"], "title": VIDEOS[i]["title"], "summary": VIDEOS[i]["summary"],
                 "seconds": VIDEOS[i]["seconds"], "file": VIDEOS[i]["file"], "poster": VIDEOS[i]["poster"],
-                "captions": VIDEOS[i]["captions"], "guide": "/guides/" + VIDEOS[i]["guide"], "chapters": VIDEOS[i]["chapters"]}
+                "captions": VIDEOS[i]["captions"], "captions_it": VIDEOS[i].get("captions_it"), "guide": "/guides/" + VIDEOS[i]["guide"], "chapters": VIDEOS[i]["chapters"]}
             for i in ORDER}
     src = open(JS, encoding="utf-8").read()
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

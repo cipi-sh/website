@@ -7,7 +7,7 @@ lead: Thirty minutes in the browser. The real panel, on the demo it ships with: 
 category: academy
 order: 2
 published: 2026-12-08
-updated: 2026-12-19
+updated: 2026-12-27
 video: gui
 keywords: cipi gui video, cipi web panel tour, laravel server panel demo, self-hosted laravel dashboard video, cipi academy
 related:
@@ -29,6 +29,8 @@ faq:
   - Can I jump to one part? | Yes. Every chapter under the player is a link, and so is every timestamp on this page. You can also add `#t=` and the seconds to the address of this page, for example `#t=994` for backups.
 ---
 Cipi GUI is the web control panel for Cipi: a Laravel app that drives your servers through their [REST API](/docs/api). Cipi itself stays on the command line; the panel is a client of it, for your team, your clients, or you on a phone. This tour is every screen of it, in order.
+
+For a case on the current React panel, [follow a missing deploy](/guides/cipi-academy-paneldeploy-tour), [read a week of traffic](/guides/cipi-academy-panelanalytics-tour) or [find a failing backend](/guides/cipi-academy-panelbalancers-tour). Each pairs the screen with a shell check.
 
 > [!note] **The video shows the panel before Cipi 6.** Panel 5 is rewritten in React and adds the pages of Cipi 6 — Shield and the WAF, the Security Scanner, balancers, the Optimizer, analytics, Docker services and your own Compose projects, the mail service, the storage — in the same places: an app's tabs and a server's sections. Everything in this tour is still where it says. What's new is in [Cipi 6: what's new](/guides/cipi-6-whats-new-upgrade) and the [panel overview](/docs/gui-overview).
 

@@ -2,11 +2,11 @@
 
 ## Update {#update}
 
-The panel is the `cipi/gui` Composer package, so updating is Composer plus migrations.
+The panel is the `cipi/gui` Composer package, so updating is Composer plus migrations. Every server with a panel does it by itself at night. It installs the latest [release](https://github.com/cipi-sh/gui/releases), never the code in development (from Cipi 6.0.5).
 
 | Command | What it does | When |
 | --- | --- | --- |
-| `sudo cipi gui update` | `composer update cipi/gui`, migrations, theme refresh | Routine updates |
+| `sudo cipi gui update` | The latest release of `cipi/gui`, migrations, theme refresh | Now, without waiting for the night |
 | `sudo cipi gui upgrade` | Rebuilds the app code from scratch | Major releases, or a drifted install |
 | `sudo cipi gui refresh-theme` | Recompiles the theme only | After a theme tweak |
 

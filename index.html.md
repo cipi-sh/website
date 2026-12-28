@@ -244,11 +244,11 @@ Runs on your VPS. MIT licensed.
 
 ### Learn Cipi by watching it run.
 
-Three free, narrated video courses on the real thing: the core on a fresh server, the web panel, and server settings in Git. Short lessons, English captions, and your progress kept in your browser.
+31 free video courses. Deploy an app from the shell or the panel, then follow one issue through both. Six paths pair short videos with exercises you can try on a test server.
 
-- **3** courses
-- **42** minutes
-- **83** lessons
+- **31** courses
+- **76** minutes
+- **284** lessons
 
 [Open the Academy](https://cipi.sh/academy)
 

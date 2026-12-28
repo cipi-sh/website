@@ -192,6 +192,8 @@ Everything above but downloading a run is in the [web panel](/docs/gui), on a se
 | **Retention** | *Preview the retention*, *Apply the retention* |
 | **Profiles and runs** | The matrix of what each profile takes; create, edit, pause, run, verify. On a server with [Cipi Storage](/docs/storage) a profile can also keep **buckets** — *Buckets only*, or named beside the files and databases (`*` for every one) |
 
+**On a new install, destinations and the key are the shell's.** The panel shows the command to run instead of *Add*, *Edit*, *Remove* and *Show the key*, until [`sudo cipi api access-commands on`](/docs/api#access-commands). Profiles, runs and retention stay in the panel.
+
 **A secret key never rides a command line.** The panel sends it to the API once; the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered back — and the form clears it. From the panel the CLI refuses `--secret=`, and refuses to move the local or temp folder (root creates the local one and makes it 0700: a path from the panel could be any directory). `sudo cipi backup fetch` is not in the panel's sudoers: a run is downloaded and decrypted at the server's shell.
 
 > [!warning] A token with `backups-manage` can point backups at a bucket or a server of its choosing, and read the encryption key. Give it to whom you would give the backups; every such change is notified (`backup_config`).

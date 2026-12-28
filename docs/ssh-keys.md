@@ -2,7 +2,7 @@
 
 > The cipi admin user is key-only: no passwords, no root login. Add, list and remove SSH keys from the CLI, the API or the panel, with guards against lock-out.
 
-URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-12-18 · Section: Security
+URL: https://cipi.sh/docs/ssh-keys · Last updated: 2026-12-23 · Section: Security
 
 The `cipi` user is the admin entry point: **key-only**, no passwords, no root login. Manage its keys from the CLI, with guards against locking yourself out.
 
@@ -22,7 +22,7 @@ $ sudo cipi ssh remove 2
 | Last-key protection | You can't remove the last key |
 | Alerts | Every add, remove, rename notified with fingerprint and remaining count |
 
-Also via REST (`GET|POST /api/ssh/keys`) and the panel.
+Also via REST (`GET|POST /api/ssh/keys`) and the panel. Adding a key from there needs [`sudo cipi api access-commands on`](https://cipi.sh/docs/api#access-commands): on a new install it is off, and the panel shows the command to run here.
 
 ## The hardening level
 

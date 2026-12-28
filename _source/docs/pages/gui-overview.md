@@ -8,6 +8,16 @@ Real screens of the panel, in motion. Pick a clip, or let them play. Every scree
 
 <cipi-academy-cta video="gui"></cipi-academy-cta>
 
+The [Academy learning paths](/academy#path) pair screens from the React panel with commands over SSH. Follow a [missing deploy](/guides/cipi-academy-paneldeploy-tour) or a [degraded balancer](/guides/cipi-academy-panelbalancers-tour). On panel builds with **Academy** in the top bar, opening it from the relevant section brings up the matching example. The example uses demo names. Opening a video takes you to cipi.sh in a new tab.
+
+<figure class="gui-shot" style="max-width:448px">
+<div class="gui-shot-frame">
+<img src="/img/gui/academy-light.webp" width="448" height="780" alt="Academy showing which branch deploys and how to check the commit in the shell" class="shot-light" loading="lazy" decoding="async">
+<img src="/img/gui/academy.webp" width="448" height="780" alt="Academy showing which branch deploys and how to check the commit in the shell" class="shot-dark" loading="lazy" decoding="async">
+</div>
+<figcaption>Academy on Deploy. The command is an example to read, and never runs from the panel.</figcaption>
+</figure>
+
 > [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 <figure class="gui-shot">

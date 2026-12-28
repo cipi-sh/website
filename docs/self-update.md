@@ -2,7 +2,7 @@
 
 > Optional safeguards for Cipi's nightly self-update: a delay before a new release is installed, and signed-release checks, which are not available yet.
 
-URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-19 · Section: Server & runtime
+URL: https://cipi.sh/docs/self-update · Last updated: 2026-12-23 · Section: Server & runtime
 
 Every night, at 03:50, each Cipi server installs the latest Cipi from GitHub ([Updating Cipi](https://cipi.sh/docs/server-commands#self-update)). That is how fixes reach every server without anyone logging in — and it means a server trusts what is published on GitHub. Two safeguards narrow that trust. Both are **off unless you turn them on**, alone or together:
 
@@ -17,6 +17,8 @@ $ sudo cipi self-update policy --delay=12h                # wait 12 hours before
 $ sudo cipi self-update policy --verify=on --fingerprint=SHA256:…  # signed releases only — not available at the moment
 $ sudo cipi self-update policy --delay=off --verify=off   # back to the default
 ```
+
+**What a server installs is always a release.** Cipi moves its `latest` branch, the one servers follow, to each release when its tests pass; the API and the web panel are updated to their latest tagged version (from Cipi 6.0.5), never to what is still in development.
 
 Nothing else changes: the nightly update, `sudo cipi self-update` at the shell, the backup of the installation before it and the migrations after it work as before. From the [panel](https://cipi.sh/docs/self-update#panel), the API, `cipi-cli` and the PHP SDK too.
 
@@ -99,7 +101,7 @@ The signature is checked first, on what was downloaded; the delay is counted aft
 
 | | |
 | --- | --- |
-| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy |
+| **Let an update around it** | `sudo cipi self-update` at the shell follows the same policy; `--now` skips only the delay. Only root — or the panel, with a token that has `updates-manage` — changes the policy. With the [access commands](https://cipi.sh/docs/api#access-commands) off, the panel can only make it stricter |
 | **Check what isn't Cipi** | Ubuntu's packages, PHP, Node and the rest come from their own signed repositories (`unattended-upgrades`) |
 | **Replace the signing key's safety** | A signature is as safe as the key that makes it. Cipi's is kept off GitHub; a server trusts only the keys it was given |
 | **Start an update from the panel** | Neither the panel nor the API can start a self-update: they read and set the policy only |

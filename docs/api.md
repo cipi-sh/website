@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-19 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-23 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -56,9 +56,10 @@ $ sudo cipi api token revoke <id>
 $ sudo cipi api update              # soft update (also nightly at 04:30)
 $ sudo cipi api upgrade             # full rebuild, rollback kept at /opt/cipi/api.old
 $ sudo cipi api fix-permissions     # storage/database ownership back to www-data
+$ sudo cipi api access-commands     # may the panel give access to the server? on|off
 ```
 
-Install flags: `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
+Install flags: `--allow-ips=203.0.113.7,10.0.0.0/8` (who may call the API, [below](https://cipi.sh/docs/api#cipi-api-ip-whitelist)), `--no-ssl`, `--no-token`, `--skip-dns-check`, and `--cert=… --key=… [--chain=…]` for a certificate you already have (no DNS check: an internal name is fine — [the panels](https://cipi.sh/docs/ssl#custom-panels)).
 
 ## Change domain: `sudo cipi api move`
 
@@ -67,7 +68,7 @@ $ sudo cipi api move api.newdomain.com      # move and issue the certificate
 $ sudo cipi api move api.newdomain.com --no-ssl  # certificate later with sudo cipi api ssl
 ```
 
-Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
+On the [Cloudflare tunnel](https://cipi.sh/docs/zero-trust#panel-api), take the API off it first: `sudo cipi zt hostname remove --api`. Tokens, job history and the IP allowlist stay. The vhost is rewritten (and restored if `nginx -t` fails), `/etc/cipi/api.json` and `APP_URL` updated, `cipi-queue` restarted, the old certificate deleted (never one still used by an app) and a new one issued. Then update the URL in every client: panel Connections, cipi-cli profile, SDK config, MCP clients. Running `sudo cipi api <other-domain>` on a configured server points you here instead of silently moving.
 
 ## Remove: `sudo cipi api remove`
 
@@ -79,7 +80,7 @@ Removes the `cipi-queue` worker, vhost, FPM pool, crons, certificate, `/opt/cipi
 
 ## Tokens and abilities
 
-Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases). Give a CI job only what it needs: `deploy-manage` alone deploys.
+Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities, or `--full-access` (the wildcard `*`, which also covers abilities added in future releases, but not [the one given by name](https://cipi.sh/docs/api#by-name)). Give a CI job only what it needs: `deploy-manage` alone deploys.
 
 | Area | Abilities |
 | --- | --- |
@@ -90,7 +91,7 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 | Domains and SSL | `aliases-view`, `aliases-create`, `aliases-delete`, `www-manage`, `ssl-manage` |
 | Routing | `redirects-view`, `redirects-manage`, `proxies-view`, `proxies-manage`, `nginx-view`, `nginx-manage` (an app's directives and its [page cache](https://cipi.sh/docs/page-cache)) |
 | Node | `node-view`, `node-manage` (SSR restart), `node-runtimes-manage` |
-| Databases | `dbs-view`, `dbs-create`, `dbs-manage` |
+| Databases | `dbs-view`, `dbs-create`, `dbs-manage`, `dbs-download` ([by name](https://cipi.sh/docs/api#by-name): the dump of a backup, downloaded) |
 | Backups | `backups-view` (never secret keys; the public key of an SFTP destination), `backups-manage` (profiles, runs, SFTP destinations) |
 | Server | `status-view`, `php-view`, `php-manage`, `ssh-view`, `ssh-manage`, `services-view`, `services-manage`, `smtp-view`, `smtp-manage`, `health-view`, `health-manage`, `ip-whitelist-view`, `ip-whitelist-manage` |
 | Firewall | `firewall-view` (UFW rules, Fail2ban threshold and bans, CrowdSec state and decisions), `firewall-manage` (open ports, block addresses, lift bans, threshold, CrowdSec on/off and allowlist) |
@@ -118,6 +119,16 @@ Authentication is **Sanctum** Bearer tokens. Each token gets a list of abilities
 `php artisan cipi:token-abilities` (or the `sudo cipi api token create` checklist) shows the canonical list.
 
 A token created with `--full-access` gets the abilities of a new release by itself. A token made **from a list** has exactly that list: after an update that adds areas — Shield, the Security Scanner, balancers, the Optimizer, analytics, WordPress, Docker services, the Mailer and Storage came with Cipi 6 — create a new token with the ones it needs.
+
+### Given by name
+
+`dbs-download` is the one ability `--full-access` does not cover (Cipi 6.0.5+). It takes a copy of a whole database off the server, so no token has it unless you name it — not the tokens you made before, not a new one with full access:
+
+```bash
+$ sudo cipi api token create --name=panel --full-access --abilities=dbs-download
+```
+
+In the checklist it starts unticked. Revoke the token and the links it made stop working at once.
 
 Some routes have no ability of their own and sit under an area's: `dbs-*` for [point-in-time recovery and the slow query log](https://cipi.sh/docs/api#endpoints-pitr), `firewall-*` for [the visitor's real address](https://cipi.sh/docs/api#endpoints-server6), `ssh-*` for [the SSH port](https://cipi.sh/docs/api#endpoints-server6), `status-view` for the state of [encryption, swap and log forwarding](https://cipi.sh/docs/api#endpoints-server6), `services-manage` for changing swap, `nginx-*` for the [page cache](https://cipi.sh/docs/api#endpoints-cache), `php-*` for the [PHP of an Octane app](https://cipi.sh/docs/api#endpoints-octane), `services-*` for [Valkey per app](https://cipi.sh/docs/api#endpoints-valkey) and the [WordPress object cache](https://cipi.sh/docs/api#endpoints-object-cache), `notifications-*` for the [time zone and server name](https://cipi.sh/docs/api#endpoints-notification-settings) of notifications. A token made for one of those areas can use them.
 
@@ -241,6 +252,8 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/dbs/{name}/backup`, `/restore`, `/password` | `dbs-manage` |
 | `POST`, `DELETE` | `/api/dbs/{name}/link` | `dbs-manage` |
 | `GET`, `POST`, `DELETE` | `/api/dbs/uploads/limits`, `/api/dbs/uploads`, `/uploads/{id}/chunks` | `dbs-manage` |
+| `POST` | `/api/dbs/{name}/dumps/{job}/link` — a link to the dump a finished backup left ([below](https://cipi.sh/docs/api#dump-download)) | `dbs-manage` and `dbs-download` |
+| `GET` | `/api/dbs/dumps/limits` — whether this token may ask for one, and the largest dump | `dbs-manage` |
 | `POST` | `/api/dbs/engines/install` | `dbs-manage` |
 | `GET` | `/api/dbs/engines/{engine}/uninstall` — [the plan](https://cipi.sh/docs/databases#uninstall): databases, apps and where each reads its database, whether a switch is possible | `dbs-manage` |
 | `POST` | `/api/dbs/engines/{engine}/uninstall` (`action`: `switch` or `remove`, `force?`, `no_dump?`) — a job `db-uninstall`; `409` while an install or uninstall runs | `dbs-manage` |
@@ -254,6 +267,18 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `POST` | `/api/backups/prune` (`profile?`, `dry_run?`) — the retention now, a job `backup-prune` | `backups-manage` |
 
 Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](https://cipi.sh/docs/databases#uninstall): where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
+
+### Download a dump
+
+From Cipi 6.0.5: back the database up, wait for the job, ask for a link, fetch it. The link needs no token, gives that one dump and lasts 5 minutes; a dump over 1 GB is refused, with the path to copy it from. The link and each download are in the [audit trail](https://cipi.sh/docs/api#audit-trail).
+
+```bash
+$ curl -X POST https://api.example.com/api/dbs/shop/backup -H "Authorization: Bearer $TOKEN"
+{"job_id":"01a29fd5-c948-711a-995f-72088baf6ee7","status":"pending"}
+$ curl -X POST https://api.example.com/api/dbs/shop/dumps/01a29fd5-c948-711a-995f-72088baf6ee7/link -H "Authorization: Bearer $TOKEN"
+{"data":{"url":"https://api.example.com/api/dbs/shop/dumps/01a29fd5-…","filename":"mariadb_shop_20261222_101112.sql.gz","size":60010040,"expires_at":"…"}}
+$ curl -fO -J "<url>"
+```
 
 ```bash
 $ curl -X POST https://api.example.com/api/backups/destinations \
@@ -279,6 +304,7 @@ $ curl -X POST https://api.example.com/api/backups/destinations \
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/octane`, `/octane/php`, `/octane/restart` ([the PHP of an Octane app](https://cipi.sh/docs/api#endpoints-octane)) | `php-view` / `php-manage` |
 | `GET`, `POST`, `DELETE` | `/api/ssh/keys[/{n}]` | `ssh-view` / `ssh-manage` |
 | `GET`, `PUT`, `POST`, `DELETE` | `/api/ip-whitelist` (show; replace the list; add one; remove one), `POST /api/ip-whitelist/allow-all` ([IP allowlist](https://cipi.sh/docs/api#cipi-api-ip-whitelist)) | `ip-whitelist-view` / `ip-whitelist-manage` |
+| `GET` | `/api/access-commands` ([what the panel may do to the server](https://cipi.sh/docs/api#access-commands): `supported`, `enabled`, `chosen`) | any that reads or changes one of those commands' sections |
 | `GET`, `POST` | `/api/services`, `/services/{name}/restart` | `services-view` / `services-manage` |
 | `GET`, `POST` | `/api/valkey`, `/valkey/isolate`, `/valkey/share`, `/valkey/{app}/restart`, `/valkey/flush-shared` ([Valkey per app](https://cipi.sh/docs/api#endpoints-valkey)) | `services-view` / `services-manage` |
 | `GET`, `PUT`, `POST` | `/api/apps/{name}/cache/object`, `/cache/object/flush` ([WordPress object cache](https://cipi.sh/docs/api#endpoints-object-cache)) | `services-view` / `services-manage` |
@@ -1105,7 +1131,46 @@ $ sudo cipi api ip-whitelist set --ips=203.0.113.0/24,2001:db8::/32
 $ sudo cipi api ip-whitelist allow-all
 ```
 
+At the install, `sudo cipi api api.example.com --allow-ips=203.0.113.10` starts with the list in place. In a terminal Cipi asks for it; Enter is everyone.
+
 Over REST (`/api/ip-whitelist`), `PUT` adds the caller's IP when tightening the list unless `ensure_client_ip: false`, so you can't lock yourself out by accident. The file is replaced atomically.
+
+## What the panel may do to the server
+
+Most of what a token does stays in the apps. A few commands reach further: they are a way into the server that stays after the panel is closed. `access-commands` says whether the panel, and every token, may run them:
+
+```bash
+$ sudo cipi api access-commands             # on or off, and what they are   (--json)
+$ sudo cipi api access-commands off         # only from a shell of this server
+$ sudo cipi api access-commands on          # from the panel too   (--yes without a terminal)
+```
+
+| With the commands off, the panel cannot | At the server's shell |
+| --- | --- |
+| Add an SSH key to the `cipi` user | `sudo cipi ssh add` |
+| Trust another server's key, or send apps to one | `sudo cipi sync trust`, `sudo cipi sync push` |
+| Join Tailscale or NetBird, turn on Tailscale SSH | `sudo cipi zt tailscale enable`, `sudo cipi zt netbird enable`, `sudo cipi zt tailscale ssh enable` |
+| Add, change or remove a backup destination, read the encryption key | `sudo cipi backup destination add`, `sudo cipi backup key show` |
+| Turn off the signature check of updates or shorten their delay | `sudo cipi self-update policy` |
+| Let another address call a restricted API | `sudo cipi api ip-whitelist add` |
+
+Off, the commands are not in the panel's sudoers, and they refuse the panel themselves. The API answers `403` before anything runs, with the line to run:
+
+```json
+{"code": "access_commands_off", "command": "sudo cipi ssh add '<public key>'"}
+```
+
+What makes the server stricter stays the panel's: a key removed, a network left, an address taken out of the list, a longer delay. The switch itself is changed from a shell of the server, never from the panel or the API.
+
+| The server | The commands are |
+| --- | --- |
+| **The API or the panel installed with Cipi 6.1.0 or later** | Off, until you turn them on |
+| **Installed before, then updated** | On, so nothing you use stops. `sudo cipi pending`, `sudo cipi status` and the panel's Overview ask you to choose, `on` or `off`, until you do |
+
+> [!IMPORTANT]
+> Turn them off unless you use Transfer, SSH keys or the mesh network from the panel. After turning them off on a server that had them on, look at what is there: `sudo cipi ssh list`, `sudo cipi backup status`.
+
+It needs Cipi 6.1.0, `cipi/api` 1.65 and, to see the commands in place of the forms, version 5.4 of the panel.
 
 ## MCP server
 

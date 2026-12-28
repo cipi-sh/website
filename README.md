@@ -15,11 +15,11 @@ the generated pages are committed.
 | `_source/docs/terms.json` | Scripts for the animated terminals used in the docs |
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
-| `_source/academy/videos.json` | Cipi Academy: the two video tours (title, files, chapters). Rendered by `scripts/academy.py` |
+| `_source/academy/videos.json` | Cipi Academy: video courses (title, files, chapters). Rendered by `scripts/academy.py` |
 | `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features` and `/features/*` (`deploys`, `runtimes`, `serverless`, `operations`, `web-panel`, `api`, `mcp`, `ecosystem`; sources `features-*.html`), `/security`, `/solutions` and `/solutions/*`, `/about`, `/help`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
 | `_source/explainers/` | The hand-drawn explainer videos: `videos.json` (title, page, summary, transcript, poster time, length), `engine.js`, one storyboard per video in `storyboards/`, and `render.py` |
 | `_source/landings/game.html` | `/game`: Zero Downtime, a deploy-and-defend browser game. The game is `assets/js/game.js` + `assets/css/game.css` (canvas, no dependencies, no scores kept: only the sound setting, in localStorage). `#zd-debug` exposes `window.__zd` for automated tests |
-| `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and English captions (`.vtt`) |
+| `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and captions (`.vtt` for English, `.it.vtt` for Italian where available) |
 | `assets/` | CSS and JS for the whole site |
 | `scripts/build.py` | Builds `index.html`, `quickstart.html`, `docs/*.html`, the docs search index, and syncs header/footer on every other page |
 | `scripts/content.py` | Builds guides (`_source/guides/*.md` → `guides/`, index, RSS), comparisons (`_source/compare/*.md` → `alternatives/<slug>.html`, `alternatives.html`) and `_source/pages/*.md` (e.g. `/features/cipi-yml`) |
@@ -112,7 +112,7 @@ plays on beats 1 and 3, the brushes keep 2 and 4 and a short melody stays on the
 off the beat. A 6/9 chord ends it on the last scene. Soft sound effects follow what is drawn (pops, two piano notes on a
 check mark, whooshes, typing, clicks). Mixed to -14 LUFS, AAC 128k.
 
-The narrated Academy courses get the same trio, without melody, as a bed under the voice:
+The three introductory Academy courses get the same trio, without melody, as a bed under the voice:
 `python3 _source/explainers/academy_music.py [shell|gui|yml]` takes the voice-only original from the Git history
 (the blobs listed in `VOICE`), puts the music about 14 LU under it, ducks it further while someone speaks, and copies
 the picture. Run it again after changing the music; to replace a course's narration, commit the new voice-only file
@@ -136,10 +136,18 @@ python3 scripts/build.py                                         # the length co
 - Transcripts are not on the page: pages that show a video get a `VideoObject` with its transcript in their JSON-LD,
   and the Markdown copies link the MP4 and include the transcript.
 
-## Cipi Academy (video tours)
+## Cipi Academy
 
-Three narrated courses, the core on the shell (`shell`), the web panel (`gui`) and cipi.yml (`yml`), described once in `_source/academy/videos.json`
-with their chapters (`[seconds, "title"]`, the lessons) and modules (`[seconds, "title"]`, where each module starts),
+The order on the page, in the modal and in the guides comes from `_source/academy/paths.json`.
+Each path lists video IDs in learning order and exercise numbers. The video ID is the permanent player link
+and progress key. A video's original number stays on its title card, independent of its position in a path.
+The GUI + CLI cases have a question and answer below the player. A section links back to its own path.
+Run `python3 scripts/test-academy.py` after rebuilding to check the links.
+
+Three introductory tours cover the shell (`shell`), the web panel (`gui`) and cipi.yml (`yml`). Courses 04–23
+follow an app through slow requests, releases, recovery and maintenance. Courses 54–61 pair the web panel and the shell.
+Each course has an entry in `_source/academy/videos.json`
+with its chapters (`[seconds, "title"]`, the lessons) and modules (`[seconds, "title"]`, where each module starts),
 plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns that file into everything else:
 
 - `/academy` (`_source/landings/academy.html`, styled by `assets/css/academy.css`): the Academy page, built like the
@@ -149,10 +157,10 @@ plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns th
 
 - `<cipi-academy video="shell"></cipi-academy>` in a guide or docs fragment: the player, with its chapters.
 - `<cipi-academy-cta video="gui"></cipi-academy-cta>`: a callout with the poster and a button that opens the modal.
-- `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (every course),
+- `<cipi-academy-button video="gui"></cipi-academy-button>`, `<cipi-academy-buttons>` (the three introductory tours),
   `<cipi-academy-promo>` (the home page's band, which links to `/academy`; the home page has no player) and
   `<cipi-academy-logo>`.
-- The footer links to `/academy` (Project column); the docs sidebar lists every course.
+- The footer links to `/academy` (Project column); the docs sidebar lists the three introductory tours.
 - Any element with `data-academy-open="<id>"` opens the modal player; make it a link to the video's guide, which is
   where it goes without JavaScript.
 
@@ -163,6 +171,11 @@ per course, a "Completed" stamp and "Continue" for the last video played (`cipi-
 `/any/page#watch-gui` opens the modal, `/guides/cipi-academy-shell-tour#t=247` starts the guide's player at 4:07.
 `build.py` writes the chapter data into `academy.js`; JSON-LD gets a `VideoObject` with a `Clip` per chapter
 (`/academy` and each course's guide), `sitemap.xml` `<video:video>` entries for the guides and `/academy`, and the Markdown copies the MP4 link and chapters.
+
+The English captions are in `captions`. Add `captions_it` for an Italian track in both players. The written exercises
+are in `_source/guides/cipi-academy-*-practice.md`. Use `## N. Title {#note-N}` for each heading, then add its
+number to the relevant path in `_source/academy/paths.json`. Run `python3 scripts/test-academy.py` after the build to check
+the media, chapters and exercise links.
 
 To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
 poster (`ffmpeg -ss 100 -i video/cipi-academy-shell.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 video/cipi-academy-shell.jpg`)

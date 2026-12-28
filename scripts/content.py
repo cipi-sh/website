@@ -37,7 +37,7 @@ PUBLISHER = {"@id": seo.ORG_ID}
 
 GUIDE_CATS = [
     ("start", "Get started", "From a fresh server to a live app."),
-    ("academy", "Cipi Academy", "Video tours of the command line, the web panel and cipi.yml, chapter by chapter."),
+    ("academy", "Cipi Academy", "Work through a case in the panel and the shell. Six paths cover first steps, deploys, diagnostics, speed, recovery and operations."),
     ("strategy", "Choosing Cipi", "Self-hosted or managed, open source licences, enterprise use and hosting providers."),
     ("providers", "Cloud providers", "Cipi on AWS, DigitalOcean, Hetzner and more."),
     ("laravel", "Laravel", "Octane, Reverb, queues, search and deploys, step by step."),
@@ -378,6 +378,8 @@ def build_guides() -> list[str]:
     for key, name, blurb in GUIDE_CATS:
         items = sorted([x for x in guides if x.get("category") == key],
                        key=lambda x: (int(x["order"]) if str(x.get("order", "")).isdigit() else 99, x["title"]))
+        if key == "academy":
+            items.sort(key=lambda g: academy.ORDER.index(g["video"]) if g.get("video") in academy.ORDER else len(academy.ORDER))
         if not items:
             continue
         chips.append(f'<a href="#{key}">{esc(name)} <span>{len(items)}</span></a>')
