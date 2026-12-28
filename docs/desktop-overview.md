@@ -2,7 +2,7 @@
 
 > Cipi Desktop runs your PHP sites on a Mac or Linux computer, manages your Cipi servers, and keeps passwords, SSH connections and databases. Free and MIT.
 
-URL: https://cipi.sh/docs/desktop-overview · Last updated: 2026-12-22 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-overview · Last updated: 2026-12-28 · Section: Cipi Desktop
 
 Cipi Desktop is one app for the whole life of a project: it runs your sites **on your computer** at `https://shop.test`, manages the **Cipi servers** they go live on, and keeps the **passwords, SSH connections and databases** in between. macOS and Linux, free, MIT, no account.
 
@@ -10,14 +10,15 @@ Cipi Desktop is one app for the whole life of a project: it runs your sites **on
 
 *Local: your sites, the PHP each one runs, and the services behind them.*
 
-## Four areas, one window
+## Five areas, one window
 
 | Area | What you do there | Guide |
 | --- | --- | --- |
-| **Local** | Every project in a folder at its own `.test` address, each with its PHP and Node. Databases, mail capture, Xdebug, public links. No Docker | [Local sites](https://cipi.sh/docs/desktop-local) |
+| **Local** | Every project in a folder at its own `.test` address, each with its PHP and Node. Databases, mail capture, Xdebug, public links. No Docker | [Local sites](https://cipi.sh/docs/desktop-local), [Suite packages](https://cipi.sh/docs/desktop-suite) |
 | **Servers** | Apps, deploys, domains, `.env`, databases and backups on every Cipi server, through its API | [Servers & Git](https://cipi.sh/docs/desktop-servers) |
 | **Vault** | Passwords with their one-time codes, SSH terminal and files, a client for SQL and Redis. Encrypted on your computer | [Vault, SSH & databases](https://cipi.sh/docs/desktop-vault) |
 | **Git** | Your repositories, what each one needs, and which server runs which branch | [Servers & Git](https://cipi.sh/docs/desktop-servers#git) |
+| **Toolbox** | What is wrong with a page or a project, DNS and mail records, certificates, ports, and tools to convert, generate and try | [Toolbox](https://cipi.sh/docs/desktop-toolbox) |
 
 Each area works without the others. If all you want is the vault, or your servers, you never have to install the local environment. `⌘K` (`Ctrl+K` on Linux) finds a page, a site, a server or a password from anywhere.
 
@@ -58,7 +59,7 @@ Cipi Desktop can import the servers you already have in `cipi-cli`.
 
 ## What stays on your computer
 
-- **No account and no telemetry.** The app talks to your servers, to the providers you connect, and to GitHub for updates and downloads.
+- **No account and no telemetry.** The app talks to your servers, to the providers you connect, and to GitHub for updates and downloads. A tool of the Toolbox that asks another service names it.
 - **Nothing runs as root in everyday use.** Your password is asked once, for the certificate, the `.test` addresses and ports 80 and 443.
 - **API tokens** are in the macOS Keychain, or in the keyring of your Linux desktop.
 - **The vault** is one encrypted file on this computer. Cipi sends it nowhere.

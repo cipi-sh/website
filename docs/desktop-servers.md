@@ -2,7 +2,7 @@
 
 > Connect Cipi servers to the desktop app with an API token: deploys, .env, domains, databases, logs, 29 providers, and Git with what each server runs.
 
-URL: https://cipi.sh/docs/desktop-servers · Last updated: 2026-12-22 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-servers · Last updated: 2026-12-28 · Section: Cipi Desktop
 
 **Servers** manages every server that runs Cipi, as the [web panel](https://cipi.sh/docs/gui-overview) does, without a panel to host. It talks to the [Cipi API](https://cipi.sh/docs/api) of each server, straight from your computer.
 
@@ -58,7 +58,7 @@ Some things the API leaves out on purpose. The app then shows you the command to
 
 ## DNS, clouds and storage
 
-**Servers → Providers** connects 29 services around your servers, among them Cloudflare, Hetzner, DigitalOcean and AWS: change a DNS record or create a machine without opening another dashboard. They are the same [connectors as the web panel](https://cipi.sh/docs/gui-connectors), and run on your computer. They need PHP 8.3 or newer in **Local**; the app offers to install it.
+**Servers → Providers** connects 29 services around your servers, among them Cloudflare, Hetzner, DigitalOcean and AWS: change a DNS record or create a machine without opening another dashboard. They are the [connectors of the web panel](https://cipi.sh/docs/gui-connectors), all but Hub, and run on your computer. They need PHP 8.3 or newer in **Local**; the app offers to install it.
 
 ## If a server doesn't answer
 
