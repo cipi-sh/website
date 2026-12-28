@@ -21,8 +21,6 @@ Get the file for your computer from the [latest release](https://github.com/cipi
 | Fedora | `Cipi_Linux_x86_64_v….rpm` or `Cipi_Linux_Arm64_v….rpm` |
 | Arch | `Cipi_Linux_x86_64_v….pkg.tar.zst` |
 
-A version can come out for the Mac alone. If the latest release has no file for your computer, take the newest one that has it from [all the releases](https://github.com/cipi-sh/desktop/releases).
-
 **On a Mac**, open the `.dmg`, drag **Cipi** to Applications, then open it from there.
 
 **On Linux**, install the package with your package manager, so that it brings what it needs:
@@ -35,7 +33,7 @@ A version can come out for the Mac alone. If the latest release has no file for 
 
 ### Without a screen
 
-For a Linux VM, or a Mac you only reach over SSH, install just the service and the `cipi-local` command, as your normal user:
+For a Linux VM, or a Linux computer you only reach over SSH, install just the service and the `cipi-local` command, as your normal user:
 
 ```bash
 $ curl -fsSL https://raw.githubusercontent.com/cipi-sh/desktop/main/scripts/install.sh | sh
@@ -80,7 +78,7 @@ $ php -v
 | The address needs `:8080` | Something else holds ports 80 and 443. **Doctor** names it; on a Mac, see [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac#check) |
 | `shop.test` can't be found | **Doctor → .test domains → Fix**. A VPN or a browser with its own secure DNS can also get in the way |
 | The browser warns about the certificate | **Doctor → Certificates → Fix**, then restart the browser |
-| `php` is another version than you expect | An older tool comes first in your PATH: `which -a php` shows the order |
+| `php` is another version than you expect | `cipi-local use` says which one runs here, and why. If it is another tool's, `cipi-local path install --first` puts Cipi's first, from the next terminal |
 
 Next: [your local sites](https://cipi.sh/docs/desktop-local), or [connect a server](https://cipi.sh/docs/desktop-servers).
 

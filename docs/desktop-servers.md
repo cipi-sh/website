@@ -1,6 +1,6 @@
 # Servers & Git
 
-> Connect Cipi servers to the desktop app with an API token: deploys, .env, domains, databases, logs, 29 providers, and Git with what each server runs.
+> Connect Cipi servers to the desktop app with an API token: deploys, .env, domains, databases, logs, 33 providers, and Git with what each server runs.
 
 URL: https://cipi.sh/docs/desktop-servers · Last updated: 2026-12-28 · Section: Cipi Desktop
 

@@ -6,7 +6,7 @@ URL: https://cipi.sh/docs/desktop-maintenance · Last updated: 2026-12-28 · Sec
 
 ## Updates
 
-The app tells you when there's a new version, and installs it when you say so. Every update is signed, and one that doesn't check out is refused. On Linux, the package of your distribution is updated the same way. A version made for the Mac alone is announced there too, with nothing to install.
+The app tells you when there's a new version, and installs it when you say so. Every update is signed, and one that doesn't check out is refused. On Linux, the package of your distribution is updated the same way.
 
 PHP, Node, the services and the tools have updates of their own, shown next to each. In the terminal:
 
