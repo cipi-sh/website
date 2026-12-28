@@ -12,6 +12,7 @@ Custom apps host anything that has no type of its own: plain PHP, static files, 
 | Database, `.env` | Created and written | A database on request: [`--db=NAME`](#database) when creating, `sudo cipi db create` later |
 | Workers, scheduler | Laravel: yes | No |
 | Git | Required | Optional (SFTP-only works) |
+| Deploy on push | Yes | Yes, on a server with [its own domain](#push) |
 
 ## Create one {#create}
 
@@ -77,6 +78,29 @@ For a site that changes a few times a month this is fine: keep changes backward 
 
 The app is created with the document root inside `current` (`--docroot=current/web` for Craft or Drupal, `--docroot=current` for a site served from its root), and Cipi's vhost follows the link at every request. Step by step, with recipes for Craft CMS, Drupal, CodeIgniter and plain PHP: [zero-downtime deploys for any PHP app](/guides/zero-downtime-php-deploys). WordPress and Symfony don't need it: their [app](/docs/wordpress-apps) [types](/docs/symfony-apps) have releases built in.
 
+## Deploy on push {#push}
+
+A custom app with a repository deploys on push when the server has [a domain of its own](/docs/server-domain). Cipi answers the webhook there; nothing in a plain PHP app could.
+
+```bash
+# once per server: a wildcard record that points at it, best on a domain no app uses
+$ sudo cipi server domain set '*.example.net'
+# then the app: its webhook is https://webhooks.example.net/mysite
+$ sudo cipi app create --custom --user=mysite --domain=mysite.com \
+    --repository=git@github.com:you/mysite.git
+```
+
+| | |
+| --- | --- |
+| With a [Git token](/docs/git) on the server | The webhook is registered on the repository when the app is created |
+| Without one | The summary prints the URL and the secret to add by hand; `sudo cipi app webhook show mysite` prints them again |
+| The app was there before the server's domain | It does not start to deploy by itself: `sudo cipi app webhook auto mysite on` |
+| A site that came over SFTP | Its first repository gives it the webhook: `sudo cipi app edit mysite --repository=…` |
+| What a push runs | `sudo cipi deploy mysite`: the pull into `htdocs`, then `deploy.post` |
+| No server domain | No webhook. Deploy by hand, from the panel or from [CI](/docs/ci-pipelines) |
+
+> [!warning] `https://mysite.com/cipi/webhook` is the address of [`cipi/agent`](/docs/agent-install), a Laravel package: in a custom app nothing answers there. If you added it to the repository of a custom app, remove it.
+
 ## The Coming soon page {#coming-soon}
 
 An app created without a repository has no files yet: they come later, over SFTP. Until then its domain answers with a page of its own instead of an error.
@@ -107,6 +131,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 | Question | Answer |
 | --- | --- |
 | Are custom deploys zero-downtime? | Not the built-in one: `sudo cipi deploy` pulls into `htdocs` in place. A WordPress or Symfony project in Git gets releases with [its own type](/docs/create-app#types); for anything else keep changes backward compatible — or give the app [releases of its own](#deploys), with Deployer, GitHub Actions or GitLab CI ([the guide](/guides/zero-downtime-php-deploys)). |
+| Can it deploy when I push? | Yes, on a server with [its own domain](#push). |
 | How do I run build steps after a pull? | List them in `deploy.post` of [cipi.yml](/docs/yml). |
 | Can a custom app have cron jobs? | Yes, in the app user's crontab (`su - mysite`, `crontab -e`). |
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |

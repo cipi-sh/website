@@ -118,7 +118,7 @@ cipi ssl install | HTTPS
 > Once DNS points at the server, `sudo cipi ssl install myapp` issues the certificate and switches `APP_URL` to `https://`.
 ```
 
-> [!tip] With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](/docs/git).
+> [!tip] With a Git provider token configured, the deploy key and the push webhook are added to the repository automatically. See [Git providers & deploy keys](/docs/git). Give the server [a domain of its own](/docs/server-domain#which) before its first app: every webhook then answers there, whatever the type of app.
 
 ## The branch {#branch}
 

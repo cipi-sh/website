@@ -1,10 +1,10 @@
 # Connectors
 
-> 28 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
+> 30 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-21 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-28 · Section: Web panel
 
-The providers around your servers, driven from the panel: **29 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring and security scanners. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **30 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -81,9 +81,15 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Aikido](https://cipi.sh/docs/gui-connectors#aikido) | Open issues by severity with how to fix them, ignore or snooze; repositories and their scans; containers; domains scanned from outside; Zen firewall apps. |
 | [Hackly](https://cipi.sh/docs/gui-connectors#hackly) | Your scanner (hackly.web.ap.it): posture score, targets with their ownership TXT published on Cloudflare, repositories, scans with reports, findings to triage. |
 
+### Code
+
+| Connector | What the panel does with it |
+| --- | --- |
+| [Hub](https://cipi.sh/docs/gui-connectors#hub) | Your own Git host (hub.web.ap.it): repositories and the address to deploy them from, pipelines, the webhooks a push calls with a test call, deploy tokens. |
+
 ## Add an account
 
-**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
+**Integrations** lists every provider by group. It is reached from **Connections** in the sidebar — the one entry for what the panel is connected to — whose section column it shares: the servers on one side, every integration and each group of them — clouds and servers, domains and DNS, object storage, email, monitoring, security, code — on the other, with how many are connected. Open a provider, give the account a name (*Acme*, *Client X*, *EU*) and paste what it asks for. Any number of accounts per provider: a list shows one account at a time, with the others in a menu.
 
 ![Integrations: every provider by group, with how many accounts each has or Not connected](https://cipi.sh/img/gui/infra-connectors-light.webp)
 
@@ -640,6 +646,31 @@ The account asks for **Hackly address**, **API token**.
 3. Targets need their ownership TXT record before Hackly scans them: with a Cloudflare account in the panel, "Publish DNS on Cloudflare" writes it.
 
 Hackly's own guide: [hackly.web.ap.it](https://hackly.web.ap.it/#docs).
+
+## Code
+
+### Hub
+
+Your own Git host (hub.web.ap.it): repositories and the address to deploy them from, pipelines, the webhooks a push calls with a test call, deploy tokens.
+
+In the panel: Repositories · Projects; from a repository, its Pipelines, Webhooks, Deploy tokens and Branches.
+
+The account asks for **Address of Hub**, **Access token**.
+
+1. Hub → Settings → Access tokens → a new token with "Use the API too" ticked: one for Git only is refused here.
+2. The token acts as the person it belongs to and sees their projects. Webhooks and deploy tokens need an owner or a maintainer of the project.
+3. For apps to deploy from Hub, connect their server too, from its shell: `sudo cipi git hub-url https://hub.example.com`, then `sudo cipi git hub-token` with a token of its own ([Hub in Git providers](https://cipi.sh/docs/git#hub)).
+
+- **Address of Hub** — The one you open in the browser; the API is under /api/v1.
+
+| On a repository | What it does |
+| --- | --- |
+| Deploy with Cipi | The address to paste in *New app*, and the commands for the server |
+| Pipelines | The last 50 runs, with their state, branch and commit, each a link to Hub |
+| Webhooks | The addresses a push calls, whether the last call was answered and why not. *Test call* calls one now |
+| Deploy tokens | One per app, called `cipi:<app>`, with when it was last used. A new one is shown once |
+
+Hub's own guide: [hub.web.ap.it](https://hub.web.ap.it/docs/api/).
 
 ## What stays out
 

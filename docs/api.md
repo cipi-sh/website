@@ -2,7 +2,7 @@
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-23 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-28 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -477,7 +477,7 @@ For every type of app (ability `apps-edit` — the answer contains the secret):
 | `POST /api/apps/{name}/webhook/rotate` | A new secret. `registered` says whether the Git provider already has it |
 | `POST /api/apps/{name}/webhook/recreate` | Makes the webhook again on the provider (a job) |
 
-An app with no webhook — no repository, or a public repository that is not yours — answers `available: false` with the `reason`.
+An app with no webhook — no repository, a public repository that is not yours, or a [custom PHP app](https://cipi.sh/docs/custom-apps#push) on a server without a domain — answers `available: false` with the `reason`. `can_enable: true` says that `PUT …/webhook/auto` with `true` gives it one.
 
 ### Previews of a branch
 

@@ -18,7 +18,7 @@ The [Academy learning paths](/academy#path) pair screens from the React panel wi
 <figcaption>Academy on Deploy. The command is an example to read, and never runs from the panel.</figcaption>
 </figure>
 
-> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round.
+> [!tip] **Skip it and nothing changes.** Without the panel Cipi stays a lean CLI: no daemon, no web surface, nothing extra listening. Anything done in the browser can be done in the terminal, and the other way round. Working alone? [Cipi Desktop](/docs/desktop-overview#compare) drives the same servers from your computer, with nothing to host.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
@@ -73,7 +73,7 @@ cipi CLI | does the work, as on SSH
 | Audit trail | **Server → Audit trail** (Access): [what was changed, read or refused](/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
-| Infrastructure | [29 connectors](/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock — Cloudflare and the registrars, with DNS records [pointed at a server by its name](/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly |
+| Infrastructure | [30 connectors](/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock — Cloudflare and the registrars, with DNS records [pointed at a server by its name](/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](/docs/gui-connectors#publish-dns); Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle; Aikido and Hackly; [Hub](/docs/gui-connectors#hub), your own Git host |
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](/docs/gui-install#two-factor-required); [passkeys](/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](/docs/gui-sso) over OpenID Connect |
 
@@ -357,7 +357,7 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [29 connectors](/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [30 connectors](/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">

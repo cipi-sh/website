@@ -2,7 +2,7 @@
 
 > For agencies: many client apps per server, each walled off with its own user, database and certificate; team accounts with a level per server and abilities per app, 2FA and SSO; previews for client review, alerts and backups. Free and self-hosted.
 
-URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-21
+URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-28
 
 Solutions · Agencies
 
@@ -159,7 +159,7 @@ Also for you
 
 - [Backups & alerts](https://cipi.sh/features/operations): Encrypted backups and alerts on Slack or Telegram. Operations
 
-- [29 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+- [30 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
 
 Docs & guides
 

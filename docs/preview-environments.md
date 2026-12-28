@@ -2,7 +2,7 @@
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-19 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-28 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
@@ -172,7 +172,7 @@ After the first deploy, new pushes to the branch must reach the preview. There a
 | | Webhook (default) | Deploy from the script |
 | --- | --- | --- |
 | How | Cipi gives each preview its own webhook; a push to the branch deploys it within a minute | CI runs the script on every push, and the script deploys |
-| Use it when | The app has [`cipi/agent`](https://cipi.sh/docs/agent-install) (Laravel), or it's a Node app | The app has no agent, or the preview is behind basic auth |
+| Use it when | The preview server has [its own domain](https://cipi.sh/docs/server-domain), the app has [`cipi/agent`](https://cipi.sh/docs/agent-install) (Laravel), or it's a Node app | None of those, or the preview is behind basic auth on a server without a domain |
 | CI work per push | None | One deploy step |
 | Set with | `PREVIEW_MODE=webhook` | `PREVIEW_MODE=deploy` |
 
@@ -635,7 +635,7 @@ The script sets `MAIL_MAILER=log`, so previews never e-mail anyone. Do the same 
 | Problem | Cause | Fix |
 | --- | --- | --- |
 | `Invalid username` | A hand-made name with `-` or capitals | Let the script compute it: `pv` + 10 hex characters |
-| Preview created but not updating | No agent in the app, or basic auth on | Add `cipi/agent`, or set `PREVIEW_MODE=deploy` |
+| Preview created but not updating | No agent in the app, or basic auth on | Give the server [its own domain](https://cipi.sh/docs/server-domain), add `cipi/agent`, or set `PREVIEW_MODE=deploy` |
 | "Could not add the webhook" on create | GitHub's 20-webhook limit, or the Git token lacks webhook rights | Close stale previews; check the token ([Git providers](https://cipi.sh/docs/git)) |
 | Certificate fails | Wildcard DNS missing, or the Let's Encrypt weekly limit | `dig +short x.preview.example.com`; use a separate preview domain |
 | Deploy key can't read the repository | No Git token on the preview server | `sudo cipi git github-token …` on the preview server, then `.cipi/preview.sh down` and `up` again |
