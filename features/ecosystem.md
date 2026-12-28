@@ -2,7 +2,7 @@
 
 > Everything that makes up Cipi, and how it fits together: the server core, cipi.yml, the Cipi Agent, two MCP servers, the REST API, the web panel, the desktop app, cipi-cli, the PHP SDK and the WHMCS module.
 
-URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-22
+URL: https://cipi.sh/features/ecosystem · Last updated: 2026-12-28
 
 Ecosystem · 10 pieces, 1 core
 
@@ -164,6 +164,7 @@ One app for your computer. It runs your projects at `https://shop.test`, manages
 - PHP, Node and databases per site, without Docker
 - Every Cipi server and app: deploys, `.env`, logs, domains
 - An encrypted vault with one-time codes, SSH, SFTP and a database client
+- A toolbox: site and project checks, DNS, certificates, converters
 - Imports from Herd, Valet, 1Password, Bitwarden and `~/.ssh/config`
 
 ![Cipi Desktop: local sites, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)

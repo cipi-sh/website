@@ -19,6 +19,8 @@ Get the file for your computer from the [latest release](https://github.com/cipi
 | Fedora | `Cipi_Linux_x86_64_v….rpm` or `Cipi_Linux_Arm64_v….rpm` |
 | Arch | `Cipi_Linux_x86_64_v….pkg.tar.zst` |
 
+A version can come out for the Mac alone. If the latest release has no file for your computer, take the newest one that has it from [all the releases](https://github.com/cipi-sh/desktop/releases).
+
 **On a Mac**, open the `.dmg`, drag **Cipi** to Applications, then open it from there.
 
 **On Linux**, install the package with your package manager, so that it brings what it needs:

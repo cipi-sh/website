@@ -20,7 +20,7 @@ Provisioning, deploys, domains, databases, backups, monitoring and security, on 
 
 - **7** App types: Laravel, WordPress, Symfony, PHP, Node, Laravel Rust, Laravel Go
 - **4** Ways in: CLI, web panel, REST API, MCP
-- **28** Connectors: clouds, DNS, storage, e-mail, monitoring
+- **30** Connectors: clouds, DNS, storage, e-mail, monitoring
 - **$0** For every feature, on every server
 
 Highlights
