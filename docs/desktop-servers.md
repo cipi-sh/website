@@ -58,7 +58,7 @@ Some things the API leaves out on purpose. The app then shows you the command to
 
 ## DNS, clouds and storage
 
-**Servers → Providers** connects 29 services around your servers, among them Cloudflare, Hetzner, DigitalOcean and AWS: change a DNS record or create a machine without opening another dashboard. They are the [connectors of the web panel](https://cipi.sh/docs/gui-connectors), all but Hub, and run on your computer. They need PHP 8.3 or newer in **Local**; the app offers to install it.
+**Servers → Providers** connects 33 services around your servers, among them Cloudflare, Hetzner, DigitalOcean and AWS: change a DNS record or create a machine without opening another dashboard. They are the [connectors of the web panel](https://cipi.sh/docs/gui-connectors), and run on your computer. They need PHP 8.3 or newer in **Local**; the app offers to install it.
 
 ## If a server doesn't answer
 

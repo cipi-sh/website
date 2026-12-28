@@ -1,6 +1,6 @@
 @section gui-connectors
 
-The providers around your servers, driven from the panel: **30 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **33 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 <figure class="gui-shot">
 <div class="gui-shot-frame">
@@ -33,6 +33,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Contabo](#contabo) | VPS and VDS instances (power, rename), their snapshots, object storages and SSH keys. New servers are ordered in the Control Panel. |
 | [UpCloud](#upcloud) | Cloud servers (create with an SSH key, power, delete) and their firewall, storages and backups, IP addresses and reverse DNS. |
 | [Webdock](#webdock) | Servers — a new one can install Cipi as it starts — their shell users and snapshots, SSH keys, scripts and events. |
+| [Mario](#mario) | Your own MariaDB server (mario.web.ap.it): databases with their size, a database and its user for an app in one go, the addresses let in, copies to verify and put back. |
 
 ### Domains and DNS {#list-dns}
 
@@ -61,6 +62,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Postmark](#postmark) | Servers with the .env of each app, outbound figures and bounces; domains with their DKIM and Return-Path published on Cloudflare; sender signatures. |
 | [Mailgun](#mailgun) | Sending domains with their DNS published on Cloudflare, 30-day figures, a sending key and the .env of each app; bounces, complaints and unsubscribes. |
 | [Resend](#resend) | Domains with their DNS published on Cloudflare, verification and tracking; sending keys per domain with the .env of each app. |
+| [Newsletter](#newsletter) | Your own email campaigns (newsletter.web.ap.it): messages with their reports, a sending to pause, subscribers and tags, segments, automations. |
 | [AWS](#aws) | SES: domains and addresses, their DKIM records published on Cloudflare, sending quota, suppressed addresses. |
 
 ### Monitoring and errors {#list-monitoring}
@@ -68,6 +70,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | Connector | What the panel does with it |
 | --- | --- |
 | [Boogle](#boogle) | Your errors and uptime (boogle.web.ap.it): projects with the .env of the client, uptime on or off, exceptions to read, fix and close. |
+| [IndieStats](#indiestats) | Your own web analytics (indiestats.web.ap.it): sites, a new one with the code for its pages, visitors against the period before, pages, sources, countries, goals. |
 | [Oh Dear](#ohdear) | Monitors and every check (uptime, certificates, broken links, DNS, scheduled tasks), runs on demand, snoozes, maintenance windows, 30-day uptime, status page updates. |
 | [Better Stack](#betterstack) | Uptime monitors (pause, resume, 30-day availability), heartbeats for cron jobs and queues, incidents to acknowledge and resolve, status pages. |
 | [Sentry](#sentry) | Issues by project and state to resolve, ignore or reopen; projects with the DSN of each app; releases and deploys. |
@@ -434,6 +437,24 @@ About ten minutes later, log in as `cipi` with that key and add the server to th
 
 Webdock's own guide: [docs.webdock.io](https://docs.webdock.io/en/articles/1115865-api-quick-start-guide).
 
+### Mario {#mario}
+
+Your own MariaDB server (mario.web.ap.it): databases with their size, a database and its user for an app in one go, the addresses let in, copies to verify and put back.
+
+In the panel: Databases · Users · Copies · Tasks.
+
+The account asks for **Panel address**, **API token**.
+
+1. Mario panel → Settings → API tokens → a new token, or on its server: `mario token you@example.com`.
+2. The token does what its owner may do. Creating and deleting databases, and their size limit, need an administrator of the panel.
+3. A token can be limited: read only, some databases, some addresses, until a date. If you limit the addresses, include the panel's own.
+
+- **Panel address** — Where the Mario panel answers; the API is under /api.
+
+**Database and user for an app** makes both and shows the `.env` once, open only to the server you name. It goes well with a [server without a database](/docs/installation#database): the apps are on one machine, their databases on another.
+
+Mario's own guide: [mario.web.ap.it](https://mario.web.ap.it).
+
 ## Domains and DNS {#dns}
 
 ### Cloudflare {#cloudflare}
@@ -592,6 +613,23 @@ The account asks for **API key**.
 
 Resend's own guide: [resend.com](https://resend.com/docs/dashboard/api-keys/introduction).
 
+### Newsletter {#newsletter}
+
+Your own email campaigns (newsletter.web.ap.it): messages with their reports, a sending to pause, subscribers and tags, segments, automations.
+
+In the panel: Campaigns · Messages · Subscribers · Tags · Segments · Automations.
+
+The account asks for **Address of Newsletter**, **API token**.
+
+1. Newsletter → Developers → API tokens → a new token with the API ability: one for MCP only is refused here.
+2. The token acts as the person it belongs to: what their role does not allow is refused here too.
+
+- **Address of Newsletter** — The one you open in the browser; the API is under /api/v1.
+
+Messages are written and sent in Newsletter. Subscribers are listed once you filter them by address, tag or status.
+
+Newsletter's own guide: [newsletter.web.ap.it](https://newsletter.web.ap.it/docs/rest-api/).
+
 ## Monitoring and errors {#monitoring}
 
 ### Boogle {#boogle}
@@ -608,6 +646,22 @@ The account asks for **Boogle address**, **API token**.
 - **API token** — An admin user's token: Boogle → Profile → API tokens.
 
 Boogle's own guide: [github.com](https://github.com/andreapollastri/boogle#admin-api).
+
+### IndieStats {#indiestats}
+
+Your own web analytics (indiestats.web.ap.it): sites, a new one with the code for its pages, visitors against the period before, pages, sources, countries, goals.
+
+In the panel: Sites · Pages, sources… · Goals.
+
+The account asks for **Address of IndieStats**, **API token**.
+
+1. IndieStats → Settings → API tokens → New token.
+2. To read statistics it needs `stats:read`; to add and delete sites and goals, `sites:write` too.
+3. The token acts as the person it belongs to. Only an administrator adds and deletes sites.
+
+- **Address of IndieStats** — The one you open in the browser; the API is under /api/v1.
+
+IndieStats' own guide: [indiestats.web.ap.it](https://indiestats.web.ap.it/docs/rest-api/).
 
 ### Oh Dear {#ohdear}
 

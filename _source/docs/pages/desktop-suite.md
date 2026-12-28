@@ -55,6 +55,6 @@ cipi-local packages list
 
 ## Apps for a server of yours {#apps}
 
-Mario, Johnny, Hub, Boogle, Hackly, IndieStats, Newsletter, Checkin and Studio run on your own server. **Website** says how to install each. **Connect** opens the app's connector in **Servers → Providers**, when the version you have comes with it: paste the address and a token, and it sits beside your [servers](/docs/desktop-servers#providers).
+Mario, Johnny, Hub, Boogle, Hackly, IndieStats, Newsletter, Checkin and Studio run on your own server. **Website** says how to install each. For all but Checkin and Studio, **Connect** opens the app's connector in **Servers → Providers**: paste the address and a token, and it sits beside your [servers](/docs/desktop-servers#providers).
 
 `cipi-cli`, the [command line of your servers](/docs/cli-client), installs from **Local → Tooling**.
