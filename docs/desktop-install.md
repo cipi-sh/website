@@ -78,7 +78,7 @@ $ php -v
 | The address needs `:8080` | Something else holds ports 80 and 443. **Doctor** names it; on a Mac, see [Clean your Mac first](https://cipi.sh/docs/desktop-clean-mac#check) |
 | `shop.test` can't be found | **Doctor → .test domains → Fix**. A VPN or a browser with its own secure DNS can also get in the way |
 | The browser warns about the certificate | **Doctor → Certificates → Fix**, then restart the browser |
-| `php` is another version than you expect | An older tool comes first in your PATH: `which -a php` shows the order |
+| `php` is another version than you expect | `cipi-local use` says which one runs here, and why. If it is another tool's, `cipi-local path install --first` puts Cipi's first, from the next terminal |
 
 Next: [your local sites](https://cipi.sh/docs/desktop-local), or [connect a server](https://cipi.sh/docs/desktop-servers).
 
