@@ -49,21 +49,44 @@ Install as many versions as you like, side by side. One is the default, and any 
 | Command | Does |
 | --- | --- |
 | `cipi-local install php 8.4` | Installs a version |
-| `cipi-local use 8.4` | Makes it the default, for the terminal too |
+| `cipi-local use 8.4` | Makes it the default |
 | `cipi-local use shop 8.3` | Gives one site another version |
 | `cipi-local secure shop` | Turns on HTTPS for a site |
-
-`php` in the terminal is always the default version. Inside a site that uses another, put `cipi-local exec` in front:
-
-```bash
-$ cd ~/Sites/shop
-$ cipi-local exec php artisan migrate
-$ cipi-local exec composer install
-```
 
 For Node, an `.nvmrc` or `.node-version` in the project decides. **Tooling** installs Composer, the Laravel installer, WP-CLI, Bun and pnpm.
 
 > [!info] PHP 7.4, 8.0 and 8.1 are there for old projects. They get no security fixes, so Cipi asks you to confirm, and won't make them the default.
+
+### Which PHP runs in the terminal {#php-terminal}
+
+`php` and `composer` follow the folder you are in. The first of these that applies wins:
+
+| | Which PHP | Set it with |
+| --- | --- | --- |
+| 1 | The one chosen for **this terminal**, until you close it | `cipi-local use 8.4 --terminal` |
+| 2 | The one of **the site** the folder belongs to | `cipi-local use . 8.3` |
+| 3 | The **default** | `cipi-local use 8.5` |
+
+So `php artisan` and `composer install` in a site's folder run on the PHP that serves it, and one terminal can try another version while the rest stays as it was. `cipi-local use` alone says which one runs here, and why:
+
+```bash
+$ cd ~/Sites/shop
+$ cipi-local use
+$ cipi-local use 8.4 --terminal
+$ php artisan test
+$ cipi-local use --default --terminal
+```
+
+In the app, **PHP → In your terminal** says whether your terminal runs Cipi's `php` at all. When Herd's or Homebrew's comes first, **Use Cipi's** puts it right.
+
+### Composer {#composer}
+
+You get the latest one, and Cipi tells you when there is a newer one. It is in the app under **PHP → In your terminal**, with its updates and a list of versions, for when a project needs another:
+
+| Command | Does |
+| --- | --- |
+| `cipi-local install tool composer` | Installs or updates to the latest |
+| `cipi-local install tool composer 2.8.12` | Installs that one, and stays on it |
 
 @section local-services
 
