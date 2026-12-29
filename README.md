@@ -15,6 +15,7 @@ the generated pages are committed.
 | `_source/docs/terms.json` | Scripts for the animated terminals used in the docs |
 | `_source/docs/anchors.json` | Old `/docs/<page>#<id>` anchors → new page, used for redirects |
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
+| `_source/family.json` | The projects of the family, the carousel in the footer: name, URL, colour, colour of the text on it, tagline. Logos in `img/family/<id>.svg` |
 | `_source/academy/videos.json` | Cipi Academy: video courses (title, files, chapters). Rendered by `scripts/academy.py` |
 | `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features` and `/features/*` (`deploys`, `runtimes`, `serverless`, `operations`, `web-panel`, `api`, `mcp`, `ecosystem`; sources `features-*.html`), `/security`, `/solutions` and `/solutions/*`, `/about`, `/help`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
 | `_source/explainers/` | The hand-drawn explainer videos: `videos.json` (title, page, summary, transcript, poster time, length), `engine.js`, one storyboard per video in `storyboards/`, and `render.py` |
@@ -63,9 +64,11 @@ focus leaving or the back button (`pageshow`); hover styles apply only where the
 touch screens. Exactly one menu is underlined for the page you are on (`assets/js/site.js`): the one whose
 `data-mm-section` prefix matches the URL best (the longest wins: `/features /alternatives /security`, `/solutions`,
 `/help /academy /guides/ /quickstart /docs/`, `/about /docs/design-decisions /docs/brand /docs/history /game`), else a
-menu that lists the URL. Below 1024px the menus become accordions, with the current
-section open. The footer opens with a call to action and the install command, then five columns, and closes with a
-small trademark notice (`.sf-legal`: names and logos belong to their owners, no affiliation, comparisons as of writing).
+menu that lists the URL. Below 1024px the menus become accordions, with the current section open. The footer opens
+with a call to action and the install command, then the carousel of the family (a list of links that
+`assets/js/family.js` turns into a stage with a tab for each project; it loads when the footer is near), then five
+columns, and closes with a small trademark notice (`.sf-legal`: names and logos belong to their owners, no
+affiliation, comparisons as of writing).
 
 Corporate pages share `assets/css/corp.css` (`cp-*` components on top of `landing.css`) and `assets/js/corp.js` (tabs).
 Spacing comes from one scale in `base.css` (`--sec-y` between sections, `--sec-head` under a section heading,

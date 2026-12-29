@@ -143,6 +143,20 @@
         });
     })();
 
+    // The family, in the footer: family.js turns the list of projects into a carousel, once the footer is near
+    (function () {
+        var band = document.querySelector('[data-family]');
+        if (!band || !('IntersectionObserver' in window)) return;
+        new IntersectionObserver(function (entries, seen) {
+            if (!entries.some(function (e) { return e.isIntersecting; })) return;
+            seen.disconnect();
+            var s = document.createElement('script');
+            s.src = '/assets/js/family.js?v=2196ee5e';
+            s.async = true;
+            document.head.appendChild(s);
+        }, { rootMargin: '1200px 0px' }).observe(band);
+    })();
+
     // Copy buttons: .cmd blocks and docs code blocks
     function copy(text, btn) {
         if (window.cipiCopy) return window.cipiCopy(text, btn);
