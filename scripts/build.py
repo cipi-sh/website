@@ -79,6 +79,32 @@ def slugify(s: str) -> str:
 PARTIALS = {k: read(SRC, "partials", f"{k}.html") for k in ("head", "nav", "footer", "search", "analytics")}
 
 
+def family_html() -> str:
+    """The projects of the family, in the footer: a list of links that assets/js/family.js turns into a carousel."""
+    projects = json.loads(read(SRC, "family.json"))
+    items = []
+    for p in projects:
+        here = p["url"] == "/"
+        link = 'aria-current="true"' if here else 'target="_blank" rel="noopener"'
+        items.append(
+            f'                <li><a href="{esc(p["url"])}" {link} data-id="{p["id"]}" style="--fam:{p["color"]};--fam-text:{p["text"]}">'
+            f'<img src="/img/family/{p["id"]}.svg" alt="" width="30" height="30" loading="lazy">'
+            f'<span>{esc(p["name"])}</span> <small>{esc(p["tagline"])}</small></a></li>\n')
+    return (
+        '        <section class="fam" data-family aria-labelledby="family-title">\n'
+        '            <div class="fam-head">\n'
+        f'                <div><p class="fam-kick">The family · {len(projects)} projects</p>\n'
+        '                <h2 id="family-title">Tools for Laravel and PHP teams, made to work together</h2></div>\n'
+        '            </div>\n'
+        '            <ul class="fam-list">\n'
+        + "".join(items) +
+        '            </ul>\n'
+        '        </section>\n')
+
+
+PARTIALS["footer"] = PARTIALS["footer"].replace("{{FAMILY}}", family_html())
+
+
 def chrome(name: str, wide: bool = False) -> str:
     return PARTIALS[name].replace("{{NAV_CLASS}}", "sn-wide" if wide else "page-w")
 
