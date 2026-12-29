@@ -250,4 +250,4 @@ All clear? [Install Cipi Desktop](/docs/desktop-install).
 
 Nothing is broken. Remove the old tool with the steps above, then open **Local → Doctor**: it says what is still in the way, and **Set up all** or **Fix** gives Cipi the ports, the resolver and the certificate again. In the terminal, `cipi-local doctor` says the same and `sudo cipi-local elevate` fixes it.
 
-Coming from **Cipi for Mac 2**? Don't remove it: [version 3 updates it in place](/docs/desktop-maintenance#from-cipi-2).
+Coming from **Cipi for Mac 2**? Don't uninstall it: [version 3 goes in its place](/docs/desktop-maintenance#from-cipi-2).

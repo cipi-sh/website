@@ -3,7 +3,7 @@
 ## Before you install {#before}
 
 - **A Mac that ran Herd, Yerd, Flock, Valet or another local PHP tool?** [Clean it first](/docs/desktop-clean-mac): two of them can't share ports 80 and 443 and the `.test` domain.
-- **Cipi for Mac 2?** Leave it where it is. Version 3 arrives as an update and [brings your sites over](/docs/desktop-maintenance#from-cipi-2).
+- **Cipi for Mac 2?** Don't uninstall it: put version 3 in its place, and it [brings your sites over](/docs/desktop-maintenance#from-cipi-2). Export your local databases first.
 - **Only here for servers or the vault?** Install the app and skip the local set-up. You can add it any day.
 
 @section desktop-download

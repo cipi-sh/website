@@ -2,12 +2,12 @@
 
 > Install Cipi Desktop on an Apple silicon Mac, Ubuntu, Debian, Fedora or Arch: the download, the three first-run steps, what the password is for, the checks.
 
-URL: https://cipi.sh/docs/desktop-install · Last updated: 2026-12-28 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-install · Last updated: 2026-12-29 · Section: Cipi Desktop
 
 ## Before you install
 
 - **A Mac that ran Herd, Yerd, Flock, Valet or another local PHP tool?** [Clean it first](https://cipi.sh/docs/desktop-clean-mac): two of them can't share ports 80 and 443 and the `.test` domain.
-- **Cipi for Mac 2?** Leave it where it is. Version 3 arrives as an update and [brings your sites over](https://cipi.sh/docs/desktop-maintenance#from-cipi-2).
+- **Cipi for Mac 2?** Don't uninstall it: put version 3 in its place, and it [brings your sites over](https://cipi.sh/docs/desktop-maintenance#from-cipi-2). Export your local databases first.
 - **Only here for servers or the vault?** Install the app and skip the local set-up. You can add it any day.
 
 ## Install the app
