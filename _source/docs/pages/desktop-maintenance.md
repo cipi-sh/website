@@ -32,13 +32,19 @@ Still stuck? Open an [issue on GitHub](https://github.com/cipi-sh/desktop/issues
 
 ## Coming from Cipi for Mac 2 {#from-cipi-2}
 
-Don't uninstall it. Version 2 offers version 3 like any other update, and the first time it opens:
+Version 2 can't update itself to version 3, even if it offers to: updates are signed with a new key, which it doesn't know. Install version 3 over it:
+
+1. Export your local databases, if you want to keep them: they don't move by themselves.
+2. Quit Cipi, but don't uninstall it.
+3. [Download version 3](/docs/desktop-install#install), drag **Cipi** to Applications and choose **Replace**.
+
+The first time it opens:
 
 - **Servers** are there already, with their tokens.
 - **Local sites** are offered in the *Projects* step: **Bring them over** adds the same folders, with their PHP versions and HTTPS.
 - **The old service is stopped**, and your password is asked once for the new one.
 
-**Local databases don't move by themselves.** Export them before you update, then import the files in **Local → Services**. If you have already updated, they are intact on your Mac: the [guide](https://github.com/cipi-sh/desktop/blob/main/docs/guide/upgrading-from-cipi-2.md) says how to get them out.
+Then import the databases in **Local → Services**. If you didn't export them first, they are intact on your Mac: the [guide](https://github.com/cipi-sh/desktop/blob/main/docs/guide/upgrading-from-cipi-2.md) says how to get them out.
 
 @section desktop-uninstall
 

@@ -2,7 +2,7 @@
 
 > Uninstall Laravel Herd, Valet, Yerd, Flock, Lerd or EnvKit from a Mac completely: databases saved first, then ports, .test resolver, certificates and PATH.
 
-URL: https://cipi.sh/docs/desktop-clean-mac · Last updated: 2026-12-22 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-clean-mac · Last updated: 2026-12-29 · Section: Cipi Desktop
 
 Laravel Herd, Yerd, Flock, Valet, Lerd, EnvKit and Cipi Desktop all want the same three things on a Mac, and only one program can have each. Remove the old tool **before** you install Cipi Desktop and there is nothing to fight over.
 
@@ -243,7 +243,7 @@ All clear? [Install Cipi Desktop](https://cipi.sh/docs/desktop-install).
 
 Nothing is broken. Remove the old tool with the steps above, then open **Local → Doctor**: it says what is still in the way, and **Set up all** or **Fix** gives Cipi the ports, the resolver and the certificate again. In the terminal, `cipi-local doctor` says the same and `sudo cipi-local elevate` fixes it.
 
-Coming from **Cipi for Mac 2**? Don't remove it: [version 3 updates it in place](https://cipi.sh/docs/desktop-maintenance#from-cipi-2).
+Coming from **Cipi for Mac 2**? Don't uninstall it: [version 3 goes in its place](https://cipi.sh/docs/desktop-maintenance#from-cipi-2).
 
 ---
 
