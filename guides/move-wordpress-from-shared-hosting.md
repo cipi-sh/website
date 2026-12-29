@@ -2,7 +2,7 @@
 
 > Take a WordPress site off shared hosting and onto a VPS of your own, step by step and without downtime — files, database, wp-config.php, .htaccess rules, HTTPS, e-mail, cron and caching — then, if you want, into Git with zero-downtime deploys.
 
-URL: https://cipi.sh/guides/move-wordpress-from-shared-hosting · Last updated: 2026-12-03 · By Andrea Pollastri · 7 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/move-wordpress-from-shared-hosting · Last updated: 2026-12-29 · By Andrea Pollastri · 7 min read · Category: PHP, WordPress & e-commerce
 
 Shared hosting is where most WordPress sites start: cheap, managed, a cPanel or Plesk login. Sites outgrow it — slow pages under load, a PHP version you can't choose, neighbours you can't see, limits on cron and memory. A VPS of your own fixes all of that, and with Cipi it doesn't mean learning to run a server.
 
@@ -31,7 +31,7 @@ On the old host, a day before:
 
 | Check | Where | Why |
 | --- | --- | --- |
-| PHP version | cPanel *Select PHP Version*, Plesk *PHP Settings* | Start the new server on the same one |
+| PHP version | cPanel *Select PHP Version*, Plesk *PHP Settings* | Start the new server on the same one. Cipi runs 8.3 to 8.6: a site on an older PHP goes up to 8.3 on the old host first |
 | Database size and name | phpMyAdmin | How long the copy takes |
 | Size of `wp-content/uploads` | File Manager | How long the copy takes |
 | Table prefix | `wp-config.php`, `$table_prefix` | Keep it |
@@ -55,8 +55,8 @@ $ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 The PHP the site runs today, if it isn't the server's default, and the app with its database:
 
 ```bash
-$ sudo cipi php install 8.2
-$ sudo cipi app create --custom --user=site --domain=example.com --php=8.2 --db=site
+$ sudo cipi php install 8.3
+$ sudo cipi app create --custom --user=site --domain=example.com --php=8.3 --db=site
 $ sudo cipi alias add site www.example.com
 ```
 
@@ -211,7 +211,7 @@ The new server runs Nginx, which doesn't read `.htaccess`. WordPress's permalink
 
 ### Which PHP version?
 
-The one the site runs today, at first. Install it with `sudo cipi php install 8.2` if it isn't the server's default, move, then upgrade on a quiet day.
+The one the site runs today, if it is 8.3 or later: a Cipi server runs PHP 8.3 to 8.6. Install it with `sudo cipi php install 8.3` if it isn't the server's default, move, then upgrade on a quiet day. A site on an older PHP goes up to 8.3 on the old host first, where going back is one click.
 
 ### Can I move several sites?
 
