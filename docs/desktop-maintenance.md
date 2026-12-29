@@ -2,7 +2,7 @@
 
 > Update Cipi Desktop, find out what is wrong with Doctor, move from Cipi for Mac 2 with its sites and databases, or uninstall it with nothing left behind.
 
-URL: https://cipi.sh/docs/desktop-maintenance · Last updated: 2026-12-29 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-maintenance · Last updated: 2026-12-28 · Section: Cipi Desktop
 
 ## Updates
 

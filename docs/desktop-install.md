@@ -2,7 +2,7 @@
 
 > Install Cipi Desktop on an Apple silicon Mac, Ubuntu, Debian, Fedora or Arch: the download, the three first-run steps, what the password is for, the checks.
 
-URL: https://cipi.sh/docs/desktop-install · Last updated: 2026-12-29 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-install · Last updated: 2026-12-28 · Section: Cipi Desktop
 
 ## Before you install
 
