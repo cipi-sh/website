@@ -2,7 +2,7 @@
 
 > Serve every project at its own .test address with HTTPS: PHP and Node per site, MySQL, PostgreSQL and Redis without Docker, mail capture, Xdebug, public links.
 
-URL: https://cipi.sh/docs/desktop-local · Last updated: 2026-12-28 · Section: Cipi Desktop
+URL: https://cipi.sh/docs/desktop-local · Last updated: 2026-12-29 · Section: Cipi Desktop
 
 Every project in your folder is a site at its own `.test` address, on real HTTPS, with the PHP and Node versions it needs. The services behind it run as normal programs of your user, not in Docker.
 
@@ -42,7 +42,7 @@ $ cipi-local init
 
 ## PHP, Node and tools
 
-Install as many versions as you like, side by side. One is the default, and any site can use another:
+Cipi installs PHP **8.2 to 8.6**, and **7.4 to 8.1** when you ask for them, as many as you like side by side. One is the default, and any site can use another:
 
 | Command | Does |
 | --- | --- |
@@ -52,6 +52,9 @@ Install as many versions as you like, side by side. One is the default, and any 
 | `cipi-local secure shop` | Turns on HTTPS for a site |
 
 For Node, an `.nvmrc` or `.node-version` in the project decides. **Tooling** installs Composer, the Laravel installer, WP-CLI, Bun and pnpm.
+
+> [!NOTE]
+> On PHP 8.6 your sites, Composer and Laravel work, but Xdebug, code coverage and the queries of Insights are not out for it yet. Cipi gets them when they are. Until then, a new computer starts on 8.5.
 
 > [!NOTE]
 > PHP 7.4, 8.0 and 8.1 are there for old projects. They get no security fixes, so Cipi asks you to confirm, and won't make them the default.

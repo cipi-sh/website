@@ -6,7 +6,7 @@ seo_description: "Move a WordPress site from cPanel, Plesk or any shared host to
 category: php
 order: 2
 published: 2026-12-03
-updated: 2026-12-03
+updated: 2026-12-29
 howto: yes
 keywords: migrate wordpress cpanel to vps, move wordpress to vps, wordpress shared hosting to vps, plesk to vps migration, wordpress nginx migration htaccess, wordpress hosting migration no downtime
 related:
@@ -24,7 +24,7 @@ faq:
   - Will the site go down during the move? | No. The old host keeps serving until the DNS changes, and the new server is ready before it does. Plan the switch at a quiet hour and freeze edits (or orders) for the hour it takes.
   - What about my e-mail? | Shared hosting usually holds your mailboxes too, and Cipi doesn't host mail. Keep the MX records pointing where your mail is (or move it to a mail provider first); change only the records of the website. WordPress's own messages go out through an SMTP or API provider.
   - My site uses .htaccess rules. | The new server runs Nginx, which doesn't read `.htaccess`. WordPress's permalinks work as they are; redirects and blocks of your own become `sudo cipi redirect` rules or Nginx directives.
-  - Which PHP version? | The one the site runs today, at first. Install it with `sudo cipi php install 8.2` if it isn't the server's default, move, then upgrade on a quiet day.
+  - Which PHP version? | The one the site runs today, if it is 8.3 or later: a Cipi server runs PHP 8.3 to 8.6. Install it with `sudo cipi php install 8.3` if it isn't the server's default, move, then upgrade on a quiet day. A site on an older PHP goes up to 8.3 on the old host first, where going back is one click.
   - Can I move several sites? | Yes: each is an app of its own, with its own user, PHP pool and database. Repeat the steps per site.
   - And WooCommerce? | The same steps, plus a freeze on orders during the switch and the shop's own settings: [WooCommerce on a VPS](/guides/woocommerce-vps).
   - What does it cost? | A VPS — a few euros or dollars a month for one site, often less than the shared plan — and nothing for Cipi, which is free and open source.
@@ -58,7 +58,7 @@ On the old host, a day before:
 
 | Check | Where | Why |
 | --- | --- | --- |
-| PHP version | cPanel *Select PHP Version*, Plesk *PHP Settings* | Start the new server on the same one |
+| PHP version | cPanel *Select PHP Version*, Plesk *PHP Settings* | Start the new server on the same one. Cipi runs 8.3 to 8.6: a site on an older PHP goes up to 8.3 on the old host first |
 | Database size and name | phpMyAdmin | How long the copy takes |
 | Size of `wp-content/uploads` | File Manager | How long the copy takes |
 | Table prefix | `wp-config.php`, `$table_prefix` | Keep it |
@@ -82,8 +82,8 @@ $ wget -O - https://cipi.sh/setup.sh | bash   # logged in again, a minute later
 The PHP the site runs today, if it isn't the server's default, and the app with its database:
 
 ```bash
-$ sudo cipi php install 8.2
-$ sudo cipi app create --custom --user=site --domain=example.com --php=8.2 --db=site
+$ sudo cipi php install 8.3
+$ sudo cipi app create --custom --user=site --domain=example.com --php=8.3 --db=site
 $ sudo cipi alias add site www.example.com
 ```
 
