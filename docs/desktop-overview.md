@@ -22,6 +22,23 @@ Cipi Desktop is one app for the whole life of a project: it runs your sites **on
 
 Each area works without the others. If all you want is the vault, or your servers, you never have to install the local environment. `⌘K` (`Ctrl+K` on Linux) finds a page, a site, a server or a password from anywhere.
 
+## On its own, without a server
+
+You don't need a Cipi server to use Cipi Desktop. On its own it is a local PHP environment, like Herd, Valet, Yerd or Lerd: install it, choose your projects folder, and stop there. The **Servers** area stays empty until you add one.
+
+That side of the app has its own site, **[desktop.cipi.sh](https://desktop.cipi.sh/)**, with a guide for each part of it:
+
+| You want | Read there |
+| --- | --- |
+| A first site at `.test`, from nothing | [Your first site](https://desktop.cipi.sh/docs/first-site/) |
+| To come from Herd, Valet, Lerd or Flock | [Coming from another tool](https://desktop.cipi.sh/docs/coming-from/) |
+| To see how it differs from them | [The comparison](https://desktop.cipi.sh/docs/compare/) |
+| N+1 queries, dumps and jobs of a Laravel app | [Insights](https://desktop.cipi.sh/docs/insights/) |
+| The same set-up for the whole team | [.cipi.toml](https://desktop.cipi.sh/docs/project-file/) |
+| Every command of `cipi-local` | [The command line](https://desktop.cipi.sh/docs/cli/) |
+
+These pages, on cipi.sh, are for people who also run Cipi on a server: they go from the project on your computer to the app that is live.
+
 ## Where to start
 
 1. **Clean the Mac** — Herd, Yerd, Flock, Valet…

@@ -62,6 +62,22 @@ The mark on a square background, ready for a GitHub organisation, a Telegram cha
 <figure class="bt"><div class="bt-prev bt-prev--plain bt-prev--sq bt-fav"><img src="/favicon-light-192.png" width="48" height="48" alt="Light favicon"><img src="/favicon-dark-192.png" width="48" height="48" alt="Dark favicon"></div><figcaption><b>Favicons</b><span><a href="/brand/favicon.svg" download>SVG adaptive</a><a href="/favicon-light-192.png" download>PNG light</a><a href="/favicon-dark-192.png" download>PNG dark</a></span></figcaption></figure>
 </div>
 
+## Cipi Desktop {#desktop}
+
+[Cipi Desktop](/docs/desktop-overview) has a mark of its own: the same four cells, with a screen in the lime one where Cipi has the prompt. Use it for the app, and the Cipi logo for everything else. The rules on this page apply to both.
+
+<div class="bt-grid bt-grid--2">
+<figure class="bt"><div class="bt-prev bt-prev--light"><img src="/brand/cipi-desktop.svg" width="320" height="58" alt="Cipi Desktop logo for light backgrounds: the mark with a screen in the lime cell, the wordmark cipi, and DESKTOP on a dark bar" loading="lazy"></div><figcaption><b>Light backgrounds</b><span><a href="/brand/cipi-desktop.svg" download>SVG</a><a href="/brand/cipi-desktop-1200.png" download>PNG 1200</a></span></figcaption></figure>
+<figure class="bt"><div class="bt-prev bt-prev--dark"><img src="/brand/cipi-desktop-dark.svg" width="320" height="58" alt="Cipi Desktop logo for dark backgrounds" loading="lazy"></div><figcaption><b>Dark backgrounds</b><span><a href="/brand/cipi-desktop-dark.svg" download>SVG</a><a href="/brand/cipi-desktop-dark-1200.png" download>PNG 1200</a></span></figcaption></figure>
+</div>
+
+<div class="bt-grid bt-grid--4">
+<figure class="bt"><div class="bt-prev bt-prev--light bt-prev--sq"><img src="/brand/cipi-desktop-mark.svg" width="96" height="96" alt="Cipi Desktop mark for light backgrounds" loading="lazy"></div><figcaption><b>Mark, light</b><span><a href="/brand/cipi-desktop-mark.svg" download>SVG</a><a href="/brand/cipi-desktop-mark-1024.png" download>PNG 1024</a><a href="/brand/cipi-desktop-mark-256.png" download>256</a></span></figcaption></figure>
+<figure class="bt"><div class="bt-prev bt-prev--dark bt-prev--sq"><img src="/brand/cipi-desktop-mark-dark.svg" width="96" height="96" alt="Cipi Desktop mark for dark backgrounds" loading="lazy"></div><figcaption><b>Mark, dark</b><span><a href="/brand/cipi-desktop-mark-dark.svg" download>SVG</a><a href="/brand/cipi-desktop-mark-dark-1024.png" download>PNG 1024</a><a href="/brand/cipi-desktop-mark-dark-256.png" download>256</a></span></figcaption></figure>
+<figure class="bt"><div class="bt-prev bt-prev--plain bt-prev--sq"><img src="/brand/cipi-desktop-icon.svg" width="112" height="112" alt="Cipi Desktop icon on the dark terminal colour" loading="lazy"></div><figcaption><b>Icon, terminal</b><span><a href="/brand/cipi-desktop-icon.svg" download>SVG</a><a href="/brand/cipi-desktop-icon-1024.png" download>PNG 1024</a><a href="/brand/cipi-desktop-icon-512.png" download>512</a></span></figcaption></figure>
+<figure class="bt"><div class="bt-prev bt-prev--plain bt-prev--sq"><img src="/brand/cipi-desktop-icon-light.svg" width="112" height="112" alt="Cipi Desktop icon on paper" loading="lazy"></div><figcaption><b>Icon, paper</b><span><a href="/brand/cipi-desktop-icon-light.svg" download>SVG</a><a href="/brand/cipi-desktop-icon-light-1024.png" download>PNG 1024</a><a href="/brand/cipi-desktop-icon-light-512.png" download>512</a></span></figcaption></figure>
+</div>
+
 ## Colours {#colors}
 
 Three colours carry the brand: **Ink**, **Paper** and **Lime**. The others support them in the interface. Click a value to copy it. The same palette, as code: [colors.css](/brand/colors.css) · [colors.json](/brand/colors.json).

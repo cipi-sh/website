@@ -15,7 +15,7 @@ Key facts:
 - **Security.** SSH keys only, UFW, fail2ban (configurable attempts), optional CrowdSec, Cloudflare Zero Trust (tunnel, Access, close ports) or a Tailscale / NetBird mesh, encrypted vault (AES-256) for credentials, nightly PHP patching from packages.sury.org with alerts while a version is vulnerable, nginx from nginx.org mainline with `cipi autoupdate`, HTTP/2 and HTTP/3 off until you turn them on, hardened PHP-FPM admin flags, malware scans, compliance reports. Per app, on request: Shield (`cipi shield <app>`: rate limits, IP rules, blocked paths, bots, and a WAF — OWASP Coraza with the Core Rule Set, detect then block) and the Security Scanner (`cipi secscan <app>`: scheduled scans that reach this server only, a grade, a register of issues, JSON/HTML reports). Per server, on request: encryption at rest of apps, databases and logs on a LUKS2 volume (`cipi encryption`, shell only), the visitor's real address behind any proxy, CDN or tunnel (`cipi nginx real-ip <source>`), the SSH port moved in two steps (`cipi ssh port <n>`, `SSH_PORT=` at install).
 - **Operations.** Backup profiles to local disk, S3-compatible buckets and SFTP servers (encrypted, retention, verification), `cipi sync` to move or replicate apps between servers, server monitor, metrics and uptime history, health checks, disk usage per app and database, notifications by e-mail, Slack, Discord, Telegram, Mattermost, Google Chat, ntfy, Pushover or webhook. Since Cipi 6: a load balancer in front of several servers (`cipi balancer`, HTTP and TCP, health checks, sticky, canary, rolling deploys with `cipi-cli balancer deploy`); traffic per app from the access log (`cipi traffic`) and cookieless analytics kept up to 24 months (`cipi analytics <app> on`); point-in-time recovery and a slow query digest for MariaDB/MySQL (`cipi db pitr`, `cipi db slowlog`); log forwarding to syslog (`cipi logs forward`); swap (`cipi swap`).
 - **Beside the apps (Cipi 6).** Cipi Mailer (`cipi mailer`): a send-only SMTP service for any number of domains, with DKIM, DNS checks, a custom port and a relay. Cipi Storage (`cipi storage`): S3 object storage (Garage) shared between apps, a key per app, quotas, lifecycle, CORS, public buckets, buckets in backup profiles. Docker services (`cipi docker`): presets on 127.0.0.1 only, with limits. Cipi Optimizer (`cipi optimizer <app>`): rules in `optimizer.json` that change what an app answers — redirects, titles and meta tags, elements by CSS selector, translations, performance — with preview, versions and rollback. WordPress (`cipi wp <app>`): updates with a snapshot and automatic rollback, a one-time login link.
-- **Interfaces.** CLI first. Optional web panel (`cipi gui <domain>`): fleet view of many servers, roles and per-app permissions, invite links, TOTP 2FA, OpenID Connect SSO. REST API (`cipi api <domain>`) with Sanctum tokens and abilities, IP allowlist, Swagger. Cipi Desktop (app for macOS on Apple silicon and Linux: local PHP sites on `.test` with HTTPS, Cipi servers through their API, an encrypted vault with TOTP codes, SSH, SFTP and a database client). cipi-cli (Go binary for your laptop), PHP SDK (`cipi/sdk`), WHMCS module.
+- **Interfaces.** CLI first. Optional web panel (`cipi gui <domain>`): fleet view of many servers, roles and per-app permissions, invite links, TOTP 2FA, OpenID Connect SSO. REST API (`cipi api <domain>`) with Sanctum tokens and abilities, IP allowlist, Swagger. Cipi Desktop (app for macOS on Apple silicon and Linux: local PHP sites on `.test` with HTTPS, Cipi servers through their API, an encrypted vault with TOTP codes, SSH, SFTP and a database client; it also works without a server, as a local PHP environment, with its own docs at https://desktop.cipi.sh/). cipi-cli (Go binary for your laptop), PHP SDK (`cipi/sdk`), WHMCS module.
 - **AI.** Two MCP servers: the Cipi Agent's per-app MCP (`composer require cipi/agent`, `/cipi/mcp`: health, logs, DB schema and capped queries, Artisan, deploy, cipi.yml validation; SQL and Artisan guards, secret redaction) and the server MCP of the API (`/mcp`). Plus a GDPR-safe database anonymizer.
 - **Requirements.** Full VM or bare metal (KVM, VMware, Hyper-V, Xen HVM), Ubuntu 24.04 or 26.04 LTS, public IPv4, ports 22, 80, 443. Not for local Docker, WSL or LXC.
 
@@ -16695,6 +16695,23 @@ Cipi Desktop is one app for the whole life of a project: it runs your sites **on
 
 Each area works without the others. If all you want is the vault, or your servers, you never have to install the local environment. `⌘K` (`Ctrl+K` on Linux) finds a page, a site, a server or a password from anywhere.
 
+## On its own, without a server
+
+You don't need a Cipi server to use Cipi Desktop. On its own it is a local PHP environment, like Herd, Valet, Yerd or Lerd: install it, choose your projects folder, and stop there. The **Servers** area stays empty until you add one.
+
+That side of the app has its own site, **[desktop.cipi.sh](https://desktop.cipi.sh/)**, with a guide for each part of it:
+
+| You want | Read there |
+| --- | --- |
+| A first site at `.test`, from nothing | [Your first site](https://desktop.cipi.sh/docs/first-site/) |
+| To come from Herd, Valet, Lerd or Flock | [Coming from another tool](https://desktop.cipi.sh/docs/coming-from/) |
+| To see how it differs from them | [The comparison](https://desktop.cipi.sh/docs/compare/) |
+| N+1 queries, dumps and jobs of a Laravel app | [Insights](https://desktop.cipi.sh/docs/insights/) |
+| The same set-up for the whole team | [.cipi.toml](https://desktop.cipi.sh/docs/project-file/) |
+| Every command of `cipi-local` | [The command line](https://desktop.cipi.sh/docs/cli/) |
+
+These pages, on cipi.sh, are for people who also run Cipi on a server: they go from the project on your computer to the app that is live.
+
 ## Where to start
 
 1. **Clean the Mac** — Herd, Yerd, Flock, Valet…
@@ -17215,7 +17232,7 @@ MAIL_PORT=2525
 
 ## The cipi-local command
 
-Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all; `cipi-local doctor` is the one to remember.
+Everything the app does for your sites is also in the terminal. `cipi-local --help` lists it all, the [command reference](https://desktop.cipi.sh/docs/cli/) explains it, and `cipi-local doctor` is the one to remember.
 
 There are three commands with similar names, for three places:
 
@@ -20799,7 +20816,7 @@ Every version is listed in the [changelog](https://github.com/cipi-sh/cipi/blob/
 
 > Download the Cipi logo, mark, app icons, favicons and social images in SVG and PNG, with the official colours, the typefaces and how to use them.
 
-URL: https://cipi.sh/docs/brand · Last updated: 2026-12-11 · Section: About
+URL: https://cipi.sh/docs/brand · Last updated: 2026-12-28 · Section: About
 
 Everything you need to show Cipi in an article, a talk, a client proposal, an integration or your own project's README: the logo in every version, the official colours, the typefaces, and a few rules that keep it recognisable. Free to use for referring to Cipi.
 
@@ -20897,6 +20914,34 @@ The mark on a square background, ready for a GitHub organisation, a Telegram cha
 ![Light favicon](https://cipi.sh/favicon-light-192.png)![Dark favicon](https://cipi.sh/favicon-dark-192.png)
 
 ***Favicons** [SVG adaptive](https://cipi.sh/brand/favicon.svg) [PNG light](https://cipi.sh/favicon-light-192.png) [PNG dark](https://cipi.sh/favicon-dark-192.png)*
+
+## Cipi Desktop
+
+[Cipi Desktop](https://cipi.sh/docs/desktop-overview) has a mark of its own: the same four cells, with a screen in the lime one where Cipi has the prompt. Use it for the app, and the Cipi logo for everything else. The rules on this page apply to both.
+
+![Cipi Desktop logo for light backgrounds: the mark with a screen in the lime cell, the wordmark cipi, and DESKTOP on a dark bar](https://cipi.sh/brand/cipi-desktop.svg)
+
+***Light backgrounds** [SVG](https://cipi.sh/brand/cipi-desktop.svg) [PNG 1200](https://cipi.sh/brand/cipi-desktop-1200.png)*
+
+![Cipi Desktop logo for dark backgrounds](https://cipi.sh/brand/cipi-desktop-dark.svg)
+
+***Dark backgrounds** [SVG](https://cipi.sh/brand/cipi-desktop-dark.svg) [PNG 1200](https://cipi.sh/brand/cipi-desktop-dark-1200.png)*
+
+![Cipi Desktop mark for light backgrounds](https://cipi.sh/brand/cipi-desktop-mark.svg)
+
+***Mark, light** [SVG](https://cipi.sh/brand/cipi-desktop-mark.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-mark-1024.png) [256](https://cipi.sh/brand/cipi-desktop-mark-256.png)*
+
+![Cipi Desktop mark for dark backgrounds](https://cipi.sh/brand/cipi-desktop-mark-dark.svg)
+
+***Mark, dark** [SVG](https://cipi.sh/brand/cipi-desktop-mark-dark.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-mark-dark-1024.png) [256](https://cipi.sh/brand/cipi-desktop-mark-dark-256.png)*
+
+![Cipi Desktop icon on the dark terminal colour](https://cipi.sh/brand/cipi-desktop-icon.svg)
+
+***Icon, terminal** [SVG](https://cipi.sh/brand/cipi-desktop-icon.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-icon-1024.png) [512](https://cipi.sh/brand/cipi-desktop-icon-512.png)*
+
+![Cipi Desktop icon on paper](https://cipi.sh/brand/cipi-desktop-icon-light.svg)
+
+***Icon, paper** [SVG](https://cipi.sh/brand/cipi-desktop-icon-light.svg) [PNG 1024](https://cipi.sh/brand/cipi-desktop-icon-light-1024.png) [512](https://cipi.sh/brand/cipi-desktop-icon-light-512.png)*
 
 ## Colours
 
@@ -55513,7 +55558,7 @@ One app for your computer. It runs your projects at `https://shop.test`, manages
 
 ![Cipi Desktop: local sites, their PHP versions and the services that run](https://cipi.sh/img/gui/desktop-overview-light.webp)
 
-[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
+[Install](https://cipi.sh/docs/desktop-install) [Docs](https://cipi.sh/docs/desktop-overview) [Only for local sites](https://desktop.cipi.sh/) [Coming from Herd or Valet](https://cipi.sh/docs/desktop-clean-mac) [cipi-sh/desktop](https://github.com/cipi-sh/desktop)
 
 #### Web panel
 

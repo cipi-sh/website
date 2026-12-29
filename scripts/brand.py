@@ -94,6 +94,41 @@ def icon_svg(bg: str, variant: str, size: int = 512, scale: float = 0.56) -> str
     return svg(size, size, f'<rect width="{size}" height="{size}" fill="{bg}"/><g transform="translate({off:.2f} {off:.2f}) scale({s:.4f})">{mark_g(variant)}</g>')
 
 
+# --------------------------------------------------------------------------- Cipi Desktop
+
+# The same four cells: the active one holds a screen on its stand, where Cipi has the prompt. The
+# app's own icons (cipi-sh/desktop, apps/desktop/src-tauri/icons/icon.svg) are drawn from it too.
+SCREEN = '<path d="M38 6h20v14h-8v3h4v3H42v-3h4v-3h-8z" fill="{c}"/>'
+# "DESKTOP" in square-cap strokes, in a 16×24 box: the letters of the Academy logo, and five more
+TAG_GLYPHS = {"D": "M2 2H10L14 6V18L10 22H2Z", "E": "M14 2H2V22H14M2 12H11", "S": "M14 2H6L2 6V8L6 12H10L14 16V18L10 22H2",
+              "K": "M2 2V22M14 2V5L7 12L14 19V22M2 12H7", "T": "M2 2H14M8 2V22", "O": "M6 2H10L14 6V18L10 22H6L2 18V6Z",
+              "P": "M2 22V2H10L14 6V9L10 13H2"}
+
+
+def desktop_mark_g(variant: str) -> str:
+    cells, signal, glyph, _ = VARIANTS[variant]
+    return (f'<rect x="2" y="2" width="28" height="28" fill="{cells}"/><rect x="34" y="2" width="28" height="28" fill="{signal}"/>'
+            f'<rect x="2" y="34" width="28" height="28" fill="{cells}"/><rect x="34" y="34" width="28" height="28" fill="{cells}"/>'
+            f'{SCREEN.format(c=glyph)}')
+
+
+def desktop_logo_svg(variant: str) -> str:
+    """The mark, the wordmark, and DESKTOP on a bar: the same lockup as the Academy's."""
+    wm = VARIANTS[variant][3]
+    bar, ink = (INK, LIME) if variant == "light" else (LIME, INK)
+    word = "".join(f'<path transform="translate({250 + i * 27.3:.2f} 27.4) scale(1.3)" d="{TAG_GLYPHS[c]}"/>' for i, c in enumerate("DESKTOP"))
+    return svg(448.6, 82, (
+        f'<g>{desktop_mark_g(variant)}</g><path d="{WORDMARK}" fill="{wm}"/><rect x="238" y="22" width="208.6" height="42" fill="{bar}"/>'
+        f'<g fill="none" stroke="{ink}" stroke-width="3.3" stroke-linejoin="miter" stroke-linecap="square">{word}</g>'), label="Cipi Desktop")
+
+
+def desktop_icon_svg(bg: str, variant: str, size: int = 512, scale: float = 0.56) -> str:
+    s = size * scale / 64
+    off = (size - 64 * s) / 2
+    return svg(size, size, (f'<rect width="{size}" height="{size}" fill="{bg}"/>'
+                            f'<g transform="translate({off:.2f} {off:.2f}) scale({s:.4f})">{desktop_mark_g(variant)}</g>'), label="Cipi Desktop")
+
+
 def favicon_svg() -> str:
     """Adaptive: ink cells on light browser chrome, paper cells on dark."""
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Cipi"><style>.c{{fill:{INK}}}'
@@ -294,6 +329,7 @@ logo/    the horizontal logo (mark + wordmark), and the stacked one, for light a
          backgrounds, in one colour (ink) and in white. SVG and PNG.
 mark/    the mark alone: favicons, avatars, small spaces. SVG and PNG from 64 to 1024 px.
 icon/    the mark on a square background: app icons and profile pictures.
+desktop/ Cipi Desktop: its logo, its mark (a screen in the lime cell) and its icon.
 social/  a 1280x640 card (GitHub social preview, link previews) and a 1500x500 banner.
 badge/   "deployed with cipi": small, regular, large and card, in five themes (lime, dark,
          light, outline, outline white), SVG and PNG at 1x and 2x. Snippets for Markdown,
@@ -350,6 +386,23 @@ def main() -> None:
         for size in (512, 1024):
             png(f"brand/{name}.svg", f"brand/{name}-{size}.png", size)
             add(f"icon/{name}-{size}.png", f"brand/{name}-{size}.png")
+
+    # Cipi Desktop: logo, mark and icon
+    for v in ("light", "dark"):
+        sfx = "" if v == "light" else "-dark"
+        for name, text, sizes in ((f"cipi-desktop{sfx}", desktop_logo_svg(v), (1200,)),
+                                  (f"cipi-desktop-mark{sfx}", svg(64, 64, desktop_mark_g(v), label="Cipi Desktop"), (256, 1024))):
+            write(f"brand/{name}.svg", text)
+            add(f"desktop/{name}.svg", f"brand/{name}.svg")
+            for size in sizes:
+                png(f"brand/{name}.svg", f"brand/{name}-{size}.png", size)
+                add(f"desktop/{name}-{size}.png", f"brand/{name}-{size}.png")
+    for name, bg, v in (("cipi-desktop-icon", TERM, "dark"), ("cipi-desktop-icon-light", PAPER, "light")):
+        write(f"brand/{name}.svg", desktop_icon_svg(bg, v))
+        add(f"desktop/{name}.svg", f"brand/{name}.svg")
+        for size in (512, 1024):
+            png(f"brand/{name}.svg", f"brand/{name}-{size}.png", size)
+            add(f"desktop/{name}-{size}.png", f"brand/{name}-{size}.png")
 
     # favicons: brand/favicon.svg (adaptive) and the PNGs the site's <head> uses
     write("brand/favicon.svg", favicon_svg())
