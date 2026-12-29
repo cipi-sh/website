@@ -61,7 +61,7 @@ Closes #123
 
 ### People, not tools
 
-Commits, pull requests, issues, comments and code are signed by the person who is responsible for them. **No AI attribution anywhere**: no `Co-authored-by:` trailer for an AI tool, no "Generated with/by …" line, no robot emoji, no tool as the author or committer, no branch named after a tool. Use any tool you like to write the change; you answer for it, so you sign it. `pr-policy` refuses a pull request that has any of these.
+Commits, pull requests, issues, comments and code are signed by the person who is responsible for them. **No AI attribution anywhere**: no `Co-authored-by:` trailer for an AI tool, no "Generated with/by …" line, no robot emoji, no tool as the author or committer, no branch named after a tool. Use any tool you like to write the change; you answer for it, so you sign it. `pr-policy` refuses a pull request that has any of these. One exception: the footer that the Claude Code service adds by itself at the end of a pull request's description. Its author cannot leave it out, so `pr-policy` ignores that line, there and nowhere else.
 
 ### The changelog
 
