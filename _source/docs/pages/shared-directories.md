@@ -59,6 +59,8 @@ The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is 
 
 [`sudo cipi app status`](/docs/health-checks#app-status) reports the same before you deploy.
 
+> [!tip] An app made with [`sudo cipi app create --sqlite`](/docs/create-app#database-elsewhere) has its file in the right place from the start: `shared/storage/database.sqlite`, or `shared/data/database.sqlite` for Symfony. Wherever in `shared/` the file is, the [backups](/docs/backups) take it.
+
 ## Common problems {#problems}
 
 | Problem | Fix |

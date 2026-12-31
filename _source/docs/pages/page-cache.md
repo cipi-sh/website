@@ -21,6 +21,8 @@ $ sudo cipi cache blog               # on or off, pages and bytes now   (--json)
 $ sudo cipi cache                    # every app
 ```
 
+> [!note] What a Laravel app keeps with `Cache::remember()` is another cache, the app's own. `sudo cipi cache shop store redis` moves it to Redis, a file or the database: [Valkey](/docs/valkey#cache-store).
+
 ## OPcache is already on. This is the other cache {#opcache}
 
 Every PHP on a Cipi server runs with **OPcache** on, and there is nothing to enable: OPcache keeps PHP's *compiled code* in memory, so PHP doesn't read and parse its files at every request.

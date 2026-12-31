@@ -37,6 +37,7 @@ $ sudo cipi app create --go --user=svc --domain=svc.example.com \
 | `--repository` | Git URL. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql`: [the database](#database) | PostgreSQL where the server has it, otherwise the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](/docs/create-app#database-elsewhere) | |
 | `--no-queue` | No queue worker | a worker runs |
 | `--no-scheduler` | No scheduler | it runs every minute |
 | `--ssr` | [Inertia server-side rendering](#ssr) | off |
@@ -60,6 +61,7 @@ A Laravel Go app does not choose its database driver when it runs: the driver is
 | --- | --- | --- |
 | PostgreSQL | `postgres.Driver` | Works: the driver is in `bootstrap/app.go` |
 | MariaDB or MySQL | `mysql.Driver` | Works: the deploy adds the driver to the build |
+| SQLite | `sqlite.Driver` | Works the same way, on an app created with [`--sqlite`](/docs/create-app#database-elsewhere) |
 
 **Every deploy checks it first.** Before the frontend and before the build, Cipi asks the go command which packages the binary is built from. When the driver `DATABASE_URL` asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi adds it to **the release's own copy** of `bootstrap/app.go` — the import and the line in the `Drivers` list — builds with it and says so:
 

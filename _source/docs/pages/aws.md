@@ -139,7 +139,7 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 
 An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
 
-> [!note] Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back — which `sudo cipi aws database shop off` needs, to have somewhere to return to.
+> [!note] Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back. `sudo cipi aws database shop off` needs it, for an app that was copied from there.
 
 They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](#setup)), and, for SQS, the current `cipi-app-boundary`.
 
@@ -192,6 +192,17 @@ $ sudo cipi aws database shop off --yes                # back to the server's da
 - `--no-copy` switches without copying: an empty database on RDS, or the one already there.
 - A later `on`, after `off`, refuses to copy over the tables RDS already holds: `--replace` copies the server's database over them, `--no-copy` uses them as they are.
 
+**On a server without a database server** ([installed without one](/docs/installation#database), or [removed](/docs/databases#uninstall)) there is nothing to copy. From Cipi 6.3.0:
+
+```bash
+$ sudo cipi aws database shop on                   # an empty RDS for MariaDB
+$ sudo cipi aws database shop on --engine=pgsql    # an empty RDS for PostgreSQL
+$ sudo cipi deploy shop                            # its migrations fill it
+```
+
+- The version is the one of the client on the server, or the newest RDS has before it. Without that client the command stops before it makes anything, and names the package to install.
+- An app that keeps its data [in SQLite or in a database elsewhere](/docs/create-app#database-elsewhere) is not copied: the command stops and says so. `--no-copy` goes on, with an empty database on RDS; the data stays where it is.
+
 **What Cipi writes** into the app's `shared/.env`. The settings the app had are kept, and `off` puts them back:
 
 | App | Settings |
@@ -204,7 +215,7 @@ A Laravel app's config is cached again and its workers restarted. An app also on
 
 **Backups follow the database.** While it is on RDS, `sudo cipi db backup <app>` and the [backup profiles](/docs/backups) dump it from RDS, and a restore puts it back there.
 
-**Back to the server.** `off --yes` puts back the database on the server, as it was when the app moved. What the app wrote on RDS since then stays on RDS, and is not copied back. To bring it back, take a backup while the app is still on RDS (`sudo cipi db backup shop`), turn it off, then restore that backup (`sudo cipi db restore shop <file>`): with the app off RDS, the restore goes to the server's database.
+**Back to the server.** `off --yes` puts back what the app had: the database on the server, its SQLite file or the database elsewhere, as it was when the app moved. If the database server it was copied from has been removed since, `off` is refused: install it again first. What the app wrote on RDS since then stays on RDS, and is not copied back. To bring it back, take a backup while the app is still on RDS (`sudo cipi db backup shop`), turn it off, then restore that backup (`sudo cipi db restore shop <file>`): with the app off RDS, the restore goes to the server's database.
 
 > [!note]
 > An app moves between a shared and a dedicated instance by deleting its database on RDS (`destroy`, [below](#off)) and turning it on again with or without `--dedicated`.
@@ -304,7 +315,7 @@ A new access key for the app's IAM user is written where the app reads it, then 
 | `sudo cipi aws storage <app> off` | Back to the server's disk. The bucket and its files stay | Yes |
 | `sudo cipi aws mail <app> destroy --confirm=<app>` | Deletes the SES identity Cipi created | No |
 | `sudo cipi aws storage <app> destroy --confirm=<app>` | Deletes the bucket, only when it is empty | No |
-| `sudo cipi aws database <app> off --yes` | Back to the database on the server, as it was. The database on RDS stays | Yes |
+| `sudo cipi aws database <app> off --yes` | Back to the database the app had before, as it was. The database on RDS stays | Yes |
 | `sudo cipi aws cache <app> off` | Back to Valkey on the server. The app's user on ElastiCache stays | Yes |
 | `sudo cipi aws queues <app> off` | Back to the app's own queue connection. The queues and their jobs stay | Yes |
 | `sudo cipi aws database <app> destroy --confirm=<app>` | Takes a last dump of the database to `/var/backups/cipi-aws` on the server, then drops the database and its user on RDS. A dedicated instance is deleted, with a final snapshot | No |
@@ -341,8 +352,8 @@ Everything is logged in the server's [ledger of who changed what](/docs/complian
 | `sudo cipi aws storage <app> on [--public=a/,b/\|none] [--force]` | Files on a bucket of the app's own |
 | `sudo cipi aws storage <app> sync --from=<folder> [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket |
 | `sudo cipi aws storage <app> [status\|off\|destroy --confirm=<app>]` | The bucket; back to the disk; delete the empty bucket |
-| `sudo cipi aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--no-copy\|--replace] [--force] [--no-wait]` | The app's database copied to RDS and used there |
-| `sudo cipi aws database <app> [status\|off --yes\|destroy --confirm=<app>]` | Where it is; back to the server's database; delete it on RDS after a last dump |
+| `sudo cipi aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--engine=mariadb\|pgsql] [--no-copy\|--replace] [--force] [--no-wait]` | The app's database copied to RDS and used there. `--engine` is for a server without a database server |
+| `sudo cipi aws database <app> [status\|off --yes\|destroy --confirm=<app>]` | Where it is; back to the database it had before; delete it on RDS after a last dump |
 | `sudo cipi aws cache <app> on [--dedicated] [--class=cache.t4g.micro] [--sessions\|--no-sessions] [--no-wait]` | The cache (and sessions) on ElastiCache for Valkey |
 | `sudo cipi aws cache <app> [status\|off\|destroy --confirm=<app>]` | Where it is; back to Valkey on the server; delete the app's user or instance |
 | `sudo cipi aws queues <app> on --names=default[,pdf]` | Jobs on SQS queues of the app's own, each with a dead-letter queue |

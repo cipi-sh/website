@@ -2,7 +2,7 @@
 
 > Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
 
-URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-08 · Section: Deploy
+URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-31 · Section: Deploy
 
 Every deploy is a new checkout of the repository in `releases/<n>`. What the app writes while it runs — uploads, generated files, an SQLite database — would stay behind in the old release. What must outlive a release lives in `~/shared` and is linked into every new one: the `.env`, and the folders each type shares already. Anything else the app writes, you name once.
 
@@ -62,6 +62,9 @@ An SQLite database inside the release is the one thing a deploy would lose witho
 The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is `database/database.sqlite`: inside the release) and `DATABASE_URL`. When the release that is serving has the file, copy it to the new place first, as the app, then deploy again. A database file that comes with the repository is the repository's: the deploy goes on and says so. An in-memory database has nothing to keep.
 
 [`sudo cipi app status`](https://cipi.sh/docs/health-checks#app-status) reports the same before you deploy.
+
+> [!TIP]
+> An app made with [`sudo cipi app create --sqlite`](https://cipi.sh/docs/create-app#database-elsewhere) has its file in the right place from the start: `shared/storage/database.sqlite`, or `shared/data/database.sqlite` for Symfony. Wherever in `shared/` the file is, the [backups](https://cipi.sh/docs/backups) take it.
 
 ## Common problems
 

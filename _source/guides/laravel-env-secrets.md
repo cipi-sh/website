@@ -4,7 +4,7 @@ description: What the .env file is, why it never goes in Git, where Cipi keeps i
 category: laravel
 order: 15
 published: 2026-11-23
-updated: 2026-12-03
+updated: 2026-12-31
 howto: yes
 keywords: laravel env production, laravel secrets management, laravel env file server, rotate laravel app key, laravel config cache env, laravel env deploy
 docs:
@@ -58,7 +58,7 @@ $ sudo cipi app env shop --show            # secrets visible: careful when scree
 $ sudo cipi app env shop --get=APP_URL
 $ sudo cipi app env shop --set=STRIPE_SECRET=sk_live_…
 $ sudo cipi app env shop --unset=OLD_KEY
-$ sudo cipi app env shop                   # open in nano, as the app user
+$ sudo cipi app env shop                   # open in your editor ($EDITOR, or nano)
 ```
 
 Every deploy caches Laravel's config, and a cached config doesn't read `.env` again. So after any change:

@@ -40,7 +40,7 @@ cipi CLI | does the work, as on SSH
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](/docs/shared-directories) and the [deploy switch](/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](/docs/php#disable-functions) |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), with their database on the server, in SQLite or [elsewhere](/docs/create-app#database-elsewhere), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](/docs/shared-directories) and the [deploy switch](/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](/docs/php#disable-functions) |
 | Sections | A server's sections in nine groups — General, Monitoring, Web, Stack, Add-ons, Security, Access, Operations, Cloud — and an app's in eight — General, Monitoring, Web, Deploy, Configuration, Security, Cloud, Tools. A section you click shows at once while the server is asked; one still being read lets go when you click another, and the answers a section needs are asked together |
 | Health | An app's **Health** section: [how it is doing inside](/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock, with [Deployer's verbosity](/docs/deploying#verbose) when you need it; the app's [deploy key](/docs/git#deploy-key), with *Regenerate* (and by hand when the Git provider refuses the token); a deploy in progress, whoever started it, with its live log; a [paused commit](/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
@@ -102,7 +102,7 @@ The [previews of a branch](/docs/preview-environments#builtin) are rows of the a
 <figcaption>Apps: previews sit under the app they come from.</figcaption>
 </figure>
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](/docs/laravel-go#main) when the program is not in the repository's root. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](/docs/create-app#branch) otherwise.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](/docs/laravel-go#main) when the program is not in the repository's root. **Database** asks where the app's data is: *On this server*, *SQLite* or *Elsewhere*, with the address and the login of [a database of yours](/docs/create-app#database-elsewhere), which the server tries before it creates the app (Cipi 6.3.0+). The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](/docs/create-app#branch) otherwise.
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">
@@ -197,6 +197,8 @@ A job that fails says why in one line above its output, and a failed deploy adds
 </figure>
 
 ### Databases and server
+
+A server [without a database server](/docs/installation#database) has no databases to list: the page says so, where its apps keep their data and how to install one.
 
 <div class="gui-shot-grid">
 <figure class="gui-shot">

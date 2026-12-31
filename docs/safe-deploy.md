@@ -2,7 +2,7 @@
 
 > Take a restore point before every Laravel release: a backup before the deploy and a database snapshot before migrations, so a bad release is easy to undo.
 
-URL: https://cipi.sh/docs/safe-deploy · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/safe-deploy · Last updated: 2026-12-31 · Section: Deploy
 
 A safe deploy has a restore point taken **before** new code and migrations touch production. Cipi gives you two levels; use one or both.
 
@@ -28,7 +28,9 @@ $ sudo cipi deploy shop --snapshot-required  # dump first; abort the deploy if i
 $ sudo cipi app edit shop --predeploy-snapshot # always, for every trigger (CLI, webhook, CI)
 ```
 
-Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](https://cipi.sh/docs/databases).
+Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](https://cipi.sh/docs/databases). An app on SQLite has a copy of its file there, and one [on Amazon RDS](https://cipi.sh/docs/aws#rds) a dump from RDS.
+
+Cipi has no snapshot of [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere): it says so and the deploy goes on. With `--snapshot-required` the deploy stops.
 
 > [!WARNING]
 > `sudo cipi deploy --rollback` restores **code**, not data. To undo a migration, restore the snapshot: `sudo cipi db restore shop /var/log/cipi/backups/shop_<timestamp>.sql.gz`.

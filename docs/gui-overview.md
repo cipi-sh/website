@@ -2,7 +2,7 @@
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-31 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -32,7 +32,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), with their database on the server, in SQLite or [elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
 | Sections | A server's sections in nine groups — General, Monitoring, Web, Stack, Add-ons, Security, Access, Operations, Cloud — and an app's in eight — General, Monitoring, Web, Deploy, Configuration, Security, Cloud, Tools. A section you click shows at once while the server is asked; one still being read lets go when you click another, and the answers a section needs are asked together |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock, with [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) when you need it; the app's [deploy key](https://cipi.sh/docs/git#deploy-key), with *Regenerate* (and by hand when the Git provider refuses the token); a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
@@ -88,7 +88,7 @@ The [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) ar
 
 *Apps: previews sit under the app they come from.*
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. **Database** asks where the app's data is: *On this server*, *SQLite* or *Elsewhere*, with the address and the login of [a database of yours](https://cipi.sh/docs/create-app#database-elsewhere), which the server tries before it creates the app (Cipi 6.3.0+). The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
 ![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
 
@@ -137,6 +137,8 @@ A job that fails says why in one line above its output, and a failed deploy adds
 ![Completed deploy job with Deployer output](https://cipi.sh/img/gui/job-deploy-light.webp)
 
 ### Databases and server
+
+A server [without a database server](https://cipi.sh/docs/installation#database) has no databases to list: the page says so, where its apps keep their data and how to install one.
 
 ![Databases page with backup, restore and password actions](https://cipi.sh/img/gui/databases-light.webp)
 

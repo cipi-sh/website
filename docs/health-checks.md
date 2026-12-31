@@ -2,7 +2,7 @@
 
 > HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
 
-URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-06 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Two different questions, two checks: *is the site up?* and *did the release I just shipped break it?* Combined with automatic rollback, a bad deploy can undo itself within seconds.
 
@@ -96,7 +96,7 @@ The checks read the app's `.env` (`.env.local` for Symfony, `wp-config.php` for 
 | Horizon on and not running, a program in `FATAL` | crit |
 | An [SQLite database inside the release](https://cipi.sh/docs/shared-directories#sqlite): the next deploy would lose it | crit |
 | `APP_ENV=local` or `LOG_LEVEL=debug` in production, `APP_URL` on another domain or on `http://` with a certificate, mail written to the log | warn |
-| A queue with no worker, Horizon installed and not running the queues, a Messenger transport with no worker | warn |
+| A queue with no worker, `QUEUE_CONNECTION=redis` with [workers that read the database](https://cipi.sh/docs/workers#redis), Horizon installed and not running the queues, a Messenger transport with no worker | warn |
 | Tasks scheduled in `routes/console.php` with the scheduler off, the scheduler late or failing, `WP_DEBUG` in production | warn |
 
 It is read-only and measured when you ask: nothing runs in the background. The same report is the **Health** section of an app in the [web panel](https://cipi.sh/docs/gui-overview), `GET /api/apps/{name}/status` in the [API](https://cipi.sh/docs/api#endpoints), `AppStatus` for [MCP clients](https://cipi.sh/docs/mcp), `apps()->status()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#apps) and `cipi-cli apps status` in the [CLI client](https://cipi.sh/docs/cli-client#apps).

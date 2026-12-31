@@ -22,7 +22,30 @@ $ sudo cipi worker restart myapp
 | `--tries` | Attempts before `failed_jobs` | 3 |
 | `--timeout` | Seconds a process lives before it's recycled (`--max-time`), and how long a stop waits for the running job | 3600 |
 
-Plain workers consume the `database` connection; Redis (Valkey) queues run under Horizon. A single job's time limit is its own `$timeout` property (Laravel's default is 60 seconds).
+Workers read the queues in the app's database. [One command](#redis) moves them to Redis. A single job's time limit is its own `$timeout` property (Laravel's default is 60 seconds).
+
+## Queues on Redis {#redis}
+
+From Cipi 6.3.0 the workers you have can read their queues from the app's [Valkey](/docs/valkey), with no package to install:
+
+```bash
+$ sudo cipi worker redis enable myapp
+$ sudo cipi worker redis status myapp      # what the .env and each worker read, and the jobs waiting
+$ sudo cipi worker redis disable myapp     # back to the database
+```
+
+| | |
+| --- | --- |
+| Asked first | Whether the app's Redis works. If it does not, the reason is printed and nothing is changed |
+| Changed | `QUEUE_CONNECTION` in the `.env`, the cached config, and every worker, with its processes, tries and times as they were |
+| Remembered | A worker added later, by hand or by [cipi.yml](/docs/yml), is on Redis too |
+| Jobs queued before | They stay where they were. The command counts them and prints the one that runs them |
+| Refused | An app with Horizon, which is on Redis already, or with its queues [on SQS](/docs/aws#sqs). Two apps on the server's shared Valkey with the same key prefix: each would run the other's jobs. [Give one an instance of its own](/docs/valkey#manage) first |
+| Where | The server's shell only: not the panel, nor the API |
+
+> [!warning] `QUEUE_CONNECTION=redis` in the `.env` is not enough. A worker has its connection on its command line, and goes on reading the database: the jobs wait in Redis and nothing runs them. `sudo cipi app status myapp` says so, and `sudo cipi worker redis enable myapp` ends it.
+
+A [clone](/docs/manage-apps#clone) or a [preview](/docs/preview-environments) starts with its queues in the database, whatever its app has.
 
 ## Horizon {#horizon}
 
@@ -70,7 +93,7 @@ $ sudo cipi-worker restart myapp
 
 | Problem | Fix |
 | --- | --- |
-| Jobs never run | No worker on that queue, or `QUEUE_CONNECTION=redis` without Horizon |
+| Jobs never run | No worker on that queue, or `QUEUE_CONNECTION=redis` with workers that read the database: `sudo cipi worker redis enable myapp` |
 | Job killed after 60 s | Set `public $timeout` on the job and raise `retry_after` |
 | Workers run old code | A long job started before the deploy finishes on the old release; the worker then restarts on the new one. Otherwise `sudo cipi worker restart myapp` |
 | Horizon stuck in `STOPPING` after a deploy | An old Cipi release, whose deploys waited for running jobs: `sudo cipi self-update` |
@@ -79,6 +102,6 @@ $ sudo cipi-worker restart myapp
 
 | Question | Answer |
 | --- | --- |
-| Workers or Horizon? | Workers for a few queues on the database; Horizon for Redis queues with a dashboard. [Guide](/guides/laravel-horizon-queues). |
+| Workers or Horizon? | Workers for a few queues, in the database or [on Redis](#redis); Horizon for its dashboard and for balancing processes between queues. [Guide](/guides/laravel-horizon-queues). |
 | How many processes? | Start with 1–2 per queue and watch wait times. |
 | Do workers survive a reboot? | Yes, Supervisor starts them at boot. |

@@ -2,7 +2,7 @@
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-31 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -74,7 +74,7 @@ $ sudo cipi db install mariadb               # bring one back
 | Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
 | Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
 | The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`), and the first engine installed later is the default |
-| New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
+| New apps afterwards | With no engine left, `sudo cipi app create` asks [where the app's database is](https://cipi.sh/docs/create-app#database-elsewhere): elsewhere, or SQLite. Without a terminal, SQLite |
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
 
@@ -95,6 +95,19 @@ $ sudo cipi db delete analytics
 ```
 
 Each database has its own user and password. Linking is a label: a linked database is listed with its app (in the CLI and the panel) and is **kept** when the app is deleted; only a Laravel app's own database goes with it. Connect from TablePlus or DBeaver with the `mariadb+ssh://` URL (`mysql+ssh://` on MySQL) shown at creation: no database port is ever exposed.
+
+### Apps on SQLite, or on a database elsewhere
+
+`sudo cipi db list` has the databases of this server. An app [made with `--sqlite` or `--db-host=`](https://cipi.sh/docs/create-app#database-elsewhere) has none here: `sudo cipi app show myapp` says where its data is.
+
+| | SQLite | A database elsewhere | [On RDS](https://cipi.sh/docs/aws#rds) |
+| --- | --- | --- | --- |
+| `sudo cipi db backup myapp` | A copy made by SQLite, whole while the app writes: `sqlite_myapp_<time>.sqlite.gz` | No: its server, or its provider, has the backups | A dump from RDS |
+| `sudo cipi db restore myapp <file>` | From a `.sqlite.gz` | No | Into RDS |
+
+The password of a database elsewhere is changed where it is, then as `DB_PASSWORD` in the app's [`.env`](https://cipi.sh/docs/environment).
+
+On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one.
 
 ## Restores you can trust
 

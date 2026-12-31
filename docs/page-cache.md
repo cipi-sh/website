@@ -2,7 +2,7 @@
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-23 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-31 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -35,6 +35,9 @@ $ sudo cipi cache blog off           # every request runs PHP again
 $ sudo cipi cache blog               # on or off, pages and bytes now   (--json)
 $ sudo cipi cache                    # every app
 ```
+
+> [!NOTE]
+> What a Laravel app keeps with `Cache::remember()` is another cache, the app's own. `sudo cipi cache shop store redis` moves it to Redis, a file or the database: [Valkey](https://cipi.sh/docs/valkey#cache-store).
 
 ## OPcache is already on. This is the other cache
 

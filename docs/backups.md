@@ -2,7 +2,7 @@
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-12-23 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -183,7 +183,7 @@ $ sudo cipi backup list [--profile=nightly]
 $ sudo cipi backup verify [--deep]          # does the newest run open?
 $ sudo cipi backup prune [--profile=nightly] [--dry-run]  # apply the retention now
 $ sudo cipi backup fetch nightly 2026-11-02_020000 --dest=/root/restore
-$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz
+$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz   # databases/sqlite/myapp.sqlite.gz for an app on SQLite
 $ tar -xzf /root/restore/apps/myapp/files.tar.gz -C /tmp/restore-files
 $ sudo cipi storage import media /root/restore/storage/media.tar.gz   # a bucket of Cipi Storage, objects and settings
 ```
@@ -222,6 +222,8 @@ Everything above but downloading a run is in the [web panel](https://cipi.sh/doc
 ├── apps/myapp/files.tar.gz        # + meta.json (excluded_paths, if any)
 └── databases/mariadb/myapp.sql.gz
 ```
+
+The database of an app on [SQLite](https://cipi.sh/docs/create-app#database-elsewhere) is in `databases/sqlite/myapp.sqlite.gz`: a copy made by SQLite, whole while the app writes. That of an app [on Amazon RDS](https://cipi.sh/docs/aws#rds) is dumped from RDS. A database elsewhere, that you gave Cipi the address of, is **not** in the archive: its server, or its provider, has its backups.
 
 Files and databases are stored separately, so a database restores without unpacking an app. Staging uses `/var/tmp` (disk), not a small RAM-backed `/tmp`. Meilisearch indexes are not backed up: `scout:import` rebuilds them from the database.
 

@@ -28,7 +28,9 @@ $ sudo cipi deploy shop --snapshot-required  # dump first; abort the deploy if i
 $ sudo cipi app edit shop --predeploy-snapshot # always, for every trigger (CLI, webhook, CI)
 ```
 
-Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](/docs/databases).
+Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](/docs/databases). An app on SQLite has a copy of its file there, and one [on Amazon RDS](/docs/aws#rds) a dump from RDS.
+
+Cipi has no snapshot of [a database elsewhere](/docs/create-app#database-elsewhere): it says so and the deploy goes on. With `--snapshot-required` the deploy stops.
 
 > [!warning] `sudo cipi deploy --rollback` restores **code**, not data. To undo a migration, restore the snapshot: `sudo cipi db restore shop /var/log/cipi/backups/shop_<timestamp>.sql.gz`.
 

@@ -17,7 +17,7 @@ The commands below are the same for all of them, from the server, the [panel](/d
 ## Edit {#edit}
 
 ```bash
-$ sudo cipi app env myapp                     # opens it in nano, as the app user
+$ sudo cipi app env myapp                     # opens it in your editor, as the app user
 $ sudo cipi app env myapp --show [--json]
 $ sudo cipi app env myapp --get=APP_URL
 $ sudo cipi app env myapp --set=APP_DEBUG=false
@@ -29,6 +29,16 @@ $ sudo cipi worker restart myapp              # after changing queue or cache dr
 ```
 
 For a Laravel app, deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. For a Symfony app: `sudo cipi app run myapi php bin/console cache:clear`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
+
+### Your editor {#editor}
+
+`sudo cipi app env` opens the editor that `$EDITOR` names, and nano when it is not set or is not on the server. Set it for the `cipi` user, in `~/.profile` or `~/.bashrc`:
+
+```bash
+$ echo 'export EDITOR=vim' >> ~/.bashrc
+```
+
+[`sudo cipi auth edit`](/docs/git) and [`sudo cipi nginx edit`](/docs/nginx#custom) open the same one. Before Cipi 6.3.0 it was always nano.
 
 ## The whole file, as text {#raw}
 
@@ -68,9 +78,10 @@ The [web panel](#in-the-panel) does the same by dragging rows, the [CLI client](
 | `APP_KEY` | Generated once at creation |
 | `APP_URL` | The domain; switched to `https://` by `sudo cipi ssl install` |
 | `APP_ENV`, `CIPI_ENV` | The environment label (`production` by default) |
-| `DB_CONNECTION` | `mysql` (MariaDB or [MySQL](/docs/databases#mysql)) or `pgsql` |
-| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The app's own database credentials |
-| `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`: isolated per app |
+| `DB_CONNECTION` | `mysql` (MariaDB or [MySQL](/docs/databases#mysql)), `pgsql`, or `sqlite` for an app made with [`--sqlite`](/docs/create-app#database-elsewhere) |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The app's own database credentials. On SQLite, `DB_DATABASE` is the path of the file |
+| `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`: isolated per app. To have the queues on Redis: [`sudo cipi worker redis enable`](/docs/workers#redis) |
+| `CACHE_STORE` | `database`, or `redis` on a server [without a database server](/docs/installation#database). To move it: [`sudo cipi cache myapp store`](/docs/valkey#cache-store) |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | The app's own Valkey instance, ready when you switch drivers |
 | `BROADCAST_CONNECTION`, `REVERB_*`, `VITE_REVERB_*` | Set by `sudo cipi app reverb enable` |
 | `CIPI_WEBHOOK_TOKEN` | Secret that signs deploy webhooks |

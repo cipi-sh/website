@@ -2,7 +2,7 @@
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-28 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-31 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
@@ -80,7 +80,7 @@ You can write it from the app too: `sudo cipi app feature-branch myapp feature/n
 | Type, PHP version, Node version, build command, document root | The same |
 | Deploy options, [`cipi.yml`](https://cipi.sh/docs/yml) auto-apply | The same |
 | The `.env` | Copied, **without what belongs to the app**: its key, its URL, its database, its cache prefix, its webhook secret. The preview gets its own |
-| Database | Its own: empty, or a copy |
+| Database | Its own: empty, or a copy. SQLite for an app on SQLite. For an app on [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), a new one on this server, or SQLite where there is no database server: never the app's |
 | Domain, aliases, certificate | Its own address and certificate |
 | Environment label | `preview` — see [a configuration just for previews](https://cipi.sh/docs/preview-environments#yml) |
 | Backups, basic auth, redirects | Not copied. Add what you need |

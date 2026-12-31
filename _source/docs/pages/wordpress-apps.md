@@ -44,10 +44,11 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 | `--docroot=web` | A [Bedrock](#repository) project | the repository's root |
 | `--docroot=public` | A [Radicle](#repository) project | |
 | `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
+| `--db-host` | [A database elsewhere](/docs/create-app#database-elsewhere), with `--db-name`, `--db-user` and `--db-password-stdin` | |
 | `--node-build` | Asset build run in every deploy | none |
 | `--php`, `--branch`, `--env` | As for [every app](/docs/create-app#flags) | |
 
-The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
+The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused, and there is no `--sqlite`. On a server [without a database server](/docs/installation#database) the app needs `--db-host`: `wp-config.php` is written for that database.
 
 Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle.
 

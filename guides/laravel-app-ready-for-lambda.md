@@ -2,7 +2,7 @@
 
 > What a Laravel app on a Cipi server needs before some of its routes, or all of it, can run on AWS Lambda with Bref. Sessions, cache, uploads, logs, queues, maintenance mode, Livewire, trusted hosts and the size of vendor, with the change to make for each and the doctor that checks them.
 
-URL: https://cipi.sh/guides/laravel-app-ready-for-lambda · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-app-ready-for-lambda · Last updated: 2026-12-31 · By Andrea Pollastri · 6 min read · Category: Laravel
 
 A Lambda function is not a server. Each instance starts from the code alone, has its own `/tmp` and nothing else to write to, and may be stopped at any time. Most Laravel apps need a few changes before **any** of their routes can run there. The same changes keep working on the server, so the app stays one codebase. This guide goes through each of them. `sudo cipi serverless doctor` checks most of them for you.
 
@@ -50,7 +50,7 @@ REDIS_HOST=127.0.0.1
 
 ```bash
 $ sudo cipi app env shop --set=SESSION_DRIVER=redis
-$ sudo cipi app env shop --set=CACHE_STORE=redis
+$ sudo cipi cache shop store redis            # Cipi 6.3.0+; rebuilds the cached config too
 ```
 
 Leave `127.0.0.1` as it is: on Lambda, Cipi writes the server's private address in its place. [Valkey for cache and sessions](https://cipi.sh/guides/laravel-valkey-cache-sessions) explains how to set it up per app. `SESSION_DRIVER=database` works too, with the `sessions` table. Users stay signed in when you switch only if you copy the sessions table or Valkey keys, so do it at a quiet hour.

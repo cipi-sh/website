@@ -27,6 +27,7 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 | `--repository` | Git URL over SSH. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](/docs/create-app#database-elsewhere) | |
 | `--valkey=own\|shared` | A [Valkey](/docs/valkey) instance of the app's own, or the server's shared one | `own` |
 | `--worker[=TRANSPORTS]` | [Messenger workers](#workers) made with the app: `--worker` for `async`, or `--worker=high,async` | none |
 | `--scheduler[=NAME]` | A worker for the [Scheduler](#workers): `scheduler_default`, or the schedule you name | none |
@@ -54,7 +55,7 @@ Anything else the app writes is the release's own too, and the next deploy start
 $ sudo cipi app edit api --shared-dirs=public/uploads,var/data
 ```
 
-With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](/docs/shared-directories#sqlite) stops before it builds.
+`sudo cipi app create --symfony --sqlite` keeps the database in `shared/data/database.sqlite` (Cipi 6.3.0+). With a file of your own, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](/docs/shared-directories#sqlite) stops before it builds.
 
 ## Environment {#env}
 

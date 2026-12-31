@@ -4,7 +4,7 @@ description: Queues explained from zero, then everything for production on your 
 category: laravel
 order: 5
 published: 2026-04-15
-updated: 2026-11-30
+updated: 2026-12-31
 howto: yes
 keywords: laravel horizon production, laravel queue worker supervisor, laravel queue vps, laravel horizon nginx, queue:work timeout retry_after, laravel failed jobs production
 docs:
@@ -18,7 +18,7 @@ related:
   - laravel-reverb-websockets
   - notifications-alerts
 faq:
-  - Workers or Horizon? | Plain workers are enough for a few queues. Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
+  - Workers or Horizon? | Plain workers are enough for a few queues, in the database or on Redis (`sudo cipi worker redis enable shop`). Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
   - Do workers run old code after a deploy? | Only the job they already had in hand. Workers keep running during the deploy; after the release swap each one finishes its job and restarts on the new code. Keep migrations backward compatible for one release.
   - My job takes 20 minutes and gets killed. | Laravel kills a job after 60 seconds unless the job says otherwise: set `public $timeout = 1500;` on it, give its worker a `--timeout` at least as long, and set `retry_after` in `config/queue.php` higher, or it may be picked up twice.
   - Where do failed jobs go? | The `failed_jobs` table. List them with `sudo cipi app artisan shop queue:failed`, retry with `queue:retry all`. Horizon shows them in the dashboard.
@@ -119,6 +119,19 @@ $ sudo cipi app artisan shop queue:prune-failed --hours=168
 
 Add a `failed()` method to the job to notify yourself, or alert on the count from the scheduler.
 
+## Queues on Redis, without Horizon {#redis}
+
+New apps keep their queues in the database. With many jobs, each worker asks the database for the next one all day long. Redis takes that load, and the workers you have can read from it with nothing to install (Cipi 6.3.0+):
+
+```bash
+$ sudo cipi worker redis enable shop
+$ sudo cipi worker redis status shop
+```
+
+Cipi tries the app's Redis first, then changes `QUEUE_CONNECTION`, rebuilds the cached config and moves every worker, with the processes, tries and times it had. Jobs already in the `jobs` table stay there: the command counts them and prints the line that runs them. `sudo cipi worker redis disable shop` goes back.
+
+> [!warning] Don't set `QUEUE_CONNECTION=redis` by hand and stop there: the app would send its jobs to Redis while the workers go on reading the database.
+
 ## 4. Switch to Horizon {#horizon}
 
 Horizon needs the queues on Redis. Each app has its own [Valkey](/guides/laravel-valkey-cache-sessions) ready.
@@ -209,7 +222,7 @@ Or `horizon: true` to hand everything to Horizon. [More on cipi.yml](/guides/man
 
 | Problem | Fix |
 | --- | --- |
-| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with plain workers: they read `database`, so enable Horizon or set it back |
+| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with workers that read `database`: [`sudo cipi worker redis enable shop`](#redis) |
 | Job runs twice | `retry_after` shorter than the job's runtime |
 | `MaxAttemptsExceededException` / job killed at 60 s | Set `$timeout` on the job and raise `retry_after` |
 | Code change ignored by jobs | Workers not restarted: `sudo cipi worker restart shop` |

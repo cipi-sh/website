@@ -2,7 +2,7 @@
 
 > A guided tour of Cipi, area by area — the app types, zero-downtime deploys and previews, domains and HTTPS, caching, databases and workers, backups and monitoring, security and Zero Trust, the web panel, the API and MCP — with the command for each and the guide that goes deeper.
 
-URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-18 · By Andrea Pollastri · 11 min read · Category: Get started
+URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-31 · By Andrea Pollastri · 11 min read · Category: Get started
 
 Cipi turns a fresh Ubuntu server into a platform for PHP apps: one command installs a hardened stack, and from then on every app — Laravel, WordPress, Symfony, a Node front end, a plain PHP site — is one more command away, deployed with zero downtime and isolated from the others. It is free, open source, and it runs entirely on your server.
 
@@ -77,6 +77,7 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | **Optimizer** | Change what an app answers without touching it: titles and meta tags, redirect maps, any element by selector, translations, lazy images | `sudo cipi optimizer shop apply` ([guide](https://cipi.sh/guides/fix-seo-translate-site-without-code)) |
 | **Object cache** for WordPress | A Valkey of the site's own for what the page cache never answers | `sudo cipi cache blog object on` ([guide](https://cipi.sh/guides/wordpress-cache)) |
 | **Valkey per app** | Cache, sessions and queues of a Laravel app in an instance of its own | `sudo cipi valkey isolate shop` ([guide](https://cipi.sh/guides/laravel-valkey-cache-sessions)) |
+| **Laravel's own cache** | On Redis, in files or in the database, tried before it is moved | `sudo cipi cache shop store redis` ([docs](https://cipi.sh/docs/valkey#cache-store)) |
 | **OPcache** | Sized for the server's RAM, watched for when it is full | `sudo cipi php opcache` |
 | **JIT** | PHP's JIT for one app | `sudo cipi app jit shop on` |
 | **Octane** | Laravel on FrankenPHP, its PHP pinned per app | `sudo cipi app convert shop --to=octane` ([guide](https://cipi.sh/guides/laravel-octane-frankenphp)) |
@@ -89,13 +90,13 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | --- | --- |
 | **PHP** | Several versions side by side, each app on its own; `php.ini` per server or per app (`sudo cipi ini set … --app=shop`); upgrades without downtime ([guide](https://cipi.sh/guides/php-version-upgrade)) |
 | **Node** | Official builds, checksum-verified, one major per app ([Node apps](https://cipi.sh/guides/deploy-nextjs-nuxt-astro)) |
-| **Databases** | MariaDB by default, MySQL instead, PostgreSQL beside it; one database and user per app; backups, restores, password resets (`sudo cipi db …`) |
+| **Databases** | MariaDB by default, MySQL instead, PostgreSQL beside it; one database and user per app; or an app on [SQLite or on a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere); backups, restores, password resets (`sudo cipi db …`) |
 | **Back to a minute, and the slow queries** | Any MariaDB or MySQL database as it was at a minute of the last days, into a new one beside it; a digest of the queries that cost the time (`sudo cipi db pitr …`, `sudo cipi db slowlog …`) ([guide](https://cipi.sh/guides/mysql-point-in-time-recovery-slow-queries)) |
 | **Mail** | An SMTP service of your own for any number of domains: DKIM, DNS checks, a custom port, a relay when port 25 is blocked (`sudo cipi mailer …`) ([guide](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc)) |
 | **Storage** | S3 object storage on the server, one bucket shared by several apps, each with a key of its own; quotas, lifecycle, public buckets (`sudo cipi storage …`) ([guide](https://cipi.sh/guides/self-hosted-s3-storage-laravel)) |
 | **Services in Docker** | What only ships as an image — a mail catcher, a PDF engine, a broker — beside the apps, on `127.0.0.1` only, with limits (`sudo cipi docker …`) ([guide](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel)) |
 | **WordPress** | What every site needs, updates with a snapshot and an automatic way back, a one-time link into wp-admin (`sudo cipi wp …`) ([guide](https://cipi.sh/guides/wordpress-updates-rollback-agencies)) |
-| **Workers** | Laravel queues and Horizon, Symfony Messenger and the Scheduler, under Supervisor, restarted on the new release after every deploy (`sudo cipi worker add …`) |
+| **Workers** | Laravel queues, in the database or on Redis (`sudo cipi worker redis enable shop`), and Horizon, Symfony Messenger and the Scheduler, under Supervisor, restarted on the new release after every deploy (`sudo cipi worker add …`) |
 | **Scheduler** | `schedule:run` every minute, on and off per app; WordPress's cron from the crontab |
 | **Tools on request** | A closed catalog, each entry one command: WP-CLI, Claude Code, OpenClaw, ffmpeg, what Browsershot's Chrome needs, LibreOffice, Tesseract, image optimizers, the scanners Hackly runs… (`sudo cipi package list`) |
 

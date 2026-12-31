@@ -85,7 +85,7 @@ The checks read the app's `.env` (`.env.local` for Symfony, `wp-config.php` for 
 | Horizon on and not running, a program in `FATAL` | crit |
 | An [SQLite database inside the release](/docs/shared-directories#sqlite): the next deploy would lose it | crit |
 | `APP_ENV=local` or `LOG_LEVEL=debug` in production, `APP_URL` on another domain or on `http://` with a certificate, mail written to the log | warn |
-| A queue with no worker, Horizon installed and not running the queues, a Messenger transport with no worker | warn |
+| A queue with no worker, `QUEUE_CONNECTION=redis` with [workers that read the database](/docs/workers#redis), Horizon installed and not running the queues, a Messenger transport with no worker | warn |
 | Tasks scheduled in `routes/console.php` with the scheduler off, the scheduler late or failing, `WP_DEBUG` in production | warn |
 
 It is read-only and measured when you ask: nothing runs in the background. The same report is the **Health** section of an app in the [web panel](/docs/gui-overview), `GET /api/apps/{name}/status` in the [API](/docs/api#endpoints), `AppStatus` for [MCP clients](/docs/mcp), `apps()->status()` in the [PHP SDK](/docs/php-sdk#apps) and `cipi-cli apps status` in the [CLI client](/docs/cli-client#apps).

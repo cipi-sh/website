@@ -2,7 +2,7 @@
 
 > On a Cipi server on EC2, move a Laravel app's database to Amazon RDS, its cache and sessions to ElastiCache for Valkey and its jobs to SQS, one at a time, with sudo cipi aws. The IAM policy, what the code needs, the copy with the app in maintenance, the checks, the costs and the way back.
 
-URL: https://cipi.sh/guides/laravel-rds-elasticache-sqs · Last updated: 2026-12-10 · By Andrea Pollastri · 7 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-rds-elasticache-sqs · Last updated: 2026-12-31 · By Andrea Pollastri · 8 min read · Category: Laravel
 
 A Laravel app on a Cipi server keeps its state on that server: MariaDB, Valkey, the queues. That is simple, and it is fine for most apps. When the server itself becomes the thing you'd rather not lose, the state can move to AWS's managed services, one piece at a time, without changing the app's code: **the database to Amazon RDS, the cache and sessions to ElastiCache for Valkey, the jobs to SQS**. `sudo cipi aws` creates them, gives the app a user of its own on each, copies the data and writes the app's `.env`.
 
@@ -90,6 +90,8 @@ $ sudo cipi aws database shop          # the instance, the endpoint, since when
 
 The database on the server stays exactly as it was, unused. Keep it until you are sure, then drop it with `sudo cipi db delete`, if you wish.
 
+**On a server without a database server** there is no copy: the app gets an empty database on RDS, and a deploy fills it. RDS runs MariaDB, or PostgreSQL with `--engine=pgsql` (Cipi 6.3.0+). An app that has its data in SQLite or in a database elsewhere is not copied: the command stops and says so, and `--no-copy` goes on with an empty one.
+
 > [!TIP]
 >  **A bigger instance for a busy app**: `--class=db.t4g.small` (or any RDS class) and `--storage=50` apply to an instance created now. With `--dedicated` the app gets an instance of its own, sized for it alone.
 
@@ -168,6 +170,7 @@ Deleting is the server's shell only, and asks for the app's name: `sudo cipi aws
 | --- | --- |
 | `AccessDenied` while creating the instance | The `cipi-server-data` policy is not attached to the role yet ([step 1](https://cipi.sh/guides/laravel-rds-elasticache-sqs#iam)) |
 | `the boundary does not allow … AppQueues` | Update `cipi-app-boundary` with the document `sudo cipi aws policy` prints now |
+| `The data of … is not on this server`, or it is in SQLite | Cipi does not copy it to RDS. `--no-copy` starts with an empty database there; the copy is yours to make |
 | The copy is refused: RDS already holds tables | The app was on RDS before. `--replace` copies the server's database over them, `--no-copy` uses them as they are |
 | `SQLSTATE[HY000] [2002]` or a timeout after the move | `sudo cipi aws doctor shop`. A security group changed by hand, or a `DB_HOST` written into the code instead of `.env` |
 | `NOPERM` or `cache:clear` fails | The shared instance refuses commands that touch other apps' keys: forget keys by name, or move to `--dedicated` |
@@ -189,6 +192,10 @@ For the copy, yes: Cipi puts a Laravel app in maintenance mode (`php artisan dow
 ### Does RDS run another version of my database?
 
 No. An app on MariaDB goes to RDS for MariaDB, on MySQL to RDS for MySQL, on PostgreSQL to RDS for PostgreSQL, at the newest version RDS has of the same major release as the server. The move is a dump and a restore, with nothing converted.
+
+### My server has no database server. Can the app have its database on RDS?
+
+Yes, from Cipi 6.3.0. There is nothing to copy, so the app starts with an empty database on RDS for MariaDB, or for PostgreSQL with `--engine=pgsql`, and `sudo cipi deploy <app>` runs its migrations.
 
 ### Does every app get its own RDS instance?
 
