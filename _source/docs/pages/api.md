@@ -565,7 +565,7 @@ $ curl -X POST https://api.example.com/api/apps/blog/cache/purge \
 
 ### WordPress object cache {#endpoints-object-cache}
 
-The [object cache](/docs/page-cache#object-cache) of a WordPress app: a Valkey of its own, its port and password written in `wp-config.php` as the `WP_REDIS_*` constants of the plugin Redis Object Cache.
+The [object cache](/docs/page-cache#object-cache) of a WordPress app: a Valkey of its own, its port and password written in `wp-config.php` as the `WP_REDIS_*` constants of the plugin Redis Object Cache, or in the `.env` on Bedrock and Radicle.
 
 | Method | Path | Ability |
 | --- | --- | --- |
@@ -577,11 +577,11 @@ The [object cache](/docs/page-cache#object-cache) of a WordPress app: a Valkey o
 
 | Field | |
 | --- | --- |
-| `supported`, `wordpress` | A custom app, and a `wp-config.php` that loads `wp-settings.php` in it |
-| `layout` | `classic`, `bedrock` or `radicle`: Cipi [refuses the last two](/docs/page-cache#object-cache-refused), whose configuration is in Git |
+| `supported`, `wordpress` | An app that can have an object cache, and WordPress found in it |
+| `layout` | `classic`, `bedrock` or `radicle`. The last two keep Cipi's lines [in the `.env`](/docs/page-cache#object-cache-bedrock) |
 | `enabled`, `memory`, `memory_mb` | On or off, and its memory limit (`64mb` by default) |
-| `ready` | On, the instance running, Cipi's lines in `wp-config.php` and the plugin's drop-in installed: WordPress uses it |
-| `config` | `path` of `wp-config.php`; `state` — `on` (Cipi's lines), `disabled` (they say `WP_REDIS_DISABLED`), `none`; `conflict`, a `WP_REDIS_*` constant the site defines itself |
+| `ready` | On, the instance running, Cipi's lines written (and read by the project, on Bedrock and Radicle) and the plugin's drop-in installed: WordPress uses it |
+| `config` | `target`, `wp-config.php` or `.env`, and its `path`; `state` — `on` (Cipi's lines), `disabled` (they say `WP_REDIS_DISABLED`), `none`; `conflict`, a `WP_REDIS_*` setting the site has itself. On Bedrock and Radicle, `project_file`, the file in Git that has to read the `.env`, and `wired`, whether it does |
 | `dropin`, `plugin` | `wp-content/object-cache.php`: `redis-cache`, `object-cache-pro`, `other`, `none`; the plugin it works with, `redis-cache` |
 | `instance`, `port` | `running` or `stopped`, and its port on `127.0.0.1` |
 | `used_memory`, `used_bytes`, `keys`, `hits`, `misses`, `evicted`, `hit_ratio` | What it holds now, and the share of reads found since it started |
@@ -600,7 +600,7 @@ $ curl https://api.example.com/api/apps/blog/cache/object -H "Authorization: Bea
 $ curl -X POST https://api.example.com/api/apps/blog/cache/object/flush -H "Authorization: Bearer $TOKEN"
 ```
 
-> [!security] **The instance's password never leaves the server through these routes.** It is in `wp-config.php`, written as the app's user, and in the instance's configuration — never in an answer, an error, a job or a log.
+> [!security] **The instance's password never leaves the server through these routes.** It is in `wp-config.php` or the `.env`, written as the app's user, and in the instance's configuration — never in an answer, an error, a job or a log.
 
 ### PHP settings {#endpoints-php-ini}
 

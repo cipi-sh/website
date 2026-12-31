@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-19 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-31 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 
@@ -300,7 +300,7 @@ $cipi->objectCache()->flush('blog')['data']['flushed'];  // keys deleted — thi
 $cipi->objectCache()->disable('blog');
 ```
 
-`objectCache()` is the [WordPress object cache](https://cipi.sh/docs/page-cache#object-cache) of a custom app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
+`objectCache()` is the [WordPress object cache](https://cipi.sh/docs/page-cache#object-cache) of an app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` (the `.env` on Bedrock and Radicle) as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
 
 ## Env, databases and backups
 

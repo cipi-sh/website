@@ -38,8 +38,8 @@ The free **WP Offload SES Lite** is enough:
 
 | Your site | Install |
 | --- | --- |
-| From Git, classic | Commit the plugin to `wp-content/plugins/wp-ses`, or `composer require wpackagist-plugin/wp-ses` if the repository has a `composer.json` |
-| Bedrock, Radicle | `composer require wpackagist-plugin/wp-ses` |
+| From Git, classic | Commit the plugin to `wp-content/plugins/wp-ses`, or `composer require wp-plugin/wp-ses` if the repository has a `composer.json` with [WP Packages](https://wp-packages.org) |
+| Bedrock, Radicle | `composer require wp-plugin/wp-ses` (`wpackagist-plugin/wp-ses` in a project still on WPackagist) |
 | SFTP | `sudo cipi app run blog wp plugin install wp-ses --activate`, or from the dashboard |
 
 Deploy, then activate it in **Plugins**.
@@ -76,7 +76,7 @@ Send yourself the plugin's **test e-mail**. While the AWS account is in the **SE
 
 ### 5. Install WP Offload Media
 
-The free **WP Offload Media Lite** (`amazon-s3-and-cloudfront`) is installed the same way as WP Offload SES: commit it, `composer require wpackagist-plugin/amazon-s3-and-cloudfront`, or `wp plugin install amazon-s3-and-cloudfront --activate`.
+The free **WP Offload Media Lite** (`amazon-s3-and-cloudfront`) is installed the same way as WP Offload SES: commit it, `composer require wp-plugin/amazon-s3-and-cloudfront`, or `wp plugin install amazon-s3-and-cloudfront --activate`.
 
 ### 6. Turn on the bucket
 

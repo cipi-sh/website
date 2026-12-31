@@ -2,7 +2,7 @@
 
 > Make a WordPress or WooCommerce site fast on your own server — Nginx's page cache on disk or in memory, purges of only what changed, campaign links cached as one page, and an object cache on a Valkey of its own. Each layer in one command, and how to check it.
 
-URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-18 · By Andrea Pollastri · 15 min read · Category: PHP, WordPress & e-commerce
+URL: https://cipi.sh/guides/wordpress-cache · Last updated: 2026-12-31 · By Andrea Pollastri · 15 min read · Category: PHP, WordPress & e-commerce
 
 A WordPress page is expensive to build. PHP starts, WordPress loads its plugins and theme, and MariaDB answers dozens of queries — the same options, the same menus, the same posts as for the visitor a second ago. Caching is not doing that work again. On a Cipi server it comes in layers, each for a different visitor, each turned on with one command.
 
@@ -168,6 +168,9 @@ $ wp redis enable
 $ wp redis status
 ```
 
+> [!NOTE]
+> **Bedrock and Radicle**: Cipi writes the lines in the `.env`, not in `wp-config.php`. The plugin comes with Composer, and the project needs four `Config::define` lines, once: [the steps](https://cipi.sh/docs/page-cache#object-cache-bedrock).
+
 Check it from the server:
 
 ```bash
@@ -307,13 +310,13 @@ The page cache on disk takes none of its own. In memory, it takes its size and a
 
 The pages in memory and the object cache are empty after a reboot, and are rebuilt as visitors come. Nothing in either is data: posts, orders and settings stay in MariaDB.
 
-### Does it work with Bedrock?
+### Does it work with Bedrock and Radicle?
 
-The page cache, always: WordPress in `/wp/` is kept out of it by rule, as at the root. The object cache, not yet. Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy, so Cipi refuses — for a [WordPress app](https://cipi.sh/guides/wordpress-git-zero-downtime) made with `--docroot=web` (Bedrock) or `--docroot=public` (Radicle), and for the same repository deployed as a custom app. Classic WordPress in a custom app has it: Cipi looks for `wp-config.php` in the folder the app is served from and in the one above it.
+Yes, both layers. WordPress in `/wp/` is kept out of the page cache by rule, as at the root. For the object cache, Cipi writes the `WP_REDIS_*` values in the `.env`, because their configuration is in Git; the project reads them with [four lines you add once](https://cipi.sh/docs/page-cache#object-cache-bedrock).
 
 ### Does it work with a WordPress app deployed from Git?
 
-Yes, both layers. The page cache is emptied after every deploy, and the object cache's lines go into `~/shared/wp-config.php`, which every release links — a deploy never loses them.
+Yes, both layers. The page cache is emptied after every deploy, and the object cache's lines go into `~/shared/wp-config.php` (`~/shared/.env` on Bedrock and Radicle), which every release links — a deploy never loses them.
 
 ### What about Object Cache Pro?
 

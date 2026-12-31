@@ -87,7 +87,7 @@ In the [panel](https://cipi.sh/docs/gui-overview): **Apps → New app → WordPr
 | **Bedrock** | `composer.json` and `composer.lock`, `config/`, `web/app/themes`, your own plugins | `.env`, `web/wp` and the plugins Composer installs, `web/app/uploads` |
 | **Radicle** | `composer.json` and `composer.lock`, `bedrock/` (the configuration), Acorn's `app/`, `resources/`, `routes/`, `public/content/themes`, your own plugins | `.env`, `public/wp` and the plugins Composer installs, `public/content/uploads`, `storage/` |
 
-A `wp-config.php` committed to a classic repository is harmless: Cipi's own takes its place in every release. A `composer.json` at the root is installed on every deploy, so plugins from [wpackagist](https://wpackagist.org) work in a classic layout too.
+A `wp-config.php` committed to a classic repository is harmless: Cipi's own takes its place in every release. A `composer.json` at the root is installed on every deploy, so plugins from [WP Packages](https://wp-packages.org) or [WPackagist](https://wpackagist.org) work in a classic layout too.
 
 [Radicle](https://roots.io/radicle/) is the roots.io starter that puts Bedrock's configuration, Sage's theme tooling and [Acorn](https://roots.io/acorn/) — Laravel's components inside WordPress — in one repository.
 
@@ -224,7 +224,7 @@ WordPress's scheduled events run every minute from the app's crontab (`wp-cron.p
 | Layer | Command |
 | --- | --- |
 | Pages, for anonymous visitors | [`sudo cipi cache blog on`](https://cipi.sh/docs/page-cache) |
-| Objects, in a Valkey of the app's own | `sudo cipi cache blog object on` writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout). Bedrock and Radicle keep their configuration in Git, where Cipi's lines would be gone at the next deploy: Cipi [refuses](https://cipi.sh/docs/page-cache#object-cache-refused) and has no object cache for them yet |
+| Objects, in a Valkey of the app's own | [`sudo cipi cache blog object on`](https://cipi.sh/docs/page-cache#object-cache) writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout) or `~/shared/.env` ([Bedrock and Radicle](https://cipi.sh/docs/page-cache#object-cache-bedrock), where the project reads them with four lines you add once) |
 
 Step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache).
 

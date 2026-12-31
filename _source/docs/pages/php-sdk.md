@@ -310,7 +310,7 @@ $cipi->objectCache()->flush('blog')['data']['flushed'];  // keys deleted — thi
 $cipi->objectCache()->disable('blog');
 ```
 
-`objectCache()` is the [WordPress object cache](/docs/page-cache#object-cache) of a custom app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
+`objectCache()` is the [WordPress object cache](/docs/page-cache#object-cache) of an app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` (the `.env` on Bedrock and Radicle) as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
 
 @section sdk-data
 
