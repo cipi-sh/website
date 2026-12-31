@@ -169,7 +169,7 @@ $ wp redis status
 ```
 
 > [!NOTE]
-> **Bedrock and Radicle**: Cipi writes the lines in the `.env`, not in `wp-config.php`. The plugin comes with Composer, and the project needs four `Config::define` lines, once: [the steps](https://cipi.sh/docs/page-cache#object-cache-bedrock).
+> **Bedrock and Radicle**: Cipi writes the lines in the `.env`, not in `wp-config.php`. The plugin comes with Composer, the project needs four `Config::define` lines, once, and `sudo cipi app run blog wp redis enable` takes the place of the button, which is disabled there: [the steps](https://cipi.sh/docs/page-cache#object-cache-bedrock).
 
 Check it from the server:
 
@@ -276,10 +276,10 @@ The API routes, their abilities and what they answer: [page cache](https://cipi.
 | A visitor sees prices in another visitor's currency, or another language | A plugin keeps the choice in a cookie Cipi doesn't know: `sudo cipi cache shop cookies add <name>` |
 | An edit doesn't show up | Install the [Cipi Cache plugin](https://cipi.sh/guides/wordpress-cache#purge), or `sudo cipi cache blog purge <path>` |
 | `storage memory` refused | The caches in memory would take more than a quarter of the RAM: a smaller `size`, less object cache memory, or stay on disk |
-| Redis Object Cache says *Not connected* | `sudo cipi cache blog object`: the instance must be running and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them |
+| Redis Object Cache says *Not connected* | `sudo cipi cache blog object`: the instance must be running and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them. On Bedrock and Radicle the lines are in the `.env`, and the project must [read them](https://cipi.sh/docs/page-cache#object-cache-bedrock) |
 | `… defines WP_REDIS_HOST itself` | Remove your own `WP_REDIS_*` lines, then `sudo cipi cache blog object on` |
 | *Another drop-in* in the panel | `wp-content/object-cache.php` is another plugin's: turn that object cache off in WordPress, then enable Redis Object Cache's |
-| Redis Object Cache complains after `object off` | Its drop-in is still in `wp-content`: disable the object cache in **Settings → Redis** (or deactivate the plugin), then `sudo cipi cache blog object off` once more takes Cipi's last line away |
+| Redis Object Cache complains after `object off` | Its drop-in is still in `wp-content`: disable the object cache in **Settings → Redis** (or deactivate the plugin), then `sudo cipi cache blog object off` once more takes Cipi's last line away. A drop-in in Git goes [from the repository first](https://cipi.sh/docs/page-cache#object-cache-off) |
 
 ## Reference docs
 
@@ -324,7 +324,7 @@ Cipi writes the lines of Redis Object Cache. Object Cache Pro is configured thro
 
 ### Can I do all this without the terminal?
 
-Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses disk or memory, and turns on the object cache with its memory. The step inside WordPress is from the dashboard.
+Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses disk or memory, and turns on the object cache with its memory. The step inside WordPress is from the dashboard, for a site that installs its plugins there. On a site deployed from Git the plugin comes with the repository, and on Bedrock and Radicle [one command](https://cipi.sh/docs/page-cache#object-cache-bedrock) enables it.
 
 ---
 

@@ -590,7 +590,7 @@ The [object cache](/docs/page-cache#object-cache) of a WordPress app: a Valkey o
 
 `PUT` with `enabled: true` turns it on (or, on an app where it is on, gives it the new `memory`: what it holds stays); `enabled: false` turns it off. `memory` is megabytes or gigabytes, `16mb` to `8gb`. `flush` empties the app's own instance and answers the status with `flushed`, the keys deleted. All three are **synchronous**.
 
-Every refusal is a `422` with the server's words, and nothing has changed: not WordPress, a Laravel or Node app, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link or that `php -l` refuses, no place to write, the RAM. A server whose core can't do it answers `503`, with what to update.
+A refusal is a `422` with the server's words, and nothing has changed: not WordPress, a Laravel or Node app, a `WP_REDIS_*` constant of the site's own in `wp-config.php`, a `wp-config.php` or `.env` that is a link, a `wp-config.php` that `php -l` refuses, no place to write, the RAM. Two refusals on Bedrock and Radicle answer `503` instead, with the server's words too: a `WP_REDIS_*` value of the site's own in the `.env`, and no `.env` where the project reads it. A server whose core can't do it answers `503`, with what to update.
 
 ```bash
 $ curl -X PUT https://api.example.com/api/apps/blog/cache/object \

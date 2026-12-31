@@ -76,7 +76,7 @@ Send yourself the plugin's **test e-mail**. While the AWS account is in the **SE
 
 ### 5. Install WP Offload Media
 
-The free **WP Offload Media Lite** (`amazon-s3-and-cloudfront`) is installed the same way as WP Offload SES: commit it, `composer require wp-plugin/amazon-s3-and-cloudfront`, or `wp plugin install amazon-s3-and-cloudfront --activate`.
+The free **WP Offload Media Lite** (`amazon-s3-and-cloudfront`) is installed the same way as WP Offload SES: commit it, `composer require wp-plugin/amazon-s3-and-cloudfront` (`wpackagist-plugin/amazon-s3-and-cloudfront` in a project still on WPackagist), or `wp plugin install amazon-s3-and-cloudfront --activate`.
 
 ### 6. Turn on the bucket
 

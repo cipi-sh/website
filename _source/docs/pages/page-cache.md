@@ -449,6 +449,8 @@ $ sudo cipi cache blog object off
 
 Then **one step in WordPress**: *Plugins → Add New*, search **Redis Object Cache**, *Install* and *Activate*; then *Settings → Redis → Enable Object Cache*. The plugin reads the lines Cipi wrote — there is nothing to fill in — and installs its drop-in, `wp-content/object-cache.php`. `sudo cipi cache blog object` says which step is left; once the drop-in is there, *Settings → Redis* says *Connected*.
 
+In a [WordPress app](/docs/wordpress-apps) deployed from Git, wp-admin installs no plugin and *Enable Object Cache* is disabled (`DISALLOW_FILE_MODS`). For Bedrock and Radicle, follow [their steps](#object-cache-bedrock). In a classic repository, commit the plugin to `wp-content/plugins`, copy its `includes/object-cache.php` to `wp-content/object-cache.php`, commit that too, deploy and activate the plugin. On a computer with no Redis, define `WP_REDIS_DISABLED` as `true` in its own `wp-config.php`.
+
 | | |
 | --- | --- |
 | **For** | A custom app that runs WordPress: a `wp-config.php` that loads `wp-settings.php`, in the folder the app is served from or the one above it; a [WordPress app](/docs/wordpress-apps) deployed from Git, [Bedrock and Radicle](#object-cache-bedrock) included. A Laravel app has [its own Valkey](/docs/valkey) through its `.env` already |
@@ -510,9 +512,28 @@ Config::define('WP_REDIS_PASSWORD', env('WP_REDIS_PASSWORD'));
 Config::define('WP_REDIS_DISABLED', env('WP_REDIS_DISABLED') ?? false);
 ```
 
-**The plugin comes with Composer**: `composer require wp-plugin/redis-cache`, or `wpackagist-plugin/redis-cache` in a project whose `composer.json` still uses WPackagist.
+**The plugin comes with Composer**: `composer require wp-plugin/redis-cache`, or `wpackagist-plugin/redis-cache` in a project whose `composer.json` still uses WPackagist. A WordPress app runs Composer at every deploy; a custom app only when `composer install` is in the `deploy.post` of its [cipi.yml](/docs/yml#cli-yml-deploy-post).
 
-Commit, deploy and activate the plugin, then *Settings → Redis → Enable Object Cache*, or `wp redis enable` as the app's user. That installs the drop-in, `web/app/object-cache.php` (Bedrock) or `public/content/object-cache.php` (Radicle): commit it too, or the next deploy drops it. `sudo cipi cache blog object` says what is left.
+Commit, deploy and activate the plugin. Then install its drop-in, with [WP-CLI](/docs/packages) on the server (`sudo cipi package install wp-cli`):
+
+```bash
+$ sudo cipi app run blog wp redis enable
+```
+
+The button in *Settings → Redis* does not do it: Bedrock and Radicle set `DISALLOW_FILE_MODS`, except in `development`, and the plugin then shows *Enable Object Cache* disabled.
+
+**In a WordPress app, keep the drop-in in the repository**: each deploy is a new release, without the file the command made. On your computer, after `composer install`:
+
+```bash
+# Bedrock
+$ cp web/app/plugins/redis-cache/includes/object-cache.php web/app/object-cache.php
+# Radicle
+$ cp public/content/plugins/redis-cache/includes/object-cache.php public/content/object-cache.php
+```
+
+Commit it and push; copy it again when you update the plugin. Where there is no Redis, as on your computer, put `WP_REDIS_DISABLED=true` in that `.env`: with the drop-in and no server to reach, WordPress shows an error page. In a custom app the file stays through a deploy, which is a `git reset --hard` in place.
+
+`sudo cipi cache blog object` says what is left.
 
 ### How it stays safe {#object-cache-safety}
 
@@ -530,7 +551,14 @@ Commit, deploy and activate the plugin, then *Settings → Redis → Enable Obje
 
 While the drop-in of Redis Object Cache is still in `wp-content`, the lines say `define( 'WP_REDIS_DISABLED', true );` instead: it is the plugin's own switch, and without it WordPress would knock at the server's shared Valkey at every request. Then, in WordPress, *Settings → Redis → Disable Object Cache* (or deactivate the plugin), and `sudo cipi cache blog object off` once more takes the line away.
 
-On Bedrock and Radicle the same happens in the `.env`: Cipi's lines go, or say `WP_REDIS_DISABLED=true` while the drop-in is there.
+On Bedrock and Radicle the same happens in the `.env`: Cipi's lines go, or say `WP_REDIS_DISABLED=true` while the drop-in is there. *Disable Object Cache* is not in *Settings → Redis* either, and a drop-in deleted on the server alone comes back with the next deploy when it is in Git. So take it out where it is, then run `sudo cipi cache blog object off` once more:
+
+| The drop-in | |
+| --- | --- |
+| In the repository | Delete it there, commit and deploy |
+| Only on the server | `sudo cipi app run blog wp redis disable` |
+
+Keep that order: without Cipi's line, a drop-in that comes back knocks at the server's shared Valkey. A classic WordPress app deployed from Git is the same, with its line in `wp-config.php`.
 
 ### When Cipi refuses {#object-cache-refused}
 
@@ -540,7 +568,8 @@ Nothing is changed when it refuses, and it says why.
 | --- | --- |
 | `No WordPress in 'blog'` | Cipi looks for a `wp-config.php` that loads `wp-settings.php` in the app's folder or the one above it |
 | `… defines WP_REDIS_HOST itself` | Remove the `WP_REDIS_*` lines of your own, then turn it on. On Bedrock and Radicle it is the `.env` that `sets WP_REDIS_HOST itself` |
-| `is not a plain file (a link?)` | Make `wp-config.php` a file of the app |
+| `.env: that file is not there` | Bedrock and Radicle: create the `.env` the message names, as the app's user, then turn it on |
+| `is not a plain file (a link?)` | Make `wp-config.php`, or the `.env` on Bedrock and Radicle, a file of the app |
 | `php -l refused wp-config.php` | The file had a syntax error already: fix it first |
 | `Cipi does not know where to write` | The file has neither *That's all, stop editing!* nor the line that loads `wp-settings.php`: add one |
 | `In memory, the caches of this server would take …` | Give it less memory, or keep a page cache on disk |

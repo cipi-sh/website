@@ -283,9 +283,9 @@ The [page cache](/docs/page-cache) of an app: Nginx keeps the page PHP made and 
 | `cache clear <app>` | Delete the cached pages now |
 | `cache off <app>` | Every request runs PHP again |
 | `cache object show <app>` | WordPress: its [object cache](/docs/page-cache#object-cache) — on or off, memory, keys, reads found, and the step left in WordPress |
-| `cache object on <app> [--memory 64mb]` | A Valkey of its own and `WP_REDIS_*` in `wp-config.php`; on already, a new memory (16mb to 8gb) |
+| `cache object on <app> [--memory 64mb]` | A Valkey of its own and `WP_REDIS_*` in `wp-config.php` ([the `.env`](/docs/page-cache#object-cache-bedrock) on Bedrock and Radicle); on already, a new memory (16mb to 8gb) |
 | `cache object flush <app>` | Empty it: this app's keys only |
-| `cache object off <app>` | Cipi's lines leave `wp-config.php`, then its Valkey |
+| `cache object off <app>` | Cipi's lines leave `wp-config.php` (the `.env` on Bedrock and Radicle), then its Valkey |
 
 ```bash
 $ cipi-cli cache on blog --ttl 1h

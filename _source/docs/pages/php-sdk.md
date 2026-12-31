@@ -302,7 +302,7 @@ $cipi->cache()->disable('blog');
 `cache()` is the [page cache](/docs/page-cache) of an app: Nginx keeps the page PHP made and answers the next visitors without running PHP — not OPcache, which is always on. Cipi empties it after every deploy; call `purge()` with the pages that changed — a path, a prefix ending in `*`, a URL on a domain of the app, 500 at most — or `clear()` for all of them. Inside the app itself, the [WordPress plugin](/docs/page-cache#wordpress) and the [`cipi/cache` package](/docs/page-cache#php) purge without a token. `exclude()` sets the [paths of its own](/docs/page-cache#exclude) an app keeps out — `*` is anything — and `enable()` takes the same list as `exclude:`. `storage:` keeps the pages [on disk or in memory](/docs/page-cache#memory); a size the server's RAM can't take is a `ValidationException` with the numbers.
 
 ```php
-$cipi->objectCache()->enable('blog');                    // WordPress: a Valkey of its own, WP_REDIS_* in wp-config.php
+$cipi->objectCache()->enable('blog');                    // WordPress: a Valkey of its own, WP_REDIS_* in wp-config.php (or .env)
 $cipi->objectCache()->enable('blog', '256mb');           // on already: a new memory, what it holds stays
 $status = $cipi->objectCache()->show('blog')['data'];    // enabled, memory, ready, dropin, keys, hit_ratio, ram, …
 $status['ready'];                                        // false until Redis Object Cache's drop-in is installed

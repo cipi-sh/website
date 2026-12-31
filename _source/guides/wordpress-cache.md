@@ -20,7 +20,7 @@ faq:
   - Does it work with Bedrock and Radicle? | Yes, both layers. WordPress in `/wp/` is kept out of the page cache by rule, as at the root. For the object cache, Cipi writes the `WP_REDIS_*` values in the `.env`, because their configuration is in Git; the project reads them with [four lines you add once](/docs/page-cache#object-cache-bedrock).
   - Does it work with a WordPress app deployed from Git? | Yes, both layers. The page cache is emptied after every deploy, and the object cache's lines go into `~/shared/wp-config.php` (`~/shared/.env` on Bedrock and Radicle), which every release links — a deploy never loses them.
   - What about Object Cache Pro? | Cipi writes the lines of Redis Object Cache. Object Cache Pro is configured through `WP_REDIS_CONFIG`: with it in `wp-config.php`, Cipi refuses to write rather than mix the two, and says so.
-  - Can I do all this without the terminal? | Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses disk or memory, and turns on the object cache with its memory. The step inside WordPress is from the dashboard.
+  - Can I do all this without the terminal? | Yes: the app's **Cache** tab in the web panel turns on the page cache, chooses disk or memory, and turns on the object cache with its memory. The step inside WordPress is from the dashboard, for a site that installs its plugins there. On a site deployed from Git the plugin comes with the repository, and on Bedrock and Radicle [one command](/docs/page-cache#object-cache-bedrock) enables it.
 docs:
   - page-cache
   - valkey
@@ -196,7 +196,7 @@ $ wp redis enable
 $ wp redis status
 ```
 
-> [!note] **Bedrock and Radicle**: Cipi writes the lines in the `.env`, not in `wp-config.php`. The plugin comes with Composer, and the project needs four `Config::define` lines, once: [the steps](/docs/page-cache#object-cache-bedrock).
+> [!note] **Bedrock and Radicle**: Cipi writes the lines in the `.env`, not in `wp-config.php`. The plugin comes with Composer, the project needs four `Config::define` lines, once, and `sudo cipi app run blog wp redis enable` takes the place of the button, which is disabled there: [the steps](/docs/page-cache#object-cache-bedrock).
 
 Check it from the server:
 
@@ -309,7 +309,7 @@ The API routes, their abilities and what they answer: [page cache](/docs/api#end
 | A visitor sees prices in another visitor's currency, or another language | A plugin keeps the choice in a cookie Cipi doesn't know: `sudo cipi cache shop cookies add <name>` |
 | An edit doesn't show up | Install the [Cipi Cache plugin](#purge), or `sudo cipi cache blog purge <path>` |
 | `storage memory` refused | The caches in memory would take more than a quarter of the RAM: a smaller `size`, less object cache memory, or stay on disk |
-| Redis Object Cache says *Not connected* | `sudo cipi cache blog object`: the instance must be running and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them |
+| Redis Object Cache says *Not connected* | `sudo cipi cache blog object`: the instance must be running and `wp-config.php` must have Cipi's lines. A `WP_REDIS_HOST` of your own elsewhere in the file wins over them. On Bedrock and Radicle the lines are in the `.env`, and the project must [read them](/docs/page-cache#object-cache-bedrock) |
 | `… defines WP_REDIS_HOST itself` | Remove your own `WP_REDIS_*` lines, then `sudo cipi cache blog object on` |
 | *Another drop-in* in the panel | `wp-content/object-cache.php` is another plugin's: turn that object cache off in WordPress, then enable Redis Object Cache's |
-| Redis Object Cache complains after `object off` | Its drop-in is still in `wp-content`: disable the object cache in **Settings → Redis** (or deactivate the plugin), then `sudo cipi cache blog object off` once more takes Cipi's last line away |
+| Redis Object Cache complains after `object off` | Its drop-in is still in `wp-content`: disable the object cache in **Settings → Redis** (or deactivate the plugin), then `sudo cipi cache blog object off` once more takes Cipi's last line away. A drop-in in Git goes [from the repository first](/docs/page-cache#object-cache-off) |

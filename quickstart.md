@@ -318,7 +318,7 @@ sudo cipi app logs blog --type=wordpress
 Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress.
 
 ```bash
-composer require wp-plugin/redis-cache
+composer require wp-plugin/redis-cache   # wpackagist-plugin/redis-cache on WPackagist
 git commit -am "Add Redis Object Cache" && git push
 ```
 
