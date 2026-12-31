@@ -2,7 +2,7 @@
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-28 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-31 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -199,8 +199,9 @@ The installer asks where the databases of your apps live. **Enter keeps MariaDB*
 | | MariaDB (default) | None |
 | --- | --- | --- |
 | On this server | MariaDB, on port 3306 of localhost | The command-line client alone, which `schema:dump` and dumps of a remote database need |
-| A new Laravel app | Gets a database and a user of its own | Is created without one: the `DB_*` lines are in its `.env`, for you to point at yours |
-| A new WordPress, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | Add `--no-db`, then point it at yours in its `.env` |
+| A new Laravel, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | [You are asked](https://cipi.sh/docs/create-app#database-elsewhere): a database elsewhere, or SQLite. Without a terminal, SQLite |
+| A new WordPress app | Gets a database and a user of its own | Needs the address of a MySQL or MariaDB elsewhere (`--db-host=`) |
+| The cache of a new Laravel app | In its database | On its [Valkey](https://cipi.sh/docs/valkey#cache-store) |
 | Credentials to save | Root, MariaDB, Valkey | Root, Valkey |
 
 None is for a server whose apps read their database somewhere else: [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another server, or one you manage with [Mario](https://mario.web.ap.it). MariaDB then takes no memory here.
@@ -208,11 +209,15 @@ None is for a server whose apps read their database somewhere else: [Amazon RDS]
 ```bash
 $ wget -O - https://cipi.sh/setup.sh | DATABASE=none bash   # at install
 $ sudo cipi db engines             # which database servers are here
-$ sudo cipi app env myapp          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+$ sudo cipi app create             # asks where the app's database is
+$ sudo cipi app env myapp          # to change it later: DB_HOST, DB_DATABASE…
 $ sudo cipi db install mariadb     # a server here after all
 ```
 
 For PostgreSQL alone, choose none and run `sudo cipi db install pgsql`: the first engine installed is the default one. A server that already has MariaDB gets to the same place with [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall).
+
+> [!NOTE]
+> Before Cipi 6.3.0 a new Laravel app on such a server had an `.env` for a database that was not there, and its first deploy stopped at the migrations. The update moves the ones that were never deployed to SQLite: run `sudo cipi deploy <app>` again. One that is live is not touched: if its `.env` still names `127.0.0.1`, the update says which it is.
 
 ## Log in after the install
 

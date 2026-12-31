@@ -168,7 +168,7 @@ $ sudo cipi backup list [--profile=nightly]
 $ sudo cipi backup verify [--deep]          # does the newest run open?
 $ sudo cipi backup prune [--profile=nightly] [--dry-run]  # apply the retention now
 $ sudo cipi backup fetch nightly 2026-11-02_020000 --dest=/root/restore
-$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz
+$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz   # databases/sqlite/myapp.sqlite.gz for an app on SQLite
 $ tar -xzf /root/restore/apps/myapp/files.tar.gz -C /tmp/restore-files
 $ sudo cipi storage import media /root/restore/storage/media.tar.gz   # a bucket of Cipi Storage, objects and settings
 ```
@@ -206,6 +206,8 @@ Everything above but downloading a run is in the [web panel](/docs/gui), on a se
 ├── apps/myapp/files.tar.gz        # + meta.json (excluded_paths, if any)
 └── databases/mariadb/myapp.sql.gz
 ```
+
+The database of an app on [SQLite](/docs/create-app#database-elsewhere) is in `databases/sqlite/myapp.sqlite.gz`: a copy made by SQLite, whole while the app writes. That of an app [on Amazon RDS](/docs/aws#rds) is dumped from RDS. A database elsewhere, that you gave Cipi the address of, is **not** in the archive: its server, or its provider, has its backups.
 
 Files and databases are stored separately, so a database restores without unpacking an app. Staging uses `/var/tmp` (disk), not a small RAM-backed `/tmp`. Meilisearch indexes are not backed up: `scout:import` rebuilds them from the database.
 

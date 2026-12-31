@@ -33,6 +33,7 @@ $ sudo cipi app create --rust --user=shop --domain=shop.example.com \
 | `--repository` | Git URL over SSH. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql`: [the database](#database) | PostgreSQL where the server has it, otherwise the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](/docs/create-app#database-elsewhere) | |
 | `--no-queue` | No queue worker | a worker runs |
 | `--no-scheduler` | No scheduler | it runs every minute |
 | `--ssr` | [Inertia server-side rendering](#ssr) | off |
@@ -55,7 +56,7 @@ A Laravel Rust app does not choose its database driver when it runs: the driver 
 | --- | --- | --- |
 | PostgreSQL | `database-postgres` | Works: the feature is in `Cargo.toml` |
 | MariaDB or MySQL | `database-mysql` | Works: the deploy adds the feature to the build |
-| SQLite | `database-sqlite` | Works the same way, on an app created with `--no-db` and a `sqlite:` URL in its `.env` |
+| SQLite | `database-sqlite` | Works the same way, on an app created with [`--sqlite`](/docs/create-app#database-elsewhere) |
 
 **Every deploy checks it first.** Before the frontend and before the build, Cipi asks cargo which drivers the binary will have. When the one `DATABASE_URL` asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi builds with it and says so:
 
@@ -338,5 +339,5 @@ channel = "1.99.0"
 | Can it share a server with PHP apps? | Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost. |
 | Can I build elsewhere and upload the binary? | Not with this type: the build is part of the deploy. |
 | Where are the static files served from? | By the app itself, from `public/` of the release. Nginx proxies every request to it. |
-| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. Create the app with `--no-db`. |
+| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. `sudo cipi app create --rust --sqlite` writes it (Cipi 6.3.0+). |
 | Step by step? | [Deploy Laravel Rust on your own VPS](/guides/deploy-laravel-rust). |

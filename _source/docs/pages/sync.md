@@ -93,7 +93,8 @@ With `sudo`, a `<` redirect is opened by your own shell, not by root. A file onl
 | App types | Laravel, custom, [WordPress](/docs/wordpress-apps), [Symfony](/docs/symfony-apps), [Laravel Rust](/docs/laravel-rust) and [Laravel Go](/docs/laravel-go) apps. Plain Node apps are [not moved yet](#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
+| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app. For an app on SQLite: its file |
+| [A database elsewhere](/docs/create-app#database-elsewhere) | Never its data. The address and the login go with the `.env`: the app reads the same database from the new server, which that database has to let in |
 | `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, `web/app/uploads` on Bedrock, `public/content/uploads` on Radicle), and on Radicle Acorn's `storage` (logs and sessions) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |

@@ -2,7 +2,7 @@
 
 > What Redis and Valkey are, when to move Laravel's cache, sessions and queues off the database, and how to do it on Cipi with one isolated Valkey instance per app: switching drivers, memory limits, eviction, moving off a shared instance, and debugging.
 
-URL: https://cipi.sh/guides/laravel-valkey-cache-sessions · Last updated: 2026-11-23 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-valkey-cache-sessions · Last updated: 2026-12-31 · By Andrea Pollastri · 3 min read · Category: Laravel
 
 Laravel can keep **cache**, **sessions** and **queues** in several places. New apps on Cipi keep them in the database, which works fine at the start. As traffic grows, moving them to **Valkey**, an in-memory store, makes them much faster and lighter on the database.
 
@@ -25,9 +25,9 @@ Laravel can keep **cache**, **sessions** and **queues** in several places. New a
 
 | Sign | Move |
 | --- | --- |
-| Heavy `Cache::` use, slow pages under load | `CACHE_STORE=redis` |
+| Heavy `Cache::` use, slow pages under load | `sudo cipi cache shop store redis` |
 | Many logged-in users, the `sessions` table grows | `SESSION_DRIVER=redis` |
-| You want Horizon, or many jobs per minute | `QUEUE_CONNECTION=redis` with Horizon |
+| Many jobs per minute | `sudo cipi worker redis enable shop`, or Horizon |
 | Rate limiting, `Cache::lock()`, Reverb scaling | Already covered by `CACHE_STORE=redis` |
 
 You can switch one at a time.
@@ -43,28 +43,34 @@ $ sudo cipi app env shop --get=REDIS_PORT
 
 ## 1. Switch the drivers
 
+**The cache**, in one command (Cipi 6.3.0+). It writes a value to Valkey from the app and reads it back before it changes anything:
+
 ```bash
-$ sudo cipi app env shop --set=CACHE_STORE=redis
+$ sudo cipi cache shop store redis         # file or database to move it there
+$ sudo cipi cache shop store               # where it is now
+```
+
+**The queues**, with the workers the app has:
+
+```bash
+$ sudo cipi worker redis enable shop       # disable to go back to the database
+```
+
+For a dashboard and processes balanced between queues, use Horizon instead: [Horizon guide](https://cipi.sh/guides/laravel-horizon-queues#horizon).
+
+**The sessions** are a line of the `.env`:
+
+```bash
 $ sudo cipi app env shop --set=SESSION_DRIVER=redis
 $ sudo cipi app artisan shop config:cache  # deploys cache the config: rebuild it
 $ sudo cipi worker restart shop            # workers re-read the config
 ```
 
-Queues on Valkey run under **Horizon** (plain workers read the `database` connection):
-
-```bash
-$ sudo cipi app env shop --set=QUEUE_CONNECTION=redis
-$ sudo cipi app artisan shop config:cache
-$ sudo cipi worker horizon enable shop     # needs laravel/horizon in the app
-```
-
-[Horizon guide](https://cipi.sh/guides/laravel-horizon-queues).
-
 | What happens | Effect |
 | --- | --- |
 | Cache | Starts empty: the first requests rebuild it |
 | Sessions | Logged-in users are logged out once (old sessions were in the database) |
-| Queue (with Horizon) | Jobs already in the `jobs` table stay there: drain them once with `queue:work database --stop-when-empty` |
+| Queue | Jobs already in the `jobs` table stay there: drain them once with `sudo cipi app artisan shop queue:work database --stop-when-empty` |
 
 Switch sessions at a quiet time, or tell users they'll need to log in again.
 
@@ -149,7 +155,7 @@ Avoid `KEYS *` on a big instance: it blocks it. `--scan` doesn't.
 | Always set a TTL on cache keys | Lets eviction work and memory stay flat |
 | Don't treat cache as storage | Anything in it may disappear |
 | Separate queue and cache Redis databases (`REDIS_CACHE_DB`) | `cache:clear` won't touch queued jobs |
-| Restart workers after driver changes | They keep the old config in memory |
+| Restart workers after a change by hand in the `.env` | They keep the old config in memory. `cipi cache` and `cipi worker redis` do it for you |
 
 ## Troubleshooting
 
@@ -176,7 +182,7 @@ For Laravel, yes. Valkey is the open-source (BSD) continuation of Redis, maintai
 
 ### Why not keep everything in the database?
 
-You can, and new Cipi apps do. Valkey is faster for high traffic, lots of cache keys, Horizon, rate limiting and locks, and it takes that load off the database.
+You can, and new Cipi apps do (on a server without a database server, the cache is on Valkey from the start). Valkey is faster for high traffic, lots of cache keys, Horizon, rate limiting and locks, and it takes that load off the database.
 
 ### Do apps share one Valkey?
 

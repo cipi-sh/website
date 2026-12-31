@@ -2,7 +2,7 @@
 
 > Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-31 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -35,7 +35,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 | Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
 | For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
 
-Both are fine. A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+Both are fine. A new WordPress run from its dashboard, already installed and with its caches on, comes from [the marketplace](https://cipi.sh/docs/marketplace). A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
 
 ## Create one
 
@@ -65,10 +65,11 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 | `--docroot=web` | A [Bedrock](https://cipi.sh/docs/wordpress-apps#repository) project | the repository's root |
 | `--docroot=public` | A [Radicle](https://cipi.sh/docs/wordpress-apps#repository) project | |
 | `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
+| `--db-host` | [A database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), with `--db-name`, `--db-user` and `--db-password-stdin` | |
 | `--node-build` | Asset build run in every deploy | none |
 | `--php`, `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
 
-The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
+The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused, and there is no `--sqlite`. On a server [without a database server](https://cipi.sh/docs/installation#database) the app needs `--db-host`: `wp-config.php` is written for that database.
 
 Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle.
 

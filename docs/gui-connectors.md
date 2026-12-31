@@ -2,9 +2,9 @@
 
 > 30 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-31 · Section: Web panel
 
-The providers around your servers, driven from the panel: **33 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **34 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -62,6 +62,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Postmark](https://cipi.sh/docs/gui-connectors#postmark) | Servers with the .env of each app, outbound figures and bounces; domains with their DKIM and Return-Path published on Cloudflare; sender signatures. |
 | [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun) | Sending domains with their DNS published on Cloudflare, 30-day figures, a sending key and the .env of each app; bounces, complaints and unsubscribes. |
 | [Resend](https://cipi.sh/docs/gui-connectors#resend) | Domains with their DNS published on Cloudflare, verification and tracking; sending keys per domain with the .env of each app. |
+| [Brevo](https://cipi.sh/docs/gui-connectors#brevo) | Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses. |
 | [Newsletter](https://cipi.sh/docs/gui-connectors#newsletter) | Your own email campaigns (newsletter.web.ap.it): messages with their reports, a sending to pause, subscribers and tags, segments, automations. |
 | [AWS](https://cipi.sh/docs/gui-connectors#aws) | SES: domains and addresses, their DKIM records published on Cloudflare, sending quota, suppressed addresses. |
 
@@ -130,7 +131,7 @@ A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wge
 
 ## DNS for email, on Cloudflare
 
-A mail domain on Postmark, Mailgun, Resend or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
+A mail domain on Postmark, Mailgun, Resend, Brevo or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept, and so is a DMARC policy of yours; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
 
 ![The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added](https://cipi.sh/img/gui/infra-publish-dns-light.webp)
 
@@ -562,6 +563,23 @@ The account asks for **API key**.
 2. The key is shown once. The apps get keys of their own, sending only, from the API keys tab here.
 
 Resend's own guide: [resend.com](https://resend.com/docs/dashboard/api-keys/introduction).
+
+### Brevo
+
+Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses.
+
+In the panel: Domains · Senders · Log · Blocked.
+
+The account asks for **API key**.
+
+1. app.brevo.com → your name → SMTP & API → API keys → Generate a new API key. It is shown once.
+2. If the account accepts only authorised IP addresses (Security → Authorised IPs), add the address of the panel's server.
+
+- **API key** — An API key, not an SMTP key (xsmtpsib-…), which only sends.
+
+Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
+
+Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
 ### Newsletter
 

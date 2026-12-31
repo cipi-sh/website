@@ -5,7 +5,7 @@ seo_description: Move a Laravel app's MariaDB, MySQL or PostgreSQL database to A
 category: laravel
 order: 26
 published: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-31
 howto: yes
 keywords: laravel rds, laravel move database to rds, laravel elasticache valkey, laravel redis elasticache tls, laravel sqs queue, laravel queue sqs dead letter, laravel aws ec2 database, mariadb to rds laravel
 docs:
@@ -19,6 +19,7 @@ related:
 faq:
   - Does the app go down while the database moves? | For the copy, yes: Cipi puts a Laravel app in maintenance mode (`php artisan down`), dumps its database on the server, restores it on RDS, writes the new settings and brings the app back up. How long it takes depends on the size of the database: a few seconds for a small one, minutes for gigabytes. Creating the RDS instance, the long part, happens before, with the app up.
   - Does RDS run another version of my database? | No. An app on MariaDB goes to RDS for MariaDB, on MySQL to RDS for MySQL, on PostgreSQL to RDS for PostgreSQL, at the newest version RDS has of the same major release as the server. The move is a dump and a restore, with nothing converted.
+  - My server has no database server. Can the app have its database on RDS? | Yes, from Cipi 6.3.0. There is nothing to copy, so the app starts with an empty database on RDS for MariaDB, or for PostgreSQL with `--engine=pgsql`, and `sudo cipi deploy <app>` runs its migrations.
   - Does every app get its own RDS instance? | No, unless you ask for it. By default the apps of a server share one RDS instance and one ElastiCache instance, as they share MariaDB and Valkey on the server, each with a database or a cache user of its own. `--dedicated` gives an app an instance of its own.
   - Can I go back to the server's database? | Yes. `sudo cipi aws database <app> off --yes` puts the app back on the database on the server, as it was when it moved. What it wrote on RDS since then stays on RDS: take a backup first and restore it after, if you need it.
   - Do Cipi's backups still work? | Yes. While the database is on RDS, `sudo cipi db backup` and the backup profiles dump it from RDS, and a restore puts it back there. RDS also keeps its own automated backups for 7 days, with point-in-time recovery.
@@ -111,6 +112,8 @@ $ sudo cipi aws database shop          # the instance, the endpoint, since when
 
 The database on the server stays exactly as it was, unused. Keep it until you are sure, then drop it with `sudo cipi db delete`, if you wish.
 
+**On a server without a database server** there is no copy: the app gets an empty database on RDS, and a deploy fills it. RDS runs MariaDB, or PostgreSQL with `--engine=pgsql` (Cipi 6.3.0+). An app that has its data in SQLite or in a database elsewhere is not copied: the command stops and says so, and `--no-copy` goes on with an empty one.
+
 > [!tip]
 > **A bigger instance for a busy app**: `--class=db.t4g.small` (or any RDS class) and `--storage=50` apply to an instance created now. With `--dedicated` the app gets an instance of its own, sized for it alone.
 
@@ -189,6 +192,7 @@ Deleting is the server's shell only, and asks for the app's name: `sudo cipi aws
 | --- | --- |
 | `AccessDenied` while creating the instance | The `cipi-server-data` policy is not attached to the role yet ([step 1](#iam)) |
 | `the boundary does not allow … AppQueues` | Update `cipi-app-boundary` with the document `sudo cipi aws policy` prints now |
+| `The data of … is not on this server`, or it is in SQLite | Cipi does not copy it to RDS. `--no-copy` starts with an empty database there; the copy is yours to make |
 | The copy is refused: RDS already holds tables | The app was on RDS before. `--replace` copies the server's database over them, `--no-copy` uses them as they are |
 | `SQLSTATE[HY000] [2002]` or a timeout after the move | `sudo cipi aws doctor shop`. A security group changed by hand, or a `DB_HOST` written into the code instead of `.env` |
 | `NOPERM` or `cache:clear` fails | The shared instance refuses commands that touch other apps' keys: forget keys by name, or move to `--dedicated` |

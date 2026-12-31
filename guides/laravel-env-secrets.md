@@ -2,7 +2,7 @@
 
 > What the .env file is, why it never goes in Git, where Cipi keeps it so it survives deploys and rollbacks, how to change values safely from the CLI, the panel or the API, rotating database passwords and API keys, config caching, and keeping secrets out of logs and AI tools.
 
-URL: https://cipi.sh/guides/laravel-env-secrets · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-env-secrets · Last updated: 2026-12-31 · By Andrea Pollastri · 3 min read · Category: Laravel
 
 Every Laravel app reads its settings and secrets (database password, Stripe key, mail credentials) from a file called `.env`. Getting it right is mostly about **where it lives, who can read it and how you change it** without breaking a running app.
 
@@ -38,7 +38,7 @@ $ sudo cipi app env shop --show            # secrets visible: careful when scree
 $ sudo cipi app env shop --get=APP_URL
 $ sudo cipi app env shop --set=STRIPE_SECRET=sk_live_…
 $ sudo cipi app env shop --unset=OLD_KEY
-$ sudo cipi app env shop                   # open in nano, as the app user
+$ sudo cipi app env shop                   # open in your editor ($EDITOR, or nano)
 ```
 
 Every deploy caches Laravel's config, and a cached config doesn't read `.env` again. So after any change:

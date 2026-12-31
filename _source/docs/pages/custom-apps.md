@@ -2,7 +2,7 @@
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
-> [!tip] A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps).
+> [!tip] A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps). A ready-made application, or a new WordPress already installed: [the marketplace](/docs/marketplace).
 
 ## Custom or a typed app? {#compare}
 

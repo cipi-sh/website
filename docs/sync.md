@@ -2,7 +2,7 @@
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-23 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -105,7 +105,8 @@ With `sudo`, a `<` redirect is opened by your own shell, not by root. A file onl
 | App types | Laravel, custom, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps. Plain Node apps are [not moved yet](https://cipi.sh/docs/sync#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
+| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app. For an app on SQLite: its file |
+| [A database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | Never its data. The address and the login go with the `.env`: the app reads the same database from the new server, which that database has to let in |
 | `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, `web/app/uploads` on Bedrock, `public/content/uploads` on Radicle), and on Radicle Acorn's `storage` (logs and sessions) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |

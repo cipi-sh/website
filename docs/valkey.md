@@ -2,7 +2,7 @@
 
 > Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
 
-URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-19 · Section: Server & runtime
+URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-31 · Section: Server & runtime
 
 Valkey is the open-source (BSD, Linux Foundation) continuation of Redis: same protocol, same `phpredis` driver, same `REDIS_*` variables. Cipi gives **each Laravel app its own instance**, so no app can read or flush another's cache, sessions or jobs — and a WordPress app one of its own for its [object cache](https://cipi.sh/docs/valkey#wordpress).
 
@@ -27,16 +27,46 @@ $ sudo cipi valkey isolate shop --maxmemory=256mb
 
 ## Use it in Laravel
 
-New apps keep cache, sessions and queues in their database. Switch whatever you want to Valkey:
+New apps keep cache, sessions and queues in their database. On a server [without a database server](https://cipi.sh/docs/installation#database) the cache of a new app is on Valkey from the start. Move whatever you want:
 
 ```bash
-$ sudo cipi app env myapp --set=CACHE_STORE=redis
+$ sudo cipi cache myapp store redis        # the cache
+$ sudo cipi worker redis enable myapp      # the queues, with the workers you have
+```
+
+The sessions are a line in the `.env`. Everyone signs in again once:
+
+```bash
 $ sudo cipi app env myapp --set=SESSION_DRIVER=redis
 $ sudo cipi app artisan myapp config:cache
 $ sudo cipi worker restart myapp
 ```
 
-Queues on Valkey run under Horizon: set `QUEUE_CONNECTION=redis` and `sudo cipi worker horizon enable myapp` ([Horizon](https://cipi.sh/docs/workers#horizon)). Plain `queue:work` workers read the `database` connection.
+The queues have a page of their own: [with plain workers](https://cipi.sh/docs/workers#redis), or [under Horizon](https://cipi.sh/docs/workers#horizon) for its dashboard.
+
+### The cache: redis, file or database
+
+What the app writes with `Cache::remember()`, not the [page cache](https://cipi.sh/docs/page-cache) of Nginx. From Cipi 6.3.0:
+
+```bash
+$ sudo cipi cache myapp store              # where it is, and whether its Valkey answers (--json)
+$ sudo cipi cache myapp store redis
+$ sudo cipi cache myapp store file
+$ sudo cipi cache myapp store database
+```
+
+| | |
+| --- | --- |
+| Asked first | Which variable the app's config reads (`CACHE_STORE`, or `CACHE_DRIVER` before Laravel 11), and whether something put in the new store comes back. If it does not, the reason is printed and the `.env` is as it was |
+| Changed | The variable in the `.env`, the cached config, then every worker, Horizon, Octane and Reverb |
+| The keys | On the server's shared Valkey they get a prefix of the app's own, `CACHE_PREFIX=myapp-cache-`, unless the `.env` has one |
+| What was cached | Nothing is copied: the cache starts empty. What was on file or in the database stays there, and the command prints how to delete it |
+| `file` | A cache for each server: not for an app behind a [load balancer](https://cipi.sh/docs/balancer), nor for one on [Lambda](https://cipi.sh/docs/serverless) |
+| `database` | Needs the cache table: `php artisan make:cache-table` (`cache:table` before Laravel 11), then a deploy |
+| Refused | WordPress, which has its [object cache](https://cipi.sh/docs/valkey#wordpress). An app with its cache [on ElastiCache](https://cipi.sh/docs/aws#elasticache): `sudo cipi aws cache myapp off` first |
+
+> [!WARNING]
+> `php artisan cache:clear` empties the whole Redis database the cache is in. On an instance of the app's own that is the app's alone. On the shared instance it is the other apps' cache too: [give the app its own](https://cipi.sh/docs/valkey#manage).
 
 ## Manage instances
 

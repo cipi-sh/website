@@ -37,7 +37,7 @@ On an Octane app, changing PHP moves CLI, cron and workers at once; web workers 
 | Command | Effect |
 | --- | --- |
 | `sudo cipi app reset-password myapp` | New SSH/SFTP password for the app user, shown once |
-| `sudo cipi app reset-db-password myapp` | New database password, written to `.env` in the same step |
+| `sudo cipi app reset-db-password myapp` | New database password, written to `.env` in the same step. Not for a database [elsewhere](/docs/create-app#database-elsewhere): change it there, then in the `.env` |
 | `sudo cipi app webhook recreate myapp --rotate-secret` | Recreate the Git webhook with a new secret |
 
 ## Delete {#delete}
@@ -82,7 +82,7 @@ $ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
 | `--branch` / `--env` | Deploy branch (Laravel apps) and environment (default: the source's) |
 | `--with-db` / `--no-db` | A copy of the data (default), or empty databases |
 
-**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`.
+**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`. An app on SQLite has a clone on SQLite, with a copy of the file. An app on [a database elsewhere](/docs/create-app#database-elsewhere) never shares it with its clone: the clone gets a new one on this server, or SQLite where there is no database server, and `--db-host=` gives it one elsewhere.
 
 **A custom app** gets a copy of its `htdocs` and, for each of its databases, one of its own:
 

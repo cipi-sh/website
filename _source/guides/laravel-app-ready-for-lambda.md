@@ -5,7 +5,7 @@ seo_description: Prepare a Laravel app for AWS Lambda and Bref: sessions and cac
 category: laravel
 order: 25
 published: 2026-12-10
-updated: 2026-12-10
+updated: 2026-12-31
 howto: yes
 keywords: laravel lambda checklist, bref laravel requirements, laravel lambda sessions, laravel lambda file uploads, laravel lambda read-only filesystem, livewire lambda upload s3, laravel serverless ready, bref secrets loader
 docs:
@@ -70,7 +70,7 @@ REDIS_HOST=127.0.0.1
 
 ```bash
 $ sudo cipi app env shop --set=SESSION_DRIVER=redis
-$ sudo cipi app env shop --set=CACHE_STORE=redis
+$ sudo cipi cache shop store redis            # Cipi 6.3.0+; rebuilds the cached config too
 ```
 
 Leave `127.0.0.1` as it is: on Lambda, Cipi writes the server's private address in its place. [Valkey for cache and sessions](/guides/laravel-valkey-cache-sessions) explains how to set it up per app. `SESSION_DRIVER=database` works too, with the `sessions` table. Users stay signed in when you switch only if you copy the sessions table or Valkey keys, so do it at a quiet hour.

@@ -214,7 +214,7 @@ Open https://panel.example.com
 
 > Install Cipi with one command on a fresh Ubuntu 24.04 or 26.04 VPS: server requirements, SSH keys, what the installer sets up and how to log in afterwards.
 
-URL: https://cipi.sh/docs/installation · Last updated: 2026-12-28 · Section: Start here
+URL: https://cipi.sh/docs/installation · Last updated: 2026-12-31 · Section: Start here
 
 One command turns a fresh Ubuntu server into a hardened, production-ready host. This page covers what the server needs, the SSH key, the update before the installer, the installer and how you log in afterwards.
 
@@ -411,8 +411,9 @@ The installer asks where the databases of your apps live. **Enter keeps MariaDB*
 | | MariaDB (default) | None |
 | --- | --- | --- |
 | On this server | MariaDB, on port 3306 of localhost | The command-line client alone, which `schema:dump` and dumps of a remote database need |
-| A new Laravel app | Gets a database and a user of its own | Is created without one: the `DB_*` lines are in its `.env`, for you to point at yours |
-| A new WordPress, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | Add `--no-db`, then point it at yours in its `.env` |
+| A new Laravel, Symfony, Laravel Rust or Laravel Go app | Gets a database and a user of its own | [You are asked](https://cipi.sh/docs/create-app#database-elsewhere): a database elsewhere, or SQLite. Without a terminal, SQLite |
+| A new WordPress app | Gets a database and a user of its own | Needs the address of a MySQL or MariaDB elsewhere (`--db-host=`) |
+| The cache of a new Laravel app | In its database | On its [Valkey](https://cipi.sh/docs/valkey#cache-store) |
 | Credentials to save | Root, MariaDB, Valkey | Root, Valkey |
 
 None is for a server whose apps read their database somewhere else: [Amazon RDS](https://cipi.sh/docs/aws#data), a managed database, another server, or one you manage with [Mario](https://mario.web.ap.it). MariaDB then takes no memory here.
@@ -420,11 +421,15 @@ None is for a server whose apps read their database somewhere else: [Amazon RDS]
 ```bash
 $ wget -O - https://cipi.sh/setup.sh | DATABASE=none bash   # at install
 $ sudo cipi db engines             # which database servers are here
-$ sudo cipi app env myapp          # DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+$ sudo cipi app create             # asks where the app's database is
+$ sudo cipi app env myapp          # to change it later: DB_HOST, DB_DATABASE…
 $ sudo cipi db install mariadb     # a server here after all
 ```
 
 For PostgreSQL alone, choose none and run `sudo cipi db install pgsql`: the first engine installed is the default one. A server that already has MariaDB gets to the same place with [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall).
+
+> [!NOTE]
+> Before Cipi 6.3.0 a new Laravel app on such a server had an `.env` for a database that was not there, and its first deploy stopped at the migrations. The update moves the ones that were never deployed to SQLite: run `sudo cipi deploy <app>` again. One that is live is not touched: if its `.env` still names `127.0.0.1`, the update says which it is.
 
 ## Log in after the install
 
@@ -542,7 +547,7 @@ Cipi writes `.env` with every credential and `APP_KEY`; change it with [cipi app
 
 > One command creates an isolated app: Linux user, PHP pool or Octane, Nginx vhost, database, worker, scheduler, deploy key and .env, for Laravel, Node or PHP.
 
-URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-28 · Section: Apps
+URL: https://cipi.sh/docs/create-app · Last updated: 2026-12-31 · Section: Apps
 
 One command creates a complete, isolated app: Linux user, PHP pool (or Octane), Nginx vhost, database, worker, scheduler, deploy key and a ready `.env`.
 
@@ -578,8 +583,9 @@ Asset build (Enter to skip): npm ci && npm run build
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
 | **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **Marketplace** | A ready-made application: Matomo, Moodle, Kimai, WordPress and others | [`cipi marketplace`](https://cipi.sh/docs/marketplace) | Installed and configured by Cipi, updated in one command |
 
-Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Marketplace](https://cipi.sh/docs/marketplace).
 
 > [!NOTE]
 > **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
@@ -590,7 +596,7 @@ Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](https://cipi.sh/docs/create-app#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. On a server [without a database server](https://cipi.sh/docs/installation#database) it asks [where the app's database is](https://cipi.sh/docs/create-app#database-elsewhere). Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags
 
@@ -634,6 +640,8 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](https://cipi.sh/docs/deploying#time-limits) to finish unless the app is given more | none |
 | `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](https://cipi.sh/docs/create-app#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony, Laravel Rust and Laravel Go apps get one by default | none |
+| `--sqlite` | **Laravel, Symfony, Laravel Rust, Laravel Go**: the app on [SQLite](https://cipi.sh/docs/create-app#database-elsewhere), in a file every release finds | off |
+| `--db-host` | **Every type but custom and Node**: the app on [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), with `--db-port`, `--db-name`, `--db-user`, `--db-password` or `--db-password-stdin` | none |
 | `--worker`, `--scheduler` | **Symfony**: [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app | none |
 | `--php-entry` | **Laravel on PHP-FPM**: [the `.php` files PHP runs](https://cipi.sh/docs/php#entry), or `off` | `index.php` |
 | `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust and Laravel Go**: [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
@@ -662,6 +670,48 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 The name has to be new: a database that already exists is refused before anything is created, with the command that links it instead (`sudo cipi db link <database> <app>`). `--db` on a Laravel app is refused too — it has its own; one more is `sudo cipi db create --name=<name> --app=<app>` afterwards.
 
 A WordPress, a Symfony, a Laravel Rust and a Laravel Go app have the credentials written to their `.env` for you. A custom or a Node app is not told them: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](https://cipi.sh/docs/environment). The same from the [web panel](https://cipi.sh/docs/gui) (*New database* in the create form), the [REST API](https://cipi.sh/docs/api) (`db` on `POST /api/apps`), [cipi-cli](https://cipi.sh/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](https://cipi.sh/docs/php-sdk).
+
+## SQLite, or a database elsewhere
+
+From Cipi 6.3.0 `sudo cipi app create` can put the app's data in a file of its own, or in a database that is not on this server: a managed one, Amazon RDS, another machine. Both work on any server. On one [without a database server](https://cipi.sh/docs/installation#database) they are the two ways to go, and at a terminal `sudo cipi app create` asks which.
+
+```bash
+# A database elsewhere. The password is typed, or comes from a file
+$ sudo cipi app create --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git \
+    --db-host=db.example.com --db-name=shop --db-user=shop
+
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git \
+    --db-host=db.example.com --db-password-stdin < password.txt
+
+# SQLite
+$ sudo cipi app create --user=notes --domain=notes.example.com \
+    --repository=git@github.com:you/notes.git --sqlite
+```
+
+| | A database elsewhere | SQLite |
+| --- | --- | --- |
+| For | Laravel, WordPress, Symfony, Laravel Rust, Laravel Go | The same, except WordPress |
+| Where the data is | On that server. Cipi makes nothing there: the database and its user have to exist | `~/shared/storage/database.sqlite`, or `~/shared/data/database.sqlite` for Symfony |
+| In the `.env` | Its address and login | The path of the file |
+| Backups | Its server's, or its provider's | Cipi's: [profiles](https://cipi.sh/docs/backups), [`sudo cipi db backup`](https://cipi.sh/docs/databases#sqlite), the [pre-deploy snapshot](https://cipi.sh/docs/safe-deploy#snapshot) |
+
+**Cipi connects before it makes anything.** A wrong password, a firewall that does not let this server in, a database that is not there: you read it then, with what to do, and nothing is created. `--db-no-check` creates the app all the same.
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--db-host` | The name or the IPv4 address, `host:port` too | asked |
+| `--db-port` | Its port | 3306, or 5432 for PostgreSQL |
+| `--db-name`, `--db-user` | The database and its user, as they are on that server | the app's name; the database's name |
+| `--db-password-stdin`, `--db-password` | The password on standard input, or on the command line, where every user of the server can read it while the command runs | asked |
+| `--engine` | `mariadb` (MySQL too) or `pgsql` | `pgsql` when the port is 5432, otherwise `mariadb` |
+| `--db-ssl-ca` | **Laravel on MySQL or MariaDB**: the certificate authority of a server that wants TLS. `/etc/ssl/certs/ca-certificates.crt` for a public one | no TLS |
+
+Without a terminal and with no flag, an app on a server without a database server gets SQLite. WordPress has no SQLite: it is refused, with the flags to give. To change your mind later, edit the `.env`: `sudo cipi app env shop`. `sudo cipi app show shop` says where the data is.
+
+> [!TIP]
+> On a server on EC2, a Laravel, a Symfony or a WordPress app can have a database on Amazon RDS made for it, with no login to type: [`sudo cipi aws database shop on`](https://cipi.sh/docs/aws#rds).
 
 ## After creation
 
@@ -713,6 +763,8 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 | `--engine=pgsql` refused | Install PostgreSQL first: `sudo cipi db install pgsql` |
 | Domain already used | Each hostname belongs to one app; remove it from the other app first |
 | `--db` refused: *is for custom and Node apps* | A Laravel app has its own database. One more: `sudo cipi db create --name=<name> --app=<app>` |
+| *Could not connect to '…' on …* | The line under it says which: the user or the password, an address the database does not let in, a name the server cannot find. Nothing was created: correct it and run the command again |
+| *No database server on this machine, and WordPress needs MySQL or MariaDB* | Give one elsewhere (`--db-host=`), or install one here: `sudo cipi db install mariadb` |
 | `--db` refused: *already exists* | `--db` makes a new one. To show an existing database as the app's: `sudo cipi db link <database> <app>` |
 
 ## Questions
@@ -911,7 +963,7 @@ A value forced with [cipi ini](https://cipi.sh/docs/php#cli-ini) wins. `sudo cip
 
 > Serve public pages from Nginx without running PHP: per-app page cache on disk or in memory, TTL, excluded paths, purging and the WordPress object cache.
 
-URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-23 · Section: Apps
+URL: https://cipi.sh/docs/page-cache · Last updated: 2026-12-31 · Section: Apps
 
 The page cache is Nginx's: it keeps the page PHP made and answers the next visitors with it, **without running PHP at all**. One command turns it on for an app. It's built for WordPress and for any site whose pages are the same for everyone who isn't signed in.
 
@@ -944,6 +996,9 @@ $ sudo cipi cache blog off           # every request runs PHP again
 $ sudo cipi cache blog               # on or off, pages and bytes now   (--json)
 $ sudo cipi cache                    # every app
 ```
+
+> [!NOTE]
+> What a Laravel app keeps with `Cache::remember()` is another cache, the app's own. `sudo cipi cache shop store redis` moves it to Redis, a file or the database: [Valkey](https://cipi.sh/docs/valkey#cache-store).
 
 ## OPcache is already on. This is the other cache
 
@@ -1925,7 +1980,7 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 
 > Deploy WordPress from Git with atomic releases and rollback: classic, Bedrock or Radicle, generated salts and config, shared uploads, real cron and WP-CLI.
 
-URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/wordpress-apps · Last updated: 2026-12-31 · Section: Apps
 
 A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a new release beside the live one, one switch, rollback. The uploads and the configuration live outside the releases, so a deploy never touches them.
 
@@ -1958,7 +2013,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 | Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
 | For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
 
-Both are fine. A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+Both are fine. A new WordPress run from its dashboard, already installed and with its caches on, comes from [the marketplace](https://cipi.sh/docs/marketplace). A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
 
 ## Create one
 
@@ -1988,10 +2043,11 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 | `--docroot=web` | A [Bedrock](https://cipi.sh/docs/wordpress-apps#repository) project | the repository's root |
 | `--docroot=public` | A [Radicle](https://cipi.sh/docs/wordpress-apps#repository) project | |
 | `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
+| `--db-host` | [A database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), with `--db-name`, `--db-user` and `--db-password-stdin` | |
 | `--node-build` | Asset build run in every deploy | none |
 | `--php`, `--branch`, `--env` | As for [every app](https://cipi.sh/docs/create-app#flags) | |
 
-The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
+The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused, and there is no `--sqlite`. On a server [without a database server](https://cipi.sh/docs/installation#database) the app needs `--db-host`: `wp-config.php` is written for that database.
 
 Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle.
 
@@ -2308,7 +2364,7 @@ One line per WordPress app: its version, how many updates are waiting, and where
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-31 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -2352,6 +2408,7 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 | `--repository` | Git URL over SSH. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | |
 | `--valkey=own\|shared` | A [Valkey](https://cipi.sh/docs/valkey) instance of the app's own, or the server's shared one | `own` |
 | `--worker[=TRANSPORTS]` | [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app: `--worker` for `async`, or `--worker=high,async` | none |
 | `--scheduler[=NAME]` | A worker for the [Scheduler](https://cipi.sh/docs/symfony-apps#workers): `scheduler_default`, or the schedule you name | none |
@@ -2379,7 +2436,7 @@ Anything else the app writes is the release's own too, and the next deploy start
 $ sudo cipi app edit api --shared-dirs=public/uploads,var/data
 ```
 
-With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
+`sudo cipi app create --symfony --sqlite` keeps the database in `shared/data/database.sqlite` (Cipi 6.3.0+). With a file of your own, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
 
 ## Environment
 
@@ -2544,7 +2601,7 @@ Symfony's front controller as its documentation writes it: a path that is a file
 
 > Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/laravel-rust · Last updated: 2026-12-31 · Section: Apps
 
 A Laravel Rust app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -2600,6 +2657,7 @@ $ sudo cipi app create --rust --user=shop --domain=shop.example.com \
 | `--repository` | Git URL over SSH. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql`: [the database](https://cipi.sh/docs/laravel-rust#database) | PostgreSQL where the server has it, otherwise the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | |
 | `--no-queue` | No queue worker | a worker runs |
 | `--no-scheduler` | No scheduler | it runs every minute |
 | `--ssr` | [Inertia server-side rendering](https://cipi.sh/docs/laravel-rust#ssr) | off |
@@ -2623,7 +2681,7 @@ A Laravel Rust app does not choose its database driver when it runs: the driver 
 | --- | --- | --- |
 | PostgreSQL | `database-postgres` | Works: the feature is in `Cargo.toml` |
 | MariaDB or MySQL | `database-mysql` | Works: the deploy adds the feature to the build |
-| SQLite | `database-sqlite` | Works the same way, on an app created with `--no-db` and a `sqlite:` URL in its `.env` |
+| SQLite | `database-sqlite` | Works the same way, on an app created with [`--sqlite`](https://cipi.sh/docs/create-app#database-elsewhere) |
 
 **Every deploy checks it first.** Before the frontend and before the build, Cipi asks cargo which drivers the binary will have. When the one `DATABASE_URL` asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi builds with it and says so:
 
@@ -2929,7 +2987,7 @@ channel = "1.99.0"
 | Can it share a server with PHP apps? | Yes: it is one more isolated app, with its own Linux user and its own two ports on localhost. |
 | Can I build elsewhere and upload the binary? | Not with this type: the build is part of the deploy. |
 | Where are the static files served from? | By the app itself, from `public/` of the release. Nginx proxies every request to it. |
-| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. Create the app with `--no-db`. |
+| SQLite? | Yes: `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc` keeps it in `shared/storage`, with the `database-sqlite` feature. `sudo cipi app create --rust --sqlite` writes it (Cipi 6.3.0+). |
 | Step by step? | [Deploy Laravel Rust on your own VPS](https://cipi.sh/guides/deploy-laravel-rust). |
 
 
@@ -2937,7 +2995,7 @@ channel = "1.99.0"
 
 > Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 
-URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/laravel-go · Last updated: 2026-12-31 · Section: Apps
 
 A Laravel Go app compiles to one binary that serves HTTP by itself. Cipi builds it on the server at every deploy with `go build`, starts the new binary beside the old one and moves Nginx only once it answers: no downtime, and a rollback one command away.
 
@@ -2995,6 +3053,7 @@ $ sudo cipi app create --go --user=svc --domain=svc.example.com \
 | `--repository` | Git URL. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql`: [the database](https://cipi.sh/docs/laravel-go#database) | PostgreSQL where the server has it, otherwise the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | |
 | `--no-queue` | No queue worker | a worker runs |
 | `--no-scheduler` | No scheduler | it runs every minute |
 | `--ssr` | [Inertia server-side rendering](https://cipi.sh/docs/laravel-go#ssr) | off |
@@ -3019,6 +3078,7 @@ A Laravel Go app does not choose its database driver when it runs: the driver is
 | --- | --- | --- |
 | PostgreSQL | `postgres.Driver` | Works: the driver is in `bootstrap/app.go` |
 | MariaDB or MySQL | `mysql.Driver` | Works: the deploy adds the driver to the build |
+| SQLite | `sqlite.Driver` | Works the same way, on an app created with [`--sqlite`](https://cipi.sh/docs/create-app#database-elsewhere) |
 
 **Every deploy checks it first.** Before the frontend and before the build, Cipi asks the go command which packages the binary is built from. When the driver `DATABASE_URL` asks for is among them, the build is the repository's, with nothing added. When it is not, Cipi adds it to **the release's own copy** of `bootstrap/app.go` — the import and the line in the `Drivers` list — builds with it and says so:
 
@@ -3288,12 +3348,12 @@ toolchain go1.27.2
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-28 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-31 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
 > [!TIP]
-> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps).
+> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps). A ready-made application, or a new WordPress already installed: [the marketplace](https://cipi.sh/docs/marketplace).
 
 ## Custom or a typed app?
 
@@ -3429,11 +3489,171 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 | Step-by-step examples? | [WordPress over SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app), [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
 
 
+# Marketplace
+
+> 26 open source PHP applications on your own server, installed with their database, settings, cron and administrator: Matomo, Moodle, Kimai, WordPress and more.
+
+URL: https://cipi.sh/docs/marketplace · Last updated: 2026-12-31 · Section: Apps
+
+`cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
+
+```bash
+$ sudo cipi marketplace                   # what there is   (--json)
+$ sudo cipi marketplace show kimai        # what it is for, its licence, what it needs here
+$ sudo cipi marketplace install kimai --domain=hours.example.com
+$ sudo cipi marketplace password kimai    # a new password for its administrator
+$ sudo cipi marketplace update kimai      # its current version, with its settings kept
+```
+
+The same list is the last **App type** of `sudo cipi app create`, and **Apps → New app → Marketplace** in the [panel](https://cipi.sh/docs/gui-overview).
+
+![The panel's Create app dialog with Marketplace chosen: the list of applications, Kimai with its description, licence and what it needs on the server, then the app's name, the domain and the administrator](https://cipi.sh/img/gui/create-app-marketplace-light.webp)
+
+*The marketplace in the panel: what the application is for, what it needs on the server, then a name, a domain and the administrator.*
+
+## The applications
+
+| Application | What it is for | Database | Updates | Licence |
+| --- | --- | --- | --- | --- |
+| [Boogle](https://boogle.web.ap.it) `boogle` | Errors of your Laravel apps, grouped and reported, and uptime checks from outside | Any, or SQLite | `deploy` | MIT |
+| [BookStack](https://www.bookstackapp.com) `bookstack` | Documentation and wiki: shelves, books, chapters, pages, search and permissions | MySQL, MariaDB | `deploy` | MIT |
+| [Checkin](https://checkin.web.ap.it) `checkin` | Single sign-on over OpenID Connect, with passkeys and two-factor. Needs HTTPS | Any, or SQLite | `deploy` | MIT |
+| [Flarum](https://flarum.org) `flarum` | A forum: tags, mentions, likes, private messages, moderation | MySQL, MariaDB | `update` | MIT |
+| [FreeScout](https://freescout.net) `freescout` | A help desk on the mailboxes you have: assignments, notes, saved replies | MySQL, MariaDB | `update` | AGPL-3.0 |
+| [Grocy](https://grocy.info) `grocy` | Pantry, shopping lists, recipes and chores, for a household or a small kitchen | None | `update` | MIT |
+| [Hackly](https://hackly.web.ap.it) `hackly` | Scans your websites and repositories for vulnerabilities, leaked secrets and old dependencies | Any, or SQLite | `deploy` | MIT |
+| [IndieStats](https://indiestats.web.ap.it) `indiestats` | Web analytics without cookies, from one small script | Any, or SQLite | `deploy` | MIT |
+| [Jirafeau](https://jirafeau.net) `jirafeau` | Send a file and get a link that expires | None | `update` | AGPL-3.0 |
+| [Kanboard](https://kanboard.org) `kanboard` | Projects on a Kanban board, with subtasks, files and time | MySQL, MariaDB | `update` | MIT |
+| [Kimai](https://www.kimai.org) `kimai` | Hours by customer and project, with rates, reports and invoices | MySQL, MariaDB | `update` | AGPL-3.0 |
+| [Matomo](https://matomo.org) `matomo` | Full web analytics: visits, campaigns, goals, e-commerce, segments | MySQL, MariaDB | `update` | GPL-3.0 |
+| [MediaWiki](https://www.mediawiki.org) `mediawiki` | The wiki of Wikipedia. Everybody reads, people with an account write | MySQL, MariaDB | `update` | GPL-2.0-or-later |
+| [Moodle](https://moodle.org) `moodle` | Online courses, assignments, quizzes and certificates. The largest here: give it memory to spare | MySQL, MariaDB | `update` | GPL-3.0 |
+| [Newsletter](https://newsletter.web.ap.it) `newsletter` | Lists, subscribers, campaigns and automations, through the mail provider you have | Any, or SQLite | `deploy` | MIT |
+| [osTicket](https://osticket.com) `osticket` | Support tickets by email, form and phone. People on the home page, agents under `/scp` | MySQL, MariaDB | `update` | GPL-2.0 |
+| [PHP Server Monitor](https://www.phpservermonitor.org) `phpservermon` | Checks on websites and services every five minutes, with alerts. [From its development branch](https://cipi.sh/docs/marketplace#versions) | MySQL, MariaDB | `update` | GPL-3.0-or-later |
+| [phpMyAdmin](https://www.phpmyadmin.net) `phpmyadmin` | MySQL and MariaDB in the browser, [behind a password asked by Nginx](https://cipi.sh/docs/marketplace#sign-in) | MySQL, MariaDB | `update` | GPL-2.0 |
+| [phpMyFAQ](https://www.phpmyfaq.de) `phpmyfaq` | Questions and answers, with search, comments and several languages | MySQL, MariaDB | `update` | MPL-2.0 |
+| [PrivateBin](https://privatebin.info) `privatebin` | Texts encrypted in the browser, that expire. [Open to anybody](https://cipi.sh/docs/marketplace#sign-in). Needs HTTPS | None | `update` | Zlib |
+| [Roundcube](https://roundcube.net) `roundcube` | The classic webmail, for [a mail server you have](https://cipi.sh/docs/marketplace#mail) | MySQL, MariaDB | `update` | GPL-3.0 |
+| [Shlink](https://getshlink.org) `shlink` | Short links on your own domain, with statistics. [An API, no pages](https://cipi.sh/docs/marketplace#sign-in) | MySQL, MariaDB | `update` | MIT |
+| [SnappyMail](https://snappymail.eu) `snappymail` | A light webmail: your mail server is set in its admin panel, under Domains | None | `update` | AGPL-3.0 |
+| [Snipe-IT](https://snipeitapp.com) `snipeit` | IT assets, licences and accessories: who has what, since when | MySQL, MariaDB | `deploy` | AGPL-3.0 |
+| [Tiny File Manager](https://tinyfilemanager.github.io) `tinyfilemanager` | Files of one folder, in the browser. Its page loads styles and scripts from public CDNs | None | `update` | GPL-3.0 |
+| [WordPress](https://wordpress.org) `wordpress` | The current WordPress, with Cipi's [page cache](https://cipi.sh/docs/page-cache), object cache and a real cron | MySQL, MariaDB | [`wp`](https://cipi.sh/docs/wordpress-updates) | GPL-2.0-or-later |
+
+**Updates**: `update` is `sudo cipi marketplace update <app>`, `deploy` is `sudo cipi deploy <app>`, `wp` is `sudo cipi wp <app> update` ([more](https://cipi.sh/docs/marketplace#versions)). *Any* is MySQL, MariaDB or PostgreSQL, whichever the server has. An application that needs MySQL or MariaDB on a server without one takes [a database elsewhere](https://cipi.sh/docs/marketplace#database).
+
+> [!NOTE]
+> Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi.
+
+## Install one
+
+```bash
+$ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
+…
+  Kanboard IS INSTALLED: board
+  Address:    http://board.example.com/login
+  Username:   admin
+  Password:   …
+  Shown only now. A new one: cipi marketplace password board
+
+  Mail:       not set  MAIL_* in ~/htdocs/config.php: config.default.php has them all
+  Updates:    cipi marketplace update board
+  No certificate yet — once the domain points to this server: cipi ssl install board
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--domain` | The address of the application | asked |
+| `--user` | The app's name and Linux user | the application's name |
+| `--admin-email`, `--admin-user` | The administrator, by email or user name: `show` says which | `admin@<domain>`, `admin` |
+| `--admin-password-stdin` | A password of yours, on the first line of standard input | Cipi makes one |
+| `--ssl` | The certificate too: the domain must point to the server already | off |
+| `--php`, `--engine` | Another PHP version, another database engine | [the server's own](https://cipi.sh/docs/marketplace#versions) |
+| `--sqlite`, `--db-host=` | SQLite, or [a database elsewhere](https://cipi.sh/docs/marketplace#database) | a new database on this server |
+| `--imap-host`, `--smtp-host` | [Roundcube](https://cipi.sh/docs/marketplace#mail): your mail server | asked |
+| `--yes` | Do not ask before installing what is missing. Without a terminal it is required when something is | |
+
+What comes out is an app like the others: `sudo cipi app list` shows it, [backups](https://cipi.sh/docs/backups) take it with its database, `sudo cipi ssl install` gives it a certificate, `sudo cipi app delete` removes it. When the first certificate arrives, the applications that keep their own address in their settings are moved to `https://`.
+
+## What is added to the server
+
+`show` lists what an application needs, with a line on what each thing is for and whether it is there already. `install` prints the same list and asks before adding anything.
+
+| What | For |
+| --- | --- |
+| A PHP version | The application, when no installed one suits: [the versions](https://cipi.sh/docs/marketplace#versions) |
+| Node.js 22 | Checkin and Newsletter, whose pages are built at every deploy |
+| [WP-CLI](https://cipi.sh/docs/packages) | WordPress |
+| [Packages](https://cipi.sh/docs/packages) of Cipi | Hackly, for its scans: Nmap with dig and whois, Gitleaks, Nuclei, OWASP ZAP with a Java runtime, Nikto, WPScan, Trivy, Semgrep, Checkov |
+
+They stay when the application is deleted, for the other apps that may use them.
+
+## Signing in
+
+Each application leaves with one administrator. Cipi makes the password, prints it once and keeps no copy: `sudo cipi marketplace password <app>` sets a new one. An account the project ships with, with a password everybody knows, is replaced. A few differ:
+
+| Application | How one signs in |
+| --- | --- |
+| phpMyAdmin | A user and a password asked by Nginx, before its own page. There, each database opens with its own user; `root` cannot sign in |
+| Jirafeau | One password, for sending files and for `/admin.php`. Whoever has a link needs none |
+| Shlink | An API key. It has no pages: use [its web client](https://app.getshlink.org), its API, or the command line |
+| Roundcube | People sign in with their own mailbox: there is no administrator |
+| PrivateBin | Nobody signs in: whoever opens the page can write. For yourself or your team, put [basic auth](https://cipi.sh/docs/basic-auth) in front of it |
+
+> [!WARNING]
+> Checkin and PrivateBin work over HTTPS only. Run `sudo cipi ssl install <app>` before you use them.
+
+## Mail
+
+An application that sends mail needs a server to send it through, and the last lines of `install` say where its settings are. The [Mailer](https://cipi.sh/docs/mailer) of Cipi can be that server.
+
+Roundcube reads and sends the mail of a server you have. It is asked for its address, a host or `host:port`:
+
+```bash
+$ sudo cipi marketplace install roundcube --domain=webmail.example.com \
+    --imap-host=mail.example.com --smtp-host=mail.example.com:465
+```
+
+## The database
+
+A new one on this server, with its own user. On a server [without a database server](https://cipi.sh/docs/installation#database) the ones that run on SQLite start there; the others take a database elsewhere, with the flags of [`sudo cipi app create`](https://cipi.sh/docs/create-app#database-elsewhere):
+
+```bash
+$ sudo cipi marketplace install kimai --domain=hours.example.com \
+    --db-host=db.example.com --db-name=kimai --db-user=kimai --db-password-stdin
+```
+
+## Versions and updates
+
+Each application is installed in its current version, on the server's default PHP when it runs there, else on the newest installed one it takes. Most run on PHP 8.6. Grocy needs 8.5, Snipe-IT runs up to 8.5 and osTicket up to 8.4: that version is installed next to the others, after your yes.
+
+| Came from | Update |
+| --- | --- |
+| Its public repository (`deploy` in the table) | `sudo cipi deploy <app>`: the current version, with its migrations, as a release you can roll back |
+| Its release files (`update`) | `sudo cipi marketplace update <app>`: the new version in place of the old one, with your settings, your files and the plugins you added |
+| WordPress | [`sudo cipi wp <app> update`](https://cipi.sh/docs/wordpress-updates), with a snapshot and a way back, or wp-admin |
+
+Nothing updates by itself. Before a big jump, make a [backup](https://cipi.sh/docs/backups).
+
+> [!NOTE]
+> PHP Server Monitor is installed from its development branch, with its libraries brought up to date. Its last release is from 2020 and does not run on a supported PHP.
+
+## What is not in the list
+
+| What you have in mind | Use |
+| --- | --- |
+| An application distributed as a Docker image only | [Docker services](https://cipi.sh/docs/docker-services) |
+| Another PHP application, or one you want to configure yourself | A [custom app](https://cipi.sh/docs/custom-apps), from Git or over SFTP |
+| A new Laravel, Symfony or WordPress project of yours | Its own type in [`sudo cipi app create`](https://cipi.sh/docs/create-app), from your repository |
+
+
 # Manage apps
 
 > After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 
-URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-16 · Section: Apps
+URL: https://cipi.sh/docs/manage-apps · Last updated: 2026-12-31 · Section: Apps
 
 Everything you do to an app after creating it: inspect, change, convert, clone, delete. Every change is applied in place, with zero downtime where the runtime allows it.
 
@@ -3472,7 +3692,7 @@ On an Octane app, changing PHP moves CLI, cron and workers at once; web workers 
 | Command | Effect |
 | --- | --- |
 | `sudo cipi app reset-password myapp` | New SSH/SFTP password for the app user, shown once |
-| `sudo cipi app reset-db-password myapp` | New database password, written to `.env` in the same step |
+| `sudo cipi app reset-db-password myapp` | New database password, written to `.env` in the same step. Not for a database [elsewhere](https://cipi.sh/docs/create-app#database-elsewhere): change it there, then in the `.env` |
 | `sudo cipi app webhook recreate myapp --rotate-secret` | Recreate the Git webhook with a new secret |
 
 ## Delete
@@ -3513,7 +3733,7 @@ $ sudo cipi app clone myapp --domain=staging.myapp.com --name=myappstg \
 | `--branch` / `--env` | Deploy branch (Laravel apps) and environment (default: the source's) |
 | `--with-db` / `--no-db` | A copy of the data (default), or empty databases |
 
-**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](https://cipi.sh/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`.
+**A Laravel app** gets its own database with a copy of the data, the source's `.env` without its keys, Octane, Reverb, search and the [shared directories](https://cipi.sh/docs/shared-directories). Deploy it when ready: `sudo cipi deploy myappstg`. An app on SQLite has a clone on SQLite, with a copy of the file. An app on [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) never shares it with its clone: the clone gets a new one on this server, or SQLite where there is no database server, and `--db-host=` gives it one elsewhere.
 
 **A custom app** gets a copy of its `htdocs` and, for each of its databases, one of its own:
 
@@ -3554,7 +3774,7 @@ Also available as a button in the [web panel](https://cipi.sh/docs/gui-overview)
 
 > Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 
-URL: https://cipi.sh/docs/environment · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/environment · Last updated: 2026-12-31 · Section: Apps
 
 Every app deployed in releases has one `.env` at `/home/myapp/shared/.env`, linked into every release, so it survives deploys and rollbacks. Cipi writes it at creation with every credential; you add your own keys.
 
@@ -3573,7 +3793,7 @@ The commands below are the same for all of them, from the server, the [panel](ht
 ## Edit
 
 ```bash
-$ sudo cipi app env myapp                     # opens it in nano, as the app user
+$ sudo cipi app env myapp                     # opens it in your editor, as the app user
 $ sudo cipi app env myapp --show [--json]
 $ sudo cipi app env myapp --get=APP_URL
 $ sudo cipi app env myapp --set=APP_DEBUG=false
@@ -3585,6 +3805,16 @@ $ sudo cipi worker restart myapp              # after changing queue or cache dr
 ```
 
 For a Laravel app, deploys cache the config, so rebuild it after a change: `sudo cipi app artisan myapp config:cache` (or deploy). Workers and Octane also need `sudo cipi worker restart myapp`. For a Symfony app: `sudo cipi app run myapi php bin/console cache:clear`. Also via REST (`GET|PUT /api/apps/{name}/env`) and MCP. Custom apps have no `.env`.
+
+### Your editor
+
+`sudo cipi app env` opens the editor that `$EDITOR` names, and nano when it is not set or is not on the server. Set it for the `cipi` user, in `~/.profile` or `~/.bashrc`:
+
+```bash
+$ echo 'export EDITOR=vim' >> ~/.bashrc
+```
+
+[`sudo cipi auth edit`](https://cipi.sh/docs/git) and [`sudo cipi nginx edit`](https://cipi.sh/docs/nginx#custom) open the same one. Before Cipi 6.3.0 it was always nano.
 
 ## The whole file, as text
 
@@ -3624,9 +3854,10 @@ The [web panel](https://cipi.sh/docs/environment#in-the-panel) does the same by 
 | `APP_KEY` | Generated once at creation |
 | `APP_URL` | The domain; switched to `https://` by `sudo cipi ssl install` |
 | `APP_ENV`, `CIPI_ENV` | The environment label (`production` by default) |
-| `DB_CONNECTION` | `mysql` (MariaDB or [MySQL](https://cipi.sh/docs/databases#mysql)) or `pgsql` |
-| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The app's own database credentials |
-| `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`: isolated per app |
+| `DB_CONNECTION` | `mysql` (MariaDB or [MySQL](https://cipi.sh/docs/databases#mysql)), `pgsql`, or `sqlite` for an app made with [`--sqlite`](https://cipi.sh/docs/create-app#database-elsewhere) |
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | The app's own database credentials. On SQLite, `DB_DATABASE` is the path of the file |
+| `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`: isolated per app. To have the queues on Redis: [`sudo cipi worker redis enable`](https://cipi.sh/docs/workers#redis) |
+| `CACHE_STORE` | `database`, or `redis` on a server [without a database server](https://cipi.sh/docs/installation#database). To move it: [`sudo cipi cache myapp store`](https://cipi.sh/docs/valkey#cache-store) |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` | The app's own Valkey instance, ready when you switch drivers |
 | `BROADCAST_CONNECTION`, `REVERB_*`, `VITE_REVERB_*` | Set by `sudo cipi app reverb enable` |
 | `CIPI_WEBHOOK_TOKEN` | Secret that signs deploy webhooks |
@@ -3667,7 +3898,7 @@ Variables that arrive as a block — from a README, a chat, another `.env` — d
 
 > Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.
 
-URL: https://cipi.sh/docs/workers · Last updated: 2026-12-04 · Section: Apps
+URL: https://cipi.sh/docs/workers · Last updated: 2026-12-31 · Section: Apps
 
 Every Laravel app starts with one Supervisor worker on the `default` queue. Add queues, scale processes, or hand everything to Horizon.
 
@@ -3701,7 +3932,31 @@ $ sudo cipi worker restart myapp
 | `--tries` | Attempts before `failed_jobs` | 3 |
 | `--timeout` | Seconds a process lives before it's recycled (`--max-time`), and how long a stop waits for the running job | 3600 |
 
-Plain workers consume the `database` connection; Redis (Valkey) queues run under Horizon. A single job's time limit is its own `$timeout` property (Laravel's default is 60 seconds).
+Workers read the queues in the app's database. [One command](https://cipi.sh/docs/workers#redis) moves them to Redis. A single job's time limit is its own `$timeout` property (Laravel's default is 60 seconds).
+
+## Queues on Redis
+
+From Cipi 6.3.0 the workers you have can read their queues from the app's [Valkey](https://cipi.sh/docs/valkey), with no package to install:
+
+```bash
+$ sudo cipi worker redis enable myapp
+$ sudo cipi worker redis status myapp      # what the .env and each worker read, and the jobs waiting
+$ sudo cipi worker redis disable myapp     # back to the database
+```
+
+| | |
+| --- | --- |
+| Asked first | Whether the app's Redis works. If it does not, the reason is printed and nothing is changed |
+| Changed | `QUEUE_CONNECTION` in the `.env`, the cached config, and every worker, with its processes, tries and times as they were |
+| Remembered | A worker added later, by hand or by [cipi.yml](https://cipi.sh/docs/yml), is on Redis too |
+| Jobs queued before | They stay where they were. The command counts them and prints the one that runs them |
+| Refused | An app with Horizon, which is on Redis already, or with its queues [on SQS](https://cipi.sh/docs/aws#sqs). Two apps on the server's shared Valkey with the same key prefix: each would run the other's jobs. [Give one an instance of its own](https://cipi.sh/docs/valkey#manage) first |
+| Where | The server's shell only: not the panel, nor the API |
+
+> [!WARNING]
+> `QUEUE_CONNECTION=redis` in the `.env` is not enough. A worker has its connection on its command line, and goes on reading the database: the jobs wait in Redis and nothing runs them. `sudo cipi app status myapp` says so, and `sudo cipi worker redis enable myapp` ends it.
+
+A [clone](https://cipi.sh/docs/manage-apps#clone) or a [preview](https://cipi.sh/docs/preview-environments) starts with its queues in the database, whatever its app has.
 
 ## Horizon
 
@@ -3747,7 +4002,7 @@ $ sudo cipi-worker restart myapp
 
 | Problem | Fix |
 | --- | --- |
-| Jobs never run | No worker on that queue, or `QUEUE_CONNECTION=redis` without Horizon |
+| Jobs never run | No worker on that queue, or `QUEUE_CONNECTION=redis` with workers that read the database: `sudo cipi worker redis enable myapp` |
 | Job killed after 60 s | Set `public $timeout` on the job and raise `retry_after` |
 | Workers run old code | A long job started before the deploy finishes on the old release; the worker then restarts on the new one. Otherwise `sudo cipi worker restart myapp` |
 | Horizon stuck in `STOPPING` after a deploy | An old Cipi release, whose deploys waited for running jobs: `sudo cipi self-update` |
@@ -3756,7 +4011,7 @@ $ sudo cipi-worker restart myapp
 
 | Question | Answer |
 | --- | --- |
-| Workers or Horizon? | Workers for a few queues on the database; Horizon for Redis queues with a dashboard. [Guide](https://cipi.sh/guides/laravel-horizon-queues). |
+| Workers or Horizon? | Workers for a few queues, in the database or [on Redis](https://cipi.sh/docs/workers#redis); Horizon for its dashboard and for balancing processes between queues. [Guide](https://cipi.sh/guides/laravel-horizon-queues). |
 | How many processes? | Start with 1–2 per queue and watch wait times. |
 | Do workers survive a reboot? | Yes, Supervisor starts them at boot. |
 
@@ -4558,7 +4813,7 @@ Deploy, follow the release and read the audit from the browser. The [web panel](
 
 > Keep what a Laravel, Symfony, WordPress or Node app writes — uploads, an SQLite database — between zero-downtime releases. A deploy that would lose it stops first.
 
-URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-08 · Section: Deploy
+URL: https://cipi.sh/docs/shared-directories · Last updated: 2026-12-31 · Section: Deploy
 
 Every deploy is a new checkout of the repository in `releases/<n>`. What the app writes while it runs — uploads, generated files, an SQLite database — would stay behind in the old release. What must outlive a release lives in `~/shared` and is linked into every new one: the `.env`, and the folders each type shares already. Anything else the app writes, you name once.
 
@@ -4618,6 +4873,9 @@ An SQLite database inside the release is the one thing a deploy would lose witho
 The check reads `DB_CONNECTION` and `DB_DATABASE` (Laravel's default, empty, is `database/database.sqlite`: inside the release) and `DATABASE_URL`. When the release that is serving has the file, copy it to the new place first, as the app, then deploy again. A database file that comes with the repository is the repository's: the deploy goes on and says so. An in-memory database has nothing to keep.
 
 [`sudo cipi app status`](https://cipi.sh/docs/health-checks#app-status) reports the same before you deploy.
+
+> [!TIP]
+> An app made with [`sudo cipi app create --sqlite`](https://cipi.sh/docs/create-app#database-elsewhere) has its file in the right place from the start: `shared/storage/database.sqlite`, or `shared/data/database.sqlite` for Symfony. Wherever in `shared/` the file is, the [backups](https://cipi.sh/docs/backups) take it.
 
 ## Common problems
 
@@ -6322,7 +6580,7 @@ Test every change with a normal deploy; `sudo cipi deploy myapp --rollback` is a
 
 > Take a restore point before every Laravel release: a backup before the deploy and a database snapshot before migrations, so a bad release is easy to undo.
 
-URL: https://cipi.sh/docs/safe-deploy · Last updated: 2026-11-28 · Section: Deploy
+URL: https://cipi.sh/docs/safe-deploy · Last updated: 2026-12-31 · Section: Deploy
 
 A safe deploy has a restore point taken **before** new code and migrations touch production. Cipi gives you two levels; use one or both.
 
@@ -6348,7 +6606,9 @@ $ sudo cipi deploy shop --snapshot-required  # dump first; abort the deploy if i
 $ sudo cipi app edit shop --predeploy-snapshot # always, for every trigger (CLI, webhook, CI)
 ```
 
-Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](https://cipi.sh/docs/databases).
+Dumps go to `/var/log/cipi/backups/`, the same place as [cipi db backup](https://cipi.sh/docs/databases). An app on SQLite has a copy of its file there, and one [on Amazon RDS](https://cipi.sh/docs/aws#rds) a dump from RDS.
+
+Cipi has no snapshot of [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere): it says so and the deploy goes on. With `--snapshot-required` the deploy stops.
 
 > [!WARNING]
 > `sudo cipi deploy --rollback` restores **code**, not data. To undo a migration, restore the snapshot: `sudo cipi db restore shop /var/log/cipi/backups/shop_<timestamp>.sql.gz`.
@@ -6445,7 +6705,7 @@ The panel shows the ledger on each app's Deploy tab; the API serves it at `GET /
 
 > A live copy of your app for a branch or a pull request, with its own URL, HTTPS and database: one command on the server, or a script in GitHub, GitLab or Jenkins.
 
-URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-28 · Section: Deploy
+URL: https://cipi.sh/docs/preview-environments · Last updated: 2026-12-31 · Section: Deploy
 
 A preview environment is a **live copy of your app for one branch**: its own URL with HTTPS, its own database, its own workers. You push to the branch, the preview updates; you delete the branch, the preview disappears with its data.
 
@@ -6523,7 +6783,7 @@ You can write it from the app too: `sudo cipi app feature-branch myapp feature/n
 | Type, PHP version, Node version, build command, document root | The same |
 | Deploy options, [`cipi.yml`](https://cipi.sh/docs/yml) auto-apply | The same |
 | The `.env` | Copied, **without what belongs to the app**: its key, its URL, its database, its cache prefix, its webhook secret. The preview gets its own |
-| Database | Its own: empty, or a copy |
+| Database | Its own: empty, or a copy. SQLite for an app on SQLite. For an app on [a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), a new one on this server, or SQLite where there is no database server: never the app's |
 | Domain, aliases, certificate | Its own address and certificate |
 | Environment label | `preview` — see [a configuration just for previews](https://cipi.sh/docs/preview-environments#yml) |
 | Backups, basic auth, redirects | Not copied. Add what you need |
@@ -8765,7 +9025,7 @@ Runtimes live in `/opt/cipi/node/<version>` behind an atomic symlink per major, 
 
 > Each app gets its own database and user. Create, back up, restore and rotate passwords on MariaDB (default), PostgreSQL or MySQL, per app or per database.
 
-URL: https://cipi.sh/docs/databases · Last updated: 2026-12-28 · Section: Server & runtime
+URL: https://cipi.sh/docs/databases · Last updated: 2026-12-31 · Section: Server & runtime
 
 Each Laravel app gets its own database and user, so no app can read another's data. MariaDB is the default; PostgreSQL can be added and chosen per app or per database, and port 3306 can run [MySQL instead of MariaDB](https://cipi.sh/docs/databases#mysql).
 
@@ -8837,7 +9097,7 @@ $ sudo cipi db install mariadb               # bring one back
 | Kept | A dump of every database in `/var/backups/cipi-db-uninstall/<server>-<time>/`, readable by root only (`--no-dump` skips it). The data directory, moved aside as `<data directory>.<server>-removed-<time>` and never deleted. The command-line client (`mariadb`, `mysqldump`, or `psql`, `pg_dump`), which `schema:dump` and dumps of a remote database need |
 | Refused, before anything changes | An app whose `.env` still points at this server (`DB_HOST` 127.0.0.1, localhost or none) unless `--force`; an app on RDS or SQLite is not in the way. A dump that fails. A server that does not answer, unless `--no-dump`. A dump or a backup that is running. An apt plan that would remove anything else |
 | The default engine | Moves to the other engine when it is installed. With none, `sudo cipi db engines` says the server has no database of its own (`"local": false` in `--json`), and the first engine installed later is the default |
-| New apps afterwards | With no engine left, `sudo cipi app create` makes a Laravel app **without a database**: the `DB_*` lines are in its `.env`, for you to point at yours |
+| New apps afterwards | With no engine left, `sudo cipi app create` asks [where the app's database is](https://cipi.sh/docs/create-app#database-elsewhere): elsewhere, or SQLite. Without a terminal, SQLite |
 | In scripts | Without a terminal nothing is implied: pass `--switch` or `--remove` with `--yes`. `--json` prints the answer alone (`action`, `dumps`, `data_kept`, `default`) |
 | Monitoring | A server removed on purpose is not reported as down. A `db_uninstall` [notification](https://cipi.sh/docs/notifications) is sent |
 
@@ -8858,6 +9118,19 @@ $ sudo cipi db delete analytics
 ```
 
 Each database has its own user and password. Linking is a label: a linked database is listed with its app (in the CLI and the panel) and is **kept** when the app is deleted; only a Laravel app's own database goes with it. Connect from TablePlus or DBeaver with the `mariadb+ssh://` URL (`mysql+ssh://` on MySQL) shown at creation: no database port is ever exposed.
+
+### Apps on SQLite, or on a database elsewhere
+
+`sudo cipi db list` has the databases of this server. An app [made with `--sqlite` or `--db-host=`](https://cipi.sh/docs/create-app#database-elsewhere) has none here: `sudo cipi app show myapp` says where its data is.
+
+| | SQLite | A database elsewhere | [On RDS](https://cipi.sh/docs/aws#rds) |
+| --- | --- | --- | --- |
+| `sudo cipi db backup myapp` | A copy made by SQLite, whole while the app writes: `sqlite_myapp_<time>.sqlite.gz` | No: its server, or its provider, has the backups | A dump from RDS |
+| `sudo cipi db restore myapp <file>` | From a `.sqlite.gz` | No | Into RDS |
+
+The password of a database elsewhere is changed where it is, then as `DB_PASSWORD` in the app's [`.env`](https://cipi.sh/docs/environment).
+
+On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one.
 
 ## Restores you can trust
 
@@ -9165,7 +9438,7 @@ PostgreSQL keeps slow statements in its own log (`log_min_duration_statement`); 
 
 > Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
 
-URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-19 · Section: Server & runtime
+URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-31 · Section: Server & runtime
 
 Valkey is the open-source (BSD, Linux Foundation) continuation of Redis: same protocol, same `phpredis` driver, same `REDIS_*` variables. Cipi gives **each Laravel app its own instance**, so no app can read or flush another's cache, sessions or jobs — and a WordPress app one of its own for its [object cache](https://cipi.sh/docs/valkey#wordpress).
 
@@ -9190,16 +9463,46 @@ $ sudo cipi valkey isolate shop --maxmemory=256mb
 
 ## Use it in Laravel
 
-New apps keep cache, sessions and queues in their database. Switch whatever you want to Valkey:
+New apps keep cache, sessions and queues in their database. On a server [without a database server](https://cipi.sh/docs/installation#database) the cache of a new app is on Valkey from the start. Move whatever you want:
 
 ```bash
-$ sudo cipi app env myapp --set=CACHE_STORE=redis
+$ sudo cipi cache myapp store redis        # the cache
+$ sudo cipi worker redis enable myapp      # the queues, with the workers you have
+```
+
+The sessions are a line in the `.env`. Everyone signs in again once:
+
+```bash
 $ sudo cipi app env myapp --set=SESSION_DRIVER=redis
 $ sudo cipi app artisan myapp config:cache
 $ sudo cipi worker restart myapp
 ```
 
-Queues on Valkey run under Horizon: set `QUEUE_CONNECTION=redis` and `sudo cipi worker horizon enable myapp` ([Horizon](https://cipi.sh/docs/workers#horizon)). Plain `queue:work` workers read the `database` connection.
+The queues have a page of their own: [with plain workers](https://cipi.sh/docs/workers#redis), or [under Horizon](https://cipi.sh/docs/workers#horizon) for its dashboard.
+
+### The cache: redis, file or database
+
+What the app writes with `Cache::remember()`, not the [page cache](https://cipi.sh/docs/page-cache) of Nginx. From Cipi 6.3.0:
+
+```bash
+$ sudo cipi cache myapp store              # where it is, and whether its Valkey answers (--json)
+$ sudo cipi cache myapp store redis
+$ sudo cipi cache myapp store file
+$ sudo cipi cache myapp store database
+```
+
+| | |
+| --- | --- |
+| Asked first | Which variable the app's config reads (`CACHE_STORE`, or `CACHE_DRIVER` before Laravel 11), and whether something put in the new store comes back. If it does not, the reason is printed and the `.env` is as it was |
+| Changed | The variable in the `.env`, the cached config, then every worker, Horizon, Octane and Reverb |
+| The keys | On the server's shared Valkey they get a prefix of the app's own, `CACHE_PREFIX=myapp-cache-`, unless the `.env` has one |
+| What was cached | Nothing is copied: the cache starts empty. What was on file or in the database stays there, and the command prints how to delete it |
+| `file` | A cache for each server: not for an app behind a [load balancer](https://cipi.sh/docs/balancer), nor for one on [Lambda](https://cipi.sh/docs/serverless) |
+| `database` | Needs the cache table: `php artisan make:cache-table` (`cache:table` before Laravel 11), then a deploy |
+| Refused | WordPress, which has its [object cache](https://cipi.sh/docs/valkey#wordpress). An app with its cache [on ElastiCache](https://cipi.sh/docs/aws#elasticache): `sudo cipi aws cache myapp off` first |
+
+> [!WARNING]
+> `php artisan cache:clear` empties the whole Redis database the cache is in. On an instance of the app's own that is the app's alone. On the shared instance it is the other apps' cache too: [give the app its own](https://cipi.sh/docs/valkey#manage).
 
 ## Manage instances
 
@@ -10299,7 +10602,7 @@ Changing needs **Manage** on the server, and the token the `packages-manage` abi
 
 > Send an app's mail through Amazon SES and keep its files on an S3 bucket of its own: one IAM user per app, a boundary you own, no access keys to paste.
 
-URL: https://cipi.sh/docs/aws · Last updated: 2026-12-17 · Section: Server & runtime
+URL: https://cipi.sh/docs/aws · Last updated: 2026-12-31 · Section: Server & runtime
 
 On a Cipi server that runs on **Amazon EC2**, an app can send its mail through **Amazon SES** and keep its files on an **S3 bucket of its own**. It can also move its database to **Amazon RDS**, its cache to **Amazon ElastiCache** (Valkey) and its jobs to **Amazon SQS**. `sudo cipi aws` sets these up for Laravel, Symfony and WordPress apps. It creates the AWS resources, gives the app an IAM user of its own and writes the settings the app reads. You never paste an access key: the server uses the IAM role attached to its instance, and the app gets a key that can touch only its own identity, its own bucket and its own queues.
 
@@ -10439,7 +10742,7 @@ $ sudo cipi aws storage shop                                 # the bucket and it
 An app's database on RDS, its cache on ElastiCache and its jobs on SQS work like MariaDB, Valkey and the queues on the server: **one RDS instance and one ElastiCache instance per server, shared by its apps**. Each app gets a database, a user and a password of its own on it. `--dedicated` gives an app an instance of its own instead.
 
 > [!NOTE]
-> Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back — which `sudo cipi aws database shop off` needs, to have somewhere to return to.
+> Once every app reads its database from RDS, the server's own MariaDB, MySQL or PostgreSQL can be removed: [`sudo cipi db uninstall mariadb --remove`](https://cipi.sh/docs/databases#uninstall). It dumps what is left first, keeps the client tools, and `sudo cipi db install mariadb` brings a server back. `sudo cipi aws database shop off` needs it, for an app that was copied from there.
 
 They need the fourth policy, `cipi-server-data`, attached to the server's role ([setup](https://cipi.sh/docs/aws#setup)), and, for SQS, the current `cipi-app-boundary`.
 
@@ -10492,6 +10795,17 @@ $ sudo cipi aws database shop off --yes                # back to the server's da
 - `--no-copy` switches without copying: an empty database on RDS, or the one already there.
 - A later `on`, after `off`, refuses to copy over the tables RDS already holds: `--replace` copies the server's database over them, `--no-copy` uses them as they are.
 
+**On a server without a database server** ([installed without one](https://cipi.sh/docs/installation#database), or [removed](https://cipi.sh/docs/databases#uninstall)) there is nothing to copy. From Cipi 6.3.0:
+
+```bash
+$ sudo cipi aws database shop on                   # an empty RDS for MariaDB
+$ sudo cipi aws database shop on --engine=pgsql    # an empty RDS for PostgreSQL
+$ sudo cipi deploy shop                            # its migrations fill it
+```
+
+- The version is the one of the client on the server, or the newest RDS has before it. Without that client the command stops before it makes anything, and names the package to install.
+- An app that keeps its data [in SQLite or in a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) is not copied: the command stops and says so. `--no-copy` goes on, with an empty database on RDS; the data stays where it is.
+
 **What Cipi writes** into the app's `shared/.env`. The settings the app had are kept, and `off` puts them back:
 
 | App | Settings |
@@ -10504,7 +10818,7 @@ A Laravel app's config is cached again and its workers restarted. An app also on
 
 **Backups follow the database.** While it is on RDS, `sudo cipi db backup <app>` and the [backup profiles](https://cipi.sh/docs/backups) dump it from RDS, and a restore puts it back there.
 
-**Back to the server.** `off --yes` puts back the database on the server, as it was when the app moved. What the app wrote on RDS since then stays on RDS, and is not copied back. To bring it back, take a backup while the app is still on RDS (`sudo cipi db backup shop`), turn it off, then restore that backup (`sudo cipi db restore shop <file>`): with the app off RDS, the restore goes to the server's database.
+**Back to the server.** `off --yes` puts back what the app had: the database on the server, its SQLite file or the database elsewhere, as it was when the app moved. If the database server it was copied from has been removed since, `off` is refused: install it again first. What the app wrote on RDS since then stays on RDS, and is not copied back. To bring it back, take a backup while the app is still on RDS (`sudo cipi db backup shop`), turn it off, then restore that backup (`sudo cipi db restore shop <file>`): with the app off RDS, the restore goes to the server's database.
 
 > [!NOTE]
 >  An app moves between a shared and a dedicated instance by deleting its database on RDS (`destroy`, [below](https://cipi.sh/docs/aws#off)) and turning it on again with or without `--dedicated`.
@@ -10604,7 +10918,7 @@ A new access key for the app's IAM user is written where the app reads it, then 
 | `sudo cipi aws storage <app> off` | Back to the server's disk. The bucket and its files stay | Yes |
 | `sudo cipi aws mail <app> destroy --confirm=<app>` | Deletes the SES identity Cipi created | No |
 | `sudo cipi aws storage <app> destroy --confirm=<app>` | Deletes the bucket, only when it is empty | No |
-| `sudo cipi aws database <app> off --yes` | Back to the database on the server, as it was. The database on RDS stays | Yes |
+| `sudo cipi aws database <app> off --yes` | Back to the database the app had before, as it was. The database on RDS stays | Yes |
 | `sudo cipi aws cache <app> off` | Back to Valkey on the server. The app's user on ElastiCache stays | Yes |
 | `sudo cipi aws queues <app> off` | Back to the app's own queue connection. The queues and their jobs stay | Yes |
 | `sudo cipi aws database <app> destroy --confirm=<app>` | Takes a last dump of the database to `/var/backups/cipi-aws` on the server, then drops the database and its user on RDS. A dedicated instance is deleted, with a final snapshot | No |
@@ -10641,8 +10955,8 @@ Everything is logged in the server's [ledger of who changed what](https://cipi.s
 | `sudo cipi aws storage <app> on [--public=a/,b/\|none] [--force]` | Files on a bucket of the app's own |
 | `sudo cipi aws storage <app> sync --from=<folder> [--to=<prefix>]` | Copy a folder of `~/shared` to the bucket |
 | `sudo cipi aws storage <app> [status\|off\|destroy --confirm=<app>]` | The bucket; back to the disk; delete the empty bucket |
-| `sudo cipi aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--no-copy\|--replace] [--force] [--no-wait]` | The app's database copied to RDS and used there |
-| `sudo cipi aws database <app> [status\|off --yes\|destroy --confirm=<app>]` | Where it is; back to the server's database; delete it on RDS after a last dump |
+| `sudo cipi aws database <app> on [--dedicated] [--class=db.t4g.micro] [--storage=20] [--engine=mariadb\|pgsql] [--no-copy\|--replace] [--force] [--no-wait]` | The app's database copied to RDS and used there. `--engine` is for a server without a database server |
+| `sudo cipi aws database <app> [status\|off --yes\|destroy --confirm=<app>]` | Where it is; back to the database it had before; delete it on RDS after a last dump |
 | `sudo cipi aws cache <app> on [--dedicated] [--class=cache.t4g.micro] [--sessions\|--no-sessions] [--no-wait]` | The cache (and sessions) on ElastiCache for Valkey |
 | `sudo cipi aws cache <app> [status\|off\|destroy --confirm=<app>]` | Where it is; back to Valkey on the server; delete the app's user or instance |
 | `sudo cipi aws queues <app> on --names=default[,pdf]` | Jobs on SQS queues of the app's own, each with a dead-letter queue |
@@ -11375,7 +11689,7 @@ $ ufw disable && ufw reset
 
 > Scheduled, encrypted backups of databases and app files to local disk, any S3-compatible bucket or SFTP (e.g. a Hetzner Storage Box), with retention and alerts.
 
-URL: https://cipi.sh/docs/backups · Last updated: 2026-12-23 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/backups · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Backups that run on their own, go where you want, are encrypted before they leave the server, and tell you when they stop. Built on **profiles**: each one answers *what*, *how often*, *where* and *how long*.
 
@@ -11556,7 +11870,7 @@ $ sudo cipi backup list [--profile=nightly]
 $ sudo cipi backup verify [--deep]          # does the newest run open?
 $ sudo cipi backup prune [--profile=nightly] [--dry-run]  # apply the retention now
 $ sudo cipi backup fetch nightly 2026-11-02_020000 --dest=/root/restore
-$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz
+$ sudo cipi db restore myapp /root/restore/databases/mariadb/myapp.sql.gz   # databases/sqlite/myapp.sqlite.gz for an app on SQLite
 $ tar -xzf /root/restore/apps/myapp/files.tar.gz -C /tmp/restore-files
 $ sudo cipi storage import media /root/restore/storage/media.tar.gz   # a bucket of Cipi Storage, objects and settings
 ```
@@ -11596,6 +11910,8 @@ Everything above but downloading a run is in the [web panel](https://cipi.sh/doc
 └── databases/mariadb/myapp.sql.gz
 ```
 
+The database of an app on [SQLite](https://cipi.sh/docs/create-app#database-elsewhere) is in `databases/sqlite/myapp.sqlite.gz`: a copy made by SQLite, whole while the app writes. That of an app [on Amazon RDS](https://cipi.sh/docs/aws#rds) is dumped from RDS. A database elsewhere, that you gave Cipi the address of, is **not** in the archive: its server, or its provider, has its backups.
+
 Files and databases are stored separately, so a database restores without unpacking an app. Staging uses `/var/tmp` (disk), not a small RAM-backed `/tmp`. Meilisearch indexes are not backed up: `scout:import` rebuilds them from the database.
 
 ## Common problems
@@ -11623,7 +11939,7 @@ Files and databases are stored separately, so a database restores without unpack
 
 > Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, database and storage, in AES-256 encrypted archives.
 
-URL: https://cipi.sh/docs/sync · Last updated: 2026-12-23 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/sync · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Move, copy or replicate whole apps between Cipi servers: configuration, deploy keys, workers, crontab, and optionally database and storage. Archives are **encrypted with AES-256** and a passphrase, so credentials are safe at rest and in transit. Migrating providers becomes one command.
 
@@ -11726,7 +12042,8 @@ With `sudo`, a `<` redirect is opened by your own shell, not by root. A file onl
 | App types | Laravel, custom, [WordPress](https://cipi.sh/docs/wordpress-apps), [Symfony](https://cipi.sh/docs/symfony-apps), [Laravel Rust](https://cipi.sh/docs/laravel-rust) and [Laravel Go](https://cipi.sh/docs/laravel-go) apps. Plain Node apps are [not moved yet](https://cipi.sh/docs/sync#limits) |
 | Deploy key, SSH config, known hosts | Always: the same key keeps working on GitHub |
 | Workers, crontab, PHP version, limits, cipi.yml auto-apply | Always |
-| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app |
+| Database dump | `--with-db`. For WordPress, Symfony, Laravel Rust and Laravel Go apps: the database linked to the app. For an app on SQLite: its file |
+| [A database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | Never its data. The address and the login go with the `.env`: the app reads the same database from the new server, which that database has to let in |
 | `shared/storage` | `--with-storage`. For a WordPress app: its uploads (`wp-content/uploads`, `web/app/uploads` on Bedrock, `public/content/uploads` on Radicle), and on Radicle Acorn's `storage` (logs and sessions) |
 | Cipi's `wp-config.php` | Always, as it was (WordPress) |
 | Certificates | Never: run `sudo cipi ssl install` after the DNS switch |
@@ -11833,7 +12150,7 @@ If the primary fails: point DNS at the standby, `sudo cipi ssl install` each app
 
 > HTTP health checks per app, including right after every deploy: with automatic rollback, a bad Laravel release can undo itself within seconds.
 
-URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-06 · Section: Backups & monitoring
+URL: https://cipi.sh/docs/health-checks · Last updated: 2026-12-31 · Section: Backups & monitoring
 
 Two different questions, two checks: *is the site up?* and *did the release I just shipped break it?* Combined with automatic rollback, a bad deploy can undo itself within seconds.
 
@@ -11927,7 +12244,7 @@ The checks read the app's `.env` (`.env.local` for Symfony, `wp-config.php` for 
 | Horizon on and not running, a program in `FATAL` | crit |
 | An [SQLite database inside the release](https://cipi.sh/docs/shared-directories#sqlite): the next deploy would lose it | crit |
 | `APP_ENV=local` or `LOG_LEVEL=debug` in production, `APP_URL` on another domain or on `http://` with a certificate, mail written to the log | warn |
-| A queue with no worker, Horizon installed and not running the queues, a Messenger transport with no worker | warn |
+| A queue with no worker, `QUEUE_CONNECTION=redis` with [workers that read the database](https://cipi.sh/docs/workers#redis), Horizon installed and not running the queues, a Messenger transport with no worker | warn |
 | Tasks scheduled in `routes/console.php` with the scheduler off, the scheduler late or failing, `WP_DEBUG` in production | warn |
 
 It is read-only and measured when you ask: nothing runs in the background. The same report is the **Health** section of an app in the [web panel](https://cipi.sh/docs/gui-overview), `GET /api/apps/{name}/status` in the [API](https://cipi.sh/docs/api#endpoints), `AppStatus` for [MCP clients](https://cipi.sh/docs/mcp), `apps()->status()` in the [PHP SDK](https://cipi.sh/docs/php-sdk#apps) and `cipi-cli apps status` in the [CLI client](https://cipi.sh/docs/cli-client#apps).
@@ -15326,7 +15643,7 @@ Written by `sudo cipi app create`; toggle features with `php artisan cipi:servic
 
 > Cipi's optional, self-hosted web panel for one or many servers: what it does, who it is for, and a tour of every screen, from apps and deploys to metrics.
 
-URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-overview · Last updated: 2026-12-31 · Section: Web panel
 
 Cipi is **CLI-first**, and always will be. The web panel is an **optional** layer for people who prefer a browser: your team, a client, or you on a phone. It's a self-hosted Laravel app that drives one or many Cipi servers through the same [REST API](https://cipi.sh/docs/api) as the CLI client and WHMCS. No proprietary control plane, no SaaS, no extra cost.
 
@@ -15356,7 +15673,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), with their database on the server, in SQLite or [elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), Node (SPA, static, SSR with framework presets) and custom apps; ready-made applications from [the marketplace](https://cipi.sh/docs/marketplace); environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
 | Sections | A server's sections in nine groups — General, Monitoring, Web, Stack, Add-ons, Security, Access, Operations, Cloud — and an app's in eight — General, Monitoring, Web, Deploy, Configuration, Security, Cloud, Tools. A section you click shows at once while the server is asked; one still being read lets go when you click another, and the answers a section needs are asked together |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock, with [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) when you need it; the app's [deploy key](https://cipi.sh/docs/git#deploy-key), with *Regenerate* (and by hand when the Git provider refuses the token); a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
@@ -15389,7 +15706,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 | Audit trail | **Server → Audit trail** (Access): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
-| Infrastructure | [33 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock, and [Mario](https://cipi.sh/docs/gui-connectors#mario), your own MariaDB — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns), and Newsletter; Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle, IndieStats; Aikido and Hackly; [Hub](https://cipi.sh/docs/gui-connectors#hub), your own Git host |
+| Infrastructure | [34 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock, and [Mario](https://cipi.sh/docs/gui-connectors#mario), your own MariaDB — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend, Brevo and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns), and Newsletter; Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle, IndieStats; Aikido and Hackly; [Hub](https://cipi.sh/docs/gui-connectors#hub), your own Git host |
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](https://cipi.sh/docs/gui-install#two-factor-required); [passkeys](https://cipi.sh/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](https://cipi.sh/docs/gui-sso) over OpenID Connect |
 
@@ -15412,9 +15729,9 @@ The [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) ar
 
 *Apps: previews sit under the app they come from.*
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. **Database** asks where the app's data is: *On this server*, *SQLite* or *Elsewhere*, with the address and the login of [a database of yours](https://cipi.sh/docs/create-app#database-elsewhere), which the server tries before it creates the app (Cipi 6.3.0+). **Marketplace** installs [a ready-made application](https://cipi.sh/docs/marketplace): choose one and the form says what it is for, its licence and what it needs on the server, there already or to install (Cipi 6.3.0+). The job shows its address and the administrator's password, once; *New password* and *Update* are then in the app's *Overview*. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
-![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
+![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node, Custom PHP or Marketplace — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
 
 *Create an app: with several servers connected, pick where it goes, then the type, the name, the domain and the repository.*
 
@@ -15461,6 +15778,8 @@ A job that fails says why in one line above its output, and a failed deploy adds
 ![Completed deploy job with Deployer output](https://cipi.sh/img/gui/job-deploy-light.webp)
 
 ### Databases and server
+
+A server [without a database server](https://cipi.sh/docs/installation#database) has no databases to list: the page says so, where its apps keep their data and how to install one.
 
 ![Databases page with backup, restore and password actions](https://cipi.sh/img/gui/databases-light.webp)
 
@@ -15550,7 +15869,7 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [33 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [34 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 ![Cloudflare DNS records with addresses shown as servers of the panel](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15744,9 +16063,9 @@ An admin clicks **Reset 2FA** on the account in Team (not for your own account):
 
 > 30 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-31 · Section: Web panel
 
-The providers around your servers, driven from the panel: **33 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **34 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15804,6 +16123,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Postmark](https://cipi.sh/docs/gui-connectors#postmark) | Servers with the .env of each app, outbound figures and bounces; domains with their DKIM and Return-Path published on Cloudflare; sender signatures. |
 | [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun) | Sending domains with their DNS published on Cloudflare, 30-day figures, a sending key and the .env of each app; bounces, complaints and unsubscribes. |
 | [Resend](https://cipi.sh/docs/gui-connectors#resend) | Domains with their DNS published on Cloudflare, verification and tracking; sending keys per domain with the .env of each app. |
+| [Brevo](https://cipi.sh/docs/gui-connectors#brevo) | Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses. |
 | [Newsletter](https://cipi.sh/docs/gui-connectors#newsletter) | Your own email campaigns (newsletter.web.ap.it): messages with their reports, a sending to pause, subscribers and tags, segments, automations. |
 | [AWS](https://cipi.sh/docs/gui-connectors#aws) | SES: domains and addresses, their DKIM records published on Cloudflare, sending quota, suppressed addresses. |
 
@@ -15872,7 +16192,7 @@ A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wge
 
 ## DNS for email, on Cloudflare
 
-A mail domain on Postmark, Mailgun, Resend or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
+A mail domain on Postmark, Mailgun, Resend, Brevo or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept, and so is a DMARC policy of yours; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
 
 ![The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added](https://cipi.sh/img/gui/infra-publish-dns-light.webp)
 
@@ -16304,6 +16624,23 @@ The account asks for **API key**.
 2. The key is shown once. The apps get keys of their own, sending only, from the API keys tab here.
 
 Resend's own guide: [resend.com](https://resend.com/docs/dashboard/api-keys/introduction).
+
+### Brevo
+
+Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses.
+
+In the panel: Domains · Senders · Log · Blocked.
+
+The account asks for **API key**.
+
+1. app.brevo.com → your name → SMTP & API → API keys → Generate a new API key. It is shown once.
+2. If the account accepts only authorised IP addresses (Security → Authorised IPs), add the address of the panel's server.
+
+- **API key** — An API key, not an SMTP key (xsmtpsib-…), which only sends.
+
+Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
+
+Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
 ### Newsletter
 
@@ -17587,7 +17924,7 @@ On a server, delete the token the app used: `sudo cipi api token list`, then `su
 
 > Install the optional Cipi REST API, create Sanctum tokens with abilities and an IP allowlist, and call every endpoint for apps, deploys and databases.
 
-URL: https://cipi.sh/docs/api · Last updated: 2026-12-28 · Section: API & integrations
+URL: https://cipi.sh/docs/api · Last updated: 2026-12-31 · Section: API & integrations
 
 `sudo cipi api <domain>` adds an **optional REST API and MCP server** to a Cipi server. It's what the [web panel](https://cipi.sh/docs/gui), [cipi-cli](https://cipi.sh/docs/cli-client), the [PHP SDK](https://cipi.sh/docs/php-sdk), [WHMCS](https://cipi.sh/docs/whmcs) and your AI assistant talk to. It's a separate Laravel app ([`cipi/api`](https://github.com/cipi-sh/api), MIT) that runs as `www-data` and calls an **allowlist of `cipi` commands** through sudo: credentials never leave Cipi, and destructive host operations stay on the CLI.
 
@@ -17732,6 +18069,9 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET` | `/api/apps`, `/api/apps/{name}` | `apps-view` |
 | `POST` | `/api/apps` | `apps-create` |
 | `POST` | `/api/apps/{name}/clone` ([a copy of the app](https://cipi.sh/docs/manage-apps#clone): `domain`, optional `name`, `branch`, `env`, `with_db`; job `app-clone`) | `apps-create` |
+| `GET` | `/api/marketplace`, `/api/marketplace/{id}` ([the ready-made applications](https://cipi.sh/docs/marketplace), with what each needs on the server) | `apps-view` |
+| `POST` | `/api/marketplace/{id}/install` (job `marketplace-install`) | `apps-create` |
+| `POST` | `/api/apps/{name}/marketplace/password`, `/marketplace/update` (jobs) | `apps-edit` |
 | `PUT` | `/api/apps/{name}` | `apps-edit` |
 | `DELETE` | `/api/apps/{name}` | `apps-delete` |
 | `POST` | `/api/apps/{name}/suspend`, `/unsuspend` | `apps-suspend` |
@@ -17750,6 +18090,13 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET` | `/api/apps/{name}/status` ([how the app is doing inside](https://cipi.sh/docs/health-checks#app-status): scheduler, processes, databases, Valkey, checks) | `apps-view` or `health-view` |
 
 `POST /api/apps` takes `domain`, `repository`, `branch`, `php`, `env`, `engine` (`mariadb`/`pgsql`), `octane`, `node_build`, `custom` + `docroot` (repository optional for SFTP-only sites), or Node fields (`node`: `spa|static|ssr`, `framework`, `node_version`, `build`, `start`, `output`, `health_path`). `framework` set to `wordpress`, `symfony`, `laravel-rust` or `laravel-go` creates [a WordPress](https://cipi.sh/docs/wordpress-apps), [a Symfony](https://cipi.sh/docs/symfony-apps), [a Laravel Rust](https://cipi.sh/docs/laravel-rust) or [a Laravel Go](https://cipi.sh/docs/laravel-go) app (a Laravel Go app takes what a Laravel Rust one takes, and `go_main` for [its main package](https://cipi.sh/docs/laravel-go#main)): `repository` is required, as for a Laravel app, with `docroot: "web"` for Bedrock or `docroot: "public"` for Radicle, `db` (a name) or `no_db` for the database (each of the three has one named like the app otherwise), `worker` (`true`, or Messenger transports such as `"high,async"`) and `scheduler: true` for Symfony's [workers](https://cipi.sh/docs/symfony-apps#workers), and for Laravel Rust `queue` / `scheduler` (`false` turns one off) and `ssr: true` for [Inertia SSR](https://cipi.sh/docs/laravel-rust#ssr). The same rules as [`sudo cipi app create`](https://cipi.sh/docs/create-app) apply. `POST` and `PUT` also take `shared_dirs` — the [folders kept between releases](https://cipi.sh/docs/shared-directories) beyond what the type shares, a list or a string with commas, `[]` on `PUT` for only those — and `switch` (`bluegreen` or `recreate`) for an app with [a server of its own](https://cipi.sh/docs/node-apps#recreate). `PUT` forwards only fields that changed; a `domain` already used elsewhere answers `409`. App objects return `type` (`laravel`, `custom`, `node`), `framework` (`wordpress`, `symfony`, `laravel-rust`, `laravel-go`, or `null`), `env`, `suspended`, `basic_auth`, `octane`, `redirects`, `proxies`, `databases`, `shared_dirs` and `switch`.
+
+**A database that is not on this server** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/apps` takes `sqlite: true`, or `db_host` with `db_password` and, when the defaults of [`sudo cipi app create`](https://cipi.sh/docs/create-app#database-elsewhere) are not yours, `db_port`, `db_name`, `db_user` and `engine`: for the types that take the flags. `db_ssl: true` asks for TLS, for a Laravel app on MySQL or MariaDB. The job connects before it makes the app; `db_check: false` skips that. App objects return `db_at`: `sqlite`, `external`, or `null` for a database of this server. Ask `GET /api/dbs/engines` first: `apps_elsewhere: true` says that the server takes these fields. With a Cipi before 6.3.0 they answer `503`; an API before 1.67 ignores them. MCP: the same fields in `AppCreate`.
+
+> [!IMPORTANT]
+> The password goes to Cipi on standard input. While the job waits it is in the queue encrypted, and it is in no answer of the API, command line or log.
+
+**The marketplace** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/marketplace/{id}/install` needs a `domain`, and `imap_host` for Roundcube: `asks`, in the list, names what each takes. Optional: `user`, `admin_email` or `admin_user`, `php`, `engine`, `sqlite`, `db_host` and the other `db_*` fields, `smtp_host`, `ssl`. It installs what the application needs without asking: show `needs`, with `installed`, first. The job's result has `marketplace`: `name`, `address`, and by the application's `login` a `username` and a `password`, a `password` alone, an `api_key`, or nothing. The API takes no password for the administrator: Cipi makes it. App objects return `marketplace`: `id` and `login`, or `null`. With a Cipi before 6.3.0 these answer `503`. MCP: `MarketplaceList` and `MarketplaceInstall`.
 
 `POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](https://cipi.sh/docs/api#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 
@@ -17851,7 +18198,7 @@ The private key goes to Cipi on standard input in the request that carries it: i
 | `GET`, `POST` | `/api/backups/key` (the encryption key, once: logged and notified on the server), `/api/backups/key/rotate` | `backups-manage` |
 | `POST` | `/api/backups/prune` (`profile?`, `dry_run?`) — the retention now, a job `backup-prune` | `backups-manage` |
 
-Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](https://cipi.sh/docs/databases#uninstall): where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
+Restore takes a server `file` or an `upload_id`: dumps (`.sql`, `.sql.gz`, up to 2 GB by default) are uploaded in chunks and deleted when the job ends. `dbs/engines` lists each engine with `status`, `port`, `default`, `server` and `label`, and `local: false` on a server [with no database server of its own](https://cipi.sh/docs/databases#uninstall), where `GET /api/dbs` is an empty list (a `503` before `cipi/api` 1.67). Where [`sudo cipi db switch mysql`](https://cipi.sh/docs/databases#mysql) ran, the engine is still `mariadb` and `server` is `mysql`. Backup profiles take `exclude_paths` ([paths left out](https://cipi.sh/docs/backups#exclude-paths)). **Setting backups up** ([on the server first](https://cipi.sh/docs/backups#setup)): `PUT /api/backups/config` sets up the local folder and the nightly profile and answers the backup status after it. **S3 buckets and SFTP servers are destinations on a par**: any `name` but `local` (`s3` included, for a bucket); `profiles` sends those profiles there too. **An SFTP destination** ([SFTP](https://cipi.sh/docs/backups#sftp)): Cipi makes the key on the server, and `POST` answers `201` with the destination and its `public_key` — the remote must accept it before `POST /api/backups/destinations/test` with `{"name": "box"}` passes. **An S3 bucket** is reached with its keys before it is saved: a wrong key is a `422` that changes nothing. **A secret key never rides a command line**: the API writes it to the CLI's standard input (`--secret-stdin`) in a synchronous call — never in a job, never stored, never answered; a key left out of a `PUT` stays as the server has it. `DELETE` refuses (`422`) a destination a profile still uses; the archives on it stay there. Downloading a run (`sudo cipi backup fetch`) is not in the API. Every change of where archives go is notified on the server (`backup_config`).
 
 ### Download a dump
 
@@ -21322,7 +21669,7 @@ Releases, security notes and new guides land there first. GitHub stays the place
 
 > A guided tour of Cipi, area by area — the app types, zero-downtime deploys and previews, domains and HTTPS, caching, databases and workers, backups and monitoring, security and Zero Trust, the web panel, the API and MCP — with the command for each and the guide that goes deeper.
 
-URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-18 · By Andrea Pollastri · 11 min read · Category: Get started
+URL: https://cipi.sh/guides/what-cipi-can-do · Last updated: 2026-12-31 · By Andrea Pollastri · 11 min read · Category: Get started
 
 Cipi turns a fresh Ubuntu server into a platform for PHP apps: one command installs a hardened stack, and from then on every app — Laravel, WordPress, Symfony, a Node front end, a plain PHP site — is one more command away, deployed with zero downtime and isolated from the others. It is free, open source, and it runs entirely on your server.
 
@@ -21345,6 +21692,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |
 | **Anything PHP**, or static files, Git or SFTP | `sudo cipi app create --custom` | In place, or [releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **A ready-made application**: Matomo, Moodle, Kimai, WordPress and [others](https://cipi.sh/docs/marketplace) | `sudo cipi marketplace` | Installed and configured, updated in one command |
 
 Guides: [Laravel](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) · [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) · [WordPress from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app) · [Symfony](https://cipi.sh/guides/deploy-symfony) · [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) · [Next.js, Nuxt, Astro](https://cipi.sh/guides/deploy-nextjs-nuxt-astro) · [plain PHP and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms).
 
@@ -21397,6 +21745,7 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | **Optimizer** | Change what an app answers without touching it: titles and meta tags, redirect maps, any element by selector, translations, lazy images | `sudo cipi optimizer shop apply` ([guide](https://cipi.sh/guides/fix-seo-translate-site-without-code)) |
 | **Object cache** for WordPress | A Valkey of the site's own for what the page cache never answers | `sudo cipi cache blog object on` ([guide](https://cipi.sh/guides/wordpress-cache)) |
 | **Valkey per app** | Cache, sessions and queues of a Laravel app in an instance of its own | `sudo cipi valkey isolate shop` ([guide](https://cipi.sh/guides/laravel-valkey-cache-sessions)) |
+| **Laravel's own cache** | On Redis, in files or in the database, tried before it is moved | `sudo cipi cache shop store redis` ([docs](https://cipi.sh/docs/valkey#cache-store)) |
 | **OPcache** | Sized for the server's RAM, watched for when it is full | `sudo cipi php opcache` |
 | **JIT** | PHP's JIT for one app | `sudo cipi app jit shop on` |
 | **Octane** | Laravel on FrankenPHP, its PHP pinned per app | `sudo cipi app convert shop --to=octane` ([guide](https://cipi.sh/guides/laravel-octane-frankenphp)) |
@@ -21409,13 +21758,13 @@ Any branch gets its own address, database and HTTPS — a full copy of the app, 
 | --- | --- |
 | **PHP** | Several versions side by side, each app on its own; `php.ini` per server or per app (`sudo cipi ini set … --app=shop`); upgrades without downtime ([guide](https://cipi.sh/guides/php-version-upgrade)) |
 | **Node** | Official builds, checksum-verified, one major per app ([Node apps](https://cipi.sh/guides/deploy-nextjs-nuxt-astro)) |
-| **Databases** | MariaDB by default, MySQL instead, PostgreSQL beside it; one database and user per app; backups, restores, password resets (`sudo cipi db …`) |
+| **Databases** | MariaDB by default, MySQL instead, PostgreSQL beside it; one database and user per app; or an app on [SQLite or on a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere); backups, restores, password resets (`sudo cipi db …`) |
 | **Back to a minute, and the slow queries** | Any MariaDB or MySQL database as it was at a minute of the last days, into a new one beside it; a digest of the queries that cost the time (`sudo cipi db pitr …`, `sudo cipi db slowlog …`) ([guide](https://cipi.sh/guides/mysql-point-in-time-recovery-slow-queries)) |
 | **Mail** | An SMTP service of your own for any number of domains: DKIM, DNS checks, a custom port, a relay when port 25 is blocked (`sudo cipi mailer …`) ([guide](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc)) |
 | **Storage** | S3 object storage on the server, one bucket shared by several apps, each with a key of its own; quotas, lifecycle, public buckets (`sudo cipi storage …`) ([guide](https://cipi.sh/guides/self-hosted-s3-storage-laravel)) |
 | **Services in Docker** | What only ships as an image — a mail catcher, a PDF engine, a broker — beside the apps, on `127.0.0.1` only, with limits (`sudo cipi docker …`) ([guide](https://cipi.sh/guides/mailpit-gotenberg-docker-laravel)) |
 | **WordPress** | What every site needs, updates with a snapshot and an automatic way back, a one-time link into wp-admin (`sudo cipi wp …`) ([guide](https://cipi.sh/guides/wordpress-updates-rollback-agencies)) |
-| **Workers** | Laravel queues and Horizon, Symfony Messenger and the Scheduler, under Supervisor, restarted on the new release after every deploy (`sudo cipi worker add …`) |
+| **Workers** | Laravel queues, in the database or on Redis (`sudo cipi worker redis enable shop`), and Horizon, Symfony Messenger and the Scheduler, under Supervisor, restarted on the new release after every deploy (`sudo cipi worker add …`) |
 | **Scheduler** | `schedule:run` every minute, on and off per app; WordPress's cron from the crontab |
 | **Tools on request** | A closed catalog, each entry one command: WP-CLI, Claude Code, OpenClaw, ffmpeg, what Browsershot's Chrome needs, LibreOffice, Tesseract, image optimizers, the scanners Hackly runs… (`sudo cipi package list`) |
 
@@ -29383,7 +29732,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 > Queues explained from zero, then everything for production on your own server: what a worker is, adding and scaling queues under Supervisor, timeouts and retries, switching to Horizon on Valkey, protecting the dashboard, deploys that never wait for a long job, failed jobs, alerts and cipi.yml.
 
-URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-12-31 · By Andrea Pollastri · 4 min read · Category: Laravel
 
 A **queue** lets your app answer the visitor immediately and do slow work (e-mails, PDFs, imports, webhooks) a moment later, in the background. A **worker** is a long-running process that takes jobs from the queue and runs them. This guide sets both up for production, then switches to **Horizon** when you want a dashboard.
 
@@ -29483,6 +29832,20 @@ $ sudo cipi app artisan shop queue:prune-failed --hours=168
 
 Add a `failed()` method to the job to notify yourself, or alert on the count from the scheduler.
 
+## Queues on Redis, without Horizon
+
+New apps keep their queues in the database. With many jobs, each worker asks the database for the next one all day long. Redis takes that load, and the workers you have can read from it with nothing to install (Cipi 6.3.0+):
+
+```bash
+$ sudo cipi worker redis enable shop
+$ sudo cipi worker redis status shop
+```
+
+Cipi tries the app's Redis first, then changes `QUEUE_CONNECTION`, rebuilds the cached config and moves every worker, with the processes, tries and times it had. Jobs already in the `jobs` table stay there: the command counts them and prints the line that runs them. `sudo cipi worker redis disable shop` goes back.
+
+> [!WARNING]
+> Don't set `QUEUE_CONNECTION=redis` by hand and stop there: the app would send its jobs to Redis while the workers go on reading the database.
+
 ## 4. Switch to Horizon
 
 Horizon needs the queues on Redis. Each app has its own [Valkey](https://cipi.sh/guides/laravel-valkey-cache-sessions) ready.
@@ -29571,7 +29934,7 @@ Or `horizon: true` to hand everything to Horizon. [More on cipi.yml](https://cip
 
 | Problem | Fix |
 | --- | --- |
-| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with plain workers: they read `database`, so enable Horizon or set it back |
+| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with workers that read `database`: [`sudo cipi worker redis enable shop`](https://cipi.sh/guides/laravel-horizon-queues#redis) |
 | Job runs twice | `retry_after` shorter than the job's runtime |
 | `MaxAttemptsExceededException` / job killed at 60 s | Set `$timeout` on the job and raise `retry_after` |
 | Code change ignored by jobs | Workers not restarted: `sudo cipi worker restart shop` |
@@ -29590,7 +29953,7 @@ Or `horizon: true` to hand everything to Horizon. [More on cipi.yml](https://cip
 
 ### Workers or Horizon?
 
-Plain workers are enough for a few queues. Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
+Plain workers are enough for a few queues, in the database or on Redis (`sudo cipi worker redis enable shop`). Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
 
 ### Do workers run old code after a deploy?
 
@@ -31112,7 +31475,7 @@ The app's `timezone` in `config/app.php` (UTC by default). Use `->timezone('Euro
 
 > What Redis and Valkey are, when to move Laravel's cache, sessions and queues off the database, and how to do it on Cipi with one isolated Valkey instance per app: switching drivers, memory limits, eviction, moving off a shared instance, and debugging.
 
-URL: https://cipi.sh/guides/laravel-valkey-cache-sessions · Last updated: 2026-11-23 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-valkey-cache-sessions · Last updated: 2026-12-31 · By Andrea Pollastri · 3 min read · Category: Laravel
 
 Laravel can keep **cache**, **sessions** and **queues** in several places. New apps on Cipi keep them in the database, which works fine at the start. As traffic grows, moving them to **Valkey**, an in-memory store, makes them much faster and lighter on the database.
 
@@ -31135,9 +31498,9 @@ Laravel can keep **cache**, **sessions** and **queues** in several places. New a
 
 | Sign | Move |
 | --- | --- |
-| Heavy `Cache::` use, slow pages under load | `CACHE_STORE=redis` |
+| Heavy `Cache::` use, slow pages under load | `sudo cipi cache shop store redis` |
 | Many logged-in users, the `sessions` table grows | `SESSION_DRIVER=redis` |
-| You want Horizon, or many jobs per minute | `QUEUE_CONNECTION=redis` with Horizon |
+| Many jobs per minute | `sudo cipi worker redis enable shop`, or Horizon |
 | Rate limiting, `Cache::lock()`, Reverb scaling | Already covered by `CACHE_STORE=redis` |
 
 You can switch one at a time.
@@ -31153,28 +31516,34 @@ $ sudo cipi app env shop --get=REDIS_PORT
 
 ## 1. Switch the drivers
 
+**The cache**, in one command (Cipi 6.3.0+). It writes a value to Valkey from the app and reads it back before it changes anything:
+
 ```bash
-$ sudo cipi app env shop --set=CACHE_STORE=redis
+$ sudo cipi cache shop store redis         # file or database to move it there
+$ sudo cipi cache shop store               # where it is now
+```
+
+**The queues**, with the workers the app has:
+
+```bash
+$ sudo cipi worker redis enable shop       # disable to go back to the database
+```
+
+For a dashboard and processes balanced between queues, use Horizon instead: [Horizon guide](https://cipi.sh/guides/laravel-horizon-queues#horizon).
+
+**The sessions** are a line of the `.env`:
+
+```bash
 $ sudo cipi app env shop --set=SESSION_DRIVER=redis
 $ sudo cipi app artisan shop config:cache  # deploys cache the config: rebuild it
 $ sudo cipi worker restart shop            # workers re-read the config
 ```
 
-Queues on Valkey run under **Horizon** (plain workers read the `database` connection):
-
-```bash
-$ sudo cipi app env shop --set=QUEUE_CONNECTION=redis
-$ sudo cipi app artisan shop config:cache
-$ sudo cipi worker horizon enable shop     # needs laravel/horizon in the app
-```
-
-[Horizon guide](https://cipi.sh/guides/laravel-horizon-queues).
-
 | What happens | Effect |
 | --- | --- |
 | Cache | Starts empty: the first requests rebuild it |
 | Sessions | Logged-in users are logged out once (old sessions were in the database) |
-| Queue (with Horizon) | Jobs already in the `jobs` table stay there: drain them once with `queue:work database --stop-when-empty` |
+| Queue | Jobs already in the `jobs` table stay there: drain them once with `sudo cipi app artisan shop queue:work database --stop-when-empty` |
 
 Switch sessions at a quiet time, or tell users they'll need to log in again.
 
@@ -31259,7 +31628,7 @@ Avoid `KEYS *` on a big instance: it blocks it. `--scan` doesn't.
 | Always set a TTL on cache keys | Lets eviction work and memory stay flat |
 | Don't treat cache as storage | Anything in it may disappear |
 | Separate queue and cache Redis databases (`REDIS_CACHE_DB`) | `cache:clear` won't touch queued jobs |
-| Restart workers after driver changes | They keep the old config in memory |
+| Restart workers after a change by hand in the `.env` | They keep the old config in memory. `cipi cache` and `cipi worker redis` do it for you |
 
 ## Troubleshooting
 
@@ -31286,7 +31655,7 @@ For Laravel, yes. Valkey is the open-source (BSD) continuation of Redis, maintai
 
 ### Why not keep everything in the database?
 
-You can, and new Cipi apps do. Valkey is faster for high traffic, lots of cache keys, Horizon, rate limiting and locks, and it takes that load off the database.
+You can, and new Cipi apps do (on a server without a database server, the cache is on Valkey from the start). Valkey is faster for high traffic, lots of cache keys, Horizon, rate limiting and locks, and it takes that load off the database.
 
 ### Do apps share one Valkey?
 
@@ -31313,7 +31682,7 @@ Read the troubleshooting table above first. Then check the matching [docs](https
 
 > What the .env file is, why it never goes in Git, where Cipi keeps it so it survives deploys and rollbacks, how to change values safely from the CLI, the panel or the API, rotating database passwords and API keys, config caching, and keeping secrets out of logs and AI tools.
 
-URL: https://cipi.sh/guides/laravel-env-secrets · Last updated: 2026-12-03 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-env-secrets · Last updated: 2026-12-31 · By Andrea Pollastri · 3 min read · Category: Laravel
 
 Every Laravel app reads its settings and secrets (database password, Stripe key, mail credentials) from a file called `.env`. Getting it right is mostly about **where it lives, who can read it and how you change it** without breaking a running app.
 
@@ -31349,7 +31718,7 @@ $ sudo cipi app env shop --show            # secrets visible: careful when scree
 $ sudo cipi app env shop --get=APP_URL
 $ sudo cipi app env shop --set=STRIPE_SECRET=sk_live_…
 $ sudo cipi app env shop --unset=OLD_KEY
-$ sudo cipi app env shop                   # open in nano, as the app user
+$ sudo cipi app env shop                   # open in your editor ($EDITOR, or nano)
 ```
 
 Every deploy caches Laravel's config, and a cached config doesn't read `.env` again. So after any change:
@@ -33546,7 +33915,7 @@ No. Vapor is a hosted service; here the app is on your AWS account and your serv
 
 > What a Laravel app on a Cipi server needs before some of its routes, or all of it, can run on AWS Lambda with Bref. Sessions, cache, uploads, logs, queues, maintenance mode, Livewire, trusted hosts and the size of vendor, with the change to make for each and the doctor that checks them.
 
-URL: https://cipi.sh/guides/laravel-app-ready-for-lambda · Last updated: 2026-12-10 · By Andrea Pollastri · 6 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-app-ready-for-lambda · Last updated: 2026-12-31 · By Andrea Pollastri · 6 min read · Category: Laravel
 
 A Lambda function is not a server. Each instance starts from the code alone, has its own `/tmp` and nothing else to write to, and may be stopped at any time. Most Laravel apps need a few changes before **any** of their routes can run there. The same changes keep working on the server, so the app stays one codebase. This guide goes through each of them. `sudo cipi serverless doctor` checks most of them for you.
 
@@ -33594,7 +33963,7 @@ REDIS_HOST=127.0.0.1
 
 ```bash
 $ sudo cipi app env shop --set=SESSION_DRIVER=redis
-$ sudo cipi app env shop --set=CACHE_STORE=redis
+$ sudo cipi cache shop store redis            # Cipi 6.3.0+; rebuilds the cached config too
 ```
 
 Leave `127.0.0.1` as it is: on Lambda, Cipi writes the server's private address in its place. [Valkey for cache and sessions](https://cipi.sh/guides/laravel-valkey-cache-sessions) explains how to set it up per app. `SESSION_DRIVER=database` works too, with the `sessions` table. Users stay signed in when you switch only if you copy the sessions table or Valkey keys, so do it at a quiet hour.
@@ -33720,7 +34089,7 @@ Cipi deploys the FPM runtime of Bref. An app on Octane on the server can still u
 
 > On a Cipi server on EC2, move a Laravel app's database to Amazon RDS, its cache and sessions to ElastiCache for Valkey and its jobs to SQS, one at a time, with sudo cipi aws. The IAM policy, what the code needs, the copy with the app in maintenance, the checks, the costs and the way back.
 
-URL: https://cipi.sh/guides/laravel-rds-elasticache-sqs · Last updated: 2026-12-10 · By Andrea Pollastri · 7 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-rds-elasticache-sqs · Last updated: 2026-12-31 · By Andrea Pollastri · 8 min read · Category: Laravel
 
 A Laravel app on a Cipi server keeps its state on that server: MariaDB, Valkey, the queues. That is simple, and it is fine for most apps. When the server itself becomes the thing you'd rather not lose, the state can move to AWS's managed services, one piece at a time, without changing the app's code: **the database to Amazon RDS, the cache and sessions to ElastiCache for Valkey, the jobs to SQS**. `sudo cipi aws` creates them, gives the app a user of its own on each, copies the data and writes the app's `.env`.
 
@@ -33808,6 +34177,8 @@ $ sudo cipi aws database shop          # the instance, the endpoint, since when
 
 The database on the server stays exactly as it was, unused. Keep it until you are sure, then drop it with `sudo cipi db delete`, if you wish.
 
+**On a server without a database server** there is no copy: the app gets an empty database on RDS, and a deploy fills it. RDS runs MariaDB, or PostgreSQL with `--engine=pgsql` (Cipi 6.3.0+). An app that has its data in SQLite or in a database elsewhere is not copied: the command stops and says so, and `--no-copy` goes on with an empty one.
+
 > [!TIP]
 >  **A bigger instance for a busy app**: `--class=db.t4g.small` (or any RDS class) and `--storage=50` apply to an instance created now. With `--dedicated` the app gets an instance of its own, sized for it alone.
 
@@ -33886,6 +34257,7 @@ Deleting is the server's shell only, and asks for the app's name: `sudo cipi aws
 | --- | --- |
 | `AccessDenied` while creating the instance | The `cipi-server-data` policy is not attached to the role yet ([step 1](https://cipi.sh/guides/laravel-rds-elasticache-sqs#iam)) |
 | `the boundary does not allow … AppQueues` | Update `cipi-app-boundary` with the document `sudo cipi aws policy` prints now |
+| `The data of … is not on this server`, or it is in SQLite | Cipi does not copy it to RDS. `--no-copy` starts with an empty database there; the copy is yours to make |
 | The copy is refused: RDS already holds tables | The app was on RDS before. `--replace` copies the server's database over them, `--no-copy` uses them as they are |
 | `SQLSTATE[HY000] [2002]` or a timeout after the move | `sudo cipi aws doctor shop`. A security group changed by hand, or a `DB_HOST` written into the code instead of `.env` |
 | `NOPERM` or `cache:clear` fails | The shared instance refuses commands that touch other apps' keys: forget keys by name, or move to `--dedicated` |
@@ -33907,6 +34279,10 @@ For the copy, yes: Cipi puts a Laravel app in maintenance mode (`php artisan dow
 ### Does RDS run another version of my database?
 
 No. An app on MariaDB goes to RDS for MariaDB, on MySQL to RDS for MySQL, on PostgreSQL to RDS for PostgreSQL, at the newest version RDS has of the same major release as the server. The move is a dump and a restore, with nothing converted.
+
+### My server has no database server. Can the app have its database on RDS?
+
+Yes, from Cipi 6.3.0. There is nothing to copy, so the app starts with an empty database on RDS for MariaDB, or for PostgreSQL with `--engine=pgsql`, and `sudo cipi deploy <app>` runs its migrations.
 
 ### Does every app get its own RDS instance?
 
@@ -56180,7 +56556,7 @@ With [server sync](https://cipi.sh/docs/sync): encrypted archives of apps, datab
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-31
 
 Runtimes
 
@@ -56429,7 +56805,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
+[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **Marketplace** 26 ready-made applications, installed and configured.](https://cipi.sh/docs/marketplace) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
 
 FAQ
 
@@ -56670,9 +57046,9 @@ Cipi is free. AWS bills Lambda, CloudFront, API Gateway and any RDS or ElastiCac
 
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 33 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 34 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-28
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-31
 
 Web panel · free and self-hosted
 
@@ -56810,7 +57186,7 @@ Connectors
 
 ### And the providers around your servers
 
-33 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+34 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 
@@ -56874,7 +57250,7 @@ Aikido: open issues by severity and kind, with how to fix them; snooze, ignore, 
 
 #### Mail DNS, published for you
 
-A Postmark, Mailgun, Resend or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
+A Postmark, Mailgun, Resend, Brevo or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
 
 - The sending key and the app’s `.env`
 - 30-day figures, bounces, complaints and suppressions
@@ -56933,6 +57309,7 @@ Sending domains with DKIM and Return-Path, their DNS published on Cloudflare, fi
 - [Postmark](https://cipi.sh/docs/gui-connectors#postmark)
 - [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun)
 - [Resend](https://cipi.sh/docs/gui-connectors#resend)
+- [Brevo](https://cipi.sh/docs/gui-connectors#brevo)
 - [Amazon SES](https://cipi.sh/docs/gui-connectors#aws)
 
 #### Monitoring and errors
@@ -57170,7 +57547,7 @@ Related
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-28
+URL: https://cipi.sh/features · Last updated: 2026-12-31
 
 Features
 
@@ -57247,6 +57624,7 @@ Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 - [**Symfony** Composer, AssetMapper, Doctrine migrations](https://cipi.sh/docs/symfony-apps)
 - [**Laravel Rust** Compiled on deploy, switched blue/green](https://cipi.sh/docs/laravel-rust)
 - [**Laravel Go** go build on deploy, switched blue/green](https://cipi.sh/docs/laravel-go)
+- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/docs/marketplace)
 - [**Node apps** SPA, static and SSR frontends](https://cipi.sh/docs/node-apps)
 - [**Custom PHP & static** Any PHP app or CMS, SFTP sites](https://cipi.sh/docs/custom-apps)
 - [**PHP versions** 8.3 to 8.6 side by side, php.ini per app](https://cipi.sh/docs/php)
@@ -57328,7 +57706,7 @@ One engine, many ways in. Use the ones you like.
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
 - [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
-- [**33 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
+- [**34 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
 Videos
 
@@ -57850,7 +58228,7 @@ Cipi updates itself nightly from GitHub and backs up first. You can add a delay 
 
 > For agencies: many client apps per server, each walled off with its own user, database and certificate; team accounts with a level per server and abilities per app, 2FA and SSO; previews for client review, alerts and backups. Free and self-hosted.
 
-URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-28
+URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-31
 
 Solutions · Agencies
 
@@ -58007,7 +58385,7 @@ Also for you
 
 - [Backups & alerts](https://cipi.sh/features/operations): Encrypted backups and alerts on Slack or Telegram. Operations
 
-- [33 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+- [34 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
 
 Docs & guides
 
@@ -58467,7 +58845,7 @@ Cipi updates nightly from GitHub and backs up first. You can [add a delay](https
 
 > For hosting providers: sell Laravel and PHP hosting on servers you control. The WHMCS module creates, suspends and terminates isolated apps with auto-SSL; the REST API and PHP SDK let you build your own panel. MIT licensed, no per-account fees.
 
-URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-28
+URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-31
 
 Solutions · Web hosters
 
@@ -58603,7 +58981,7 @@ Operations
 
 #### A fleet your NOC can watch
 
-Every server in one panel with 33 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
+Every server in one panel with 34 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits

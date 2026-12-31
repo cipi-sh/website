@@ -14,7 +14,7 @@ A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a
 | Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
 | For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
 
-Both are fine. A site whose plugins are installed from wp-admin is a [custom app](/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+Both are fine. A new WordPress run from its dashboard, already installed and with its caches on, comes from [the marketplace](/docs/marketplace). A site whose plugins are installed from wp-admin is a [custom app](/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
 
 ## Create one {#create}
 
@@ -44,10 +44,11 @@ $ sudo cipi app create --wordpress --user=mag --domain=mag.example.com \
 | `--docroot=web` | A [Bedrock](#repository) project | the repository's root |
 | `--docroot=public` | A [Radicle](#repository) project | |
 | `--db=NAME` | The database's name. `--no-db` makes none | the app's name |
+| `--db-host` | [A database elsewhere](/docs/create-app#database-elsewhere), with `--db-name`, `--db-user` and `--db-password-stdin` | |
 | `--node-build` | Asset build run in every deploy | none |
 | `--php`, `--branch`, `--env` | As for [every app](/docs/create-app#flags) | |
 
-The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused.
+The database is on MySQL or MariaDB, the engines WordPress runs on: `--engine=pgsql` is refused, and there is no `--sqlite`. On a server [without a database server](/docs/installation#database) the app needs `--db-host`: `wp-config.php` is written for that database.
 
 Without `--docroot`, the wizard asks for the layout: classic, Bedrock or Radicle.
 

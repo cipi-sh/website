@@ -2,7 +2,7 @@
 
 > Deploy Symfony from Git with atomic releases and rollback: composer install, AssetMapper, a warm prod cache, Doctrine migrations and a shared .env.local.
 
-URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-19 · Section: Apps
+URL: https://cipi.sh/docs/symfony-apps · Last updated: 2026-12-31 · Section: Apps
 
 A Symfony app deploys with zero downtime, the way a Laravel app does: Composer, assets, a warm cache and Doctrine migrations run in a new release beside the live one, and one switch puts it online.
 
@@ -46,6 +46,7 @@ $ sudo cipi app create --symfony --user=jobs --domain=jobs.example.com \
 | `--repository` | Git URL over SSH. Required | asked |
 | `--db=NAME` / `--no-db` | The database made with the app, or none | a database named after the app |
 | `--engine` | `mariadb` or `pgsql` | the server's default |
+| `--sqlite`, `--db-host` | [SQLite, or a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) | |
 | `--valkey=own\|shared` | A [Valkey](https://cipi.sh/docs/valkey) instance of the app's own, or the server's shared one | `own` |
 | `--worker[=TRANSPORTS]` | [Messenger workers](https://cipi.sh/docs/symfony-apps#workers) made with the app: `--worker` for `async`, or `--worker=high,async` | none |
 | `--scheduler[=NAME]` | A worker for the [Scheduler](https://cipi.sh/docs/symfony-apps#workers): `scheduler_default`, or the schedule you name | none |
@@ -73,7 +74,7 @@ Anything else the app writes is the release's own too, and the next deploy start
 $ sudo cipi app edit api --shared-dirs=public/uploads,var/data
 ```
 
-With SQLite, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
+`sudo cipi app create --symfony --sqlite` keeps the database in `shared/data/database.sqlite` (Cipi 6.3.0+). With a file of your own, point `DATABASE_URL` at the shared folder — `sqlite:///%kernel.project_dir%/var/data/app.db` — and share `var/data`: a deploy whose database is [inside the release](https://cipi.sh/docs/shared-directories#sqlite) stops before it builds.
 
 ## Environment
 

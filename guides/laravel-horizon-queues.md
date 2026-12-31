@@ -2,7 +2,7 @@
 
 > Queues explained from zero, then everything for production on your own server: what a worker is, adding and scaling queues under Supervisor, timeouts and retries, switching to Horizon on Valkey, protecting the dashboard, deploys that never wait for a long job, failed jobs, alerts and cipi.yml.
 
-URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-11-30 · By Andrea Pollastri · 3 min read · Category: Laravel
+URL: https://cipi.sh/guides/laravel-horizon-queues · Last updated: 2026-12-31 · By Andrea Pollastri · 4 min read · Category: Laravel
 
 A **queue** lets your app answer the visitor immediately and do slow work (e-mails, PDFs, imports, webhooks) a moment later, in the background. A **worker** is a long-running process that takes jobs from the queue and runs them. This guide sets both up for production, then switches to **Horizon** when you want a dashboard.
 
@@ -102,6 +102,20 @@ $ sudo cipi app artisan shop queue:prune-failed --hours=168
 
 Add a `failed()` method to the job to notify yourself, or alert on the count from the scheduler.
 
+## Queues on Redis, without Horizon
+
+New apps keep their queues in the database. With many jobs, each worker asks the database for the next one all day long. Redis takes that load, and the workers you have can read from it with nothing to install (Cipi 6.3.0+):
+
+```bash
+$ sudo cipi worker redis enable shop
+$ sudo cipi worker redis status shop
+```
+
+Cipi tries the app's Redis first, then changes `QUEUE_CONNECTION`, rebuilds the cached config and moves every worker, with the processes, tries and times it had. Jobs already in the `jobs` table stay there: the command counts them and prints the line that runs them. `sudo cipi worker redis disable shop` goes back.
+
+> [!WARNING]
+> Don't set `QUEUE_CONNECTION=redis` by hand and stop there: the app would send its jobs to Redis while the workers go on reading the database.
+
 ## 4. Switch to Horizon
 
 Horizon needs the queues on Redis. Each app has its own [Valkey](https://cipi.sh/guides/laravel-valkey-cache-sessions) ready.
@@ -190,7 +204,7 @@ Or `horizon: true` to hand everything to Horizon. [More on cipi.yml](https://cip
 
 | Problem | Fix |
 | --- | --- |
-| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with plain workers: they read `database`, so enable Horizon or set it back |
+| Jobs never run | No worker on that queue (`sudo cipi worker list shop`), job not `ShouldQueue`, or `QUEUE_CONNECTION=redis` with workers that read `database`: [`sudo cipi worker redis enable shop`](https://cipi.sh/guides/laravel-horizon-queues#redis) |
 | Job runs twice | `retry_after` shorter than the job's runtime |
 | `MaxAttemptsExceededException` / job killed at 60 s | Set `$timeout` on the job and raise `retry_after` |
 | Code change ignored by jobs | Workers not restarted: `sudo cipi worker restart shop` |
@@ -209,7 +223,7 @@ Or `horizon: true` to hand everything to Horizon. [More on cipi.yml](https://cip
 
 ### Workers or Horizon?
 
-Plain workers are enough for a few queues. Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
+Plain workers are enough for a few queues, in the database or on Redis (`sudo cipi worker redis enable shop`). Horizon adds a dashboard, metrics, auto-balancing between queues and tagged job search, and needs the queues on Redis (Valkey). One or the other per app, not both.
 
 ### Do workers run old code after a deploy?
 

@@ -17,8 +17,9 @@ One command creates a complete, isolated app: Linux user, PHP pool (or Octane), 
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
 | **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](/guides/zero-downtime-php-deploys) |
+| **Marketplace** | A ready-made application: Matomo, Moodle, Kimai, WordPress and others | [`cipi marketplace`](/docs/marketplace) | Installed and configured by Cipi, updated in one command |
 
-Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps), [Node apps](/docs/node-apps), [Laravel Rust apps](/docs/laravel-rust), [Laravel Go apps](/docs/laravel-go), [Custom PHP & static sites](/docs/custom-apps).
+Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps), [Node apps](/docs/node-apps), [Laravel Rust apps](/docs/laravel-rust), [Laravel Go apps](/docs/laravel-go), [Custom PHP & static sites](/docs/custom-apps), [Marketplace](/docs/marketplace).
 
 > [!note] **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
 
@@ -28,7 +29,7 @@ Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpre
 $ sudo cipi app create
 ```
 
-The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
+The wizard asks, with the default pre-selected (Enter accepts it): app type, then what the type needs (PHP-FPM or Octane and the database engine for Laravel, classic, Bedrock or Radicle for WordPress), then name, domain, repository, branch (Enter leaves it to [the repository](#branch)), PHP version and an optional asset build. For a custom or a Node app it also asks *New database for this app*: a name creates one with the app, Enter creates none. On a server [without a database server](/docs/installation#database) it asks [where the app's database is](#database-elsewhere). Before the summary it **tests the deploy key** against the repository; if it cannot read it, it offers to save a Git token and register the key for you.
 
 ## With flags {#flags}
 
@@ -72,6 +73,8 @@ $ sudo cipi app create --custom --user=shop --domain=shop.example.com --db=shop
 | `--valkey` | `shared` to use the server's Valkey instead of the app's own | own instance |
 | `--node-build` | Asset build run in every deploy (npm, npx, yarn, pnpm, bun, node), with [30 minutes](/docs/deploying#time-limits) to finish unless the app is given more | none |
 | `--db=NAME` | **Every type but Laravel**: a new database made with the app ([below](#database)). `--db` alone names it like the app; `--no-db` makes none. WordPress, Symfony, Laravel Rust and Laravel Go apps get one by default | none |
+| `--sqlite` | **Laravel, Symfony, Laravel Rust, Laravel Go**: the app on [SQLite](#database-elsewhere), in a file every release finds | off |
+| `--db-host` | **Every type but custom and Node**: the app on [a database elsewhere](#database-elsewhere), with `--db-port`, `--db-name`, `--db-user`, `--db-password` or `--db-password-stdin` | none |
 | `--worker`, `--scheduler` | **Symfony**: [Messenger workers](/docs/symfony-apps#workers) made with the app | none |
 | `--php-entry` | **Laravel on PHP-FPM**: [the `.php` files PHP runs](/docs/php#entry), or `off` | `index.php` |
 | `--ssr`, `--no-queue`, `--no-scheduler` | **Laravel Rust and Laravel Go**: [Inertia SSR](/docs/laravel-rust#ssr) on; the queue worker or the scheduler off | SSR off, the two on |
@@ -100,6 +103,47 @@ $ sudo cipi app create --user=shop --domain=shop.example.com \
 The name has to be new: a database that already exists is refused before anything is created, with the command that links it instead (`sudo cipi db link <database> <app>`). `--db` on a Laravel app is refused too — it has its own; one more is `sudo cipi db create --name=<name> --app=<app>` afterwards.
 
 A WordPress, a Symfony, a Laravel Rust and a Laravel Go app have the credentials written to their `.env` for you. A custom or a Node app is not told them: put them where it reads them — `wp-config.php`, or `.env` with [cipi app env](/docs/environment). The same from the [web panel](/docs/gui) (*New database* in the create form), the [REST API](/docs/api) (`db` on `POST /api/apps`), [cipi-cli](/docs/cli-client) (`apps create --db NAME`) and the [PHP SDK](/docs/php-sdk).
+
+## SQLite, or a database elsewhere {#database-elsewhere}
+
+From Cipi 6.3.0 `sudo cipi app create` can put the app's data in a file of its own, or in a database that is not on this server: a managed one, Amazon RDS, another machine. Both work on any server. On one [without a database server](/docs/installation#database) they are the two ways to go, and at a terminal `sudo cipi app create` asks which.
+
+```bash
+# A database elsewhere. The password is typed, or comes from a file
+$ sudo cipi app create --user=shop --domain=shop.example.com \
+    --repository=git@github.com:you/shop.git \
+    --db-host=db.example.com --db-name=shop --db-user=shop
+
+$ sudo cipi app create --wordpress --user=blog --domain=blog.example.com \
+    --repository=git@github.com:you/blog.git \
+    --db-host=db.example.com --db-password-stdin < password.txt
+
+# SQLite
+$ sudo cipi app create --user=notes --domain=notes.example.com \
+    --repository=git@github.com:you/notes.git --sqlite
+```
+
+| | A database elsewhere | SQLite |
+| --- | --- | --- |
+| For | Laravel, WordPress, Symfony, Laravel Rust, Laravel Go | The same, except WordPress |
+| Where the data is | On that server. Cipi makes nothing there: the database and its user have to exist | `~/shared/storage/database.sqlite`, or `~/shared/data/database.sqlite` for Symfony |
+| In the `.env` | Its address and login | The path of the file |
+| Backups | Its server's, or its provider's | Cipi's: [profiles](/docs/backups), [`sudo cipi db backup`](/docs/databases#sqlite), the [pre-deploy snapshot](/docs/safe-deploy#snapshot) |
+
+**Cipi connects before it makes anything.** A wrong password, a firewall that does not let this server in, a database that is not there: you read it then, with what to do, and nothing is created. `--db-no-check` creates the app all the same.
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--db-host` | The name or the IPv4 address, `host:port` too | asked |
+| `--db-port` | Its port | 3306, or 5432 for PostgreSQL |
+| `--db-name`, `--db-user` | The database and its user, as they are on that server | the app's name; the database's name |
+| `--db-password-stdin`, `--db-password` | The password on standard input, or on the command line, where every user of the server can read it while the command runs | asked |
+| `--engine` | `mariadb` (MySQL too) or `pgsql` | `pgsql` when the port is 5432, otherwise `mariadb` |
+| `--db-ssl-ca` | **Laravel on MySQL or MariaDB**: the certificate authority of a server that wants TLS. `/etc/ssl/certs/ca-certificates.crt` for a public one | no TLS |
+
+Without a terminal and with no flag, an app on a server without a database server gets SQLite. WordPress has no SQLite: it is refused, with the flags to give. To change your mind later, edit the `.env`: `sudo cipi app env shop`. `sudo cipi app show shop` says where the data is.
+
+> [!tip] On a server on EC2, a Laravel, a Symfony or a WordPress app can have a database on Amazon RDS made for it, with no login to type: [`sudo cipi aws database shop on`](/docs/aws#rds).
 
 ## After creation {#after}
 
@@ -154,6 +198,8 @@ Create an app from the browser: the same wizard, with a server picker. The [web 
 | `--engine=pgsql` refused | Install PostgreSQL first: `sudo cipi db install pgsql` |
 | Domain already used | Each hostname belongs to one app; remove it from the other app first |
 | `--db` refused: *is for custom and Node apps* | A Laravel app has its own database. One more: `sudo cipi db create --name=<name> --app=<app>` |
+| *Could not connect to '…' on …* | The line under it says which: the user or the password, an address the database does not let in, a name the server cannot find. Nothing was created: correct it and run the command again |
+| *No database server on this machine, and WordPress needs MySQL or MariaDB* | Give one elsewhere (`--db-host=`), or install one here: `sudo cipi db install mariadb` |
 | `--db` refused: *already exists* | `--db` makes a new one. To show an existing database as the app's: `sudo cipi db link <database> <app>` |
 
 ## Questions {#questions}

@@ -30,6 +30,7 @@ Laravel, WordPress, Symfony, Laravel Rust, any PHP app, Node frontends: each get
 - [Laravel Rust apps](https://cipi.sh/docs/laravel-rust): Run Laravel for Rust on your own VPS: cargo build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 - [Laravel Go apps](https://cipi.sh/docs/laravel-go): Run Laravel for Go on your own VPS: go build on every deploy, blue/green releases with no downtime, migrations, a queue worker, the scheduler and rollback.
 - [Custom PHP & static sites](https://cipi.sh/docs/custom-apps): Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
+- [Marketplace](https://cipi.sh/docs/marketplace): 26 open source PHP applications on your own server, installed with their database, settings, cron and administrator: Matomo, Moodle, Kimai, WordPress and more.
 - [Manage apps](https://cipi.sh/docs/manage-apps): After creating an app: list and inspect it, change domain or PHP version, convert, clone, set a default app and delete, with zero downtime where possible.
 - [Environment variables](https://cipi.sh/docs/environment): Each Laravel app has one .env shared by every release. Read and change environment variables safely from the CLI, the API or the panel; rotate DB passwords.
 - [Queues & Horizon](https://cipi.sh/docs/workers): Run Laravel queue workers and Horizon per app with Supervisor: add queues, scale processes, restart workers on deploy and keep each app's jobs isolated.
