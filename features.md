@@ -2,7 +2,7 @@
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-28
+URL: https://cipi.sh/features · Last updated: 2026-12-31
 
 Features
 
@@ -79,6 +79,7 @@ Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 - [**Symfony** Composer, AssetMapper, Doctrine migrations](https://cipi.sh/docs/symfony-apps)
 - [**Laravel Rust** Compiled on deploy, switched blue/green](https://cipi.sh/docs/laravel-rust)
 - [**Laravel Go** go build on deploy, switched blue/green](https://cipi.sh/docs/laravel-go)
+- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/docs/marketplace)
 - [**Node apps** SPA, static and SSR frontends](https://cipi.sh/docs/node-apps)
 - [**Custom PHP & static** Any PHP app or CMS, SFTP sites](https://cipi.sh/docs/custom-apps)
 - [**PHP versions** 8.3 to 8.6 side by side, php.ini per app](https://cipi.sh/docs/php)
@@ -160,7 +161,7 @@ One engine, many ways in. Use the ones you like.
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
 - [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
-- [**33 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
+- [**34 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
 Videos
 

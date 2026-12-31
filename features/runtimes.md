@@ -2,7 +2,7 @@
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-31
 
 Runtimes
 
@@ -251,7 +251,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
+[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **Marketplace** 26 ready-made applications, installed and configured.](https://cipi.sh/docs/marketplace) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
 
 FAQ
 

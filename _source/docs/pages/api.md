@@ -136,6 +136,9 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 | `GET` | `/api/apps`, `/api/apps/{name}` | `apps-view` |
 | `POST` | `/api/apps` | `apps-create` |
 | `POST` | `/api/apps/{name}/clone` ([a copy of the app](/docs/manage-apps#clone): `domain`, optional `name`, `branch`, `env`, `with_db`; job `app-clone`) | `apps-create` |
+| `GET` | `/api/marketplace`, `/api/marketplace/{id}` ([the ready-made applications](/docs/marketplace), with what each needs on the server) | `apps-view` |
+| `POST` | `/api/marketplace/{id}/install` (job `marketplace-install`) | `apps-create` |
+| `POST` | `/api/apps/{name}/marketplace/password`, `/marketplace/update` (jobs) | `apps-edit` |
 | `PUT` | `/api/apps/{name}` | `apps-edit` |
 | `DELETE` | `/api/apps/{name}` | `apps-delete` |
 | `POST` | `/api/apps/{name}/suspend`, `/unsuspend` | `apps-suspend` |
@@ -158,6 +161,10 @@ A server whose API is [behind Cloudflare Access](/docs/zero-trust#service-tokens
 **A database that is not on this server** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/apps` takes `sqlite: true`, or `db_host` with `db_password` and, when the defaults of [`sudo cipi app create`](/docs/create-app#database-elsewhere) are not yours, `db_port`, `db_name`, `db_user` and `engine`: for the types that take the flags. `db_ssl: true` asks for TLS, for a Laravel app on MySQL or MariaDB. The job connects before it makes the app; `db_check: false` skips that. App objects return `db_at`: `sqlite`, `external`, or `null` for a database of this server. Ask `GET /api/dbs/engines` first: `apps_elsewhere: true` says that the server takes these fields. With a Cipi before 6.3.0 they answer `503`; an API before 1.67 ignores them. MCP: the same fields in `AppCreate`.
 
 > [!security] The password goes to Cipi on standard input. While the job waits it is in the queue encrypted, and it is in no answer of the API, command line or log.
+
+<p id="marketplace"></p>
+
+**The marketplace** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/marketplace/{id}/install` needs a `domain`, and `imap_host` for Roundcube: `asks`, in the list, names what each takes. Optional: `user`, `admin_email` or `admin_user`, `php`, `engine`, `sqlite`, `db_host` and the other `db_*` fields, `smtp_host`, `ssl`. It installs what the application needs without asking: show `needs`, with `installed`, first. The job's result has `marketplace`: `name`, `address`, and by the application's `login` a `username` and a `password`, a `password` alone, an `api_key`, or nothing. The API takes no password for the administrator: Cipi makes it. App objects return `marketplace`: `id` and `login`, or `null`. With a Cipi before 6.3.0 these answer `503`. MCP: `MarketplaceList` and `MarketplaceInstall`.
 
 `POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 

@@ -583,8 +583,9 @@ Asset build (Enter to skip): npm ci && npm run build
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
 | **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **Marketplace** | A ready-made application: Matomo, Moodle, Kimai, WordPress and others | [`cipi marketplace`](https://cipi.sh/docs/marketplace) | Installed and configured by Cipi, updated in one command |
 
-Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Marketplace](https://cipi.sh/docs/marketplace).
 
 > [!NOTE]
 > **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
@@ -2012,7 +2013,7 @@ $ sudo cipi app create --wordpress --user=blog --domain=blog.example.com --repos
 | Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
 | For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
 
-Both are fine. A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+Both are fine. A new WordPress run from its dashboard, already installed and with its caches on, comes from [the marketplace](https://cipi.sh/docs/marketplace). A site whose plugins are installed from wp-admin is a [custom app](https://cipi.sh/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
 
 ## Create one
 
@@ -3347,12 +3348,12 @@ toolchain go1.27.2
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-28 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-31 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
 > [!TIP]
-> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps).
+> A WordPress or a Symfony project **kept in Git** has a type of its own, with zero-downtime releases: [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps). A ready-made application, or a new WordPress already installed: [the marketplace](https://cipi.sh/docs/marketplace).
 
 ## Custom or a typed app?
 
@@ -3486,6 +3487,166 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 | Can a custom app use the page cache? | Yes: [`sudo cipi cache mysite on`](https://cipi.sh/docs/page-cache) has Nginx answer anonymous visitors without running PHP. For WordPress, see [the guide](https://cipi.sh/guides/nginx-page-cache-purge). |
 | And an object cache for WordPress? | `sudo cipi cache mysite object on` gives it a Valkey of its own and writes its `WP_REDIS_*` lines in `wp-config.php`; the plugin Redis Object Cache does the rest ([object cache](https://cipi.sh/docs/page-cache#object-cache)). Every layer, step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache). |
 | Step-by-step examples? | [WordPress over SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app), [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
+
+
+# Marketplace
+
+> 26 open source PHP applications on your own server, installed with their database, settings, cron and administrator: Matomo, Moodle, Kimai, WordPress and more.
+
+URL: https://cipi.sh/docs/marketplace · Last updated: 2026-12-31 · Section: Apps
+
+`cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
+
+```bash
+$ sudo cipi marketplace                                          # what there is   (--json)
+$ sudo cipi marketplace show kimai                               # what it is for, its licence, what it needs here
+$ sudo cipi marketplace install kimai --domain=hours.example.com
+$ sudo cipi marketplace password kimai                           # a new password for its administrator
+$ sudo cipi marketplace update board                             # its current version, with its settings kept
+```
+
+The same list is the last **App type** of `sudo cipi app create`, and **Apps → New app → Marketplace** in the [panel](https://cipi.sh/docs/gui-overview).
+
+![The panel's Create app dialog with Marketplace chosen: the list of applications, Kimai with its description, licence and what it needs on the server, then the app's name, the domain and the administrator](https://cipi.sh/img/gui/create-app-marketplace-light.webp)
+
+*The marketplace in the panel: what the application is for, what it needs on the server, then a name, a domain and the administrator.*
+
+## The applications
+
+| Application | What it is for | Database | Updates | Licence |
+| --- | --- | --- | --- | --- |
+| [Boogle](https://boogle.web.ap.it) `boogle` | Errors of your Laravel apps, grouped and reported, and uptime checks from outside | Any, or SQLite | `deploy` | MIT |
+| [BookStack](https://www.bookstackapp.com) `bookstack` | Documentation and wiki: shelves, books, chapters, pages, search and permissions | MySQL, MariaDB | `deploy` | MIT |
+| [Checkin](https://checkin.web.ap.it) `checkin` | Single sign-on over OpenID Connect, with passkeys and two-factor. Needs HTTPS | Any, or SQLite | `deploy` | MIT |
+| [Flarum](https://flarum.org) `flarum` | A forum: tags, mentions, likes, private messages, moderation | MySQL, MariaDB | `update` | MIT |
+| [FreeScout](https://freescout.net) `freescout` | A help desk on the mailboxes you have: assignments, notes, saved replies | MySQL, MariaDB | `update` | AGPL-3.0 |
+| [Grocy](https://grocy.info) `grocy` | Pantry, shopping lists, recipes and chores, for a household or a small kitchen | None | `update` | MIT |
+| [Hackly](https://hackly.web.ap.it) `hackly` | Scans your websites and repositories for vulnerabilities, leaked secrets and old dependencies | Any, or SQLite | `deploy` | MIT |
+| [IndieStats](https://indiestats.web.ap.it) `indiestats` | Web analytics without cookies, from one small script | Any, or SQLite | `deploy` | MIT |
+| [Jirafeau](https://jirafeau.net) `jirafeau` | Send a file and get a link that expires | None | `update` | AGPL-3.0 |
+| [Kanboard](https://kanboard.org) `kanboard` | Projects on a Kanban board, with subtasks, files and time | MySQL, MariaDB | `update` | MIT |
+| [Kimai](https://www.kimai.org) `kimai` | Hours by customer and project, with rates, reports and invoices | MySQL, MariaDB | `update` | AGPL-3.0 |
+| [Matomo](https://matomo.org) `matomo` | Full web analytics: visits, campaigns, goals, e-commerce, segments | MySQL, MariaDB | `update` | GPL-3.0 |
+| [MediaWiki](https://www.mediawiki.org) `mediawiki` | The wiki of Wikipedia. Everybody reads, people with an account write | MySQL, MariaDB | `update` | GPL-2.0-or-later |
+| [Moodle](https://moodle.org) `moodle` | Online courses, assignments, quizzes and certificates. The largest here: give it memory to spare | MySQL, MariaDB | `update` | GPL-3.0 |
+| [Newsletter](https://newsletter.web.ap.it) `newsletter` | Lists, subscribers, campaigns and automations, through the mail provider you have | Any, or SQLite | `deploy` | MIT |
+| [osTicket](https://osticket.com) `osticket` | Support tickets by email, form and phone. People on the home page, agents under `/scp` | MySQL, MariaDB | `update` | GPL-2.0 |
+| [PHP Server Monitor](https://www.phpservermonitor.org) `phpservermon` | Checks on websites and services every five minutes, with alerts. [From its development branch](https://cipi.sh/docs/marketplace#versions) | MySQL, MariaDB | `update` | GPL-3.0-or-later |
+| [phpMyAdmin](https://www.phpmyadmin.net) `phpmyadmin` | MySQL and MariaDB in the browser, [behind a password asked by Nginx](https://cipi.sh/docs/marketplace#sign-in) | MySQL, MariaDB | `update` | GPL-2.0 |
+| [phpMyFAQ](https://www.phpmyfaq.de) `phpmyfaq` | Questions and answers, with search, comments and several languages | MySQL, MariaDB | `update` | MPL-2.0 |
+| [PrivateBin](https://privatebin.info) `privatebin` | Texts encrypted in the browser, that expire. [Open to anybody](https://cipi.sh/docs/marketplace#sign-in). Needs HTTPS | None | `update` | Zlib |
+| [Roundcube](https://roundcube.net) `roundcube` | The classic webmail, for [a mail server you have](https://cipi.sh/docs/marketplace#mail) | MySQL, MariaDB | `update` | GPL-3.0 |
+| [Shlink](https://getshlink.org) `shlink` | Short links on your own domain, with statistics. [An API, no pages](https://cipi.sh/docs/marketplace#sign-in) | MySQL, MariaDB | `update` | MIT |
+| [SnappyMail](https://snappymail.eu) `snappymail` | A light webmail: your mail server is set in its admin panel, under Domains | None | `update` | AGPL-3.0 |
+| [Snipe-IT](https://snipeitapp.com) `snipeit` | IT assets, licences and accessories: who has what, since when | MySQL, MariaDB | `deploy` | AGPL-3.0 |
+| [Tiny File Manager](https://tinyfilemanager.github.io) `tinyfilemanager` | Files of one folder, in the browser. Its page loads styles and scripts from public CDNs | None | `update` | GPL-3.0 |
+| [WordPress](https://wordpress.org) `wordpress` | The current WordPress, with Cipi's [page cache](https://cipi.sh/docs/page-cache), object cache and a real cron | MySQL, MariaDB | [`wp`](https://cipi.sh/docs/wordpress-updates) | GPL-2.0-or-later |
+
+**Updates**: `update` is `sudo cipi marketplace update <app>`, `deploy` is `sudo cipi deploy <app>`, `wp` is `sudo cipi wp <app> update` ([more](https://cipi.sh/docs/marketplace#versions)). *Any* is MySQL, MariaDB or PostgreSQL, whichever the server has. An application that needs MySQL or MariaDB on a server without one takes [a database elsewhere](https://cipi.sh/docs/marketplace#database).
+
+> [!NOTE]
+> Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi.
+
+## Install one
+
+```bash
+$ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
+…
+  Kanboard IS INSTALLED: board
+  Address:    http://board.example.com/login
+  Username:   admin
+  Password:   …
+  Shown only now. A new one: cipi marketplace password board
+
+  Mail:       not set  MAIL_* in ~/htdocs/config.php: config.default.php has them all
+  Updates:    cipi marketplace update board
+  No certificate yet — once the domain points to this server: cipi ssl install board
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `--domain` | The address of the application | asked |
+| `--user` | The app's name and Linux user | the application's name |
+| `--admin-email`, `--admin-user` | The administrator, by email or user name: `show` says which | `admin@<domain>`, `admin` |
+| `--admin-password-stdin` | A password of yours, on the first line of standard input | Cipi makes one |
+| `--ssl` | The certificate too: the domain must point to the server already | off |
+| `--php`, `--engine` | Another PHP version, another database engine | [the server's own](https://cipi.sh/docs/marketplace#versions) |
+| `--sqlite`, `--db-host=` | SQLite, or [a database elsewhere](https://cipi.sh/docs/marketplace#database) | a new database on this server |
+| `--imap-host`, `--smtp-host` | [Roundcube](https://cipi.sh/docs/marketplace#mail): your mail server | asked |
+| `--yes` | Do not ask before installing what is missing. Without a terminal it is required when something is | |
+
+What comes out is an app like the others: `sudo cipi app list` shows it, [backups](https://cipi.sh/docs/backups) take it with its database, `sudo cipi ssl install` gives it a certificate, `sudo cipi app delete` removes it. When the first certificate arrives, the applications that keep their own address in their settings are moved to `https://`.
+
+## What is added to the server
+
+`show` lists what an application needs, with a line on what each thing is for and whether it is there already. `install` prints the same list and asks before adding anything.
+
+| | |
+| --- | --- |
+| A PHP version | Only when no installed one suits: [the versions](https://cipi.sh/docs/marketplace#versions) |
+| Node.js 22 | To build the pages of Checkin and Newsletter at every deploy |
+| [WP-CLI](https://cipi.sh/docs/packages) | WordPress |
+| The scanners of Hackly | Nmap with dig and whois, Gitleaks, Nuclei, OWASP ZAP with a Java runtime, Nikto, WPScan, Trivy, Semgrep, Checkov: the [packages](https://cipi.sh/docs/packages) of Cipi |
+
+They stay when the application is deleted, for the other apps that may use them.
+
+## Signing in
+
+Each application leaves with one administrator. Cipi makes the password, prints it once and keeps no copy: `sudo cipi marketplace password <app>` sets a new one. An account the project ships with, with a password everybody knows, is replaced. A few differ:
+
+| | |
+| --- | --- |
+| phpMyAdmin | A user and a password asked by Nginx, before its own page. There, each database opens with its own user; `root` cannot sign in |
+| Jirafeau | One password, for sending files and for `/admin.php`. Whoever has a link needs none |
+| Shlink | An API key. It has no pages: use [its web client](https://app.getshlink.org), its API, or the command line |
+| Roundcube | People sign in with their own mailbox: there is no administrator |
+| PrivateBin | Nobody signs in: whoever opens the page can write. For yourself or your team, put [basic auth](https://cipi.sh/docs/basic-auth) in front of it |
+
+> [!WARNING]
+> Checkin and PrivateBin work over HTTPS only. Run `sudo cipi ssl install <app>` before you use them.
+
+## Mail
+
+An application that sends mail needs a server to send it through, and the last lines of `install` say where its settings are. The [Mailer](https://cipi.sh/docs/mailer) of Cipi can be that server.
+
+Roundcube reads and sends the mail of a server you have. It is asked for its address, a host or `host:port`:
+
+```bash
+$ sudo cipi marketplace install roundcube --domain=webmail.example.com \
+    --imap-host=mail.example.com --smtp-host=mail.example.com:465
+```
+
+## The database
+
+A new one on this server, with its own user. On a server [without a database server](https://cipi.sh/docs/installation#database) the ones that run on SQLite start there; the others take a database elsewhere, with the flags of [`sudo cipi app create`](https://cipi.sh/docs/create-app#database-elsewhere):
+
+```bash
+$ sudo cipi marketplace install kimai --domain=hours.example.com \
+    --db-host=db.example.com --db-name=kimai --db-user=kimai --db-password-stdin
+```
+
+## Versions and updates
+
+Each application is installed in its current version, on the server's default PHP when it runs there, else on the newest installed one it takes. Most run on PHP 8.6. Grocy needs 8.5, Snipe-IT runs up to 8.5 and osTicket up to 8.4: that version is installed next to the others, after your yes.
+
+| Came from | Update |
+| --- | --- |
+| Its public repository (`deploy` in the table) | `sudo cipi deploy <app>`: the current version, with its migrations, as a release you can roll back |
+| Its release files (`update`) | `sudo cipi marketplace update <app>`: the new version in place of the old one, with your settings, your files and the plugins you added |
+| WordPress | [`sudo cipi wp <app> update`](https://cipi.sh/docs/wordpress-updates), with a snapshot and a way back, or wp-admin |
+
+Nothing updates by itself. Before a big jump, make a [backup](https://cipi.sh/docs/backups).
+
+> [!NOTE]
+> PHP Server Monitor is installed from its development branch, with its libraries brought up to date. Its last release is from 2020 and does not run on a supported PHP.
+
+## What is not in the list
+
+| | |
+| --- | --- |
+| Distributed as a Docker image only | [Docker services](https://cipi.sh/docs/docker-services) |
+| Another PHP application, or one you want to configure yourself | A [custom app](https://cipi.sh/docs/custom-apps), from Git or over SFTP |
+| A new Laravel, Symfony or WordPress project of yours | Its own type in [`sudo cipi app create`](https://cipi.sh/docs/create-app), from your repository |
 
 
 # Manage apps
@@ -15512,7 +15673,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 
 | Area | From the panel |
 | --- | --- |
-| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), with their database on the server, in SQLite or [elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), Node (SPA, static, SSR with framework presets) and custom apps; environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
+| Apps | Create, edit, suspend, delete Laravel (FPM or Octane), WordPress (classic, Bedrock or Radicle), Symfony (with its Messenger worker and Scheduler), Laravel Rust and Laravel Go (with Inertia SSR), with their database on the server, in SQLite or [elsewhere](https://cipi.sh/docs/create-app#database-elsewhere), Node (SPA, static, SSR with framework presets) and custom apps; ready-made applications from [the marketplace](https://cipi.sh/docs/marketplace); environment label; [shared directories](https://cipi.sh/docs/shared-directories) and the [deploy switch](https://cipi.sh/docs/node-apps#recreate); *Clone app* for a Laravel or a custom app, with its databases; aliases, www ↔ apex, SSL, basic auth, [PHP functions disabled](https://cipi.sh/docs/php#disable-functions) |
 | Sections | A server's sections in nine groups — General, Monitoring, Web, Stack, Add-ons, Security, Access, Operations, Cloud — and an app's in eight — General, Monitoring, Web, Deploy, Configuration, Security, Cloud, Tools. A section you click shows at once while the server is asked; one still being read lets go when you click another, and the answers a section needs are asked together |
 | Health | An app's **Health** section: [how it is doing inside](https://cipi.sh/docs/health-checks#app-status) — what is wrong in its `.env` and setup first, then when the scheduler last ran, the processes beside it, the size of its databases and of its Valkey; *Check again* |
 | Deploy | Deploy, roll back, unlock, with [Deployer's verbosity](https://cipi.sh/docs/deploying#verbose) when you need it; the app's [deploy key](https://cipi.sh/docs/git#deploy-key), with *Regenerate* (and by hand when the Git provider refuses the token); a deploy in progress, whoever started it, with its live log; a [paused commit](https://cipi.sh/docs/deploying#paused) with *Deploy now* and *Resume automatic deploys*; the hash-chained [deploy audit](https://cipi.sh/docs/deploy-audit) with durations and each commit's title; a log per deploy; in the list of apps, the title of the commit each app last deployed |
@@ -15545,7 +15706,7 @@ The [Academy learning paths](https://cipi.sh/academy#path) pair screens from the
 | Audit trail | **Server → Audit trail** (Access): [what was changed, read or refused](https://cipi.sh/docs/api#audit-trail) through the panel, the API and MCP — when, by which token, for which signed-in person and from their address, on which app — and what was [changed on the server itself](https://cipi.sh/docs/compliance#audit) with `sudo cipi` over SSH, by cron or by a timer: the user who logged in, the SSH key and address of the session, the command. Filtered by days, app, where and kind; who opened the page only on request; both hash chains checked with one click. Every call the panel makes carries the e-mail and the browser's address of who is signed in |
 | Logs and jobs | App and server logs with filters and live refresh; async jobs in an overlay that follows the command's output while it runs, colour-coded; one-time credentials with copy buttons |
 | Fleet | Many servers under one login, all apps and databases in one list, narrowed to one server — or one type of app, one engine — from a menu that takes any number of them |
-| Infrastructure | [33 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock, and [Mario](https://cipi.sh/docs/gui-connectors#mario), your own MariaDB — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns), and Newsletter; Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle, IndieStats; Aikido and Hackly; [Hub](https://cipi.sh/docs/gui-connectors#hub), your own Git host |
+| Infrastructure | [34 connectors](https://cipi.sh/docs/gui-connectors) for the providers around your servers (admins): clouds and VPS — DigitalOcean, Hetzner, AWS, Google Cloud, Azure, OVHcloud, Vultr, Akamai, Scaleway, Contabo, UpCloud, Webdock, and [Mario](https://cipi.sh/docs/gui-connectors#mario), your own MariaDB — Cloudflare and the registrars, with DNS records [pointed at a server by its name](https://cipi.sh/docs/gui-connectors#servers); S3, R2, Spaces, B2, Wasabi and Johnny with [keys for one bucket](https://cipi.sh/docs/gui-connectors#bucket-keys); Postmark, Mailgun, Resend, Brevo and SES with their DNS [published on Cloudflare](https://cipi.sh/docs/gui-connectors#publish-dns), and Newsletter; Sentry, Oh Dear, Better Stack, Datadog, CloudWatch, Boogle, IndieStats; Aikido and Hackly; [Hub](https://cipi.sh/docs/gui-connectors#hub), your own Git host |
 | Team | Admins and users; per-server View/Manage and per-app View, Deploy, Edit, Environment, Logs, Commands, Delete; invite links (nothing is e-mailed); who still has to set up 2FA, and *Reset 2FA* after a lost phone |
 | Sign-in | Password with TOTP, optional or [required for every account](https://cipi.sh/docs/gui-install#two-factor-required); [passkeys](https://cipi.sh/docs/gui-install#passkeys) — Face ID, Touch ID, Windows Hello, a phone or a security key — alone or as the second step; or [single sign-on](https://cipi.sh/docs/gui-sso) over OpenID Connect |
 
@@ -15568,9 +15729,9 @@ The [previews of a branch](https://cipi.sh/docs/preview-environments#builtin) ar
 
 *Apps: previews sit under the app they come from.*
 
-Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. **Database** asks where the app's data is: *On this server*, *SQLite* or *Elsewhere*, with the address and the login of [a database of yours](https://cipi.sh/docs/create-app#database-elsewhere), which the server tries before it creates the app (Cipi 6.3.0+). The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
+Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, Astro, Remix, Vite) fill the same defaults as `sudo cipi app create --node`. A Laravel Rust app starts from PostgreSQL where the server has it, and on another engine the form says what the deploy does about it: [the database driver is compiled in](https://cipi.sh/docs/laravel-rust#database), and added to the build when the repository does not name it. A Laravel Go app is made the same way, with [its main package](https://cipi.sh/docs/laravel-go#main) when the program is not in the repository's root. **Database** asks where the app's data is: *On this server*, *SQLite* or *Elsewhere*, with the address and the login of [a database of yours](https://cipi.sh/docs/create-app#database-elsewhere), which the server tries before it creates the app (Cipi 6.3.0+). **Marketplace** installs [a ready-made application](https://cipi.sh/docs/marketplace): choose one and the form says what it is for, its licence and what it needs on the server, there already or to install (Cipi 6.3.0+). The job shows its address and the administrator's password, once; *New password* and *Update* are then in the app's *Overview*. The branch is optional: left empty, the server deploys `main` when the repository has it and [its default branch](https://cipi.sh/docs/create-app#branch) otherwise.
 
-![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node or Custom PHP — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
+![Create app dialog: the server, the app type — Laravel, WordPress, Symfony, Laravel Rust, Laravel Go, Node, Custom PHP or Marketplace — the name, domain, repository, branch and environment](https://cipi.sh/img/gui/create-app-light.webp)
 
 *Create an app: with several servers connected, pick where it goes, then the type, the name, the domain and the repository.*
 
@@ -15708,7 +15869,7 @@ Under it, the **mesh network** — Tailscale or NetBird — is managed from the 
 
 ### Infrastructure
 
-The providers around your servers, from the same panel: [33 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
+The providers around your servers, from the same panel: [34 connectors](https://cipi.sh/docs/gui-connectors), with any number of accounts each. They are added on **Integrations**, reached from **Connections** in the sidebar (its section column has *Servers* and, under *Integrations*, every provider); one with an account gets an entry of its own, under Infrastructure. Every address that is a server of the panel says which one; a DNS record takes a server's name and is saved with its IP.
 
 ![Cloudflare DNS records with addresses shown as servers of the panel](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15902,9 +16063,9 @@ An admin clicks **Reset 2FA** on the account in Team (not for your own account):
 
 > 30 provider connectors in the panel: create Droplets or EC2 instances, manage Cloudflare DNS, buckets and keys, mail domains, Sentry, Oh Dear and scanners.
 
-URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-28 · Section: Web panel
+URL: https://cipi.sh/docs/gui-connectors · Last updated: 2026-12-31 · Section: Web panel
 
-The providers around your servers, driven from the panel: **33 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
+The providers around your servers, driven from the panel: **34 connectors** for clouds and VPS, domains and DNS, object storage, email, monitoring, security scanners and your own Git host. Create a Droplet or an EC2 instance, point a DNS record at a server **by its name**, publish the DNS a mail domain asks for on Cloudflare, make a bucket and a key an app can use on that bucket only, resolve a Sentry issue, snooze an Oh Dear check, ignore an Aikido finding — without opening twenty dashboards.
 
 ![Cloudflare DNS records of example.com in the panel, with the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-light.webp)
 
@@ -15962,6 +16123,7 @@ AWS, Cloudflare and DigitalOcean appear in more than one group: their S3, SES an
 | [Postmark](https://cipi.sh/docs/gui-connectors#postmark) | Servers with the .env of each app, outbound figures and bounces; domains with their DKIM and Return-Path published on Cloudflare; sender signatures. |
 | [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun) | Sending domains with their DNS published on Cloudflare, 30-day figures, a sending key and the .env of each app; bounces, complaints and unsubscribes. |
 | [Resend](https://cipi.sh/docs/gui-connectors#resend) | Domains with their DNS published on Cloudflare, verification and tracking; sending keys per domain with the .env of each app. |
+| [Brevo](https://cipi.sh/docs/gui-connectors#brevo) | Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses. |
 | [Newsletter](https://cipi.sh/docs/gui-connectors#newsletter) | Your own email campaigns (newsletter.web.ap.it): messages with their reports, a sending to pause, subscribers and tags, segments, automations. |
 | [AWS](https://cipi.sh/docs/gui-connectors#aws) | SES: domains and addresses, their DKIM records published on Cloudflare, sending quota, suppressed addresses. |
 
@@ -16030,7 +16192,7 @@ A new server from a provider is a fresh Ubuntu machine: install Cipi on it (`wge
 
 ## DNS for email, on Cloudflare
 
-A mail domain on Postmark, Mailgun, Resend or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
+A mail domain on Postmark, Mailgun, Resend, Brevo or Amazon SES, a target to verify on Hackly: each asks for DNS records. **Publish DNS on Cloudflare** writes them into the Cloudflare zone of the domain, on whichever Cloudflare account of the panel has it. Records already there are kept, and so is a DMARC policy of yours; a CNAME that points elsewhere is reported, never overwritten. The outcome lists what was added and what was already there.
 
 ![The outcome of Publish DNS on Cloudflare for the Mailgun domain mg.example.org: the SPF and DKIM records, the tracking CNAME and two MX records added](https://cipi.sh/img/gui/infra-publish-dns-light.webp)
 
@@ -16462,6 +16624,23 @@ The account asks for **API key**.
 2. The key is shown once. The apps get keys of their own, sending only, from the API keys tab here.
 
 Resend's own guide: [resend.com](https://resend.com/docs/dashboard/api-keys/introduction).
+
+### Brevo
+
+Domains with their DKIM and Brevo code published on Cloudflare and the SMTP .env of each app; senders, the log of the last days and the blocked addresses.
+
+In the panel: Domains · Senders · Log · Blocked.
+
+The account asks for **API key**.
+
+1. app.brevo.com → your name → SMTP & API → API keys → Generate a new API key. It is shown once.
+2. If the account accepts only authorised IP addresses (Security → Authorised IPs), add the address of the panel's server.
+
+- **API key** — An API key, not an SMTP key (xsmtpsib-…), which only sends.
+
+Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
+
+Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
 ### Newsletter
 
@@ -17890,6 +18069,9 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET` | `/api/apps`, `/api/apps/{name}` | `apps-view` |
 | `POST` | `/api/apps` | `apps-create` |
 | `POST` | `/api/apps/{name}/clone` ([a copy of the app](https://cipi.sh/docs/manage-apps#clone): `domain`, optional `name`, `branch`, `env`, `with_db`; job `app-clone`) | `apps-create` |
+| `GET` | `/api/marketplace`, `/api/marketplace/{id}` ([the ready-made applications](https://cipi.sh/docs/marketplace), with what each needs on the server) | `apps-view` |
+| `POST` | `/api/marketplace/{id}/install` (job `marketplace-install`) | `apps-create` |
+| `POST` | `/api/apps/{name}/marketplace/password`, `/marketplace/update` (jobs) | `apps-edit` |
 | `PUT` | `/api/apps/{name}` | `apps-edit` |
 | `DELETE` | `/api/apps/{name}` | `apps-delete` |
 | `POST` | `/api/apps/{name}/suspend`, `/unsuspend` | `apps-suspend` |
@@ -17913,6 +18095,8 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 
 > [!IMPORTANT]
 > The password goes to Cipi on standard input. While the job waits it is in the queue encrypted, and it is in no answer of the API, command line or log.
+
+**The marketplace** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/marketplace/{id}/install` needs a `domain`, and `imap_host` for Roundcube: `asks`, in the list, names what each takes. Optional: `user`, `admin_email` or `admin_user`, `php`, `engine`, `sqlite`, `db_host` and the other `db_*` fields, `smtp_host`, `ssl`. It installs what the application needs without asking: show `needs`, with `installed`, first. The job's result has `marketplace`: `name`, `address`, and by the application's `login` a `username` and a `password`, a `password` alone, an `api_key`, or nothing. The API takes no password for the administrator: Cipi makes it. App objects return `marketplace`: `id` and `login`, or `null`. With a Cipi before 6.3.0 these answer `503`. MCP: `MarketplaceList` and `MarketplaceInstall`.
 
 `POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](https://cipi.sh/docs/api#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 
@@ -21508,6 +21692,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |
 | **Anything PHP**, or static files, Git or SFTP | `sudo cipi app create --custom` | In place, or [releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **A ready-made application**: Matomo, Moodle, Kimai, WordPress and [others](https://cipi.sh/docs/marketplace) | `sudo cipi marketplace` | Installed and configured, updated in one command |
 
 Guides: [Laravel](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) · [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) · [WordPress from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app) · [Symfony](https://cipi.sh/guides/deploy-symfony) · [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) · [Next.js, Nuxt, Astro](https://cipi.sh/guides/deploy-nextjs-nuxt-astro) · [plain PHP and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms).
 
@@ -56371,7 +56556,7 @@ With [server sync](https://cipi.sh/docs/sync): encrypted archives of apps, datab
 
 > One server, every app you run: Laravel with Octane, Horizon and Reverb; WordPress and Symfony from Git; any PHP app; Node frontends; and Laravel Rust and Laravel Go, compiled on deploy and switched blue/green.
 
-URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-19
+URL: https://cipi.sh/features/runtimes · Last updated: 2026-12-31
 
 Runtimes
 
@@ -56620,7 +56805,7 @@ Docs & guides
 
 ### Go deeper
 
-[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
+[Docs **Create an app** The wizard and every flag, for every app type.](https://cipi.sh/docs/create-app) [Docs **WordPress apps** Git, Bedrock, Radicle, shared uploads, WP-CLI.](https://cipi.sh/docs/wordpress-apps) [Docs **Symfony apps** Composer, AssetMapper, Doctrine, Messenger.](https://cipi.sh/docs/symfony-apps) [Docs **Laravel Go apps** go build on deploy, blue/green.](https://cipi.sh/docs/laravel-go) [Docs **Node apps** SPA, static and SSR frontends.](https://cipi.sh/docs/node-apps) [Docs **Marketplace** 26 ready-made applications, installed and configured.](https://cipi.sh/docs/marketplace) [Docs **PHP versions & php.ini** Install, switch per app, tune.](https://cipi.sh/docs/php)
 
 FAQ
 
@@ -56861,9 +57046,9 @@ Cipi is free. AWS bills Lambda, CloudFront, API Gateway and any RDS or ElastiCac
 
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 33 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 34 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-28
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-31
 
 Web panel · free and self-hosted
 
@@ -57001,7 +57186,7 @@ Connectors
 
 ### And the providers around your servers
 
-33 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+34 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 
@@ -57065,7 +57250,7 @@ Aikido: open issues by severity and kind, with how to fix them; snooze, ignore, 
 
 #### Mail DNS, published for you
 
-A Postmark, Mailgun, Resend or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
+A Postmark, Mailgun, Resend, Brevo or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
 
 - The sending key and the app’s `.env`
 - 30-day figures, bounces, complaints and suppressions
@@ -57124,6 +57309,7 @@ Sending domains with DKIM and Return-Path, their DNS published on Cloudflare, fi
 - [Postmark](https://cipi.sh/docs/gui-connectors#postmark)
 - [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun)
 - [Resend](https://cipi.sh/docs/gui-connectors#resend)
+- [Brevo](https://cipi.sh/docs/gui-connectors#brevo)
 - [Amazon SES](https://cipi.sh/docs/gui-connectors#aws)
 
 #### Monitoring and errors
@@ -57361,7 +57547,7 @@ Related
 
 > Everything Cipi does on your own servers: zero-downtime deploys, Laravel, WordPress, Symfony, Rust and Go apps, AWS Lambda, security and compliance, backups and monitoring, a web panel, a REST API and MCP for AI.
 
-URL: https://cipi.sh/features · Last updated: 2026-12-28
+URL: https://cipi.sh/features · Last updated: 2026-12-31
 
 Features
 
@@ -57438,6 +57624,7 @@ Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 - [**Symfony** Composer, AssetMapper, Doctrine migrations](https://cipi.sh/docs/symfony-apps)
 - [**Laravel Rust** Compiled on deploy, switched blue/green](https://cipi.sh/docs/laravel-rust)
 - [**Laravel Go** go build on deploy, switched blue/green](https://cipi.sh/docs/laravel-go)
+- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/docs/marketplace)
 - [**Node apps** SPA, static and SSR frontends](https://cipi.sh/docs/node-apps)
 - [**Custom PHP & static** Any PHP app or CMS, SFTP sites](https://cipi.sh/docs/custom-apps)
 - [**PHP versions** 8.3 to 8.6 side by side, php.ini per app](https://cipi.sh/docs/php)
@@ -57519,7 +57706,7 @@ One engine, many ways in. Use the ones you like.
 - [**MCP for AI** Claude, Cursor, VS Code, with guardrails](https://cipi.sh/features/mcp)
 - [**WHMCS module** Sell hosting from your billing panel](https://cipi.sh/docs/whmcs)
 - [**cipi.yml** Configuration as code, per environment](https://cipi.sh/features/cipi-yml)
-- [**33 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
+- [**34 connectors** Clouds, DNS, storage, e-mail, monitoring](https://cipi.sh/docs/gui-connectors)
 
 Videos
 
@@ -58041,7 +58228,7 @@ Cipi updates itself nightly from GitHub and backs up first. You can add a delay 
 
 > For agencies: many client apps per server, each walled off with its own user, database and certificate; team accounts with a level per server and abilities per app, 2FA and SSO; previews for client review, alerts and backups. Free and self-hosted.
 
-URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-28
+URL: https://cipi.sh/solutions/agencies · Last updated: 2026-12-31
 
 Solutions · Agencies
 
@@ -58198,7 +58385,7 @@ Also for you
 
 - [Backups & alerts](https://cipi.sh/features/operations): Encrypted backups and alerts on Slack or Telegram. Operations
 
-- [33 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
+- [34 connectors](https://cipi.sh/features/ecosystem): Cloudflare, DigitalOcean, AWS, Sentry, Oh Dear… Ecosystem
 
 Docs & guides
 
@@ -58658,7 +58845,7 @@ Cipi updates nightly from GitHub and backs up first. You can [add a delay](https
 
 > For hosting providers: sell Laravel and PHP hosting on servers you control. The WHMCS module creates, suspends and terminates isolated apps with auto-SSL; the REST API and PHP SDK let you build your own panel. MIT licensed, no per-account fees.
 
-URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-28
+URL: https://cipi.sh/solutions/web-hosters · Last updated: 2026-12-31
 
 Solutions · Web hosters
 
@@ -58794,7 +58981,7 @@ Operations
 
 #### A fleet your NOC can watch
 
-Every server in one panel with 33 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
+Every server in one panel with 34 connectors for your providers, DNS and monitoring; per-app limits and suspension; metrics, uptime and alerts per app; encrypted backups to your own storage.
 
 - Publish DNS records at your DNS provider
 - Per-app CPU, memory and disk limits

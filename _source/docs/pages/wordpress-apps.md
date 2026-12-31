@@ -14,7 +14,7 @@ A WordPress app deploys a WordPress kept in Git the way a Laravel app deploys: a
 | Database, salts, `wp-config.php` | Created and written for you | A database on request; the configuration is yours |
 | For | Sites built by developers, with a repository and reviews | A WordPress run from its dashboard |
 
-Both are fine. A site whose plugins are installed from wp-admin is a [custom app](/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
+Both are fine. A new WordPress run from its dashboard, already installed and with its caches on, comes from [the marketplace](/docs/marketplace). A site whose plugins are installed from wp-admin is a [custom app](/docs/custom-apps): a release is replaced whole at the next deploy, and what the dashboard added would be gone with it.
 
 ## Create one {#create}
 

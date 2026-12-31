@@ -1,8 +1,8 @@
 # The Cipi web panel: your whole fleet in the browser
 
-> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 33 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
+> A free, self-hosted web panel for Cipi servers: apps, zero-downtime deploys, databases, backups, 30 days of metrics, notifications, Zero Trust, roles, passkeys and SSO — plus 34 connectors for Cloudflare, DigitalOcean, AWS, Sentry and the providers around your servers.
 
-URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-28
+URL: https://cipi.sh/features/web-panel · Last updated: 2026-12-31
 
 Web panel · free and self-hosted
 
@@ -140,7 +140,7 @@ Connectors
 
 ### And the providers around your servers
 
-33 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
+34 connectors for clouds and VPS, DNS, object storage, email, monitoring, security scanners and your own Git host. Paste an API token in Integrations, and Cloudflare, DigitalOcean, AWS or Sentry are one click from the apps they serve. The panel already knows your servers, so every address that is one of them says which.
 
 ![Cloudflare DNS records of example.com in the Cipi panel, the addresses of three servers shown by their names](https://cipi.sh/img/gui/infra-cloudflare-dns-lp-light.webp)
 
@@ -204,7 +204,7 @@ Aikido: open issues by severity and kind, with how to fix them; snooze, ignore, 
 
 #### Mail DNS, published for you
 
-A Postmark, Mailgun, Resend or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
+A Postmark, Mailgun, Resend, Brevo or SES domain asks for SPF, DKIM, a Return-Path and MX records. One click writes them into the domain’s Cloudflare zone, on whichever account has it. What’s there is kept; a CNAME pointing elsewhere is reported, never overwritten.
 
 - The sending key and the app’s `.env`
 - 30-day figures, bounces, complaints and suppressions
@@ -263,6 +263,7 @@ Sending domains with DKIM and Return-Path, their DNS published on Cloudflare, fi
 - [Postmark](https://cipi.sh/docs/gui-connectors#postmark)
 - [Mailgun](https://cipi.sh/docs/gui-connectors#mailgun)
 - [Resend](https://cipi.sh/docs/gui-connectors#resend)
+- [Brevo](https://cipi.sh/docs/gui-connectors#brevo)
 - [Amazon SES](https://cipi.sh/docs/gui-connectors#aws)
 
 #### Monitoring and errors

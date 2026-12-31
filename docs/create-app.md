@@ -38,8 +38,9 @@ Asset build (Enter to skip): npm ci && npm run build
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
 | **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **Marketplace** | A ready-made application: Matomo, Moodle, Kimai, WordPress and others | [`cipi marketplace`](https://cipi.sh/docs/marketplace) | Installed and configured by Cipi, updated in one command |
 
-Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps).
+Details per type: [Laravel Octane](https://cipi.sh/docs/octane), [WordPress apps](https://cipi.sh/docs/wordpress-apps), [Symfony apps](https://cipi.sh/docs/symfony-apps), [Node apps](https://cipi.sh/docs/node-apps), [Laravel Rust apps](https://cipi.sh/docs/laravel-rust), [Laravel Go apps](https://cipi.sh/docs/laravel-go), [Custom PHP & static sites](https://cipi.sh/docs/custom-apps), [Marketplace](https://cipi.sh/docs/marketplace).
 
 > [!NOTE]
 > **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.

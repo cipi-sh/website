@@ -147,6 +147,9 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 | `GET` | `/api/apps`, `/api/apps/{name}` | `apps-view` |
 | `POST` | `/api/apps` | `apps-create` |
 | `POST` | `/api/apps/{name}/clone` ([a copy of the app](https://cipi.sh/docs/manage-apps#clone): `domain`, optional `name`, `branch`, `env`, `with_db`; job `app-clone`) | `apps-create` |
+| `GET` | `/api/marketplace`, `/api/marketplace/{id}` ([the ready-made applications](https://cipi.sh/docs/marketplace), with what each needs on the server) | `apps-view` |
+| `POST` | `/api/marketplace/{id}/install` (job `marketplace-install`) | `apps-create` |
+| `POST` | `/api/apps/{name}/marketplace/password`, `/marketplace/update` (jobs) | `apps-edit` |
 | `PUT` | `/api/apps/{name}` | `apps-edit` |
 | `DELETE` | `/api/apps/{name}` | `apps-delete` |
 | `POST` | `/api/apps/{name}/suspend`, `/unsuspend` | `apps-suspend` |
@@ -170,6 +173,8 @@ A server whose API is [behind Cloudflare Access](https://cipi.sh/docs/zero-trust
 
 > [!IMPORTANT]
 > The password goes to Cipi on standard input. While the job waits it is in the queue encrypted, and it is in no answer of the API, command line or log.
+
+**The marketplace** (Cipi 6.3.0 and `cipi/api` 1.67). `POST /api/marketplace/{id}/install` needs a `domain`, and `imap_host` for Roundcube: `asks`, in the list, names what each takes. Optional: `user`, `admin_email` or `admin_user`, `php`, `engine`, `sqlite`, `db_host` and the other `db_*` fields, `smtp_host`, `ssl`. It installs what the application needs without asking: show `needs`, with `installed`, first. The job's result has `marketplace`: `name`, `address`, and by the application's `login` a `username` and a `password`, a `password` alone, an `api_key`, or nothing. The API takes no password for the administrator: Cipi makes it. App objects return `marketplace`: `id` and `login`, or `null`. With a Cipi before 6.3.0 these answer `503`. MCP: `MarketplaceList` and `MarketplaceInstall`.
 
 `POST /api/apps/{name}/clone` copies a Laravel app, or a custom app with its files and one database of its own for each of the source's; the `app-clone` result lists them (`databases`: `name`, `user`, and `password_of` when its user signs in with the source's password) and what in the copy still names the source's database (`warnings`). Node, Laravel Rust, Laravel Go, WordPress and Symfony apps answer `422`: their copy is a [preview](https://cipi.sh/docs/api#previews). Deploy history and `/api/deploys/last` carry the `commit` of each release that went live and its `subject`.
 

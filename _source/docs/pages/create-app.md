@@ -17,8 +17,9 @@ One command creates a complete, isolated app: Linux user, PHP pool (or Octane), 
 | **Laravel Rust** | Laravel for Rust. Experimental | `--rust` | Compiled at every deploy; blue/green |
 | **Laravel Go** | Laravel for Go. Experimental | `--go` | Compiled at every deploy; blue/green |
 | **Custom** | Plain PHP, static files, a WordPress run from its dashboard, SFTP-only sites | `--custom` | A pull into `htdocs`, or SFTP. Atomic releases with [a recipe of your own](/guides/zero-downtime-php-deploys) |
+| **Marketplace** | A ready-made application: Matomo, Moodle, Kimai, WordPress and others | [`cipi marketplace`](/docs/marketplace) | Installed and configured by Cipi, updated in one command |
 
-Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps), [Node apps](/docs/node-apps), [Laravel Rust apps](/docs/laravel-rust), [Laravel Go apps](/docs/laravel-go), [Custom PHP & static sites](/docs/custom-apps).
+Details per type: [Laravel Octane](/docs/octane), [WordPress apps](/docs/wordpress-apps), [Symfony apps](/docs/symfony-apps), [Node apps](/docs/node-apps), [Laravel Rust apps](/docs/laravel-rust), [Laravel Go apps](/docs/laravel-go), [Custom PHP & static sites](/docs/custom-apps), [Marketplace](/docs/marketplace).
 
 > [!note] **Git or SFTP?** Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go apps deploy from a Git repository: it is required, because each deploy is a release of it. A site you upload over SFTP, with no repository, is a **custom app**.
 

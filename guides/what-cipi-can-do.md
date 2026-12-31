@@ -25,6 +25,7 @@ Each app is a Linux user of its own, with its own PHP-FPM pool (or Node process)
 | **Laravel Rust** (beta) | `sudo cipi app create --rust` | Compiled on the server, switched blue/green |
 | **Node**: SPA, static or SSR (Next, Nuxt, SvelteKit, Astro, Remix) | `sudo cipi app create --node=ssr` | Built on deploy; SSR switched blue/green |
 | **Anything PHP**, or static files, Git or SFTP | `sudo cipi app create --custom` | In place, or [releases of your own](https://cipi.sh/guides/zero-downtime-php-deploys) |
+| **A ready-made application**: Matomo, Moodle, Kimai, WordPress and [others](https://cipi.sh/docs/marketplace) | `sudo cipi marketplace` | Installed and configured, updated in one command |
 
 Guides: [Laravel](https://cipi.sh/guides/deploy-laravel-ubuntu-vps) · [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime) · [WordPress from its dashboard](https://cipi.sh/guides/deploy-wordpress-custom-app) · [Symfony](https://cipi.sh/guides/deploy-symfony) · [Laravel Rust](https://cipi.sh/guides/deploy-laravel-rust) · [Next.js, Nuxt, Astro](https://cipi.sh/guides/deploy-nextjs-nuxt-astro) · [plain PHP and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms).
 
