@@ -107,7 +107,11 @@ Each database has its own user and password. Linking is a label: a linked databa
 
 The password of a database elsewhere is changed where it is, then as `DB_PASSWORD` in the app's [`.env`](https://cipi.sh/docs/environment).
 
-On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one.
+On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one. The panel has a note for each of them:
+
+![Databases page of the panel with a note: no database server on staging, its apps are on SQLite or read a database elsewhere](https://cipi.sh/img/gui/databases-none-light.webp)
+
+*A server without a database server, among the others.*
 
 ## Restores you can trust
 

@@ -2,6 +2,8 @@
 
 `cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
 
+<cipi-academy-cta video="marketplace"></cipi-academy-cta>
+
 ```bash
 $ sudo cipi marketplace                   # what there is   (--json)
 $ sudo cipi marketplace show kimai        # what it is for, its licence, what it needs here
@@ -56,7 +58,37 @@ The same list is the last **App type** of `sudo cipi app create`, and **Apps →
 
 > [!note] Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi.
 
+Three of them, as they are after `install` and the first sign-in, with a few records of ours. [More are here](/features/marketplace#gallery-title).
+
+<div class="gui-shot-grid">
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<img src="/img/marketplace/kimai.webp" width="960" height="600" alt="Kimai, signed in after the installation" loading="lazy" decoding="async">
+</div>
+<figcaption>Kimai: the hours of a week.</figcaption>
+</figure>
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<img src="/img/marketplace/matomo.webp" width="960" height="600" alt="Matomo, signed in after the installation" loading="lazy" decoding="async">
+</div>
+<figcaption>Matomo: the visits of a website.</figcaption>
+</figure>
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+<img src="/img/marketplace/kanboard.webp" width="960" height="600" alt="Kanboard, signed in after the installation" loading="lazy" decoding="async">
+</div>
+<figcaption>Kanboard: a project on its board.</figcaption>
+</figure>
+</div>
+
 ## Install one {#install}
+
+<cipi-term name="marketplace-install"></cipi-term>
+
+At the end you read the address, the administrator and the password:
 
 ```bash
 $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
@@ -85,6 +117,31 @@ $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
 | `--yes` | Do not ask before installing what is missing. Without a terminal it is required when something is | |
 
 What comes out is an app like the others: `sudo cipi app list` shows it, [backups](/docs/backups) take it with its database, `sudo cipi ssl install` gives it a certificate, `sudo cipi app delete` removes it. When the first certificate arrives, the applications that keep their own address in their settings are moved to `https://`.
+
+### From the panel {#in-the-panel}
+
+**Apps → New app → Marketplace**, then a name, a domain and the administrator. The job ends with the same lines as the shell. The panel does not keep the password.
+
+<cipi-clips name="marketplace"></cipi-clips>
+
+<div class="gui-shot-grid">
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/marketplace-result-light.webp" width="768" height="661" alt="The end of the Install Kimai job: address, administrator and password with buttons to reveal and copy, and the log" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/marketplace-result.webp" width="768" height="661" alt="The end of the Install Kimai job: address, administrator and password with buttons to reveal and copy, and the log" loading="lazy" decoding="async">
+</div>
+<figcaption>The end of the job: copy the password before you press Done.</figcaption>
+</figure>
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/app-overview-marketplace-light.webp" width="768" height="1106" alt="Overview of an app made from the marketplace, with the box From the marketplace: Kimai, New password and Update" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/app-overview-marketplace.webp" width="768" height="1106" alt="Overview of an app made from the marketplace, with the box From the marketplace: Kimai, New password and Update" loading="lazy" decoding="async">
+</div>
+<figcaption>Later, in the app's Overview: a new password, or the current version.</figcaption>
+</figure>
+</div>
 
 ## What is added to the server {#needs}
 

@@ -629,6 +629,29 @@ The account asks for **API key**.
 
 Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
 
+<cipi-clips name="brevo"></cipi-clips>
+
+<div class="gui-shot-grid">
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/infra-brevo-dns-light.webp" width="672" height="286" alt="DNS for example.org: the DKIM key, the Brevo code and the DMARC policy, with Copy" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/infra-brevo-dns.webp" width="672" height="286" alt="DNS for example.org: the DKIM key, the Brevo code and the DMARC policy, with Copy" loading="lazy" decoding="async">
+</div>
+<figcaption>The records of a domain. With the zone on Cloudflare, the panel publishes them.</figcaption>
+</figure>
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/infra-brevo-log-light.webp" width="768" height="870" alt="Log tab of Brevo: messages with their event, delivered, opened, hardBounces, deferred" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/infra-brevo-log.webp" width="768" height="870" alt="Log tab of Brevo: messages with their event, delivered, opened, hardBounces, deferred" loading="lazy" decoding="async">
+</div>
+<figcaption>The log: what was delivered, and what came back.</figcaption>
+</figure>
+</div>
+
+<cipi-academy-cta video="brevo"></cipi-academy-cta>
+
 Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
 ### Newsletter {#newsletter}

@@ -2,7 +2,7 @@
 
 > Everything to learn and run Cipi: search the docs and guides, start from the Quickstart, watch the Academy courses and the explainer videos, read the FAQ, and find the community on GitHub and Telegram.
 
-URL: https://cipi.sh/help · Last updated: 2026-12-27
+URL: https://cipi.sh/help · Last updated: 2026-12-31
 
 Help Center
 
@@ -18,7 +18,7 @@ Start here
 
 - [Quickstart](https://cipi.sh/quickstart): Guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more. Pick a path
 
-- [Cipi Academy](https://cipi.sh/academy): 31 videos and 42 exercises in six paths. Follow the same app from the panel to the command line. Start a course
+- [Cipi Academy](https://cipi.sh/academy): 35 videos and 49 exercises in seven paths. Follow the same app from the panel to the command line. Start a course
 
 - [Documentation](https://cipi.sh/docs/): Every command, flag and screen, grouped by topic, with animated terminals and a search across everything. Open the docs
 
@@ -110,7 +110,7 @@ Product demos of the real terminal and panel, and hand-drawn explainers of each 
 
 #### Product demos The real terminal and the real panel, step by step
 
-[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel)
+[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel) [*0:44* Demo · Terminal and panel **The marketplace: from the list to the login** What an application needs, Matomo installed from the shell, and Kimai from the web panel.](https://cipi.sh/features/marketplace) [*0:42* Demo · Terminal and panel **A database elsewhere, queues and cache on Redis** An app on a database of another machine, then its queues and its cache moved to Redis.](https://cipi.sh/docs/create-app)
 
 #### Explainers What Cipi does, drawn in a minute
 

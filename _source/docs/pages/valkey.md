@@ -42,6 +42,8 @@ $ sudo cipi cache myapp store file
 $ sudo cipi cache myapp store database
 ```
 
+<cipi-term name="cache-store"></cipi-term>
+
 | | |
 | --- | --- |
 | Asked first | Which variable the app's config reads (`CACHE_STORE`, or `CACHE_DRIVER` before Laravel 11), and whether something put in the new store comes back. If it does not, the reason is printed and the `.env` is as it was |

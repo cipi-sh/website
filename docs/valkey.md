@@ -55,6 +55,19 @@ $ sudo cipi cache myapp store file
 $ sudo cipi cache myapp store database
 ```
 
+Where the cache of an app is:
+
+```console
+$ sudo cipi cache shop store
+  Cache of 'shop': database (CACHE_STORE in the .env)
+$ sudo cipi cache shop store redis
+→ Trying redis from 'shop'...
+→ Moving the cache of 'shop' to redis...
+→ Restarting its workers (each finishes the job it is on)...
+✓ The cache of 'shop' is on redis
+  Nothing is copied: what was on database stays there, and is read again if you go back.
+```
+
 | | |
 | --- | --- |
 | Asked first | Which variable the app's config reads (`CACHE_STORE`, or `CACHE_DRIVER` before Laravel 11), and whether something put in the new store comes back. If it does not, the reason is printed and the `.env` is as it was |

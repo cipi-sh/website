@@ -34,6 +34,10 @@ $ sudo cipi worker redis status myapp      # what the .env and each worker read,
 $ sudo cipi worker redis disable myapp     # back to the database
 ```
 
+<cipi-term name="worker-redis"></cipi-term>
+
+<cipi-academy-cta video="redis"></cipi-academy-cta>
+
 | | |
 | --- | --- |
 | Asked first | Whether the app's Redis works. If it does not, the reason is printed and nothing is changed |

@@ -123,6 +123,27 @@ Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, As
 </figure>
 </div>
 
+The last type is **Marketplace**: [26 applications](/docs/marketplace) installed and configured, with their administrator.
+
+<div class="gui-shot-grid">
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/marketplace-list-light.webp" width="672" height="1021" alt="New app with Marketplace chosen: the applications in two columns, Kimai selected with its description, licence and what it needs" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/marketplace-list.webp" width="672" height="1021" alt="New app with Marketplace chosen: the applications in two columns, Kimai selected with its description, licence and what it needs" loading="lazy" decoding="async">
+</div>
+<figcaption>The list, and what the chosen one needs on that server.</figcaption>
+</figure>
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/create-app-database-elsewhere-light.webp" width="670" height="472" alt="Create app dialog with Database set to Elsewhere: engine, host, port, name, user, password and the test of the connection" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/create-app-database-elsewhere.webp" width="670" height="472" alt="Create app dialog with Database set to Elsewhere: engine, host, port, name, user, password and the test of the connection" loading="lazy" decoding="async">
+</div>
+<figcaption>A Laravel app whose [database is elsewhere](/docs/create-app#database-elsewhere): the server tries the connection first.</figcaption>
+</figure>
+</div>
+
 ### App detail
 
 A header with status, type, runtime, the server and its IP, and actions, then one tab per area. Tabs live in the URL (`?tab=deploy`), so they can be bookmarked.

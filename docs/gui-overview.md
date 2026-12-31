@@ -98,6 +98,16 @@ Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, As
 
 *Credentials returned by the job, with reveal and copy.*
 
+The last type is **Marketplace**: [26 applications](https://cipi.sh/docs/marketplace) installed and configured, with their administrator.
+
+![New app with Marketplace chosen: the applications in two columns, Kimai selected with its description, licence and what it needs](https://cipi.sh/img/gui/marketplace-list-light.webp)
+
+*The list, and what the chosen one needs on that server.*
+
+![Create app dialog with Database set to Elsewhere: engine, host, port, name, user, password and the test of the connection](https://cipi.sh/img/gui/create-app-database-elsewhere-light.webp)
+
+*A Laravel app whose [database is elsewhere](/docs/create-app#database-elsewhere): the server tries the connection first.*
+
 ### App detail
 
 A header with status, type, runtime, the server and its IP, and actions, then one tab per area. Tabs live in the URL (`?tab=deploy`), so they can be bookmarked.

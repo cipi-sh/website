@@ -22,11 +22,21 @@ CLIPS = [
     ('create', 'Create an app', 'Type, domain, repository: an isolated app in seconds', [
         ('clip-apps', 'list', 1, False, 'Every app of every server, in one list.', 1600),
         ('clip-apps', 'new', 1.6, True, 'New app.', 1500),
-        ('clip-create-app', 'type', 1.25, True, 'Pick the type: Laravel, Symfony, WordPress, Node, Rust, Go or custom PHP.', 2200),
+        ('clip-create-app', 'type', 1.25, True, 'Pick the type: Laravel, Symfony, WordPress, Node, Rust, Go, custom PHP or one from the marketplace.', 2200),
         ('clip-create-app', 'name', 1.35, True, 'Name, domain and Git repository. The form only offers what the server has installed.', 2400),
         ('clip-create-app', 'submit', 1.25, True, 'Create.', 1500),
         ('clip-job-credentials', 'check', 1.35, False, 'The job checks that the deploy key can read the repository.', 2400),
         ('clip-job-credentials', 'copy', 1.3, True, 'One-time credentials, with copy buttons. Never stored by the panel.', 2600),
+    ]),
+    ('marketplace', 'Install from the marketplace', '26 ready-made applications, configured', [
+        ('clip-marketplace', 'type', 1.25, True, 'New app, then Marketplace: 26 open source applications.', 2200),
+        ('clip-marketplace', 'app', 1.35, False, 'Each one says what it is for.', 1900),
+        ('clip-marketplace-form', 'chosen', 1.35, True, 'Choose one: its licence, and what it needs on this server.', 2500),
+        ('clip-marketplace-form', 'domain', 1.35, True, 'A name, a domain, the administrator.', 2200),
+        ('clip-marketplace-form', 'submit', 1.25, True, 'Install.', 1500),
+        ('clip-marketplace-result', 'address', 1.1, False, 'The job ends with the address and the administrator…', 2200),
+        ('clip-marketplace-result', 'password', 1.2, True, '…and the password, once. The panel does not keep it.', 2600),
+        ('clip-app-marketplace', 'password', 1.2, False, "Later, in the app's Overview: a new password, or the current release.", 2800),
     ]),
     ('deploy', 'Deploy and audit', 'Zero-downtime release, a log for every deploy', [
         ('clip-app-deploy', 'deploy', 1, False, 'The Deploy tab of an app.', 1500),
@@ -51,6 +61,18 @@ CLIPS = [
         ('clip-databases', 'restore', 1, False, 'Every database on every server, with its engine and size.', 2000),
         ('clip-databases', 'restore', 1.6, True, 'Back up, restore (also a dump from your computer), rotate the password.', 2600),
         ('clip-databases', 'new', 1.6, True, 'New database, linked to an app.', 2000),
+    ]),
+    ('elsewhere', 'A database elsewhere', 'A managed one, or another server', [
+        ('clip-databases-none', 'note', 1.2, False, 'A server without a database server says so.', 2200),
+        ('clip-create-app-database', 'where', 1.35, True, 'New app asks where the data goes: here, in a SQLite file, or elsewhere.', 2600),
+        ('clip-create-app-database', 'host', 1.4, True, 'Elsewhere: its address, its name and its login.', 2200),
+        ('clip-create-app-database', 'password', 1.4, False, 'The server tries the connection before it creates the app. The panel does not keep the password.', 3000),
+    ]),
+    ('brevo', 'Email through Brevo', 'Domains, DNS records, the log', [
+        ('clip-brevo', 'domain', 1.3, False, 'The sending domains, and whether each one is authenticated.', 2200),
+        ('clip-brevo-dns', 'records', 1.4, False, 'The records it needs, published on Cloudflare in one click.', 2500),
+        ('clip-brevo-env', 'env', 1.4, False, 'The SMTP lines for the .env of an app.', 2200),
+        ('clip-brevo-log', 'bounce', 1.4, False, 'And the log: what was delivered, and what came back.', 2600),
     ]),
     ('server', 'Server health', 'Fleet dashboard, services, metrics', [
         ('clip-dashboard', 'open', 1, False, 'Every server at a glance: CPU, memory, disk, services.', 2000),

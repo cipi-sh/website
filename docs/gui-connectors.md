@@ -579,6 +579,16 @@ The account asks for **API key**.
 
 Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
 
+![DNS for example.org: the DKIM key, the Brevo code and the DMARC policy, with Copy](https://cipi.sh/img/gui/infra-brevo-dns-light.webp)
+
+*The records of a domain. With the zone on Cloudflare, the panel publishes them.*
+
+![Log tab of Brevo: messages with their event, delivered, opened, hardBounces, deferred](https://cipi.sh/img/gui/infra-brevo-log-light.webp)
+
+*The log: what was delivered, and what came back.*
+
+**Cipi Academy:** [Cipi Academy | The invoice that never arrived](https://cipi.sh/guides/cipi-academy-brevo-tour), 1:09. A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.
+
 Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
 ### Newsletter

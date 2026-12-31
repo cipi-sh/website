@@ -94,7 +94,16 @@ Each database has its own user and password. Linking is a label: a linked databa
 
 The password of a database elsewhere is changed where it is, then as `DB_PASSWORD` in the app's [`.env`](/docs/environment).
 
-On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one.
+On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one. The panel has a note for each of them:
+
+<figure class="gui-shot">
+<div class="gui-shot-frame">
+<div class="gui-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="gui-shot-url">panel.example.com</span></div>
+<img class="shot-light" src="/img/gui/databases-none-light.webp" width="856" height="640" alt="Databases page of the panel with a note: no database server on staging, its apps are on SQLite or read a database elsewhere" loading="lazy" decoding="async">
+<img class="shot-dark" src="/img/gui/databases-none.webp" width="856" height="640" alt="Databases page of the panel with a note: no database server on staging, its apps are on SQLite or read a database elsewhere" loading="lazy" decoding="async">
+</div>
+<figcaption>A server without a database server, among the others.</figcaption>
+</figure>
 
 ## Restores you can trust {#restore}
 

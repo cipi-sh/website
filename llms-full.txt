@@ -697,7 +697,35 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | In the `.env` | Its address and login | The path of the file |
 | Backups | Its server's, or its provider's | Cipi's: [profiles](https://cipi.sh/docs/backups), [`sudo cipi db backup`](https://cipi.sh/docs/databases#sqlite), the [pre-deploy snapshot](https://cipi.sh/docs/safe-deploy#snapshot) |
 
+The database on another server:
+
+```console
+$ sudo cipi app create --user=api --domain=api.example.com --repository=git@github.com:you/api.git --db-host=db.example.com --db-password-stdin < db-password
+→ Connecting to db.example.com:3306...
+✓ MariaDB 11.4.14 — database 'api', empty
+[INFO] Creating 'api' (laravel)...
+✓ User
+✓ Repository reachable — branch 'main' found
+✓ Database (api on db.example.com:3306: nothing is made here)
+✓ .env with DB, Valkey (own instance, 127.0.0.1:6409) + webhook
+✓ Nginx → api.example.com
+✓ Worker (default queue)
+  Database    api on db.example.com:3306  (MariaDB 11.4.14, user api)
+              not on this server: its backups are made where it is
+```
+
 **Cipi connects before it makes anything.** A wrong password, a firewall that does not let this server in, a database that is not there: you read it then, with what to do, and nothing is created. `--db-no-check` creates the app all the same.
+
+An address that does not answer:
+
+```console
+$ sudo cipi app create --user=api --domain=api.example.com --repository=git@github.com:you/api.git --db-host=db.example.com --db-password-stdin < db-password
+→ Connecting to db.example.com:3306...
+[ERROR] Could not connect to 'api' on db.example.com:3306 as 'api':
+  [1045] Access denied for user 'api'@'db.example.com' (using password: YES)
+  The user, the password, or where the user may connect from: 203.0.113.10 has to be allowed.
+  Nothing was created. To create the app anyway: --db-no-check
+```
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
@@ -709,6 +737,10 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | `--db-ssl-ca` | **Laravel on MySQL or MariaDB**: the certificate authority of a server that wants TLS. `/etc/ssl/certs/ca-certificates.crt` for a public one | no TLS |
 
 Without a terminal and with no flag, an app on a server without a database server gets SQLite. WordPress has no SQLite: it is refused, with the flags to give. To change your mind later, edit the `.env`: `sudo cipi app env shop`. `sudo cipi app show shop` says where the data is.
+
+In the panel it is the *Database* field of **New app**, from version 5.6.0:
+
+**Cipi Academy:** [Cipi Academy | A server without a database](https://cipi.sh/guides/cipi-academy-elsewhere-tour), 1:09. This server was installed without a database server. The next Laravel app still needs a place for its data. There are two.
 
 > [!TIP]
 > On a server on EC2, a Laravel, a Symfony or a WordPress app can have a database on Amazon RDS made for it, with no login to type: [`sudo cipi aws database shop on`](https://cipi.sh/docs/aws#rds).
@@ -3497,6 +3529,8 @@ URL: https://cipi.sh/docs/marketplace · Last updated: 2026-12-31 · Section: Ap
 
 `cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
 
+**Cipi Academy:** [Cipi Academy | An application, ready to use](https://cipi.sh/guides/cipi-academy-marketplace-tour), 1:09. A customer asks for time tracking. Kimai is in the marketplace. Let's read what it adds to the server, then install it.
+
 ```bash
 $ sudo cipi marketplace                   # what there is   (--json)
 $ sudo cipi marketplace show kimai        # what it is for, its licence, what it needs here
@@ -3547,7 +3581,45 @@ The same list is the last **App type** of `sudo cipi app create`, and **Apps →
 > [!NOTE]
 > Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi.
 
+Three of them, as they are after `install` and the first sign-in, with a few records of ours. [More are here](https://cipi.sh/features/marketplace#gallery-title).
+
+![Kimai, signed in after the installation](https://cipi.sh/img/marketplace/kimai.webp)
+
+*Kimai: the hours of a week.*
+
+![Matomo, signed in after the installation](https://cipi.sh/img/marketplace/matomo.webp)
+
+*Matomo: the visits of a website.*
+
+![Kanboard, signed in after the installation](https://cipi.sh/img/marketplace/kanboard.webp)
+
+*Kanboard: a project on its board.*
+
 ## Install one
+
+Matomo, from the marketplace:
+
+```console
+$ sudo cipi marketplace install matomo --domain=stats.example.com --user=stats
+  Matomo — Full web analytics, on your own server
+  Database:   a new one on this server
+  Sign-in:    admin  with a password Cipi makes, shown at the end
+Downloading Matomo 6.0.1 … done
+✓ Matomo 6.0.1
+✓ User
+✓ Database stats (MariaDB)
+✓ PHP-FPM 8.6
+✓ Nginx → stats.example.com
+✓ config.ini.php, tables, the first website
+✓ Administrator
+  Matomo IS INSTALLED: stats
+  Address:    http://stats.example.com
+  Username:   admin
+  Password:   …  shown only now
+  Updates:    cipi marketplace update stats
+```
+
+At the end you read the address, the administrator and the password:
 
 ```bash
 $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
@@ -3576,6 +3648,18 @@ $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
 | `--yes` | Do not ask before installing what is missing. Without a terminal it is required when something is | |
 
 What comes out is an app like the others: `sudo cipi app list` shows it, [backups](https://cipi.sh/docs/backups) take it with its database, `sudo cipi ssl install` gives it a certificate, `sudo cipi app delete` removes it. When the first certificate arrives, the applications that keep their own address in their settings are moved to `https://`.
+
+### From the panel
+
+**Apps → New app → Marketplace**, then a name, a domain and the administrator. The job ends with the same lines as the shell. The panel does not keep the password.
+
+![The end of the Install Kimai job: address, administrator and password with buttons to reveal and copy, and the log](https://cipi.sh/img/gui/marketplace-result-light.webp)
+
+*The end of the job: copy the password before you press Done.*
+
+![Overview of an app made from the marketplace, with the box From the marketplace: Kimai, New password and Update](https://cipi.sh/img/gui/app-overview-marketplace-light.webp)
+
+*Later, in the app's Overview: a new password, or the current version.*
 
 ## What is added to the server
 
@@ -3943,6 +4027,23 @@ $ sudo cipi worker redis enable myapp
 $ sudo cipi worker redis status myapp      # what the .env and each worker read, and the jobs waiting
 $ sudo cipi worker redis disable myapp     # back to the database
 ```
+
+The queues of an app on Redis:
+
+```console
+$ sudo cipi worker redis enable shop
+→ Trying Redis from 'shop'...
+→ Moving the queues of 'shop' to Redis (each worker finishes the job it is on)...
+✓ The queues of 'shop' are on Redis — workers: default
+$ sudo cipi worker redis status shop
+  Queues on Redis: enabled
+  .env: QUEUE_CONNECTION=redis
+  Worker default: redis, RUNNING
+  Valkey: own, 127.0.0.1:6408
+  Waiting on Redis: 0 job(s)
+```
+
+**Cipi Academy:** [Cipi Academy | The jobs and the cache on Redis](https://cipi.sh/guides/cipi-academy-redis-tour), 1:09. The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.
 
 | | |
 | --- | --- |
@@ -9130,7 +9231,11 @@ Each database has its own user and password. Linking is a label: a linked databa
 
 The password of a database elsewhere is changed where it is, then as `DB_PASSWORD` in the app's [`.env`](https://cipi.sh/docs/environment).
 
-On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one.
+On a server without a database server the list is empty and says so (`"local": false` in `--json`), and `sudo cipi db install mariadb` or `pgsql` brings one. The panel has a note for each of them:
+
+![Databases page of the panel with a note: no database server on staging, its apps are on SQLite or read a database elsewhere](https://cipi.sh/img/gui/databases-none-light.webp)
+
+*A server without a database server, among the others.*
 
 ## Restores you can trust
 
@@ -9489,6 +9594,19 @@ $ sudo cipi cache myapp store              # where it is, and whether its Valkey
 $ sudo cipi cache myapp store redis
 $ sudo cipi cache myapp store file
 $ sudo cipi cache myapp store database
+```
+
+Where the cache of an app is:
+
+```console
+$ sudo cipi cache shop store
+  Cache of 'shop': database (CACHE_STORE in the .env)
+$ sudo cipi cache shop store redis
+→ Trying redis from 'shop'...
+→ Moving the cache of 'shop' to redis...
+→ Restarting its workers (each finishes the job it is on)...
+✓ The cache of 'shop' is on redis
+  Nothing is copied: what was on database stays there, and is read again if you go back.
 ```
 
 | | |
@@ -15739,6 +15857,16 @@ Creating an app starts with its type. Node presets (Next.js, Nuxt, SvelteKit, As
 
 *Credentials returned by the job, with reveal and copy.*
 
+The last type is **Marketplace**: [26 applications](https://cipi.sh/docs/marketplace) installed and configured, with their administrator.
+
+![New app with Marketplace chosen: the applications in two columns, Kimai selected with its description, licence and what it needs](https://cipi.sh/img/gui/marketplace-list-light.webp)
+
+*The list, and what the chosen one needs on that server.*
+
+![Create app dialog with Database set to Elsewhere: engine, host, port, name, user, password and the test of the connection](https://cipi.sh/img/gui/create-app-database-elsewhere-light.webp)
+
+*A Laravel app whose [database is elsewhere](/docs/create-app#database-elsewhere): the server tries the connection first.*
+
 ### App detail
 
 A header with status, type, runtime, the server and its IP, and actions, then one tab per area. Tabs live in the URL (`?tab=deploy`), so they can be bookmarked.
@@ -16639,6 +16767,16 @@ The account asks for **API key**.
 - **API key** — An API key, not an SMTP key (xsmtpsib-…), which only sends.
 
 Brevo has no API for SMTP keys: *.env of an app* gives the host, the port and the login, and says where to make the key that goes in `MAIL_PASSWORD`. From the panel of version 5.6.0.
+
+![DNS for example.org: the DKIM key, the Brevo code and the DMARC policy, with Copy](https://cipi.sh/img/gui/infra-brevo-dns-light.webp)
+
+*The records of a domain. With the zone on Cloudflare, the panel publishes them.*
+
+![Log tab of Brevo: messages with their event, delivered, opened, hardBounces, deferred](https://cipi.sh/img/gui/infra-brevo-log-light.webp)
+
+*The log: what was delivered, and what came back.*
+
+**Cipi Academy:** [Cipi Academy | The invoice that never arrived](https://cipi.sh/guides/cipi-academy-brevo-tour), 1:09. A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.
 
 Brevo's own guide: [developers.brevo.com](https://developers.brevo.com/docs/getting-started).
 
@@ -21110,15 +21248,72 @@ Taylor Otwell's mantra is **"we must ship"**. Cipi exists for the same reason: t
 The mascot is a penguin, a reference to **Tux**, the Linux mascot drawn by Larry Ewing in 1996. Same species, different attitude: minimal, hand-sketched, happier in the terminal than in the spotlight.
 
 
+# What's new
+
+> What each Cipi 6 release added: 26 ready-made applications, a database elsewhere or SQLite, queues and cache on Redis, Brevo, servers without a database.
+
+URL: https://cipi.sh/docs/whats-new · Last updated: 2026-12-31 · Section: About
+
+What changed in Cipi, newest first, in a few lines and with where to read more. Every change is in the [changelog](https://github.com/cipi-sh/cipi/blob/latest/CHANGELOG.md). A server updates itself at night; `sudo cipi self-update` does it now, and `cipi version` says where it is.
+
+## 6.3: ready-made applications
+
+31 December 2026. With the API 1.67.0 and the [panel](https://cipi.sh/docs/gui) 5.6.0.
+
+[Video: The marketplace: from the list to the login (0:44)](https://cipi.sh/video/explainers/demo-marketplace.mp4). The list of the marketplace in the shell, and what Kimai needs: its licence, its database and what is on the server already. Then Matomo installed with one command, down to its address, its administrator and a password shown once. Last, the same from the web panel: New app, Marketplace, Kimai, and the box in its Overview that makes a new password and updates it.
+
+| New | What it does | Read, watch |
+| --- | --- | --- |
+| **Marketplace** | 26 open source applications installed and configured: Matomo, Moodle, Kimai, WordPress and others. Database, settings, cron and administrator are done. From the shell, the panel and the API | [Docs](https://cipi.sh/docs/marketplace) · [Overview](https://cipi.sh/features/marketplace) · [Course](https://cipi.sh/guides/cipi-academy-marketplace-tour) |
+| **A database elsewhere** | A Laravel, WordPress, Symfony, Laravel Rust or Laravel Go app on a managed database or on another server. Cipi connects before it makes anything | [Docs](https://cipi.sh/docs/create-app#database-elsewhere) · [Course](https://cipi.sh/guides/cipi-academy-elsewhere-tour) |
+| **SQLite** | `--sqlite`: the data in a file of the app, in the backups too | [Docs](https://cipi.sh/docs/databases#sqlite) |
+| **Queues on Redis** | `sudo cipi worker redis enable <app>` moves the `.env` and every worker, without Horizon | [Docs](https://cipi.sh/docs/workers#redis) · [Course](https://cipi.sh/guides/cipi-academy-redis-tour) |
+| **The cache of a Laravel app** | `sudo cipi cache <app> store redis`, `file` or `database`: tried first, then moved | [Docs](https://cipi.sh/docs/valkey#cache-store) |
+| **Your editor** | `sudo cipi app env <app>` opens the one in `$EDITOR`. nano is for when none is set | [Docs](https://cipi.sh/docs/environment) |
+| **Brevo in the panel** | Domains with their DNS on Cloudflare, the `.env` lines, the log and the blocked addresses | [Docs](https://cipi.sh/docs/gui-connectors#brevo) · [Course](https://cipi.sh/guides/cipi-academy-brevo-tour) |
+
+[Video: A database elsewhere, queues and cache on Redis (0:42)](https://cipi.sh/video/explainers/demo-data.mp4). A Laravel app created on a server that has no database server: Cipi connects to the database on another machine, then makes the app. The same choice in the web panel, with the connection tried first. Then two commands: one moves the queues of an app to Redis with its workers, the other moves its cache.
+
+**When you update.** On a server with MariaDB, MySQL or PostgreSQL nothing changes. On a server without a database server, a Laravel app that was never deployed goes to SQLite, and `sudo cipi deploy <app>` then works. An app that is live is not touched: if its `.env` names a database that is not there, the update says so.
+
+## 6.2: servers without a database server
+
+28 December 2026.
+
+| New | What it does | Read |
+| --- | --- | --- |
+| **No database server** | The installer can leave it out, for a server whose apps read their data somewhere else | [Docs](https://cipi.sh/docs/installation#database) |
+| **Push to deploy for custom PHP apps** | Their webhook is on the [server's domain](https://cipi.sh/docs/server-domain), with no package in the app | [Docs](https://cipi.sh/docs/auto-deploy) |
+| **Hub** | A repository on your own Git host, with its deploy key and its webhook made by Cipi | [Docs](https://cipi.sh/docs/git) |
+
+## 6.1: what the panel may do to the server
+
+23 December 2026.
+
+| New | What it does | Read |
+| --- | --- | --- |
+| **Access commands** | `sudo cipi api access-commands off`: the panel can no longer add an SSH key, send an app to another server or change where backups go. The shell still can | [Docs](https://cipi.sh/docs/api#access-commands) |
+| **Who may call the API** | `--allow-ips=` from the first minute | [Docs](https://cipi.sh/docs/api#cipi-api-ip-whitelist) |
+| **Cloudflare Tunnel** | The panel and the API open through it, and each visitor has their own address in the logs and in the limits | [Docs](https://cipi.sh/docs/zero-trust) |
+
+## 6.0: in front of the public
+
+18 December 2026. A firewall for each app with a WAF, a security scanner, encryption at rest, a balancer, analytics, point-in-time recovery, an SMTP service, S3 storage, Docker services and a new panel. Each one is off until you ask for it: [Cipi 6, what's new and how to upgrade](https://cipi.sh/guides/cipi-6-whats-new-upgrade).
+
+## Hear about the next one
+
+Releases are announced on the [Telegram channel](https://t.me/cipicloud) and on [GitHub](https://github.com/cipi-sh/cipi/releases). The [history](https://cipi.sh/docs/history) has the versions before 6.
+
+
 # History
 
 > How Cipi grew from a few shell scripts in 2019 into an open-source deploy platform for Laravel and PHP, built by Andrea Pollastri, and where its changelog is.
 
-URL: https://cipi.sh/docs/history · Last updated: 2026-11-25 · Section: About
+URL: https://cipi.sh/docs/history · Last updated: 2026-12-31 · Section: About
 
 Cipi was created by [Andrea Pollastri](https://web.ap.it), a developer since 2005 working on Laravel, system administration and security, with experience at companies like Docebo and Musement. He built it out of a practical need: a fast, scriptable way to put Laravel apps on his own VPS without handing control to a SaaS panel. The private tool became an open-source project with over 1,000 GitHub stars and servers running it around the world.
 
-Seven years, five major versions, one idea that never changed: **your server, your apps, no bill for the tool.**
+Seven years, six major versions, one idea that never changed: **your server, your apps, no bill for the tool.**
 
 v0.1 June 2019
 
@@ -21144,17 +21339,23 @@ v4 2026
 
 The web UI was dropped and Cipi became a CLI operated over SSH, with every part of the stack tuned for Laravel. MariaDB replaced MySQL, Deployer brought zero-downtime releases, each app got its own Linux user and deploy key, and GitHub and GitLab webhooks, S3 backups, encrypted server sync, a REST API and MCP servers for AI agents arrived. Late v4 added optional PostgreSQL and the return of a web panel, this time as an optional add-on.
 
-v5 2026, today
+v5 2026
 
 ### A complete, free platform on your own server
 
 v5 turned the CLI into a full replacement for paid server panels, without giving up what made it simple. One command installs a hardened server; apps are isolated cells with their own user, PHP pool, database and certificate; deploys are atomic, audited and rolled back in one step.
 
+v6 December 2026, today
+
+### What a public server needs, and applications ready to use
+
+v6 brought what used to take another product beside Cipi: a firewall for each app with a WAF, a security scanner, encryption at rest, a balancer, analytics, point-in-time recovery, SMTP and S3 storage. The panel was rewritten in React. With 6.2 a server can do without a database server, and with 6.3 it installs 26 open source applications, from Matomo to Moodle, down to the login. [What each version added](https://cipi.sh/docs/whats-new).
+
 ## Cipi today
 
 | Area | What you get |
 | --- | --- |
-| Apps | Laravel on PHP-FPM or Octane (FrankenPHP), Node apps (SPA, static, SSR), and custom PHP apps such as WordPress or Symfony |
+| Apps | Laravel on PHP-FPM or Octane (FrankenPHP), Node apps (SPA, static, SSR), WordPress, Symfony, Laravel Rust, Laravel Go, any PHP app, and 26 ready-made applications from the [marketplace](https://cipi.sh/docs/marketplace) |
 | Deploy | Zero-downtime releases, Git push from six forges, preview environments, a hash-chained audit trail, health-checked rollbacks |
 | `cipi.yml` | The app's server settings versioned in its repository: PHP, workers, schedule, domains, databases, backups, per environment |
 | Runtime | Multiple PHP versions side by side, MariaDB (or MySQL) and PostgreSQL, Valkey, Meilisearch, Horizon and Reverb, optional host tools (Browsershot, ffmpeg, LibreOffice, OCR) |
@@ -21162,7 +21363,7 @@ v5 turned the CLI into a full replacement for paid server panels, without giving
 | Security | Per-app isolation, encrypted vault, firewall and CrowdSec, Cloudflare Zero Trust, malware scans, automatic PHP and Nginx security updates |
 | Interfaces | The CLI, an optional web panel with roles and SSO, a REST API, cipi-cli, a PHP SDK, WHMCS and MCP servers for AI assistants |
 
-Every version is listed in the [changelog](https://github.com/cipi-sh/cipi/blob/master/CHANGELOG.md). Announcements go out first on the [Telegram channel](https://t.me/cipicloud).
+The latest versions are in [What's new](https://cipi.sh/docs/whats-new). Every one is listed in the [changelog](https://github.com/cipi-sh/cipi/blob/master/CHANGELOG.md). Announcements go out first on the [Telegram channel](https://t.me/cipicloud).
 
 
 # Brand & logo
@@ -21870,6 +22071,9 @@ One command on a fresh Ubuntu 24.04 or 26.04 VPS, then the [quickstart](https://
 > Cipi 6 adds what a server in front of the public needs and used to take another product: a firewall and a WAF per app, a security scanner with a register of issues, encryption at rest, balancers across servers, the Optimizer, analytics, point-in-time recovery, an SMTP service, S3 storage, Docker services with your own Compose projects — and a new panel in React. What each one is for, what changes when a server updates (nothing, until you ask), and the order to update servers, the panel and API tokens.
 
 URL: https://cipi.sh/guides/cipi-6-whats-new-upgrade · Last updated: 2026-12-19 · By Andrea Pollastri · 5 min read · Category: Get started
+
+> [!TIP]
+> This guide is about 6.0. The marketplace, a database elsewhere and the queues on Redis came with 6.3: [what each version added](https://cipi.sh/docs/whats-new).
 
 ## Nothing changes until you ask
 
@@ -26112,6 +26316,359 @@ $ sudo cipi mailer domain show example.com
 - [Shared directories](https://cipi.sh/docs/shared-directories)
 - [Notifications](https://cipi.sh/docs/notifications)
 - [Mailer (SMTP)](https://cipi.sh/docs/mailer)
+
+
+# Cipi Academy | An application, ready to use
+
+> Install Kimai from the Cipi marketplace. Read what it needs, keep the password that is shown once, and find the update and the new password later.
+
+URL: https://cipi.sh/guides/cipi-academy-marketplace-tour · Last updated: 2026-12-31 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**What does it add to the server?** Open **Apps → New app → Marketplace**. The panel in the video has demo data; the shell is a real server. It needs Cipi 6.3.0 and the panel of version 5.6.0 or later.
+
+**Video: [Cipi Academy | An application, ready to use](https://cipi.sh/video/cipi-academy-marketplace.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-marketplace.vtt, Italian captions: https://cipi.sh/video/cipi-academy-marketplace.it.vtt)
+
+A customer asks for time tracking. Kimai is in the marketplace. Let's read what it adds to the server, then install it.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=14) Before you install
+- [0:24](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=24) After the job
+- [0:34](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=34) In the months after
+- [0:44](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=0) **The case.** A customer wants to track hours by project. Kimai does that, and it is one of the [26 applications](https://cipi.sh/docs/marketplace#list) of the marketplace. Before the yes, read three things: what it is, what it adds to the server, and how you will sign in.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=14) **Read what it needs.** The box under the list has the description, the licence and the requirements. What the server has already has a check. What is missing is installed with the application, after you confirm.
+- [0:24](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=24) **Copy the password now.** The job ends with the address, the administrator and a password made for this installation. The panel shows it once and does not keep it. Put it in your password manager before you press Done.
+- [0:34](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=34) **Find the two buttons.** The app's Overview has a box, *From the marketplace*. **New password** changes the administrator's password. **Update** puts the current release in place and keeps the settings, the files and the data.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44) The same answers come from the shell, before you install anything. Read the licence, the database, and the list under *On this server*.
+
+```bash
+$ sudo cipi marketplace show kimai
+$ sudo cipi marketplace install kimai --domain=hours.example.com --user=hours
+```
+
+[Read the full command reference](https://cipi.sh/docs/marketplace)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=54) **The password is lost. Is the data lost too?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=64) **No. Make a new password.** Use *New password* in the Overview, or `sudo cipi marketplace password hours`. The hours, the customers and the invoices stay where they are.
+
+Try exercise 78 — [Which application fits the request?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-78) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Marketplace](https://cipi.sh/docs/marketplace)
+- [Panel overview](https://cipi.sh/docs/gui-overview)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+
+
+# Cipi Academy | A server without a database
+
+> Create a Laravel app on a Cipi server without a database: SQLite or a database elsewhere. Test the connection first, and find who backs up that data.
+
+URL: https://cipi.sh/guides/cipi-academy-elsewhere-tour · Last updated: 2026-12-31 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Where does the next app keep its data?** Open **Databases**, then **Apps → New app**. The panel in the video has demo data; the shell is a real server. It needs Cipi 6.3.0 and the panel of version 5.6.0 or later.
+
+**Video: [Cipi Academy | A server without a database](https://cipi.sh/video/cipi-academy-elsewhere.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-elsewhere.vtt, Italian captions: https://cipi.sh/video/cipi-academy-elsewhere.it.vtt)
+
+This server was installed without a database server. The next Laravel app still needs a place for its data. There are two.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=14) The server
+- [0:24](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=24) The address
+- [0:34](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=34) The test
+- [0:44](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=0) **The case.** A server can be installed [without a database server](https://cipi.sh/docs/installation#database): less to patch, more memory for PHP. The next app then has two places for its data: a SQLite file of its own, or a database on another machine.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=14) **Read what is missing.** The Databases page has a note for *staging*: it has no database server. It is not an error. Its apps are on SQLite, or read a database elsewhere.
+- [0:24](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=24) **Say where it is.** Under *Database* choose **Elsewhere**, then give the host, the name, the user and the password. That database and its user have to exist already: nothing is made on that machine.
+- [0:34](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=34) **Try it before.** Leave *Try the connection from the server before creating the app* ticked. If the answer is no, nothing is created. The error names the address that has to be allowed in.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44) `app show` says where the data of an app is. The Database line has the engine, the name, the host and the port.
+
+```bash
+$ sudo cipi app show api
+```
+
+[Read the full command reference](https://cipi.sh/docs/create-app#database-elsewhere)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=54) **Who backs up that database?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=64) **The machine it is on.** This server's backups have the files of the app, and not that database. Check its copies where it is, and restore one. An app on SQLite is different: its file is here, and [the backup](https://cipi.sh/docs/databases#sqlite) takes it.
+
+Try exercise 80 — [Can this server reach the database?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-80) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Databases](https://cipi.sh/docs/databases)
+- [Install Cipi](https://cipi.sh/docs/installation)
+
+
+# Cipi Academy | The jobs and the cache on Redis
+
+> Move the queues and the cache of a Laravel app to Redis with two Cipi commands. Read what each worker reads, and see why the .env alone is not enough.
+
+URL: https://cipi.sh/guides/cipi-academy-redis-tour · Last updated: 2026-12-31 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**What has to change for the jobs to run?** This course is in the shell only, on a real server: the panel and the API do not move an app between stores. It needs Cipi 6.3.0 or later.
+
+**Video: [Cipi Academy | The jobs and the cache on Redis](https://cipi.sh/video/cipi-academy-redis.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-redis.vtt, Italian captions: https://cipi.sh/video/cipi-academy-redis.it.vtt)
+
+The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-redis-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-redis-tour#t=14) The queues
+- [0:24](https://cipi.sh/guides/cipi-academy-redis-tour#t=24) The proof
+- [0:34](https://cipi.sh/guides/cipi-academy-redis-tour#t=34) The cache
+- [0:44](https://cipi.sh/guides/cipi-academy-redis-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-redis-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-redis-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-redis-tour#t=0) **The case.** The `shop` app keeps its jobs in the `jobs` table and its cache in the `cache` table, as a new Laravel app does. It has a [Valkey](https://cipi.sh/docs/valkey) of its own on the same server, which speaks the Redis protocol.
+
+## Move them over SSH
+
+- [0:14](https://cipi.sh/guides/cipi-academy-redis-tour#t=14) **Move the workers too.** `cipi worker redis enable` tries Redis first, then changes `QUEUE_CONNECTION` in the `.env` and every worker. A worker has its connection on its command line: with the `.env` alone it goes on reading the database.
+- [0:24](https://cipi.sh/guides/cipi-academy-redis-tour#t=24) **Read what each worker reads.** The status has one line for the `.env` and one for each worker. Both say `redis`, and the worker is `RUNNING`. The last line counts the jobs that wait.
+- [0:34](https://cipi.sh/guides/cipi-academy-redis-tour#t=34) **Start from empty.** `cipi cache shop store redis` writes a value and reads it back before it moves the cache. Nothing is copied: the first requests fill it again, so choose a quiet hour.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-redis-tour#t=44) Check the two settings again after the next deploy.
+
+```bash
+$ sudo cipi worker redis status shop
+$ sudo cipi cache shop store
+```
+
+[Read the full command reference](https://cipi.sh/docs/workers#redis)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-redis-tour#t=54) **The .env says redis. Are the jobs running?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-redis-tour#t=64) **Not by that alone.** A worker that was started on the database goes on reading the database. The status shows what each one reads. The jobs queued before the change stay where they were: `enable` counts them and prints the command that runs them.
+
+Try exercise 82 — [Which queue has the missing job?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-82) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Queues & Horizon](https://cipi.sh/docs/workers)
+- [Valkey](https://cipi.sh/docs/valkey)
+- [Environment variables](https://cipi.sh/docs/environment)
+
+
+# Cipi Academy | The invoice that never arrived
+
+> Follow an invoice that never arrived through Brevo in the Cipi panel: the domain, its DNS records, the log with the bounce, and the mailer of the app.
+
+URL: https://cipi.sh/guides/cipi-academy-brevo-tour · Last updated: 2026-12-31 · By Andrea Pollastri · 2 min read · Category: Cipi Academy
+
+**Was it sent, and who refused it?** Open **Integrations → Brevo**. The panel in the video has demo data; the shell is a real server. It needs the panel of version 5.6.0 or later, and a Brevo account [connected to it](https://cipi.sh/docs/gui-connectors#brevo).
+
+**Video: [Cipi Academy | The invoice that never arrived](https://cipi.sh/video/cipi-academy-brevo.mp4)** (1:09, English captions: https://cipi.sh/video/cipi-academy-brevo.vtt, Italian captions: https://cipi.sh/video/cipi-academy-brevo.it.vtt)
+
+A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.
+
+Chapters:
+
+- [0:00](https://cipi.sh/guides/cipi-academy-brevo-tour#t=0) The case
+- [0:14](https://cipi.sh/guides/cipi-academy-brevo-tour#t=14) The domain
+- [0:24](https://cipi.sh/guides/cipi-academy-brevo-tour#t=24) The DNS
+- [0:34](https://cipi.sh/guides/cipi-academy-brevo-tour#t=34) The message
+- [0:44](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44) Check from the CLI
+- [0:54](https://cipi.sh/guides/cipi-academy-brevo-tour#t=54) Make the call
+- [1:04](https://cipi.sh/guides/cipi-academy-brevo-tour#t=64) What to remember
+
+[0:00](https://cipi.sh/guides/cipi-academy-brevo-tour#t=0) **The case.** An invoice has three places to get lost in: the app that should send it, the domain it is sent from, and the server that should accept it. The panel shows the last two, and the shell the first.
+
+## Read the panel
+
+- [0:14](https://cipi.sh/guides/cipi-academy-brevo-tour#t=14) **Look for a no.** Under *Domains* one is authenticated and the other is not. Authenticate a domain before you send from it.
+- [0:24](https://cipi.sh/guides/cipi-academy-brevo-tour#t=24) **Publish the three records.** *DNS records* lists the DKIM key, the Brevo code and the DMARC policy. With the zone on Cloudflare, *Publish DNS on Cloudflare* writes them. A DMARC policy the domain has already is kept.
+- [0:34](https://cipi.sh/guides/cipi-academy-brevo-tour#t=34) **Find the bounce.** The *Log* has the last seven days, by event. The invoice is there as `hardBounces`: it was sent, and the other server refused the address for good.
+
+## Check from the command line
+
+[0:44](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44) If the message is not in the log at all, it never left the app. `app status` warns when the mailer writes to a file. The lines to put in the `.env` are in the panel, under *.env of an app*.
+
+```bash
+$ sudo cipi app status shop
+$ sudo cipi app env shop
+```
+
+[Read the full command reference](https://cipi.sh/docs/gui-connectors#brevo)
+
+## Make the call
+
+[0:54](https://cipi.sh/guides/cipi-academy-brevo-tour#t=54) **Would sending it again help?** Pause the video and decide which observation supports your answer.
+
+[1:04](https://cipi.sh/guides/cipi-academy-brevo-tour#t=64) **No. Correct the address.** A hard bounce is a final no. Ask the customer for the right address, change it in the shop, and send the invoice there.
+
+Try exercise 84 — [Will this domain's email be accepted?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-84) — or go back to [the learning paths](https://cipi.sh/academy#path).
+
+## Reference docs
+
+- [Connectors](https://cipi.sh/docs/gui-connectors)
+- [Mailer (SMTP)](https://cipi.sh/docs/mailer)
+- [Environment variables](https://cipi.sh/docs/environment)
+
+
+# Cipi Academy | Ready-made apps, data and email
+
+> Seven exercises on the Cipi marketplace: choose an application, update it, reach a database elsewhere, move queues to Redis and follow a bounced email.
+
+URL: https://cipi.sh/guides/cipi-academy-marketplace-practice · Last updated: 2026-12-31 · By Andrea Pollastri · 4 min read · Category: Cipi Academy
+
+Exercises 78–84 of the [Cipi Academy](https://cipi.sh/academy#practice). They need Cipi 6.3.0 or later, a test server you administer and a domain you can point to it. Replace the sample names. Where an exercise uses the [web panel](https://cipi.sh/docs/gui-overview), it needs version 5.6.0 or later.
+
+## 78. Which application fits the request?
+
+A shop wants to know which campaign brings orders. A blog wants the number of readers, without a cookie banner. Both asked for "analytics".
+
+**In the panel.** Open **Apps → New app → Marketplace** and filter by *analytics*. Read the two descriptions, the licences and the database each one needs.
+
+**Over SSH**
+
+```bash
+$ sudo cipi marketplace show matomo
+$ sudo cipi marketplace show indiestats
+```
+
+**Check your result.** Matomo has campaigns, goals and e-commerce, and keeps its data on MySQL or MariaDB. IndieStats counts visits without cookies and runs on SQLite too. Write one sentence for each request with the reason for your choice, before you install anything.
+
+[Read the docs on the marketplace](https://cipi.sh/docs/marketplace)
+
+## 79. Is this application behind its current release?
+
+Kimai was installed in spring. Nobody has touched it since, and a new release is out.
+
+**In the panel.** Open the app's **Overview** and find the box *From the marketplace*. Read what **Update** keeps. Make a backup of the app and its database first.
+
+**Over SSH**
+
+```bash
+$ sudo cipi backup run hours
+$ sudo cipi marketplace update hours
+```
+
+**Check your result.** Sign in with the same administrator and open an old record. The settings and the data are as they were. For an application that is a repository, such as BookStack, the command is `sudo cipi deploy <app>`: `show` says which one it is.
+
+[Read how each application is updated](https://cipi.sh/docs/marketplace#versions)
+
+## 80. Can this server reach the database?
+
+The database is on another machine. The host, the user and the password are right, and the connection is refused.
+
+**In the panel.** In **New app** choose Laravel, then **Elsewhere** under *Database*. Leave *Try the connection from the server before creating the app* ticked.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app create --user=api --domain=api.example.com \
+    --repository=git@github.com:you/api.git \
+    --db-host=db.example.com --db-name=api --db-user=api
+```
+
+**Check your result.** Read the reason in the error. `Access denied` names the address the connection comes from: that user has to be allowed from there. A timeout is a firewall. Nothing was created, so run the same command again after the change.
+
+[Read the docs on a database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere)
+
+## 81. Is the SQLite file in the backup?
+
+A small app has its data in a file, and no database in the list of databases. Somebody says it has no backup.
+
+**In the panel.** Open the app's **Overview** and find where its database is. Then open **Backups** on the server and look for the app.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app show notes
+$ sudo cipi db backup notes
+```
+
+**Check your result.** The file is in the app's `shared` directory, so the deploys leave it alone and the backup of the app takes it. Restore the copy on a test app and open one record.
+
+[Read the docs on databases and SQLite](https://cipi.sh/docs/databases#sqlite)
+
+## 82. Which queue has the missing job?
+
+The queues of an app moved to Redis this morning. An export asked for just before never arrived.
+
+**Over SSH**
+
+```bash
+$ sudo cipi worker redis status shop
+$ sudo cipi app status shop
+```
+
+**Check your result.** The jobs queued before the change stay where they were: `enable` counted them and printed the command that runs them. If the `.env` says `redis` and a worker says `database`, the new jobs wait too, and `sudo cipi worker redis enable shop` ends it. The panel does not do this: it is a command of the server's shell.
+
+[Read the docs on queues on Redis](https://cipi.sh/docs/workers#redis)
+
+## 83. Which store suits this cache?
+
+The same Laravel app runs on two servers behind a load balancer. Its cache is on file. A price changed on one server and not on the other.
+
+**Over SSH**
+
+```bash
+$ sudo cipi cache shop store
+```
+
+**Check your result.** `file` is a cache for each server, so two servers have two answers. Choose a store both servers reach, try it on staging, and expect an empty cache after the move: nothing is copied.
+
+[Read the docs on the cache of an app](https://cipi.sh/docs/valkey#cache-store)
+
+## 84. Will this domain's email be accepted?
+
+A new shop is about to send its first orders from its own domain through Brevo.
+
+**In the panel.** Open **Integrations → Brevo → Domains**. Find the domain, open its **DNS records**, and publish them on Cloudflare if its zone is there. Then choose **Authenticate**.
+
+**Over SSH**
+
+```bash
+$ sudo cipi app status shop
+```
+
+**Check your result.** The domain says *yes* under *Authenticated* and *Verified*. The app has no warning on `MAIL_MAILER`. Send one order to an address of yours, and find it in **Log** as *delivered* before the first customer does.
+
+[Read the docs on Brevo in the panel](https://cipi.sh/docs/gui-connectors#brevo)
+
+## Reference docs
+
+- [Marketplace](https://cipi.sh/docs/marketplace)
+- [Create an app](https://cipi.sh/docs/create-app)
+- [Queues & Horizon](https://cipi.sh/docs/workers)
+- [Valkey](https://cipi.sh/docs/valkey)
 
 
 # Cipi on a VPS, Kubernetes or a managed platform: how to choose
@@ -47241,6 +47798,155 @@ open_basedir, auto_prepend_file and extensions are part of what keeps apps apart
 PHP-FPM of that version restarts: requests in flight finish, new ones wait a moment. Several values in one command or one save in the panel are one restart.
 
 
+# Host Matomo, Moodle and Kimai on your own server
+
+> Three open source applications on one Ubuntu server, without containers: analytics, courses and time tracking. What each one needs, the commands to install them, HTTPS, email, backups you can restore, and updates when you decide.
+
+URL: https://cipi.sh/guides/self-host-matomo-moodle-kimai · Last updated: 2026-12-31 · By Andrea Pollastri · 3 min read · Category: PHP, WordPress & e-commerce
+
+Each of these has a setup page that waits for the first visitor, a cron line that is easy to forget, and a folder the web must not serve. [Cipi's marketplace](https://cipi.sh/docs/marketplace) does those parts, and leaves you an address and a password.
+
+[Video: The marketplace: from the list to the login (0:44)](https://cipi.sh/video/explainers/demo-marketplace.mp4). The list of the marketplace in the shell, and what Kimai needs: its licence, its database and what is on the server already. Then Matomo installed with one command, down to its address, its administrator and a password shown once. Last, the same from the web panel: New app, Marketplace, Kimai, and the box in its Overview that makes a new password and updates it.
+
+## Look before you install
+
+```bash
+$ sudo cipi marketplace show moodle
+```
+
+`show` has the licence, the PHP versions, the database, and what is on your server already. The three of this guide need MySQL or MariaDB, and run on PHP 8.6.
+
+This is what they take on our test server just after the installation, before any data of yours:
+
+| Application | Its files | Tables | Its cron |
+| --- | --- | --- | --- |
+| Matomo | 125 MB | 37 | Reports, every hour |
+| Kimai | 348 MB | 35 | None |
+| Moodle | 630 MB | 499 | Every minute |
+
+Moodle is the one that grows: with its courses, its files and the people in it at the same time. If the server is small, put Moodle on another one, or start with the other two and look at [`sudo cipi disk`](https://cipi.sh/docs/disk) and at the [metrics](https://cipi.sh/docs/metrics) after a month.
+
+## Point the domains
+
+One name for each application, with an `A` record to the server: `stats.example.com`, `learn.example.com`, `hours.example.com`. Do this first, so that the certificate can be made with the installation.
+
+## Install the three
+
+```bash
+$ sudo cipi marketplace install matomo --domain=stats.example.com --user=stats --ssl
+$ sudo cipi marketplace install moodle --domain=learn.example.com --user=learn --ssl
+$ sudo cipi marketplace install kimai --domain=hours.example.com --user=hours --ssl
+```
+
+Matomo, from the marketplace:
+
+```console
+$ sudo cipi marketplace install matomo --domain=stats.example.com --user=stats
+  Matomo — Full web analytics, on your own server
+  Database:   a new one on this server
+  Sign-in:    admin  with a password Cipi makes, shown at the end
+Downloading Matomo 6.0.1 … done
+✓ Matomo 6.0.1
+✓ User
+✓ Database stats (MariaDB)
+✓ PHP-FPM 8.6
+✓ Nginx → stats.example.com
+✓ config.ini.php, tables, the first website
+✓ Administrator
+  Matomo IS INSTALLED: stats
+  Address:    http://stats.example.com
+  Username:   admin
+  Password:   …  shown only now
+  Updates:    cipi marketplace update stats
+```
+
+Each one ends with an address, a user name and a password. **Copy the password now**: Cipi does not keep it. If it gets lost, `sudo cipi marketplace password hours` makes a new one.
+
+Without `--ssl`, or when the domain does not reach the server yet, the application is installed on `http://`. Then:
+
+```bash
+$ sudo cipi ssl install hours
+```
+
+The addresses in the settings of the application are moved to `https://` with the first certificate.
+
+## The first ten minutes in each
+
+| Application | Do this first |
+| --- | --- |
+| Matomo | *Administration → Websites*: add your website, then put its tracking code in your pages. The website that is there already is Matomo itself |
+| Moodle | *Site administration → Server → Email*: the mail server. Without it nobody can confirm an account or reset a password |
+| Kimai | A customer, a project and an activity: hours need the three. Its mail settings are `MAILER_URL` and `MAILER_FROM` in `~/htdocs/.env` |
+
+For the mail you can use a provider you have, or [an SMTP service on your own server](https://cipi.sh/guides/self-hosted-smtp-dkim-spf-dmarc).
+
+Matomo keeps data on people. Whether you need a consent banner depends on how you set it and on where your visitors are: its *Privacy* page has the options.
+
+## Back them up, then restore one
+
+A [backup profile](https://cipi.sh/docs/backups) takes the files and the database of every app, these three too. Before you rely on it, try the way back once, on a day when nothing is wrong:
+
+```bash
+$ sudo cipi backup run hours
+$ sudo cipi db backup hours
+```
+
+The [backup docs](https://cipi.sh/docs/backups) have the restore, on this server or on another one.
+
+## Update when you decide
+
+Nothing updates by itself. Once a month, or when a security release is announced:
+
+```bash
+$ sudo cipi backup run stats
+$ sudo cipi marketplace update stats
+```
+
+The new version takes the place of the old one. The settings, the files people uploaded and the plugins you added stay. Then sign in and look at one thing you know: last week's visits, a course, yesterday's hours.
+
+## Give one a limit
+
+If a busy day in Moodle must not take the memory of the shop beside it, say how many PHP processes it may run and how much each may use:
+
+```bash
+$ sudo cipi app limits learn --fpm-max-children=10 --memory-limit=512M
+```
+
+An app has 5 processes unless you say otherwise. [Limits](https://cipi.sh/docs/limits) has the others, the disk too.
+
+## When this is not the right way
+
+A hosted service is the better pick when nobody on the team will look at updates and backups, or when a school of thousands needs somebody to call at night. The marketplace is for who has a server, or wants one, and prefers the data there.
+
+## Reference docs
+
+- [Marketplace](https://cipi.sh/docs/marketplace)
+- [Backups to S3 & SFTP](https://cipi.sh/docs/backups)
+- [SSL certificates](https://cipi.sh/docs/ssl)
+
+## Questions
+
+### Can they share a server with my Laravel apps?
+
+Yes. Each one is an app of Cipi with a Linux user, a PHP-FPM pool and a database of its own. One of them cannot read the files of another, and cipi app limits says how many PHP processes each may run and how much memory they may take.
+
+### Do I need Docker?
+
+No. The three are PHP applications and run on the PHP, the Nginx and the MariaDB of the server.
+
+### Is Matomo too much for a small website?
+
+It may be. For visits and pages without cookies, IndieStats is lighter and is in the marketplace too. Cipi can also read the numbers from the logs of Nginx, with no script on the page.
+
+### What if the server has no database server?
+
+The three need MySQL or MariaDB. Give each a database on another machine with --db-host=, or install MariaDB with cipi db install mariadb.
+
+### How do I remove one?
+
+sudo cipi app delete hours removes the app with its files and its user. Its database stays until sudo cipi db delete hours. Make a backup of both first.
+
+
 
 ---
 
@@ -53730,13 +54436,13 @@ claude mcp add --transport http cipi-myapp https://myapp.com/cipi/mcp \
 
 > Cipi is a free, open-source deploy platform for Laravel and PHP, built and maintained in Italy since 2019 by Andrea Pollastri. Why it exists, the principles behind it, its history and how to get involved.
 
-URL: https://cipi.sh/about · Last updated: 2026-12-22
+URL: https://cipi.sh/about · Last updated: 2026-12-31
 
 About Cipi
 
 ## Your server. Your apps. No bill for the tool.
 
-Cipi started in 2019 as a handful of shell scripts to put Laravel apps on a VPS without handing control to a SaaS panel. Seven years and five major versions later, the idea hasn't changed: a complete deploy platform you own, free and open source.
+Cipi started in 2019 as a handful of shell scripts to put Laravel apps on a VPS without handing control to a SaaS panel. Seven years and six major versions later, the idea hasn't changed: a complete deploy platform you own, free and open source.
 
 [Read the history](https://cipi.sh/docs/history) [Cipi on GitHub](https://github.com/cipi-sh/cipi)
 
@@ -53863,20 +54569,20 @@ Yes, to refer to Cipi. The [brand page](https://cipi.sh/docs/brand) has every ve
 
 # Cipi Academy: learn Cipi by watching it run
 
-> Learn Cipi with 31 free video courses and 42 exercises. Follow six paths from your first app to a missing release, a slow shop or a recovery drill.
+> Learn Cipi with 35 free video courses and 49 exercises. Follow seven paths, from your first app to a slow shop, a recovery drill or a ready-made application.
 
-URL: https://cipi.sh/academy · Last updated: 2026-12-27
+URL: https://cipi.sh/academy · Last updated: 2026-12-31
 
 ## Learn Cipi by watching it run.
 
-A fix is on GitHub. Why is the old checkout still live? Start in the web panel, check the commit over SSH and decide what to do next. Or pick one of six paths for your own app.
+A fix is on GitHub. Why is the old checkout still live? Start in the web panel, check the commit over SSH and decide what to do next. Or pick one of seven paths for your own app.
 
-- **31** free courses
-- **76** minutes
-- **284** lessons
-- **129** modules
+- **35** free courses
+- **81** minutes
+- **312** lessons
+- **145** modules
 
-[Watch the case · 1:09](https://cipi.sh/academy#paneldeploy) [Browse six paths](https://cipi.sh/academy#path)
+[Watch the case · 1:09](https://cipi.sh/academy#paneldeploy) [Browse seven paths](https://cipi.sh/academy#path)
 
 Deploy · GUI + CLI
 
@@ -53896,9 +54602,9 @@ Balancers · GUI + CLI
 
 7 lessons in 4 modules
 
-[Your first server Start course 01 ↓](https://cipi.sh/academy#shell) [Try it yourself 42 exercises ↓](https://cipi.sh/academy#practice)
+[Your first server Start course 01 ↓](https://cipi.sh/academy#shell) [Try it yourself 49 exercises ↓](https://cipi.sh/academy#practice)
 
-Six learning paths
+Seven learning paths
 
 ### What are you working on?
 
@@ -54002,6 +54708,21 @@ Follow a missing invoice through the queue and the PDF service. Then check capac
 #### 10 exercises
 
 [24 Who picks up the invoice?](https://cipi.sh/guides/cipi-academy-queues-practice#note-24) [25 The report that missed midnight](https://cipi.sh/guides/cipi-academy-queues-practice#note-25) [52 The page works. What about Messenger?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-52) [46 Where does the PDF service listen?](https://cipi.sh/guides/cipi-academy-operations-practice#note-46) [73 The invoice exists. Did it leave the server?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-73) [38 Can this domain send mail?](https://cipi.sh/guides/cipi-academy-web-practice#note-38) [39 Who gets a failed deploy?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-39) [72 An alert went to the wrong room](https://cipi.sh/guides/cipi-academy-continuity-practice#note-72) [48 Why is one server a release behind?](https://cipi.sh/guides/cipi-academy-operations-practice#note-48) [53 What is waiting for maintenance?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-53)
+
+Path 07 · 4 videos
+
+#### Install a ready-made application
+
+Install an application from the marketplace and choose where its data lives. Then check that its jobs run and its email arrives.
+
+1. [An application, ready to use GUI + CLI 1:09](https://cipi.sh/academy#marketplace)
+2. [A server without a database GUI + CLI 1:09](https://cipi.sh/academy#elsewhere)
+3. [The jobs and the cache on Redis GUI + CLI 1:09](https://cipi.sh/academy#redis)
+4. [The invoice that never arrived GUI + CLI 1:09](https://cipi.sh/academy#brevo)
+
+#### 7 exercises
+
+[78 Which application fits the request?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-78) [79 Is this application behind its current release?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-79) [80 Can this server reach the database?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-80) [81 Is the SQLite file in the backup?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-81) [82 Which queue has the missing job?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-82) [83 Which store suits this cache?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-83) [84 Will this domain's email be accepted?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-84)
 
 Connect your first app · Shell tour · 01
 
@@ -55277,7 +55998,7 @@ Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](ht
 - Test the drained server directly before returning it to service.
 - Confirm both backends answer new requests.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [What to do next](https://cipi.sh/academy#next) [Back to this path](https://cipi.sh/academy#path-operate)
+[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [Next · An application, ready to use](https://cipi.sh/academy#marketplace) [Back to this path](https://cipi.sh/academy#path-operate)
 
 **Syllabus**
 
@@ -55292,6 +56013,178 @@ Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](ht
 9. Module 4 **Bring it back** 0:54–1:09 · 2 lessons
 10. [0:54 Restore traffic](https://cipi.sh/guides/cipi-academy-drain-tour#t=54)
 11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-drain-tour#t=64)
+
+Install a ready-made application · Marketplace · GUI + CLI · 74
+
+### An application, ready to use
+
+A customer asks for time tracking. Kimai is in the marketplace. Let's read what it adds to the server, then install it.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | An application, ready to use, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-marketplace.mp4)
+
+#### What you'll learn
+
+- Read what it needs
+- Copy the password now
+- Find the two buttons
+- The licence, the database, and what is on this server already.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#marketplace) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-marketplace-tour) [Next · A server without a database](https://cipi.sh/academy#elsewhere) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Before you install](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=14)
+5. [0:24 After the job](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=24)
+6. [0:34 In the months after](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=64)
+
+#### The password is lost. Is the data lost too?
+
+No. Make a new password. Use New password in the app's Overview. The hours, the customers and the invoices stay where they are.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44)
+
+Install a ready-made application · Databases · GUI + CLI · 75
+
+### A server without a database
+
+This server was installed without a database server. The next Laravel app still needs a place for its data. There are two.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | A server without a database, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-elsewhere.mp4)
+
+#### What you'll learn
+
+- Read what is missing
+- Say where it is
+- Try it before
+- The host and the port in the Database line.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#elsewhere) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-elsewhere-tour) [Next · The jobs and the cache on Redis](https://cipi.sh/academy#redis) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 The server](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=14)
+5. [0:24 The address](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=24)
+6. [0:34 The test](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=64)
+
+#### Who backs up that database?
+
+The machine it is on. This server's backups have the files of the app, and not that database. Check its copies where it is, and restore one.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44)
+
+Install a ready-made application · Queues · CLI · 76
+
+### The jobs and the cache on Redis
+
+The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | The jobs and the cache on Redis, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-redis.mp4)
+
+#### What you'll learn
+
+- Move the workers too
+- Read what each worker reads
+- Start from empty
+- redis on both lines, and a worker that is RUNNING.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#redis) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-redis-tour) [Next · The invoice that never arrived](https://cipi.sh/academy#brevo) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-redis-tour#t=0)
+3. Module 2 **Move it over SSH** 0:14–0:44 · 3 lessons
+4. [0:14 The queues](https://cipi.sh/guides/cipi-academy-redis-tour#t=14)
+5. [0:24 The proof](https://cipi.sh/guides/cipi-academy-redis-tour#t=24)
+6. [0:34 The cache](https://cipi.sh/guides/cipi-academy-redis-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-redis-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-redis-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-redis-tour#t=64)
+
+#### The .env says redis. Are the jobs running?
+
+Not by that alone. A worker that was started on the database goes on reading the database. The status shows what each one reads.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-redis-tour#t=44)
+
+Install a ready-made application · Email · GUI + CLI · 77
+
+### The invoice that never arrived
+
+A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | The invoice that never arrived, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-brevo.mp4)
+
+#### What you'll learn
+
+- Look for a no
+- Publish the three records
+- Find the bounce
+- MAIL_MAILER=log: no message ever leaves the server.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#brevo) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-brevo-tour) [What to do next](https://cipi.sh/academy#next) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-brevo-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 The domain](https://cipi.sh/guides/cipi-academy-brevo-tour#t=14)
+5. [0:24 The DNS](https://cipi.sh/guides/cipi-academy-brevo-tour#t=24)
+6. [0:34 The message](https://cipi.sh/guides/cipi-academy-brevo-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-brevo-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-brevo-tour#t=64)
+
+#### Would sending it again help?
+
+No. Correct the address. A hard bounce is a final no. Ask the customer for the right address, change it in the shop, and send the invoice there.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44)
 
 After the courses
 
@@ -55329,7 +56222,7 @@ Yes. Download the MP4 and the caption files below the player in each guide.
 
 #### How were the examples recorded?
 
-The introductory tours use a fresh server, the earlier demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples. The GUI + CLI cases use demo screens from the React panel with commands to check on a test server.
+The introductory tours use a fresh server, the earlier demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples. The GUI + CLI cases use demo screens from the React panel with commands to check on a test server. Courses 74–77 replay commands that ran on a test server with Cipi 6.3.
 
 #### Can I practise without watching a video?
 
@@ -56073,6 +56966,244 @@ Related
 ### Also part of Cipi
 
 [Cipi **Web panel** A browser view of your whole fleet, with roles and SSO.](https://cipi.sh/features/web-panel) [Cipi **REST API** Every server, scriptable: tokens, abilities, jobs.](https://cipi.sh/features/api) [Cipi **MCP for AI** Claude, Cursor and VS Code on your apps, with guardrails.](https://cipi.sh/features/mcp) [Cipi **Ecosystem** Every piece of Cipi, from the core to WHMCS, and how they fit.](https://cipi.sh/features/ecosystem)
+
+
+
+---
+
+# 26 open source applications, ready to use
+
+> Install Matomo, Moodle, Kimai and 23 more open source applications on your own Ubuntu server with one command: database, settings, cron and login done.
+
+URL: https://cipi.sh/features/marketplace · Last updated: 2026-12-31
+
+Marketplace
+
+## Matomo, Moodle, Kimai. Installed for you.
+
+26 open source applications, installed and configured on your own server. Choose one, give it a domain, and read its address and its password at the end. The database, the settings, the scheduled commands and the administrator are done.
+
+[Install one](https://cipi.sh/docs/marketplace) [Watch the demo](https://cipi.sh/features/marketplace#demo)
+
+- 26 applications
+- Open source, no containers
+- Shell, panel and API
+
+![The end of an installation in the Cipi panel: the address of Kimai, its administrator and the password, shown once](https://cipi.sh/img/gui/marketplace-result-light.webp)
+
+For the office **Kimai** **Kanboard** **Snipe-IT** **FreeScout** **osTicket** **BookStack** **Moodle**
+
+For the web **Matomo** **WordPress** **Flarum** **MediaWiki** **Shlink** **Roundcube** **phpMyAdmin**
+
+After the command
+
+### What you find when it ends
+
+Nine of the 26, photographed on a test server after `cipi marketplace install` and the first sign-in. Kimai, Matomo, Kanboard and BookStack have a few records of ours in them.
+
+![Kimai, signed in after the installation](https://cipi.sh/img/marketplace/kimai.webp)
+
+***Kimai** Time tracking and invoices*
+
+![Kanboard, signed in after the installation](https://cipi.sh/img/marketplace/kanboard.webp)
+
+***Kanboard** Projects on a Kanban board*
+
+![BookStack, signed in after the installation](https://cipi.sh/img/marketplace/bookstack.webp)
+
+***BookStack** Documentation and wiki*
+
+![Matomo, signed in after the installation](https://cipi.sh/img/marketplace/matomo.webp)
+
+***Matomo** Full web analytics*
+
+![Snipe-IT, signed in after the installation](https://cipi.sh/img/marketplace/snipeit.webp)
+
+***Snipe-IT** IT assets and licences*
+
+![WordPress, signed in after the installation](https://cipi.sh/img/marketplace/wordpress.webp)
+
+***WordPress** With page and object cache on*
+
+![Grocy, signed in after the installation](https://cipi.sh/img/marketplace/grocy.webp)
+
+***Grocy** Pantry, recipes and chores*
+
+![Hackly, signed in after the installation](https://cipi.sh/img/marketplace/hackly.webp)
+
+***Hackly** Security scans of your sites*
+
+![IndieStats, signed in after the installation](https://cipi.sh/img/marketplace/indiestats.webp)
+
+***IndieStats** Web analytics without cookies*
+
+Product demo
+
+### From the list to the login
+
+Matomo from the shell, then Kimai from the web panel.
+
+[All videos](https://cipi.sh/help#videos)
+
+Demo · Terminal and panel · 0:44
+
+#### The marketplace: from the list to the login
+
+What an application needs, Matomo installed from the shell, and Kimai from the web panel.
+
+1. What there is, and what it needs
+2. Matomo, installed
+3. The same, from the panel
+
+[Video: The marketplace: from the list to the login (0:44)](https://cipi.sh/video/explainers/demo-marketplace.mp4). The list of the marketplace in the shell, and what Kimai needs: its licence, its database and what is on the server already. Then Matomo installed with one command, down to its address, its administrator and a password shown once. Last, the same from the web panel: New app, Marketplace, Kimai, and the box in its Overview that makes a new password and updates it.
+
+Before
+
+#### Read what it adds to the server
+
+`show` says what an application is for, its licence, the PHP it runs on, its database and how it is updated. Under *On this server*, what is there already has a check. What is missing is installed with it, after your yes.
+
+- The PHP version the application asks for, next to the others
+- Extra tools only where they are needed: the scanners of Hackly
+- A database of its own, with a user of its own
+
+[What is added](https://cipi.sh/docs/marketplace#needs)
+
+```
+$ sudo cipi marketplace list
+$ sudo cipi marketplace show kimai
+```
+
+During
+
+#### One command, down to the administrator
+
+The app, its database, its settings, its scheduled commands and its first administrator. Nothing is left to fill in on a setup page, and no installer is left open for the first visitor who finds it.
+
+- A password made for this installation, shown once
+- The current version, from the project’s own site or repository
+- If a step stops, the last lines say why and which command to run
+
+[Every flag](https://cipi.sh/docs/marketplace#install) [Guide: three applications, one server](https://cipi.sh/guides/self-host-matomo-moodle-kimai)
+
+```
+$ sudo cipi marketplace install matomo --domain=stats.example.com --user=stats
+```
+
+After
+
+#### A new password, a new version, when you want
+
+The app’s Overview in the panel says which application it is. *New password* is for the day it is lost. *Update* puts the current release in place and keeps the settings, the files and the plugins you added.
+
+- Backups take the files and the database, like every app
+- HTTPS, page rules, limits and logs as for the others
+- Nothing updates by itself
+
+[Versions and updates](https://cipi.sh/docs/marketplace#versions)
+
+![From the marketplace, a box in the Overview of an app: Kimai, its administrator, New password and Update](https://cipi.sh/img/gui/app-marketplace-lp-light.webp)
+
+The list
+
+### All 26 applications
+
+Open source, maintained, and on a PHP version that still gets security fixes. The docs have the database, the licence and the updates of each.
+
+- [**Boogle** Errors and uptime of your Laravel applications](https://cipi.sh/docs/marketplace#list)
+- [**BookStack** Documentation and wiki, in books, chapters and pages](https://cipi.sh/docs/marketplace#list)
+- [**Checkin** Single sign-on for your applications (OpenID Connect)](https://cipi.sh/docs/marketplace#list)
+- [**Flarum** Forum and discussions, light and fast](https://cipi.sh/docs/marketplace#list)
+- [**FreeScout** Help desk and shared mailbox](https://cipi.sh/docs/marketplace#list)
+- [**Grocy** Groceries, stock and household chores](https://cipi.sh/docs/marketplace#list)
+- [**Hackly** Security scanner for websites and repositories](https://cipi.sh/docs/marketplace#list)
+- [**IndieStats** Web analytics without cookies](https://cipi.sh/docs/marketplace#list)
+- [**Jirafeau** Send a file, get a link that expires](https://cipi.sh/docs/marketplace#list)
+- [**Kanboard** Projects on a Kanban board](https://cipi.sh/docs/marketplace#list)
+- [**Kimai** Time tracking and invoices](https://cipi.sh/docs/marketplace#list)
+- [**Matomo** Full web analytics, on your own server](https://cipi.sh/docs/marketplace#list)
+- [**MediaWiki** The wiki of Wikipedia](https://cipi.sh/docs/marketplace#list)
+- [**Moodle** Online courses, assignments and quizzes](https://cipi.sh/docs/marketplace#list)
+- [**Newsletter** Newsletters, subscribers and automations](https://cipi.sh/docs/marketplace#list)
+- [**osTicket** Support tickets by email, form and phone](https://cipi.sh/docs/marketplace#list)
+- [**PHP Server Monitor** Is it up? Checks on websites and services](https://cipi.sh/docs/marketplace#list)
+- [**phpMyAdmin** MySQL and MariaDB databases in the browser](https://cipi.sh/docs/marketplace#list)
+- [**phpMyFAQ** Questions and answers, with search](https://cipi.sh/docs/marketplace#list)
+- [**PrivateBin** Texts and secrets encrypted in the browser, that expire](https://cipi.sh/docs/marketplace#list)
+- [**Roundcube** Webmail, the classic one](https://cipi.sh/docs/marketplace#list)
+- [**Shlink** Short links on your own domain, with statistics](https://cipi.sh/docs/marketplace#list)
+- [**SnappyMail** Webmail for the mail server you already have](https://cipi.sh/docs/marketplace#list)
+- [**Snipe-IT** IT assets, licences and who has them](https://cipi.sh/docs/marketplace#list)
+- [**Tiny File Manager** Files in the browser, in a single page](https://cipi.sh/docs/marketplace#list)
+- [**WordPress** The latest WordPress, with Cipi's page and object cache on](https://cipi.sh/docs/marketplace#list)
+
+Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi. PHP Server Monitor is installed [from its development branch](https://cipi.sh/docs/marketplace#versions). Something else in mind? [What is not in the list](https://cipi.sh/docs/marketplace#not-listed).
+
+Your data
+
+#### Here, in a file, or on another machine
+
+An application takes a new database on the server. Where it can, it runs on SQLite. Or give it a database you have elsewhere: a managed one, another server. Cipi connects before it makes anything. If the answer is no, nothing is created and you read the reason.
+
+[A database elsewhere](https://cipi.sh/docs/create-app#database-elsewhere) [A server without one](https://cipi.sh/docs/installation#database)
+
+```
+$ sudo cipi app create --user=api --domain=api.example.com --repository=git@github.com:you/api.git --db-host=db.example.com --db-password-stdin < db-password
+```
+
+Cipi Academy
+
+### Learn it in a minute
+
+One case, read in the panel and in the shell, with a question at the end.
+
+Video: [Cipi Academy | An application, ready to use, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-marketplace.mp4)
+
+Chapters
+
+1. [0:00 The case](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=0)
+2. [0:14 Before you install](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=14)
+3. [0:24 After the job](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=24)
+4. [0:34 In the months after](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=34)
+5. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44)
+6. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=54)
+7. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=64)
+
+*An application, ready to use, 1:09. [Download the MP4](https://cipi.sh/video/cipi-academy-marketplace.mp4) · [English captions](https://cipi.sh/video/cipi-academy-marketplace.vtt) · [Italian captions](https://cipi.sh/video/cipi-academy-marketplace.it.vtt)*
+
+Docs & guides
+
+### Go deeper
+
+[Docs **Marketplace** The list, every flag, sign-in, updates, email.](https://cipi.sh/docs/marketplace) [Guide **Matomo, Moodle and Kimai on one server** Size, domains, backups and updates.](https://cipi.sh/guides/self-host-matomo-moodle-kimai) [Docs **Create an app** Your own code, for every app type.](https://cipi.sh/docs/create-app) [Docs **Backups** To S3 and SFTP, encrypted, verified.](https://cipi.sh/docs/backups) [Docs **Docker services** For what only ships as an image.](https://cipi.sh/docs/docker-services) [Docs **What’s new** Cipi 6.3 and the versions before.](https://cipi.sh/docs/whats-new)
+
+FAQ
+
+### Questions about the marketplace
+
+#### Is the marketplace free?
+
+Yes. It is part of Cipi, which is free and open source, and the 26 applications are open source too. Each one keeps its own licence, which the list shows before you install.
+
+#### Does it use Docker?
+
+No. An application is an app of Cipi like the others: its own Linux user, PHP-FPM pool, database and logs, served by Nginx. An application that only ships as an image runs as a Docker service instead.
+
+#### Where is the password?
+
+At the end of the installation, once. Cipi makes it for that installation and does not keep it in the panel. If it is lost, sudo cipi marketplace password makes a new one, and so does the app's Overview in the panel.
+
+#### Do the applications update by themselves?
+
+No. You choose when: sudo cipi marketplace update for an application that comes as release files, sudo cipi deploy for one that comes from its repository, and sudo cipi wp update for WordPress. Settings, files and data stay.
+
+#### Can the database be on another server?
+
+Yes, with --db-host=, for the applications that use a database. Ten of them run on SQLite or with no database at all, so they fit a server without a database server too.
+
+#### Can I ask for another application?
+
+Yes, with an issue on GitHub. The list takes applications that are open source, maintained, and run on a supported PHP version without a container.
 
 
 
@@ -57564,8 +58695,8 @@ Provisioning, deploys, domains, databases, backups, monitoring and security, on 
 [Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
 
 - **7** App types: Laravel, WordPress, Symfony, PHP, Node, Laravel Rust, Laravel Go
-- **4** Ways in: CLI, web panel, REST API, MCP
-- **30** Connectors: clouds, DNS, storage, e-mail, monitoring
+- **26** Ready-made applications in the marketplace
+- **34** Connectors: clouds, DNS, storage, e-mail, monitoring
 - **$0** For every feature, on every server
 
 Highlights
@@ -57578,11 +58709,17 @@ Each area has its own page, with the explainer video, real screens and the comma
 
 - [Runtimes: PHP, Rust & Go](https://cipi.sh/features/runtimes): Laravel first, then WordPress, Symfony, any PHP and Node, plus Laravel Rust and Laravel Go, compiled on deploy. Runtimes
 
+- [New](https://cipi.sh/features/marketplace): Marketplace Matomo, Moodle, Kimai, WordPress and 22 more open source applications, installed and configured, down to the login. Marketplace
+
 - [New](https://cipi.sh/features/serverless): Serverless on AWS Lambda for a few routes or for the whole app, and RDS, ElastiCache, SQS, SES and S3 when an app needs them. Serverless
 
 - [Security & compliance](https://cipi.sh/security): Isolation, encryption, patching, Zero Trust, tamper-evident audit trails and compliance evidence. Security
 
 - [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
+
+- [Web panel](https://cipi.sh/features/web-panel): Every server and every app in the browser, with roles, SSO and passkeys. Hosted by you, on a server of yours. Web panel
+
+- [Configuration as code](https://cipi.sh/features/cipi-yml): PHP, workers, domains and backups in a `cipi.yml` next to your code, reviewed in pull requests. cipi.yml
 
 - [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the desktop app, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
 
@@ -57619,12 +58756,13 @@ Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 - [**Laravel** Queues, scheduler, the full treatment](https://cipi.sh/docs/create-app)
 - [**Octane on FrankenPHP** Next to PHP-FPM apps, pinned builds](https://cipi.sh/docs/octane)
 - [**Queues & Horizon** Supervisor workers per app](https://cipi.sh/docs/workers)
+- [**Queues on Redis** The .env and every worker, in one command](https://cipi.sh/docs/workers#redis)
 - [**Reverb WebSockets** Behind Nginx, one flag](https://cipi.sh/docs/reverb)
 - [**WordPress from Git** Classic, Bedrock or Radicle, zero downtime](https://cipi.sh/docs/wordpress-apps)
 - [**Symfony** Composer, AssetMapper, Doctrine migrations](https://cipi.sh/docs/symfony-apps)
 - [**Laravel Rust** Compiled on deploy, switched blue/green](https://cipi.sh/docs/laravel-rust)
 - [**Laravel Go** go build on deploy, switched blue/green](https://cipi.sh/docs/laravel-go)
-- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/docs/marketplace)
+- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/features/marketplace)
 - [**Node apps** SPA, static and SSR frontends](https://cipi.sh/docs/node-apps)
 - [**Custom PHP & static** Any PHP app or CMS, SFTP sites](https://cipi.sh/docs/custom-apps)
 - [**PHP versions** 8.3 to 8.6 side by side, php.ini per app](https://cipi.sh/docs/php)
@@ -57653,6 +58791,9 @@ A database and a cache of their own for every app, on the server or on AWS.
 [Databases docs →](https://cipi.sh/docs/databases)
 
 - [**MariaDB & PostgreSQL** Create, back up, restore, rotate passwords](https://cipi.sh/docs/databases)
+- [**A database elsewhere** A managed one or another server, tried first](https://cipi.sh/docs/create-app#database-elsewhere)
+- [**SQLite** A file per app, in the backups](https://cipi.sh/docs/databases#sqlite)
+- [**Cache on Redis or file** Moved in one command, back in another](https://cipi.sh/docs/valkey#cache-store)
 - [**Valkey per app** Cache, sessions and queues, isolated](https://cipi.sh/docs/valkey)
 - [**Meilisearch** Opt-in, for Laravel Scout](https://cipi.sh/docs/search)
 - [**Database anonymizer** Production data without personal data](https://cipi.sh/docs/anonymizer)
@@ -57718,7 +58859,7 @@ Demos of the real terminal and panel, and hand-drawn explainers a minute at a ti
 
 #### Product demos The real terminal and the real panel, step by step
 
-[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel)
+[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel) [*0:44* Demo · Terminal and panel **The marketplace: from the list to the login** What an application needs, Matomo installed from the shell, and Kimai from the web panel.](https://cipi.sh/features/marketplace) [*0:42* Demo · Terminal and panel **A database elsewhere, queues and cache on Redis** An app on a database of another machine, then its queues and its cache moved to Redis.](https://cipi.sh/docs/create-app)
 
 #### Explainers What Cipi does, drawn in a minute
 
@@ -57752,7 +58893,7 @@ The installer sets up a standard, hardened stack (Nginx, PHP, MariaDB, Valkey, S
 
 > Everything to learn and run Cipi: search the docs and guides, start from the Quickstart, watch the Academy courses and the explainer videos, read the FAQ, and find the community on GitHub and Telegram.
 
-URL: https://cipi.sh/help · Last updated: 2026-12-27
+URL: https://cipi.sh/help · Last updated: 2026-12-31
 
 Help Center
 
@@ -57768,7 +58909,7 @@ Start here
 
 - [Quickstart](https://cipi.sh/quickstart): Guided paths, step by step: a VPS from zero, Laravel, WordPress, Symfony, backups, alerts, the panel, Cloudflare and more. Pick a path
 
-- [Cipi Academy](https://cipi.sh/academy): 31 videos and 42 exercises in six paths. Follow the same app from the panel to the command line. Start a course
+- [Cipi Academy](https://cipi.sh/academy): 35 videos and 49 exercises in seven paths. Follow the same app from the panel to the command line. Start a course
 
 - [Documentation](https://cipi.sh/docs/): Every command, flag and screen, grouped by topic, with animated terminals and a search across everything. Open the docs
 
@@ -57860,7 +59001,7 @@ Product demos of the real terminal and panel, and hand-drawn explainers of each 
 
 #### Product demos The real terminal and the real panel, step by step
 
-[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel)
+[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel) [*0:44* Demo · Terminal and panel **The marketplace: from the list to the login** What an application needs, Matomo installed from the shell, and Kimai from the web panel.](https://cipi.sh/features/marketplace) [*0:42* Demo · Terminal and panel **A database elsewhere, queues and cache on Redis** An app on a database of another machine, then its queues and its cache moved to Redis.](https://cipi.sh/docs/create-app)
 
 #### Explainers What Cipi does, drawn in a minute
 

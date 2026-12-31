@@ -152,7 +152,35 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | In the `.env` | Its address and login | The path of the file |
 | Backups | Its server's, or its provider's | Cipi's: [profiles](https://cipi.sh/docs/backups), [`sudo cipi db backup`](https://cipi.sh/docs/databases#sqlite), the [pre-deploy snapshot](https://cipi.sh/docs/safe-deploy#snapshot) |
 
+The database on another server:
+
+```console
+$ sudo cipi app create --user=api --domain=api.example.com --repository=git@github.com:you/api.git --db-host=db.example.com --db-password-stdin < db-password
+→ Connecting to db.example.com:3306...
+✓ MariaDB 11.4.14 — database 'api', empty
+[INFO] Creating 'api' (laravel)...
+✓ User
+✓ Repository reachable — branch 'main' found
+✓ Database (api on db.example.com:3306: nothing is made here)
+✓ .env with DB, Valkey (own instance, 127.0.0.1:6409) + webhook
+✓ Nginx → api.example.com
+✓ Worker (default queue)
+  Database    api on db.example.com:3306  (MariaDB 11.4.14, user api)
+              not on this server: its backups are made where it is
+```
+
 **Cipi connects before it makes anything.** A wrong password, a firewall that does not let this server in, a database that is not there: you read it then, with what to do, and nothing is created. `--db-no-check` creates the app all the same.
+
+An address that does not answer:
+
+```console
+$ sudo cipi app create --user=api --domain=api.example.com --repository=git@github.com:you/api.git --db-host=db.example.com --db-password-stdin < db-password
+→ Connecting to db.example.com:3306...
+[ERROR] Could not connect to 'api' on db.example.com:3306 as 'api':
+  [1045] Access denied for user 'api'@'db.example.com' (using password: YES)
+  The user, the password, or where the user may connect from: 203.0.113.10 has to be allowed.
+  Nothing was created. To create the app anyway: --db-no-check
+```
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
@@ -164,6 +192,10 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | `--db-ssl-ca` | **Laravel on MySQL or MariaDB**: the certificate authority of a server that wants TLS. `/etc/ssl/certs/ca-certificates.crt` for a public one | no TLS |
 
 Without a terminal and with no flag, an app on a server without a database server gets SQLite. WordPress has no SQLite: it is refused, with the flags to give. To change your mind later, edit the `.env`: `sudo cipi app env shop`. `sudo cipi app show shop` says where the data is.
+
+In the panel it is the *Database* field of **New app**, from version 5.6.0:
+
+**Cipi Academy:** [Cipi Academy | A server without a database](https://cipi.sh/guides/cipi-academy-elsewhere-tour), 1:09. This server was installed without a database server. The next Laravel app still needs a place for its data. There are two.
 
 > [!TIP]
 > On a server on EC2, a Laravel, a Symfony or a WordPress app can have a database on Amazon RDS made for it, with no login to type: [`sudo cipi aws database shop on`](https://cipi.sh/docs/aws#rds).

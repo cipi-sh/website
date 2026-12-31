@@ -71,6 +71,8 @@ def demo(vid: str, flip: bool = False) -> str:
 def kind_label(vid: str) -> str:
     if VIDEOS[vid].get("kind") != "demo":
         return "Explainer"
+    if VIDEOS[vid].get("where"):  # a demo with both: "where" in videos.json
+        return f"Demo · {VIDEOS[vid]['where']}"
     return "Demo · Web panel" if vid.startswith("demo-panel") else "Demo · Terminal"
 
 

@@ -17,7 +17,8 @@ the generated pages are committed.
 | `_source/partials/` | Shared head, header, footer, search dialog, analytics |
 | `_source/family.json` | The projects of the family, the carousel in the footer: name, URL, colour, colour of the text on it, tagline. Logos in `img/family/<id>.svg` |
 | `_source/academy/videos.json` | Cipi Academy: video courses (title, files, chapters). Rendered by `scripts/academy.py` |
-| `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features` and `/features/*` (`deploys`, `runtimes`, `serverless`, `operations`, `web-panel`, `api`, `mcp`, `ecosystem`; sources `features-*.html`), `/security`, `/solutions` and `/solutions/*`, `/about`, `/help`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
+| `_source/academy/render.py` | Makes a course (voice, captions, music, poster) from a storyboard of `_source/academy/storyboards/`, drawn by `course.html` |
+| `_source/landings/*.html` | Product and corporate pages built by `build.py`: `/features` and `/features/*` (`deploys`, `runtimes`, `marketplace`, `serverless`, `operations`, `web-panel`, `api`, `mcp`, `ecosystem`; sources `features-*.html`), `/security`, `/solutions` and `/solutions/*`, `/about`, `/help`, `/academy`, `/game`. `META.path` may be nested (`/solutions/agencies`); `META.parents` adds breadcrumb levels |
 | `_source/explainers/` | The hand-drawn explainer videos: `videos.json` (title, page, summary, transcript, poster time, length), `engine.js`, one storyboard per video in `storyboards/`, and `render.py` |
 | `_source/landings/game.html` | `/game`: Zero Downtime, a deploy-and-defend browser game. The game is `assets/js/game.js` + `assets/css/game.css` (canvas, no dependencies, no scores kept: only the sound setting, in localStorage). `#zd-debug` exposes `window.__zd` for automated tests |
 | `video/` | The Academy videos (`cipi-academy-<id>.mp4`), their posters (`.jpg`) and captions (`.vtt` for English, `.it.vtt` for Italian where available) |
@@ -63,7 +64,7 @@ To add a page, add it to `nav.json`, create `_source/docs/pages/<slug>.md`, and 
 focus leaving or the back button (`pageshow`); hover styles apply only where there is a mouse, so nothing stays lit on
 touch screens. Exactly one menu is underlined for the page you are on (`assets/js/site.js`): the one whose
 `data-mm-section` prefix matches the URL best (the longest wins: `/features /alternatives /security`, `/solutions`,
-`/help /academy /guides/ /quickstart /docs/`, `/about /docs/design-decisions /docs/brand /docs/history /game`), else a
+`/help /academy /guides/ /quickstart /docs/`, `/about /docs/design-decisions /docs/brand /docs/badges /docs/whats-new /docs/history /game`), else a
 menu that lists the URL. Below 1024px the menus become accordions, with the current section open. The footer opens
 with a call to action and the install command, then the carousel of the family (a list of links that
 `assets/js/family.js` turns into a stage with a tab for each project; it loads when the footer is near), then five
@@ -103,10 +104,11 @@ checks every one. The canonical tags, sitemap, `llms.txt` and every internal lin
 - **Explainers** (`"kind": "explainer"`, 12): hand-drawn tours, ink on paper with the brand's lime and the captions drawn
   in, drawn frame by frame by `_source/explainers/engine.js` (strokes that draw on and "boil", offset fills, doodle
   characters, real panel screenshots and terminals in sketched frames) from `storyboards/<id>.js`.
-- **Product demos** (`"kind": "demo"`, ids `demo-*`, 7): the real terminal sessions of `_source/docs/terms.json` typed out
+- **Product demos** (`"kind": "demo"`, ids `demo-*`, 9): the real terminal sessions of `_source/docs/terms.json` typed out
   (long lines wrap, ✓ lines flash) and the real panel screenshots with the camera, cursor and clicks of
   `assets/js/clips.js`, with chapter labels and lower-thirds. Drawn by `_source/explainers/demo.js`; a storyboard is
   `bootDemo({title, sub, kicker, chapters: [{term: "qs-install", label, short, notes, speed} | {clip: "create", label, short}]})`.
+  One with both kinds of chapter has its label in `"where"`.
 
 Every video has its own soundtrack, written by `_source/explainers/audio.py` (numpy and scipy, no samples): a simple,
 clean jazz trio (an electric piano, a walking double bass and brushes) in the key, tempo and changes of the style named
@@ -148,7 +150,7 @@ The GUI + CLI cases have a question and answer below the player. A section links
 Run `python3 scripts/test-academy.py` after rebuilding to check the links.
 
 Three introductory tours cover the shell (`shell`), the web panel (`gui`) and cipi.yml (`yml`). Courses 04–23
-follow an app through slow requests, releases, recovery and maintenance. Courses 54–61 pair the web panel and the shell.
+follow an app through slow requests, releases, recovery and maintenance. Courses 54–61 pair the web panel and the shell. Courses 74–77 are about Cipi 6.3 and made by `render.py`.
 Each course has an entry in `_source/academy/videos.json`
 with its chapters (`[seconds, "title"]`, the lessons) and modules (`[seconds, "title"]`, where each module starts),
 plus the course copy (`course`, `level`, `learn`). `scripts/academy.py` turns that file into everything else:
@@ -179,6 +181,18 @@ The English captions are in `captions`. Add `captions_it` for an Italian track i
 are in `_source/guides/cipi-academy-*-practice.md`. Use `## N. Title {#note-N}` for each heading, then add its
 number to the relevant path in `_source/academy/paths.json`. Run `python3 scripts/test-academy.py` after the build to check
 the media, chapters and exercise links.
+
+Courses 74 and later come from a storyboard. `_source/academy/storyboards/<id>.json` has the eight scenes of a 69-second
+course: what the voice says in English, the Italian caption, and what is on the page (a screenshot of `img/gui` with the
+part to look at, or a terminal with real output). Then:
+
+```bash
+export CIPI_VOICE=/path/to/kokoro    # the voice model, not in this repository: see the top of render.py
+python3 _source/academy/render.py --stills marketplace   # one picture for each scene, to check a change
+python3 _source/academy/render.py marketplace            # the MP4, both captions and the poster in video/
+```
+
+The applications in `img/marketplace` (960×600, WebP) are the real ones, after `cipi marketplace install` on a test server.
 
 To replace a video, keep its file name (or change `file` in `videos.json`), update `seconds` and the chapters, make a
 poster (`ffmpeg -ss 100 -i video/cipi-academy-shell.mp4 -frames:v 1 -vf scale=1280:720 -q:v 3 video/cipi-academy-shell.jpg`)

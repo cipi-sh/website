@@ -1,19 +1,19 @@
 # Cipi Academy: learn Cipi by watching it run
 
-> Learn Cipi with 31 free video courses and 42 exercises. Follow six paths from your first app to a missing release, a slow shop or a recovery drill.
+> Learn Cipi with 35 free video courses and 49 exercises. Follow seven paths, from your first app to a slow shop, a recovery drill or a ready-made application.
 
-URL: https://cipi.sh/academy · Last updated: 2026-12-27
+URL: https://cipi.sh/academy · Last updated: 2026-12-31
 
 ## Learn Cipi by watching it run.
 
-A fix is on GitHub. Why is the old checkout still live? Start in the web panel, check the commit over SSH and decide what to do next. Or pick one of six paths for your own app.
+A fix is on GitHub. Why is the old checkout still live? Start in the web panel, check the commit over SSH and decide what to do next. Or pick one of seven paths for your own app.
 
-- **31** free courses
-- **76** minutes
-- **284** lessons
-- **129** modules
+- **35** free courses
+- **81** minutes
+- **312** lessons
+- **145** modules
 
-[Watch the case · 1:09](https://cipi.sh/academy#paneldeploy) [Browse six paths](https://cipi.sh/academy#path)
+[Watch the case · 1:09](https://cipi.sh/academy#paneldeploy) [Browse seven paths](https://cipi.sh/academy#path)
 
 Deploy · GUI + CLI
 
@@ -33,9 +33,9 @@ Balancers · GUI + CLI
 
 7 lessons in 4 modules
 
-[Your first server Start course 01 ↓](https://cipi.sh/academy#shell) [Try it yourself 42 exercises ↓](https://cipi.sh/academy#practice)
+[Your first server Start course 01 ↓](https://cipi.sh/academy#shell) [Try it yourself 49 exercises ↓](https://cipi.sh/academy#practice)
 
-Six learning paths
+Seven learning paths
 
 ### What are you working on?
 
@@ -139,6 +139,21 @@ Follow a missing invoice through the queue and the PDF service. Then check capac
 #### 10 exercises
 
 [24 Who picks up the invoice?](https://cipi.sh/guides/cipi-academy-queues-practice#note-24) [25 The report that missed midnight](https://cipi.sh/guides/cipi-academy-queues-practice#note-25) [52 The page works. What about Messenger?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-52) [46 Where does the PDF service listen?](https://cipi.sh/guides/cipi-academy-operations-practice#note-46) [73 The invoice exists. Did it leave the server?](https://cipi.sh/guides/cipi-academy-continuity-practice#note-73) [38 Can this domain send mail?](https://cipi.sh/guides/cipi-academy-web-practice#note-38) [39 Who gets a failed deploy?](https://cipi.sh/guides/cipi-academy-metrics-practice#note-39) [72 An alert went to the wrong room](https://cipi.sh/guides/cipi-academy-continuity-practice#note-72) [48 Why is one server a release behind?](https://cipi.sh/guides/cipi-academy-operations-practice#note-48) [53 What is waiting for maintenance?](https://cipi.sh/guides/cipi-academy-upgrades-practice#note-53)
+
+Path 07 · 4 videos
+
+#### Install a ready-made application
+
+Install an application from the marketplace and choose where its data lives. Then check that its jobs run and its email arrives.
+
+1. [An application, ready to use GUI + CLI 1:09](https://cipi.sh/academy#marketplace)
+2. [A server without a database GUI + CLI 1:09](https://cipi.sh/academy#elsewhere)
+3. [The jobs and the cache on Redis GUI + CLI 1:09](https://cipi.sh/academy#redis)
+4. [The invoice that never arrived GUI + CLI 1:09](https://cipi.sh/academy#brevo)
+
+#### 7 exercises
+
+[78 Which application fits the request?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-78) [79 Is this application behind its current release?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-79) [80 Can this server reach the database?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-80) [81 Is the SQLite file in the backup?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-81) [82 Which queue has the missing job?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-82) [83 Which store suits this cache?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-83) [84 Will this domain's email be accepted?](https://cipi.sh/guides/cipi-academy-marketplace-practice#note-84)
 
 Connect your first app · Shell tour · 01
 
@@ -1414,7 +1429,7 @@ Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](ht
 - Test the drained server directly before returning it to service.
 - Confirm both backends answer new requests.
 
-[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [What to do next](https://cipi.sh/academy#next) [Back to this path](https://cipi.sh/academy#path-operate)
+[Watch in the theater 1:09](https://cipi.sh/academy#drain) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-drain-tour) [Next · An application, ready to use](https://cipi.sh/academy#marketplace) [Back to this path](https://cipi.sh/academy#path-operate)
 
 **Syllabus**
 
@@ -1429,6 +1444,178 @@ Video: [Cipi Academy | Take one backend out for a deploy, 1 minute 9 seconds](ht
 9. Module 4 **Bring it back** 0:54–1:09 · 2 lessons
 10. [0:54 Restore traffic](https://cipi.sh/guides/cipi-academy-drain-tour#t=54)
 11. [1:04 What to check](https://cipi.sh/guides/cipi-academy-drain-tour#t=64)
+
+Install a ready-made application · Marketplace · GUI + CLI · 74
+
+### An application, ready to use
+
+A customer asks for time tracking. Kimai is in the marketplace. Let's read what it adds to the server, then install it.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | An application, ready to use, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-marketplace.mp4)
+
+#### What you'll learn
+
+- Read what it needs
+- Copy the password now
+- Find the two buttons
+- The licence, the database, and what is on this server already.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#marketplace) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-marketplace-tour) [Next · A server without a database](https://cipi.sh/academy#elsewhere) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 Before you install](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=14)
+5. [0:24 After the job](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=24)
+6. [0:34 In the months after](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=64)
+
+#### The password is lost. Is the data lost too?
+
+No. Make a new password. Use New password in the app's Overview. The hours, the customers and the invoices stay where they are.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-marketplace-tour#t=44)
+
+Install a ready-made application · Databases · GUI + CLI · 75
+
+### A server without a database
+
+This server was installed without a database server. The next Laravel app still needs a place for its data. There are two.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | A server without a database, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-elsewhere.mp4)
+
+#### What you'll learn
+
+- Read what is missing
+- Say where it is
+- Try it before
+- The host and the port in the Database line.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#elsewhere) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-elsewhere-tour) [Next · The jobs and the cache on Redis](https://cipi.sh/academy#redis) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 The server](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=14)
+5. [0:24 The address](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=24)
+6. [0:34 The test](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=64)
+
+#### Who backs up that database?
+
+The machine it is on. This server's backups have the files of the app, and not that database. Check its copies where it is, and restore one.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-elsewhere-tour#t=44)
+
+Install a ready-made application · Queues · CLI · 76
+
+### The jobs and the cache on Redis
+
+The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | The jobs and the cache on Redis, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-redis.mp4)
+
+#### What you'll learn
+
+- Move the workers too
+- Read what each worker reads
+- Start from empty
+- redis on both lines, and a worker that is RUNNING.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#redis) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-redis-tour) [Next · The invoice that never arrived](https://cipi.sh/academy#brevo) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-redis-tour#t=0)
+3. Module 2 **Move it over SSH** 0:14–0:44 · 3 lessons
+4. [0:14 The queues](https://cipi.sh/guides/cipi-academy-redis-tour#t=14)
+5. [0:24 The proof](https://cipi.sh/guides/cipi-academy-redis-tour#t=24)
+6. [0:34 The cache](https://cipi.sh/guides/cipi-academy-redis-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-redis-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-redis-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-redis-tour#t=64)
+
+#### The .env says redis. Are the jobs running?
+
+Not by that alone. A worker that was started on the database goes on reading the database. The status shows what each one reads.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-redis-tour#t=44)
+
+Install a ready-made application · Email · GUI + CLI · 77
+
+### The invoice that never arrived
+
+A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.
+
+- 1:09
+- 7 lessons
+- 4 modules
+- English and Italian captions
+- Free
+
+Video: [Cipi Academy | The invoice that never arrived, 1 minute 9 seconds](https://cipi.sh/video/cipi-academy-brevo.mp4)
+
+#### What you'll learn
+
+- Look for a no
+- Publish the three records
+- Find the bounce
+- MAIL_MAILER=log: no message ever leaves the server.
+
+[Watch in the theater 1:09](https://cipi.sh/academy#brevo) [Notes for every lesson](https://cipi.sh/guides/cipi-academy-brevo-tour) [What to do next](https://cipi.sh/academy#next) [Back to this path](https://cipi.sh/academy#path-install)
+
+**Syllabus**
+
+1. Module 1 **The problem** 0:00–0:14 · 1 lesson
+2. [0:00 The case](https://cipi.sh/guides/cipi-academy-brevo-tour#t=0)
+3. Module 2 **Read the panel** 0:14–0:44 · 3 lessons
+4. [0:14 The domain](https://cipi.sh/guides/cipi-academy-brevo-tour#t=14)
+5. [0:24 The DNS](https://cipi.sh/guides/cipi-academy-brevo-tour#t=24)
+6. [0:34 The message](https://cipi.sh/guides/cipi-academy-brevo-tour#t=34)
+7. Module 3 **Check over SSH** 0:44–0:54 · 1 lesson
+8. [0:44 Check from the CLI](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44)
+9. Module 4 **Decide what to do** 0:54–1:09 · 2 lessons
+10. [0:54 Make the call](https://cipi.sh/guides/cipi-academy-brevo-tour#t=54)
+11. [1:04 What to remember](https://cipi.sh/guides/cipi-academy-brevo-tour#t=64)
+
+#### Would sending it again help?
+
+No. Correct the address. A hard bounce is a final no. Ask the customer for the right address, change it in the shop, and send the invoice there.
+
+[Review the command at 0:44](https://cipi.sh/guides/cipi-academy-brevo-tour#t=44)
 
 After the courses
 
@@ -1466,7 +1653,7 @@ Yes. Download the MP4 and the caption files below the player in each guide.
 
 #### How were the examples recorded?
 
-The introductory tours use a fresh server, the earlier demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples. The GUI + CLI cases use demo screens from the React panel with commands to check on a test server.
+The introductory tours use a fresh server, the earlier demo panel and an app repository. Courses 04–08 replay commands from a local lab. Courses 09–23 use worked examples. The GUI + CLI cases use demo screens from the React panel with commands to check on a test server. Courses 74–77 replay commands that ran on a test server with Cipi 6.3.
 
 #### Can I practise without watching a video?
 

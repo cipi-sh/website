@@ -130,7 +130,11 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | In the `.env` | Its address and login | The path of the file |
 | Backups | Its server's, or its provider's | Cipi's: [profiles](/docs/backups), [`sudo cipi db backup`](/docs/databases#sqlite), the [pre-deploy snapshot](/docs/safe-deploy#snapshot) |
 
+<cipi-term name="db-elsewhere"></cipi-term>
+
 **Cipi connects before it makes anything.** A wrong password, a firewall that does not let this server in, a database that is not there: you read it then, with what to do, and nothing is created. `--db-no-check` creates the app all the same.
+
+<cipi-term name="db-elsewhere-refused"></cipi-term>
 
 | Flag | Meaning | Default |
 | --- | --- | --- |
@@ -142,6 +146,12 @@ $ sudo cipi app create --user=notes --domain=notes.example.com \
 | `--db-ssl-ca` | **Laravel on MySQL or MariaDB**: the certificate authority of a server that wants TLS. `/etc/ssl/certs/ca-certificates.crt` for a public one | no TLS |
 
 Without a terminal and with no flag, an app on a server without a database server gets SQLite. WordPress has no SQLite: it is refused, with the flags to give. To change your mind later, edit the `.env`: `sudo cipi app env shop`. `sudo cipi app show shop` says where the data is.
+
+In the panel it is the *Database* field of **New app**, from version 5.6.0:
+
+<cipi-clips name="elsewhere"></cipi-clips>
+
+<cipi-academy-cta video="elsewhere"></cipi-academy-cta>
 
 > [!tip] On a server on EC2, a Laravel, a Symfony or a WordPress app can have a database on Amazon RDS made for it, with no login to type: [`sudo cipi aws database shop on`](/docs/aws#rds).
 
