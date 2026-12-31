@@ -1496,16 +1496,19 @@ $ sudo cipi app run blog wp redis enable
 
 The button in *Settings → Redis* does not do it: Bedrock and Radicle set `DISALLOW_FILE_MODS`, except in `development`, and the plugin then shows *Enable Object Cache* disabled.
 
-**In a WordPress app, keep the drop-in in the repository**: each deploy is a new release, without the file the command made. On your computer, after `composer install`:
+**In a WordPress app, keep the drop-in in the repository**: each deploy is a new release, without the file the command made. On your computer, after `composer install`, on Bedrock:
 
 ```bash
-# Bedrock
 $ cp web/app/plugins/redis-cache/includes/object-cache.php web/app/object-cache.php
-# Radicle
+```
+
+On Radicle:
+
+```bash
 $ cp public/content/plugins/redis-cache/includes/object-cache.php public/content/object-cache.php
 ```
 
-Commit it and push; copy it again when you update the plugin. Where there is no Redis, as on your computer, put `WP_REDIS_DISABLED=true` in that `.env`: with the drop-in and no server to reach, WordPress shows an error page. In a custom app the file stays through a deploy, which is a `git reset --hard` in place.
+Commit it and push; copy it again when you update the plugin. On a computer with no Redis, put `WP_REDIS_DISABLED=true` in the project's own `.env` there: with the drop-in and no server to reach, WordPress shows an error page. In a custom app the file stays through a deploy, which is a `git reset --hard` in place.
 
 `sudo cipi cache blog object` says what is left.
 
@@ -18577,7 +18580,7 @@ The [object cache](https://cipi.sh/docs/page-cache#object-cache) of a WordPress 
 
 `PUT` with `enabled: true` turns it on (or, on an app where it is on, gives it the new `memory`: what it holds stays); `enabled: false` turns it off. `memory` is megabytes or gigabytes, `16mb` to `8gb`. `flush` empties the app's own instance and answers the status with `flushed`, the keys deleted. All three are **synchronous**.
 
-A refusal is a `422` with the server's words, and nothing has changed: not WordPress, a Laravel or Node app, a `WP_REDIS_*` constant of the site's own in `wp-config.php`, a `wp-config.php` or `.env` that is a link, a `wp-config.php` that `php -l` refuses, no place to write, the RAM. Two refusals on Bedrock and Radicle answer `503` instead, with the server's words too: a `WP_REDIS_*` value of the site's own in the `.env`, and no `.env` where the project reads it. A server whose core can't do it answers `503`, with what to update.
+A refusal is a `422` with the server's words, and nothing has changed: no WordPress in the app, a Laravel or Node app, a `WP_REDIS_*` constant of the site's own in `wp-config.php`, a `wp-config.php` or `.env` that is a link, a `wp-config.php` that `php -l` refuses, no place to write, the RAM. Three refusals answer `503` instead, with the server's words too: a Symfony app and, on Bedrock and Radicle, a `WP_REDIS_*` value of the site's own in the `.env` or no `.env` where the project reads it. A server whose core can't do it answers `503`, with what to update.
 
 ```bash
 $ curl -X PUT https://api.example.com/api/apps/blog/cache/object \
@@ -52996,10 +52999,10 @@ sudo cipi app logs blog --type=wordpress
 
 ### 5. Ship changes with git push (in your repository)
 
-Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress.
+Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress. In a project still on WPackagist, the plugin below is wpackagist-plugin/redis-cache.
 
 ```bash
-composer require wp-plugin/redis-cache   # wpackagist-plugin/redis-cache on WPackagist
+composer require wp-plugin/redis-cache
 git commit -am "Add Redis Object Cache" && git push
 ```
 

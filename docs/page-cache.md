@@ -535,16 +535,19 @@ $ sudo cipi app run blog wp redis enable
 
 The button in *Settings → Redis* does not do it: Bedrock and Radicle set `DISALLOW_FILE_MODS`, except in `development`, and the plugin then shows *Enable Object Cache* disabled.
 
-**In a WordPress app, keep the drop-in in the repository**: each deploy is a new release, without the file the command made. On your computer, after `composer install`:
+**In a WordPress app, keep the drop-in in the repository**: each deploy is a new release, without the file the command made. On your computer, after `composer install`, on Bedrock:
 
 ```bash
-# Bedrock
 $ cp web/app/plugins/redis-cache/includes/object-cache.php web/app/object-cache.php
-# Radicle
+```
+
+On Radicle:
+
+```bash
 $ cp public/content/plugins/redis-cache/includes/object-cache.php public/content/object-cache.php
 ```
 
-Commit it and push; copy it again when you update the plugin. Where there is no Redis, as on your computer, put `WP_REDIS_DISABLED=true` in that `.env`: with the drop-in and no server to reach, WordPress shows an error page. In a custom app the file stays through a deploy, which is a `git reset --hard` in place.
+Commit it and push; copy it again when you update the plugin. On a computer with no Redis, put `WP_REDIS_DISABLED=true` in the project's own `.env` there: with the drop-in and no server to reach, WordPress shows an error page. In a custom app the file stays through a deploy, which is a `git reset --hard` in place.
 
 `sudo cipi cache blog object` says what is left.
 
