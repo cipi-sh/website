@@ -3,11 +3,11 @@
 `cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
 
 ```bash
-$ sudo cipi marketplace                                          # what there is   (--json)
-$ sudo cipi marketplace show kimai                               # what it is for, its licence, what it needs here
+$ sudo cipi marketplace                   # what there is   (--json)
+$ sudo cipi marketplace show kimai        # what it is for, its licence, what it needs here
 $ sudo cipi marketplace install kimai --domain=hours.example.com
-$ sudo cipi marketplace password kimai                           # a new password for its administrator
-$ sudo cipi marketplace update board                             # its current version, with its settings kept
+$ sudo cipi marketplace password kimai    # a new password for its administrator
+$ sudo cipi marketplace update kimai      # its current version, with its settings kept
 ```
 
 The same list is the last **App type** of `sudo cipi app create`, and **Apps → New app → Marketplace** in the [panel](/docs/gui-overview).
@@ -90,12 +90,12 @@ What comes out is an app like the others: `sudo cipi app list` shows it, [backup
 
 `show` lists what an application needs, with a line on what each thing is for and whether it is there already. `install` prints the same list and asks before adding anything.
 
-| | |
+| What | For |
 | --- | --- |
-| A PHP version | Only when no installed one suits: [the versions](#versions) |
-| Node.js 22 | To build the pages of Checkin and Newsletter at every deploy |
+| A PHP version | The application, when no installed one suits: [the versions](#versions) |
+| Node.js 22 | Checkin and Newsletter, whose pages are built at every deploy |
 | [WP-CLI](/docs/packages) | WordPress |
-| The scanners of Hackly | Nmap with dig and whois, Gitleaks, Nuclei, OWASP ZAP with a Java runtime, Nikto, WPScan, Trivy, Semgrep, Checkov: the [packages](/docs/packages) of Cipi |
+| [Packages](/docs/packages) of Cipi | Hackly, for its scans: Nmap with dig and whois, Gitleaks, Nuclei, OWASP ZAP with a Java runtime, Nikto, WPScan, Trivy, Semgrep, Checkov |
 
 They stay when the application is deleted, for the other apps that may use them.
 
@@ -103,7 +103,7 @@ They stay when the application is deleted, for the other apps that may use them.
 
 Each application leaves with one administrator. Cipi makes the password, prints it once and keeps no copy: `sudo cipi marketplace password <app>` sets a new one. An account the project ships with, with a password everybody knows, is replaced. A few differ:
 
-| | |
+| Application | How one signs in |
 | --- | --- |
 | phpMyAdmin | A user and a password asked by Nginx, before its own page. There, each database opens with its own user; `root` cannot sign in |
 | Jirafeau | One password, for sending files and for `/admin.php`. Whoever has a link needs none |
@@ -149,8 +149,8 @@ Nothing updates by itself. Before a big jump, make a [backup](/docs/backups).
 
 ## What is not in the list {#not-listed}
 
-| | |
+| What you have in mind | Use |
 | --- | --- |
-| Distributed as a Docker image only | [Docker services](/docs/docker-services) |
+| An application distributed as a Docker image only | [Docker services](/docs/docker-services) |
 | Another PHP application, or one you want to configure yourself | A [custom app](/docs/custom-apps), from Git or over SFTP |
 | A new Laravel, Symfony or WordPress project of yours | Its own type in [`sudo cipi app create`](/docs/create-app), from your repository |
