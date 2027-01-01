@@ -56,7 +56,7 @@ blog/
 /wp-content/upgrade/
 ```
 
-Leave `wp-config.php` out: Cipi writes its own and links it into every release. A `composer.json` at the root is installed at every deploy, so plugins from [wpackagist](https://wpackagist.org) work in a classic layout too.
+Leave `wp-config.php` out: Cipi writes its own and links it into every release. A `composer.json` at the root is installed at every deploy, so plugins from [WP Packages](https://wp-packages.org) or [WPackagist](https://wpackagist.org) work in a classic layout too.
 
 **Bedrock.** The [roots.io](https://roots.io/bedrock/) layout, where WordPress and plugins are Composer packages:
 
@@ -232,7 +232,7 @@ All three arrive the way your own code does:
 
 | What | Classic | Bedrock |
 | --- | --- | --- |
-| A plugin | Commit it to `wp-content/plugins`, or `composer require wpackagist-plugin/<name>` with a `composer.json` at the root | `composer require wpackagist-plugin/<name>` |
+| A plugin | Commit it to `wp-content/plugins`, or `composer require wp-plugin/<name>` with a `composer.json` at the root that has [WP Packages](https://wp-packages.org) | `composer require wp-plugin/<name>` (`wpackagist-plugin/<name>` in a project still on WPackagist) |
 | WordPress itself | Update locally, commit | `composer update roots/wordpress` |
 | Then | `git push` | `git push` |
 
@@ -327,7 +327,7 @@ Coming from shared hosting, step by step: [move WordPress from cPanel or Plesk t
 
 - **Cron.** `wp-cron.php` runs every minute from the app's crontab, so scheduled posts and WooCommerce jobs don't wait for a visitor.
 - **Page cache.** `sudo cipi cache blog on` has Nginx answer anonymous visitors without PHP ([the guide](https://cipi.sh/guides/wordpress-cache)).
-- **Object cache.** `sudo cipi cache blog object on` gives the site a Valkey of its own and writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout; on Bedrock add them to `config/application.php`).
+- **Object cache.** `sudo cipi cache blog object on` gives the site a Valkey of its own and writes the `WP_REDIS_*` lines into `~/shared/wp-config.php` (classic layout) or `~/shared/.env` ([Bedrock and Radicle](https://cipi.sh/docs/page-cache#object-cache-bedrock)).
 - **Backups.** `~/shared` (uploads, `.env`) and the database; the code comes back from Git:
 
 ```bash

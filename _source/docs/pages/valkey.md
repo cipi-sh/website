@@ -105,7 +105,7 @@ The same, for one app, is on the app's own page: the **Cache** tab of a Laravel 
 
 ## WordPress: an object cache {#wordpress}
 
-A WordPress app — a [custom app](/docs/custom-apps) — has no `.env` and no Valkey until its object cache is turned on:
+A WordPress app has no Valkey until its object cache is turned on:
 
 ```bash
 $ sudo cipi cache blog object on --memory=128mb
@@ -120,7 +120,7 @@ It is `cipi-valkey@blog`, the same service, sandbox, port range and 40-character
 | **Holds** | Cache, sessions, queues | WordPress's objects: options, posts, terms, transients |
 | **Saved to disk** | Yes | **No** — an object cache is rebuilt, never restored |
 | **At its memory limit** | `--maxmemory` and `--policy` of your choice | Its memory (16 MB to 8 GB, 64 MB by default), the keys used least recently going first (`allkeys-lru`) |
-| **Its address goes in** | `.env` (`REDIS_*`) | `wp-config.php` (`WP_REDIS_*`, between two lines Cipi writes) |
+| **Its address goes in** | `.env` (`REDIS_*`) | `wp-config.php`, or the `.env` on Bedrock and Radicle (`WP_REDIS_*`, between two lines Cipi writes) |
 | **Listed by** | `sudo cipi valkey list` | `sudo cipi cache <app> object` |
 
 `sudo cipi valkey isolate` and `sudo cipi valkey list` are for Laravel apps; a WordPress instance comes and goes with `sudo cipi cache <app> object on` and `off`. The how-to, the plugin it works with and what Cipi writes are in [Page cache → object cache](/docs/page-cache#object-cache).

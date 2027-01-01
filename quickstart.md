@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-21
+URL: https://cipi.sh/quickstart · Last updated: 2027-01-01
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 
@@ -315,10 +315,10 @@ sudo cipi app logs blog --type=wordpress
 
 ### 5. Ship changes with git push (in your repository)
 
-Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress.
+Plugins, themes and WordPress updates arrive through the repository: wp-admin does not install them, because each deploy replaces the release whole. Every push deploys: Cipi answers the webhook itself, nothing is installed in WordPress. In a project still on WPackagist, the plugin below is wpackagist-plugin/redis-cache.
 
 ```bash
-composer require wpackagist-plugin/redis-cache
+composer require wp-plugin/redis-cache
 git commit -am "Add Redis Object Cache" && git push
 ```
 

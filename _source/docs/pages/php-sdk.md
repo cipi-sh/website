@@ -302,7 +302,7 @@ $cipi->cache()->disable('blog');
 `cache()` is the [page cache](/docs/page-cache) of an app: Nginx keeps the page PHP made and answers the next visitors without running PHP — not OPcache, which is always on. Cipi empties it after every deploy; call `purge()` with the pages that changed — a path, a prefix ending in `*`, a URL on a domain of the app, 500 at most — or `clear()` for all of them. Inside the app itself, the [WordPress plugin](/docs/page-cache#wordpress) and the [`cipi/cache` package](/docs/page-cache#php) purge without a token. `exclude()` sets the [paths of its own](/docs/page-cache#exclude) an app keeps out — `*` is anything — and `enable()` takes the same list as `exclude:`. `storage:` keeps the pages [on disk or in memory](/docs/page-cache#memory); a size the server's RAM can't take is a `ValidationException` with the numbers.
 
 ```php
-$cipi->objectCache()->enable('blog');                    // WordPress: a Valkey of its own, WP_REDIS_* in wp-config.php
+$cipi->objectCache()->enable('blog');                    // WordPress: a Valkey of its own, WP_REDIS_* in wp-config.php (or .env)
 $cipi->objectCache()->enable('blog', '256mb');           // on already: a new memory, what it holds stays
 $status = $cipi->objectCache()->show('blog')['data'];    // enabled, memory, ready, dropin, keys, hit_ratio, ram, …
 $status['ready'];                                        // false until Redis Object Cache's drop-in is installed
@@ -310,7 +310,7 @@ $cipi->objectCache()->flush('blog')['data']['flushed'];  // keys deleted — thi
 $cipi->objectCache()->disable('blog');
 ```
 
-`objectCache()` is the [WordPress object cache](/docs/page-cache#object-cache) of a custom app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
+`objectCache()` is the [WordPress object cache](/docs/page-cache#object-cache) of an app: a Valkey of the app's own, with a memory limit and nothing saved to disk, its address written in `wp-config.php` (the `.env` on Bedrock and Radicle) as the app's user. WordPress uses it once the plugin Redis Object Cache has installed its drop-in — `ready` says when. A refusal (not WordPress, a `WP_REDIS_*` constant of the site's own, a `wp-config.php` that is a link, the RAM) is a `ValidationException` and changes nothing. No password is ever returned. Abilities `services-view` and `services-manage`.
 
 @section sdk-data
 

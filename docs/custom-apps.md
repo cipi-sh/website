@@ -2,7 +2,7 @@
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-31 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2027-01-01 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
@@ -139,7 +139,7 @@ An app with a repository has no such page: its first `sudo cipi deploy` brings t
 | I uploaded my site and still see *Coming soon*. | The page answers only while the document root has no `index.html` or `index.php`. Check that the files went into the document root (`~/htdocs/www` with `--docroot=www`, not `~/htdocs`): `sudo cipi app show mysite` says which it is. |
 | My app still shows a page saying it is being deployed. | That is the `index.html` placeholder of an app created with an older Cipi, and it comes before `index.php`: delete it (`rm ~/htdocs/index.html`). New apps don't need that. |
 | Can a custom app use the page cache? | Yes: [`sudo cipi cache mysite on`](https://cipi.sh/docs/page-cache) has Nginx answer anonymous visitors without running PHP. For WordPress, see [the guide](https://cipi.sh/guides/nginx-page-cache-purge). |
-| And an object cache for WordPress? | `sudo cipi cache mysite object on` gives it a Valkey of its own and writes its `WP_REDIS_*` lines in `wp-config.php`; the plugin Redis Object Cache does the rest ([object cache](https://cipi.sh/docs/page-cache#object-cache)). Every layer, step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache). |
+| And an object cache for WordPress? | `sudo cipi cache mysite object on` gives it a Valkey of its own and writes its `WP_REDIS_*` lines in `wp-config.php`, or in the `.env` on [Bedrock and Radicle](https://cipi.sh/docs/page-cache#object-cache-bedrock); the plugin Redis Object Cache does the rest ([object cache](https://cipi.sh/docs/page-cache#object-cache)). Every layer, step by step: [caching WordPress with Cipi](https://cipi.sh/guides/wordpress-cache). |
 | Step-by-step examples? | [WordPress over SFTP](https://cipi.sh/guides/deploy-wordpress-custom-app), [WordPress from Git](https://cipi.sh/guides/wordpress-git-zero-downtime), [WooCommerce](https://cipi.sh/guides/woocommerce-vps), [Symfony](https://cipi.sh/guides/deploy-symfony), and [plain PHP, static sites and other CMSs](https://cipi.sh/guides/custom-apps-php-static-cms). |
 
 ---

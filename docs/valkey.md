@@ -2,7 +2,7 @@
 
 > Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
 
-URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-31 · Section: Server & runtime
+URL: https://cipi.sh/docs/valkey · Last updated: 2027-01-01 · Section: Server & runtime
 
 Valkey is the open-source (BSD, Linux Foundation) continuation of Redis: same protocol, same `phpredis` driver, same `REDIS_*` variables. Cipi gives **each Laravel app its own instance**, so no app can read or flush another's cache, sessions or jobs — and a WordPress app one of its own for its [object cache](https://cipi.sh/docs/valkey#wordpress).
 
@@ -123,7 +123,7 @@ The same, for one app, is on the app's own page: the **Cache** tab of a Laravel 
 
 ## WordPress: an object cache
 
-A WordPress app — a [custom app](https://cipi.sh/docs/custom-apps) — has no `.env` and no Valkey until its object cache is turned on:
+A WordPress app has no Valkey until its object cache is turned on:
 
 ```bash
 $ sudo cipi cache blog object on --memory=128mb
@@ -138,7 +138,7 @@ It is `cipi-valkey@blog`, the same service, sandbox, port range and 40-character
 | **Holds** | Cache, sessions, queues | WordPress's objects: options, posts, terms, transients |
 | **Saved to disk** | Yes | **No** — an object cache is rebuilt, never restored |
 | **At its memory limit** | `--maxmemory` and `--policy` of your choice | Its memory (16 MB to 8 GB, 64 MB by default), the keys used least recently going first (`allkeys-lru`) |
-| **Its address goes in** | `.env` (`REDIS_*`) | `wp-config.php` (`WP_REDIS_*`, between two lines Cipi writes) |
+| **Its address goes in** | `.env` (`REDIS_*`) | `wp-config.php`, or the `.env` on Bedrock and Radicle (`WP_REDIS_*`, between two lines Cipi writes) |
 | **Listed by** | `sudo cipi valkey list` | `sudo cipi cache <app> object` |
 
 `sudo cipi valkey isolate` and `sudo cipi valkey list` are for Laravel apps; a WordPress instance comes and goes with `sudo cipi cache <app> object on` and `off`. The how-to, the plugin it works with and what Cipi writes are in [Page cache → object cache](https://cipi.sh/docs/page-cache#object-cache).
