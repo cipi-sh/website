@@ -2,7 +2,7 @@
 
 > Custom apps host plain PHP, a WordPress run from its dashboard, other CMSs and static sites from Git or SFTP: how Cipi serves them and deploys into ~/htdocs.
 
-URL: https://cipi.sh/docs/custom-apps · Last updated: 2027-01-01 · Section: Apps
+URL: https://cipi.sh/docs/custom-apps · Last updated: 2026-12-31 · Section: Apps
 
 Custom apps host anything that has no type of its own: plain PHP, static files, Drupal and other CMSs, a WordPress run from its dashboard. Code lives in `~/htdocs`, deployed from Git or uploaded over SFTP. It is the one app type that needs no Git repository.
 
