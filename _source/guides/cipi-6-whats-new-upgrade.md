@@ -37,6 +37,8 @@ faq:
   - Is Cipi 6 on Caddy now? | No, nginx stays. Caddy was weighed for this release: its automatic TLS is what Cipi already does with certbot, and the page cache, Shield, the WAF, the Optimizer and the balancer are written for nginx.
   - Can I hold a server back? | Yes: sudo cipi self-update policy --delay=12h waits that long before installing a new release; servers that should stay put can be updated by hand only.
 ---
+> [!tip] This guide is about 6.0. The marketplace, a database elsewhere and the queues on Redis came with 6.3: [what each version added](/docs/whats-new).
+
 ## Nothing changes until you ask {#opt-in}
 
 A Cipi server updates itself every night (03:50), so most servers will be on 6 without anyone logging in. That's safe because **every feature of Cipi 6 is off until it's asked for** — for the server, or for one app. The update installs the commands, extends the panel API's whitelist, and writes one thing: a page-cache rule so that WordPress kept in `/wp/` (Bedrock, Radicle) never has its back office cached ([#646](https://github.com/cipi-sh/cipi/issues/646)).

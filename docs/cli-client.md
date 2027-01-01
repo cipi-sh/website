@@ -2,7 +2,7 @@
 
 > cipi-cli is one Go binary for Linux and macOS that manages Cipi servers through their API, without SSH: apps, deploys, SSL, databases, a profile per server.
 
-URL: https://cipi.sh/docs/cli-client · Last updated: 2026-12-31 · Section: API & integrations
+URL: https://cipi.sh/docs/cli-client · Last updated: 2027-01-01 · Section: API & integrations
 
 `cipi-cli` manages your Cipi servers **from your laptop, without SSH**. It's a single Go binary (Linux and macOS, amd64 and arm64, MIT) that talks to each server's [Cipi API](https://cipi.sh/docs/api): apps, deploys, `cipi.yml`, SSL, databases and anonymized dumps, PHP, services, keys, SMTP, health checks and disk usage. One profile per server, so a fleet is one command away.
 

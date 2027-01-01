@@ -172,7 +172,7 @@ def promo_html() -> str:
         f'<div class="ac-promo-copy"><a class="ac-promo-logo" href="/academy">{logo_html("ac-logo--lg")}</a>'
         f'<h2 id="academy-title">Learn Cipi by <span>watching it run.</span></h2>'
         f'<p>{WORDS.get(t["courses"], str(t["courses"]))} free video courses. Deploy an app from the shell or the panel, '
-        f'then follow one issue through both. Six paths pair short videos with exercises you can try on a test server.</p>'
+        f'then follow one issue through both. Seven paths pair short videos with exercises you can try on a test server.</p>'
         f'<ul class="ac-promo-stats"><li><b>{t["courses"]}</b> courses</li><li><b>{t["minutes"]}</b> minutes</li>'
         f'<li><b>{t["lessons"]}</b> lessons</li></ul>'
         f'<a class="btn btn-lime ac-promo-go" href="/academy">Open the Academy'
@@ -309,7 +309,7 @@ def page_ld(url: str) -> list[dict]:
     """The Academy page: a collection of the courses, each a VideoObject."""
     vids = [video_ld(i) for i in ORDER]
     return [{"@type": "CollectionPage", "@id": f"{url}#webpage", "url": url, "name": "Cipi Academy",
-             "description": "Six paths pair panel screens and shell commands with exercises, from the first deploy to recovery.",
+             "description": "Seven paths pair panel screens and shell commands with exercises, from the first deploy to recovery.",
              "inLanguage": "en", "isPartOf": {"@id": seo.WEBSITE_ID}, "about": {"@id": seo.SOFTWARE_ID},
              "breadcrumb": {"@id": f"{url}#breadcrumb"},
              "mainEntity": {"@type": "ItemList", "numberOfItems": len(vids), "itemListElement": [

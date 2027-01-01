@@ -1,0 +1,118 @@
+{
+ "area": "Queues",
+ "music": ["steady", 376],
+ "scenes": [
+  {
+   "type": "title",
+   "say": [
+    {"en": "The jobs and the cache on Redis", "it": "I job e la cache su Redis"}
+   ]
+  },
+  {
+   "type": "case",
+   "text": "The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.",
+   "cols": [["Queues", "In the database"], ["Cache", "In the database"], ["Valkey", "Its own, ready"]],
+   "say": [
+    {"en": "The shop keeps its jobs and its cache in the database.", "it": "Lo shop tiene i job e la cache nel database."},
+    {"en": "It has a Redis of its own, ready. Let's move both.", "it": "Ha un Redis tutto suo, già pronto. Spostiamoli entrambi."}
+   ]
+  },
+  {
+   "type": "screen",
+   "path": "ssh / shop / Queues",
+   "lines": [
+    "$ sudo cipi worker redis status shop",
+    [["  Queues on Redis: ", "dim"], ["disabled", "warn"]],
+    [["  .env: ", "dim"], ["QUEUE_CONNECTION=database", ""]],
+    [["  Worker default: ", "dim"], ["database, RUNNING", ""]],
+    "",
+    "$ sudo cipi worker redis enable shop",
+    [["→ Trying Redis from 'shop'...", "dim"]],
+    [["→ Moving the queues of 'shop' to Redis (each worker finishes the job it is on)...", "dim"]],
+    [["✓ ", "ok"], ["The queues of 'shop' are on Redis — workers: default", ""]]
+   ],
+   "label": "The queues",
+   "title": "Move the workers too",
+   "fact": "The .env is not enough.",
+   "note": "A worker has its connection on its command line.",
+   "say": [
+    {"en": "One command moves the queues: the environment file, and every worker.", "it": "Un comando sposta le code: il file d’ambiente e ogni worker."},
+    {"en": "With the file alone, the jobs would wait and nothing would run them.", "it": "Con il solo file, i job resterebbero in attesa e nessuno li eseguirebbe."}
+   ]
+  },
+  {
+   "type": "screen",
+   "path": "ssh / shop / Queues",
+   "lines": [
+    "$ sudo cipi worker redis status shop",
+    [["  Queues on Redis: ", "dim"], ["enabled", "ok"]],
+    [["  .env: ", "dim"], ["QUEUE_CONNECTION=redis", ""]],
+    [["  Worker default: ", "dim"], ["redis, RUNNING", "ok"]],
+    [["  Valkey: ", "dim"], ["own, 127.0.0.1:6408", ""]],
+    [["  Waiting on Redis: ", "dim"], ["0 job(s)", ""]]
+   ],
+   "label": "The proof",
+   "title": "Read what each worker reads",
+   "fact": "redis, RUNNING",
+   "note": "No job is waiting.",
+   "say": [
+    {"en": "Ask for the status. The worker reads Redis, and it is running.", "it": "Chiedi lo stato. Il worker legge da Redis ed è in esecuzione."},
+    {"en": "The last line counts the jobs that wait.", "it": "L’ultima riga conta i job in attesa."}
+   ]
+  },
+  {
+   "type": "screen",
+   "path": "ssh / shop / Cache",
+   "lines": [
+    "$ sudo cipi cache shop store redis",
+    [["→ Trying redis from 'shop'...", "dim"]],
+    [["→ Moving the cache of 'shop' to redis...", "dim"]],
+    [["→ Restarting its workers (each finishes the job it is on)...", "dim"]],
+    [["✓ ", "ok"], ["The cache of 'shop' is on redis", ""]],
+    [["  Nothing is copied: what was on database stays there, and is read again if you go back.", "dim"]]
+   ],
+   "label": "The cache",
+   "title": "Start from empty",
+   "fact": "Nothing is copied.",
+   "note": "The first requests fill it again.",
+   "say": [
+    {"en": "Now the cache. It is tried first, then moved.", "it": "Ora la cache. Prima viene provata, poi spostata."},
+    {"en": "Nothing is copied: the first requests fill it again, so choose a quiet hour.", "it": "Non si copia nulla: le prime richieste la riempiono di nuovo, quindi scegli un’ora tranquilla."}
+   ]
+  },
+  {
+   "type": "shell",
+   "title": "Check both after the next deploy",
+   "size": 31,
+   "lines": [
+    "$ sudo cipi worker redis status shop | grep Worker",
+    [["  Worker default: ", "dim"], ["redis, RUNNING", ""]],
+    "$ sudo cipi cache shop store",
+    [["  Cache of 'shop': ", "dim"], ["redis", ""], [" (CACHE_STORE in the .env)", "dim"]],
+    [["  Valkey: ", "dim"], ["own, 127.0.0.1:6408", ""]]
+   ],
+   "look": "redis on both lines, and a worker that is RUNNING.",
+   "say": [
+    {"en": "After the next deploy, check the two settings again.", "it": "Dopo il prossimo deploy, ricontrolla le due impostazioni."},
+    {"en": "Both should say Redis, and the worker should be running.", "it": "Entrambe devono dire Redis, e il worker deve essere in esecuzione."}
+   ]
+  },
+  {
+   "type": "answer",
+   "answer": "Not by that alone.",
+   "text": "A worker that was started on the database goes on reading the database. The status shows what each one reads.",
+   "say": [
+    {"en": "The file says Redis, but a worker may still read the database.", "it": "Il file dice Redis, ma un worker può leggere ancora dal database."},
+    {"en": "Check what each worker reads, then count the jobs.", "it": "Controlla da dove legge ogni worker, poi conta i job."}
+   ]
+  },
+  {
+   "type": "takeaway",
+   "title": "Check the worker, not only the file.",
+   "link": "cipi.sh/docs/workers",
+   "say": [
+    {"en": "Check the worker, not only the file.", "it": "Controlla il worker, non solo il file."}
+   ]
+  }
+ ]
+}

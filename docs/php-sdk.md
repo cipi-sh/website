@@ -2,7 +2,7 @@
 
 > cipi/sdk is the PHP client for the Cipi API: manage apps, deploys, cipi.yml, domains, databases and backups from Laravel, Symfony or any PHP script, over HTTPS.
 
-URL: https://cipi.sh/docs/php-sdk · Last updated: 2026-12-31 · Section: API & integrations
+URL: https://cipi.sh/docs/php-sdk · Last updated: 2027-01-01 · Section: API & integrations
 
 `cipi/sdk` is the **PHP client for the Cipi API**. From a Laravel app, a Symfony service or a plain script, one token calls the same surface as [cipi-cli](https://cipi.sh/docs/cli-client) and the [web panel](https://cipi.sh/docs/gui): apps, deploys, `cipi.yml`, domains, databases, backups and the server. It runs on your machine over HTTPS: no SSH, no shelling out to `cipi`.
 

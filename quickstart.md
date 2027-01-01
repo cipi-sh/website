@@ -2,7 +2,7 @@
 
 > Pick what you want to do and follow the steps: set up a VPS, deploy Laravel, WordPress, Symfony or Laravel Rust, cipi.yml, backups, alerts, the web panel, Cloudflare, wildcards and more. Real commands, explained for beginners.
 
-URL: https://cipi.sh/quickstart · Last updated: 2026-12-31
+URL: https://cipi.sh/quickstart · Last updated: 2027-01-01
 
 Pick what you want to do, follow the steps. Every path uses the real commands, says where to type them, and links to the docs and guides when you want more.
 

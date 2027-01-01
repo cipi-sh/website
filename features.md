@@ -19,8 +19,8 @@ Provisioning, deploys, domains, databases, backups, monitoring and security, on 
 [Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
 
 - **7** App types: Laravel, WordPress, Symfony, PHP, Node, Laravel Rust, Laravel Go
-- **4** Ways in: CLI, web panel, REST API, MCP
-- **30** Connectors: clouds, DNS, storage, e-mail, monitoring
+- **26** Ready-made applications in the marketplace
+- **34** Connectors: clouds, DNS, storage, e-mail, monitoring
 - **$0** For every feature, on every server
 
 Highlights
@@ -33,11 +33,17 @@ Each area has its own page, with the explainer video, real screens and the comma
 
 - [Runtimes: PHP, Rust & Go](https://cipi.sh/features/runtimes): Laravel first, then WordPress, Symfony, any PHP and Node, plus Laravel Rust and Laravel Go, compiled on deploy. Runtimes
 
+- [New](https://cipi.sh/features/marketplace): Marketplace Matomo, Moodle, Kimai, WordPress and 22 more open source applications, installed and configured, down to the login. Marketplace
+
 - [New](https://cipi.sh/features/serverless): Serverless on AWS Lambda for a few routes or for the whole app, and RDS, ElastiCache, SQS, SES and S3 when an app needs them. Serverless
 
 - [Security & compliance](https://cipi.sh/security): Isolation, encryption, patching, Zero Trust, tamper-evident audit trails and compliance evidence. Security
 
 - [Backups & monitoring](https://cipi.sh/features/operations): Encrypted backups to S3 and SFTP, migrations between servers, metrics, uptime history and alerts. Operations
+
+- [Web panel](https://cipi.sh/features/web-panel): Every server and every app in the browser, with roles, SSO and passkeys. Hosted by you, on a server of yours. Web panel
+
+- [Configuration as code](https://cipi.sh/features/cipi-yml): PHP, workers, domains and backups in a `cipi.yml` next to your code, reviewed in pull requests. cipi.yml
 
 - [Panel, API, MCP & more](https://cipi.sh/features/ecosystem): The web panel, the desktop app, the REST API, the PHP SDK, cipi-cli, MCP for AI and the WHMCS module, around one core. Ecosystem
 
@@ -74,12 +80,13 @@ Each app is a cell: its own Linux user, PHP pool, database and Valkey.
 - [**Laravel** Queues, scheduler, the full treatment](https://cipi.sh/docs/create-app)
 - [**Octane on FrankenPHP** Next to PHP-FPM apps, pinned builds](https://cipi.sh/docs/octane)
 - [**Queues & Horizon** Supervisor workers per app](https://cipi.sh/docs/workers)
+- [**Queues on Redis** The .env and every worker, in one command](https://cipi.sh/docs/workers#redis)
 - [**Reverb WebSockets** Behind Nginx, one flag](https://cipi.sh/docs/reverb)
 - [**WordPress from Git** Classic, Bedrock or Radicle, zero downtime](https://cipi.sh/docs/wordpress-apps)
 - [**Symfony** Composer, AssetMapper, Doctrine migrations](https://cipi.sh/docs/symfony-apps)
 - [**Laravel Rust** Compiled on deploy, switched blue/green](https://cipi.sh/docs/laravel-rust)
 - [**Laravel Go** go build on deploy, switched blue/green](https://cipi.sh/docs/laravel-go)
-- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/docs/marketplace)
+- [**Marketplace** Matomo, Moodle, Kimai, WordPress: ready-made, installed](https://cipi.sh/features/marketplace)
 - [**Node apps** SPA, static and SSR frontends](https://cipi.sh/docs/node-apps)
 - [**Custom PHP & static** Any PHP app or CMS, SFTP sites](https://cipi.sh/docs/custom-apps)
 - [**PHP versions** 8.3 to 8.6 side by side, php.ini per app](https://cipi.sh/docs/php)
@@ -108,6 +115,9 @@ A database and a cache of their own for every app, on the server or on AWS.
 [Databases docs →](https://cipi.sh/docs/databases)
 
 - [**MariaDB & PostgreSQL** Create, back up, restore, rotate passwords](https://cipi.sh/docs/databases)
+- [**A database elsewhere** A managed one or another server, tried first](https://cipi.sh/docs/create-app#database-elsewhere)
+- [**SQLite** A file per app, in the backups](https://cipi.sh/docs/databases#sqlite)
+- [**Cache on Redis or file** Moved in one command, back in another](https://cipi.sh/docs/valkey#cache-store)
 - [**Valkey per app** Cache, sessions and queues, isolated](https://cipi.sh/docs/valkey)
 - [**Meilisearch** Opt-in, for Laravel Scout](https://cipi.sh/docs/search)
 - [**Database anonymizer** Production data without personal data](https://cipi.sh/docs/anonymizer)
@@ -173,7 +183,7 @@ Demos of the real terminal and panel, and hand-drawn explainers a minute at a ti
 
 #### Product demos The real terminal and the real panel, step by step
 
-[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel)
+[*0:36* Demo · Terminal **From a fresh VPS to production** A real terminal session: install Cipi, create an app, deploy it and turn on HTTPS.](https://cipi.sh/quickstart) [*0:41* Demo · Terminal **Deploy, roll back, preview** Releases kept on disk, a push that deploys, a preview for a branch and health checks, in the shell.](https://cipi.sh/features/deploys) [*0:43* Demo · Terminal **Every app type, one server** WordPress from Git, Symfony with PostgreSQL, and blue/green deploys of Laravel Rust and Laravel Go.](https://cipi.sh/features/runtimes) [*0:50* Demo · Terminal **Operate and secure** Backups to S3, per-minute metrics, alert channels and the firewall, from the shell.](https://cipi.sh/features/operations) [*0:53* Demo · Web panel **Create and ship an app in the panel** The real web panel: create an app, deploy it with its audit, and manage domains and HTTPS.](https://cipi.sh/features/web-panel) [*1:11* Demo · Web panel **Watch your servers in the panel** Fleet health, per-minute metrics with deploys marked, and alerts per channel, in the browser.](https://cipi.sh/features/operations) [*0:40* Demo · Web panel **Environment, data and team in the panel** Masked secrets in .env, databases across servers, and invites with per-app abilities.](https://cipi.sh/features/web-panel) [*0:44* Demo · Terminal and panel **The marketplace: from the list to the login** What an application needs, Matomo installed from the shell, and Kimai from the web panel.](https://cipi.sh/features/marketplace) [*0:42* Demo · Terminal and panel **A database elsewhere, queues and cache on Redis** An app on a database of another machine, then its queues and its cache moved to Redis.](https://cipi.sh/docs/create-app)
 
 #### Explainers What Cipi does, drawn in a minute
 

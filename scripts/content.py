@@ -37,7 +37,7 @@ PUBLISHER = {"@id": seo.ORG_ID}
 
 GUIDE_CATS = [
     ("start", "Get started", "From a fresh server to a live app."),
-    ("academy", "Cipi Academy", "Work through a case in the panel and the shell. Six paths cover first steps, deploys, diagnostics, speed, recovery and operations."),
+    ("academy", "Cipi Academy", "Work through a case in the panel and the shell. Seven paths cover first steps, deploys, diagnostics, speed, recovery, operations and ready-made applications."),
     ("strategy", "Choosing Cipi", "Self-hosted or managed, open source licences, enterprise use and hosting providers."),
     ("providers", "Cloud providers", "Cipi on AWS, DigitalOcean, Hetzner and more."),
     ("laravel", "Laravel", "Octane, Reverb, queues, search and deploys, step by step."),

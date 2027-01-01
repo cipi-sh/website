@@ -2,7 +2,7 @@
 
 > Valkey, the open-source continuation of Redis, with one instance per app: move Laravel cache, sessions and queues to it, and give WordPress an object cache.
 
-URL: https://cipi.sh/docs/valkey · Last updated: 2026-12-31 · Section: Server & runtime
+URL: https://cipi.sh/docs/valkey · Last updated: 2027-01-01 · Section: Server & runtime
 
 Valkey is the open-source (BSD, Linux Foundation) continuation of Redis: same protocol, same `phpredis` driver, same `REDIS_*` variables. Cipi gives **each Laravel app its own instance**, so no app can read or flush another's cache, sessions or jobs — and a WordPress app one of its own for its [object cache](https://cipi.sh/docs/valkey#wordpress).
 
@@ -53,6 +53,19 @@ $ sudo cipi cache myapp store              # where it is, and whether its Valkey
 $ sudo cipi cache myapp store redis
 $ sudo cipi cache myapp store file
 $ sudo cipi cache myapp store database
+```
+
+Where the cache of an app is:
+
+```console
+$ sudo cipi cache shop store
+  Cache of 'shop': database (CACHE_STORE in the .env)
+$ sudo cipi cache shop store redis
+→ Trying redis from 'shop'...
+→ Moving the cache of 'shop' to redis...
+→ Restarting its workers (each finishes the job it is on)...
+✓ The cache of 'shop' is on redis
+  Nothing is copied: what was on database stays there, and is read again if you go back.
 ```
 
 | | |

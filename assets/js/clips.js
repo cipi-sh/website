@@ -23,13 +23,23 @@
         'clip-app-domains': 0.6715,
         'clip-app-env': 1.2278,
         'clip-app-env-dirty': 1.2278,
+        'clip-app-marketplace': 0.9514,
         'clip-app-metrics': 1.1382,
         'clip-apps': 0.7639,
+        'clip-brevo': 0.625,
+        'clip-brevo-dns': 0.625,
+        'clip-brevo-env': 0.625,
+        'clip-brevo-log': 0.625,
         'clip-create-app': 1.0417,
+        'clip-create-app-database': 1.0417,
         'clip-dashboard': 0.6375,
         'clip-databases': 0.6528,
+        'clip-databases-none': 0.625,
         'clip-job-credentials': 1.0417,
         'clip-job-deploy': 0.6944,
+        'clip-marketplace': 1.0417,
+        'clip-marketplace-form': 1.0417,
+        'clip-marketplace-result': 1.0417,
         'clip-metrics-hover': 0.7639,
         'clip-notifications': 1.3681,
         'clip-notifications-add': 0.8333,
@@ -48,11 +58,24 @@
             shots: [
                 { img: 'clip-apps', cam: [1, .5, 0], cur: [.589, .42], cap: "Every app of every server, in one list.", ms: 1600 },
                 { img: 'clip-apps', cam: [1.6, .941, .096], cur: [.941, .096], click: true, cap: "New app.", ms: 1500 },
-                { img: 'clip-create-app', cam: [1.25, .389, .225], cur: [.389, .225], click: true, cap: "Pick the type: Laravel, Symfony, WordPress, Node, Rust, Go or custom PHP.", ms: 2200 },
+                { img: 'clip-create-app', cam: [1.25, .389, .225], cur: [.389, .225], click: true, cap: "Pick the type: Laravel, Symfony, WordPress, Node, Rust, Go, custom PHP or one from the marketplace.", ms: 2200 },
                 { img: 'clip-create-app', cam: [1.35, .388, .46], cur: [.388, .46], click: true, cap: "Name, domain and Git repository. The form only offers what the server has installed.", ms: 2400 },
                 { img: 'clip-create-app', cam: [1.25, .659, .928], cur: [.659, .928], click: true, cap: "Create.", ms: 1500 },
                 { img: 'clip-job-credentials', cam: [1.35, .51, .242], cur: [.51, .242], cap: "The job checks that the deploy key can read the repository.", ms: 2400 },
                 { img: 'clip-job-credentials', cam: [1.3, .738, .324], cur: [.738, .324], click: true, cap: "One-time credentials, with copy buttons. Never stored by the panel.", ms: 2600 }
+            ]
+        },
+        marketplace: {
+            title: "Install from the marketplace", sub: "26 ready-made applications, configured",
+            shots: [
+                { img: 'clip-marketplace', cam: [1.25, .611, .51], cur: [.611, .51], click: true, cap: "New app, then Marketplace: 26 open source applications.", ms: 2200 },
+                { img: 'clip-marketplace', cam: [1.35, .609, .602], cur: [.609, .602], cap: "Each one says what it is for.", ms: 1900 },
+                { img: 'clip-marketplace-form', cam: [1.35, .391, .572], cur: [.391, .572], click: true, cap: "Choose one: its licence, and what it needs on this server.", ms: 2500 },
+                { img: 'clip-marketplace-form', cam: [1.35, .612, .833], cur: [.612, .833], click: true, cap: "A name, a domain, the administrator.", ms: 2200 },
+                { img: 'clip-marketplace-form', cam: [1.25, .674, .929], cur: [.674, .929], click: true, cap: "Install.", ms: 1500 },
+                { img: 'clip-marketplace-result', cam: [1.1, .738, .374], cur: [.738, .374], cap: "The job ends with the address and the administrator…", ms: 2200 },
+                { img: 'clip-marketplace-result', cam: [1.2, .738, .427], cur: [.738, .427], click: true, cap: "…and the password, once. The panel does not keep it.", ms: 2600 },
+                { img: 'clip-app-marketplace', cam: [1.2, .427, .78], cur: [.427, .78], cap: "Later, in the app's Overview: a new password, or the current release.", ms: 2800 }
             ]
         },
         deploy: {
@@ -89,6 +112,24 @@
                 { img: 'clip-databases', cam: [1, .5, 0], cur: [.933, .753], cap: "Every database on every server, with its engine and size.", ms: 2000 },
                 { img: 'clip-databases', cam: [1.6, .933, .753], cur: [.933, .753], click: true, cap: "Back up, restore (also a dump from your computer), rotate the password.", ms: 2600 },
                 { img: 'clip-databases', cam: [1.6, .928, .113], cur: [.928, .113], click: true, cap: "New database, linked to an app.", ms: 2000 }
+            ]
+        },
+        elsewhere: {
+            title: "A database elsewhere", sub: "A managed one, or another server",
+            shots: [
+                { img: 'clip-databases-none', cam: [1.2, .599, .354], cur: [.599, .354], cap: "A server without a database server says so.", ms: 2200 },
+                { img: 'clip-create-app-database', cam: [1.35, .5, .642], cur: [.5, .642], click: true, cap: "New app asks where the data goes: here, in a SQLite file, or elsewhere.", ms: 2600 },
+                { img: 'clip-create-app-database', cam: [1.4, .443, .77], cur: [.443, .77], click: true, cap: "Elsewhere: its address, its name and its login.", ms: 2200 },
+                { img: 'clip-create-app-database', cam: [1.4, .644, .822], cur: [.644, .822], cap: "The server tries the connection before it creates the app. The panel does not keep the password.", ms: 3000 }
+            ]
+        },
+        brevo: {
+            title: "Email through Brevo", sub: "Domains, DNS records, the log",
+            shots: [
+                { img: 'clip-brevo', cam: [1.3, .669, .53], cur: [.669, .53], cap: "The sending domains, and whether each one is authenticated.", ms: 2200 },
+                { img: 'clip-brevo-dns', cam: [1.4, .5, .474], cur: [.5, .474], cap: "The records it needs, published on Cloudflare in one click.", ms: 2500 },
+                { img: 'clip-brevo-env', cam: [1.4, .5, .474], cur: [.5, .474], cap: "The SMTP lines for the .env of an app.", ms: 2200 },
+                { img: 'clip-brevo-log', cam: [1.4, .669, .719], cur: [.669, .719], cap: "And the log: what was delivered, and what came back.", ms: 2600 }
             ]
         },
         server: {
@@ -138,7 +179,7 @@
             ]
         }
     };
-    var ORDER = ['create', 'deploy', 'env', 'domains', 'databases', 'server', 'metrics', 'notifications', 'team'];
+    var ORDER = ['create', 'marketplace', 'deploy', 'env', 'domains', 'databases', 'server', 'metrics', 'notifications', 'team'];
 
     var CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L9.8 19 5 3z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>';
 

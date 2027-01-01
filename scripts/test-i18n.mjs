@@ -56,6 +56,8 @@ assertPass('/guides/manage-apps-with-cipi-yml');
 assertPass('/guides/cipi-agent-laravel-mcp');
 assertPass('/alternatives/ploi');
 assertPass('/features/cipi-yml');
+assertPass('/features/marketplace');
+assertPass('/docs/whats-new');
 
 // December 2026 reorganization: one 301 hop from every old URL, with or without .html, slash or language prefix
 for (const page of ['web-panel', 'api', 'mcp', 'ecosystem', 'cipi-yml', 'deploys', 'runtimes', 'serverless', 'operations']) {

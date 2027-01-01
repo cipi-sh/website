@@ -48,6 +48,23 @@ $ sudo cipi worker redis status myapp      # what the .env and each worker read,
 $ sudo cipi worker redis disable myapp     # back to the database
 ```
 
+The queues of an app on Redis:
+
+```console
+$ sudo cipi worker redis enable shop
+→ Trying Redis from 'shop'...
+→ Moving the queues of 'shop' to Redis (each worker finishes the job it is on)...
+✓ The queues of 'shop' are on Redis — workers: default
+$ sudo cipi worker redis status shop
+  Queues on Redis: enabled
+  .env: QUEUE_CONNECTION=redis
+  Worker default: redis, RUNNING
+  Valkey: own, 127.0.0.1:6408
+  Waiting on Redis: 0 job(s)
+```
+
+**Cipi Academy:** [Cipi Academy | The jobs and the cache on Redis](https://cipi.sh/guides/cipi-academy-redis-tour), 1:09. The shop app keeps its jobs and its cache in the database. It has a Valkey of its own, ready. Let's move both.
+
 | | |
 | --- | --- |
 | Asked first | Whether the app's Redis works. If it does not, the reason is printed and nothing is changed |

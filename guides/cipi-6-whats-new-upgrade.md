@@ -4,6 +4,9 @@
 
 URL: https://cipi.sh/guides/cipi-6-whats-new-upgrade · Last updated: 2026-12-19 · By Andrea Pollastri · 5 min read · Category: Get started
 
+> [!TIP]
+> This guide is about 6.0. The marketplace, a database elsewhere and the queues on Redis came with 6.3: [what each version added](https://cipi.sh/docs/whats-new).
+
 ## Nothing changes until you ask
 
 A Cipi server updates itself every night (03:50), so most servers will be on 6 without anyone logging in. That's safe because **every feature of Cipi 6 is off until it's asked for** — for the server, or for one app. The update installs the commands, extends the panel API's whitelist, and writes one thing: a page-cache rule so that WordPress kept in `/wp/` (Bedrock, Radicle) never has its back office cached ([#646](https://github.com/cipi-sh/cipi/issues/646)).

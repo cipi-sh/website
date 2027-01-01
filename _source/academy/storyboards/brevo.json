@@ -1,0 +1,101 @@
+{
+ "area": "Email",
+ "music": ["calm", 377],
+ "scenes": [
+  {
+   "type": "title",
+   "say": [
+    {"en": "The invoice that never arrived", "it": "La fattura mai arrivata"}
+   ]
+  },
+  {
+   "type": "case",
+   "text": "A customer has no invoice in the inbox. The shop sends its email through Brevo. Let's follow that message.",
+   "cols": [["The domain", "Allowed to send?"], ["The message", "Accepted?"], ["The app", "Sending at all?"]],
+   "say": [
+    {"en": "A customer never got the invoice. The shop sends its email through Brevo.", "it": "Un cliente non ha mai ricevuto la fattura. Lo shop invia le email con Brevo.", "said": "A customer never got the invoice. The shop sends its email through Brayvo."},
+    {"en": "Let's follow that message.", "it": "Seguiamo quel messaggio."}
+   ]
+  },
+  {
+   "type": "screen",
+   "image": "clip-brevo",
+   "path": "Integrations / Brevo / Domains",
+   "view": [505, 220, 920],
+   "box": [522, 455, 886, 48],
+   "label": "The domain",
+   "title": "Look for a no",
+   "fact": "One is not authenticated.",
+   "note": "Authenticate it before you send from it.",
+   "say": [
+    {"en": "Open Brevo in the Integrations. One domain is authenticated.", "it": "Apri Brevo tra le integrazioni. Un dominio è autenticato.", "said": "Open Brayvo in the Integrations. One domain is authenticated."},
+    {"en": "The other is not: authenticate it before you send from it.", "it": "L’altro no: autenticalo prima di usarlo come mittente."}
+   ]
+  },
+  {
+   "type": "screen",
+   "image": "clip-brevo-dns",
+   "path": "Integrations / Brevo / DNS records",
+   "view": [384, 300, 672],
+   "box": [400, 370, 640, 114],
+   "label": "The DNS",
+   "title": "Publish the three records",
+   "fact": "DKIM, Brevo code, DMARC.",
+   "note": "One click, with the zone on Cloudflare.",
+   "say": [
+    {"en": "These are the three records it needs. With the zone on Cloudflare, one click publishes them.", "it": "Questi sono i tre record che servono. Se la zona è su Cloudflare, li pubblichi con un clic."},
+    {"en": "A DMARC policy you have already is kept.", "it": "Una policy DMARC che hai già resta com’è.", "said": "A D mark policy you have already is kept."}
+   ]
+  },
+  {
+   "type": "screen",
+   "image": "clip-brevo-log",
+   "path": "Integrations / Brevo / Log",
+   "view": [505, 300, 920],
+   "box": [522, 624, 886, 48],
+   "label": "The message",
+   "title": "Find the bounce",
+   "fact": "Your invoice: hardBounces",
+   "note": "The other server refused the address for good.",
+   "say": [
+    {"en": "In the log, search for the invoice. It has a hard bounce.", "it": "Nel log, cerca la fattura. Ha un hard bounce."},
+    {"en": "The message was sent, and the other server refused the address for good.", "it": "Il messaggio è partito, e l’altro server ha rifiutato l’indirizzo in modo definitivo."}
+   ]
+  },
+  {
+   "type": "shell",
+   "title": "No trace in the log? Look at the app",
+   "size": 31,
+   "lines": [
+    "$ sudo cipi app status shop",
+    [["  Scheduler   ", "dim"], ["running last run 3 s ago", ""]],
+    [["  worker      ", "dim"], ["shop-worker-default          RUNNING", ""]],
+    [["  Database    ", "dim"], ["shop (mariadb)               272 KB 9 tables", ""]],
+    "",
+    [["  ! MAIL_MAILER=log: mail is written to the log, not sent", "warn"]]
+   ],
+   "look": "MAIL_MAILER=log: no message ever leaves the server.",
+   "say": [
+    {"en": "If the message is not in the log, look at the app.", "it": "Se il messaggio non è nel log, guarda l’app."},
+    {"en": "Here its mailer writes to a file, so nothing is sent. The dot env from the panel fixes it.", "it": "Qui il mailer scrive su un file, quindi non parte nulla. Il file .env dal pannello lo risolve."}
+   ]
+  },
+  {
+   "type": "answer",
+   "answer": "No. Correct the address.",
+   "text": "A hard bounce is a final no. Ask the customer for the right address, change it in the shop, and send the invoice there.",
+   "say": [
+    {"en": "A hard bounce is a final no.", "it": "Un hard bounce è un no definitivo."},
+    {"en": "Ask for the right address, change it in the shop, and send the invoice there.", "it": "Chiedi l’indirizzo giusto, cambialo nello shop e invia lì la fattura."}
+   ]
+  },
+  {
+   "type": "takeaway",
+   "title": "Read the log before you resend.",
+   "link": "cipi.sh/docs/gui-connectors",
+   "say": [
+    {"en": "Read the log before you resend.", "it": "Leggi il log prima di rinviare."}
+   ]
+  }
+ ]
+}

@@ -10,6 +10,8 @@ The self-hosted deploy platform for PHP
 
 Cipi turns any Ubuntu server into a secure, production-grade platform for Laravel, WordPress, Symfony and any PHP app, with Laravel Rust and Laravel Go beside them. Zero-downtime deploys, isolation per app, backups, monitoring, a web panel, an API and AI assistants. On servers you own, free and open source.
 
+[**New in 6.3** 26 applications, installed for you](https://cipi.sh/features/marketplace)
+
 [Video: What is Cipi? (0:53)](https://cipi.sh/video/explainers/what-is-cipi.mp4). Meet Cipi, the self-hosted deploy platform for Laravel and PHP. You built the app; now it needs a home. One command turns a fresh Ubuntu VPS into a production server: Nginx, PHP 8.6, MariaDB, Valkey, Supervisor, a firewall and Fail2ban. Every app lives in its own isolated cell, with its own Linux user, PHP pool, database and Valkey: Laravel, WordPress, Symfony, Node, Laravel Rust and Laravel Go. Push to deploy: the new release is built next to the live one and swapped in one step, with zero downtime and instant rollback. HTTPS, encrypted backups, alerts, a web panel, a REST API and AI assistants through MCP are built in. Laravel and PHP? Consider it deployed.
 
 `wget -O - https://cipi.sh/setup.sh | bash`
@@ -26,6 +28,7 @@ Runs
 - WordPress
 - Symfony
 - Any PHP app
+- Matomo, Moodle, Kimai New
 - Node
 - Laravel Rust New
 - Laravel Go New
@@ -35,6 +38,7 @@ Runs
 - WordPress
 - Symfony
 - Any PHP app
+- Matomo, Moodle, Kimai New
 - Node
 - Laravel Rust New
 - Laravel Go New
@@ -73,7 +77,7 @@ Every action goes through the same code path, whoever asks: you on the command l
 Install the stack, create apps, deploy, issue certificates, back up and restore over SSH. Each command does one thing, checks it, and tells you what happened.
 
 - Hardened Ubuntu with Nginx, PHP 8.6, MariaDB or PostgreSQL, Valkey
-- Seven app types, each in its own isolated cell
+- Seven app types and a marketplace, each app in its own isolated cell
 - Shell completion, JSON output, scriptable
 
 [Five-command quickstart](https://cipi.sh/docs/quickstart) [Watch the shell course](https://cipi.sh/academy)
@@ -110,6 +114,44 @@ The real web panel: create an app, deploy it with its audit, and manage domains 
 3. Domains and HTTPS
 
 [Video: Create and ship an app in the panel (0:53)](https://cipi.sh/video/explainers/demo-panel-apps.mp4). The Apps screen of the web panel; a new app with its type, domain and repository; the job that checks the deploy key and shows one-time credentials; the Deploy tab, the deploy log and the hash-chained audit; then the domains of the app, its certificate and the canonical host.
+
+New in Cipi 6.3
+
+### 26 applications, ready to sign in
+
+Matomo, Moodle, Kimai, WordPress: choose one, give it a domain, read its password at the end. The database, the settings and the administrator are done. Open source, on your server.
+
+[See the marketplace](https://cipi.sh/features/marketplace)
+
+![Matomo, signed in after the installation](https://cipi.sh/img/marketplace/matomo.webp)
+
+***Matomo** Full web analytics*
+
+![Kanboard, signed in after the installation](https://cipi.sh/img/marketplace/kanboard.webp)
+
+***Kanboard** Projects on a Kanban board*
+
+![Kimai, signed in after the installation](https://cipi.sh/img/marketplace/kimai.webp)
+
+***Kimai** Time tracking and invoices*
+
+Demo · Terminal and panel · 0:44
+
+#### The marketplace: from the list to the login
+
+What an application needs, Matomo installed from the shell, and Kimai from the web panel.
+
+1. What there is, and what it needs
+2. Matomo, installed
+3. The same, from the panel
+
+[Video: The marketplace: from the list to the login (0:44)](https://cipi.sh/video/explainers/demo-marketplace.mp4). The list of the marketplace in the shell, and what Kimai needs: its licence, its database and what is on the server already. Then Matomo installed with one command, down to its address, its administrator and a password shown once. Last, the same from the web panel: New app, Marketplace, Kimai, and the box in its Overview that makes a new password and updates it.
+
+- [**A database elsewhere, or SQLite** A managed one or another server, tried before the app is made](https://cipi.sh/docs/create-app#database-elsewhere)
+- [**Queues and cache on Redis** One command each: the .env, the workers, the cached config](https://cipi.sh/docs/workers#redis)
+- [**Brevo in the panel** Domains with their DNS, the log and what came back](https://cipi.sh/docs/gui-connectors#brevo)
+
+[Everything in 6.3, and in the versions before](https://cipi.sh/docs/whats-new)
 
 Features
 
@@ -244,17 +286,17 @@ Runs on your VPS. MIT licensed.
 
 ### Learn Cipi by watching it run.
 
-31 free video courses. Deploy an app from the shell or the panel, then follow one issue through both. Six paths pair short videos with exercises you can try on a test server.
+35 free video courses. Deploy an app from the shell or the panel, then follow one issue through both. Seven paths pair short videos with exercises you can try on a test server.
 
-- **31** courses
-- **76** minutes
-- **284** lessons
+- **35** courses
+- **81** minutes
+- **312** lessons
 
 [Open the Academy](https://cipi.sh/academy)
 
 [Course 01 · 10:51 **The core**](https://cipi.sh/academy#shell) [Course 02 · 29:53 **The web panel**](https://cipi.sh/academy#gui) [Course 03 · 1:15 **Server settings in Git**](https://cipi.sh/academy#yml)
 
-- **2019** In production since, now in its fifth major version
+- **2019** In production since, now in its sixth major version
 - **1.2k** Stars on GitHub, servers around the world
 - **$0** MIT licensed: no subscription, no per-server fee
 - **0** Telemetry: no account, no control plane, no phone-home

@@ -18,7 +18,7 @@ From a fresh server to a live app.
 
 ## Cipi Academy
 
-Work through a case in the panel and the shell. Six paths cover first steps, deploys, diagnostics, speed, recovery and operations.
+Work through a case in the panel and the shell. Seven paths cover first steps, deploys, diagnostics, speed, recovery, operations and ready-made applications.
 
 - [Cipi Academy: the shell tour](https://cipi.sh/guides/cipi-academy-shell-tour): An eleven-minute narrated video of the Cipi command line, from the one-line install on a fresh Ubuntu server to a Laravel app on HTTPS, then every command you use afterwards. With chapters, and notes for each part.
 - [Cipi Academy: the GUI tour](https://cipi.sh/guides/cipi-academy-gui-tour): A thirty-minute narrated video of Cipi GUI, the free self-hosted web panel for one Cipi server or a whole fleet, screen by screen. With chapters, and notes for each part.
@@ -60,6 +60,11 @@ Work through a case in the panel and the shell. Six paths cover first steps, dep
 - [Cipi Academy | Access and release checks](https://cipi.sh/guides/cipi-academy-controls-practice): A form disappears, a hostname gives a warning, or a release contains an unexpected change. Find the evidence in the panel and check it over SSH.
 - [Cipi Academy | Health, metrics and page rules](https://cipi.sh/guides/cipi-academy-diagnostics-practice): Read the panel and check the same app over SSH. Follow a missing report, a deploy marker, an unexpected title and a slow campaign link.
 - [Cipi Academy | Files, alerts and email](https://cipi.sh/guides/cipi-academy-continuity-practice): Use Cipi GUI and the command line to check backup coverage, shared files, alert delivery and the route of an invoice to a test inbox.
+- [Cipi Academy | An application, ready to use](https://cipi.sh/guides/cipi-academy-marketplace-tour): Install Kimai from the Cipi marketplace. Read what it needs, keep the password that is shown once, and find the update and the new password later.
+- [Cipi Academy | A server without a database](https://cipi.sh/guides/cipi-academy-elsewhere-tour): Create a Laravel app on a Cipi server without a database: SQLite or a database elsewhere. Test the connection first, and find who backs up that data.
+- [Cipi Academy | The jobs and the cache on Redis](https://cipi.sh/guides/cipi-academy-redis-tour): Move the queues and the cache of a Laravel app to Redis with two Cipi commands. Read what each worker reads, and see why the .env alone is not enough.
+- [Cipi Academy | The invoice that never arrived](https://cipi.sh/guides/cipi-academy-brevo-tour): Follow an invoice that never arrived through Brevo in the Cipi panel: the domain, its DNS records, the log with the bounce, and the mailer of the app.
+- [Cipi Academy | Ready-made apps, data and email](https://cipi.sh/guides/cipi-academy-marketplace-practice): Seven exercises on the Cipi marketplace: choose an application, update it, reach a database elsewhere, move queues to Redis and follow a bounced email.
 
 ## Choosing Cipi
 
@@ -204,6 +209,7 @@ Symfony, WordPress, WooCommerce and other PHP apps.
 - [Symfony Mailer and Flysystem on Amazon SES and S3](https://cipi.sh/guides/symfony-ses-s3): Send a Symfony app's mail through Amazon SES and keep its uploads on an S3 bucket of its own, from a Cipi server on EC2. symfony/amazon-mailer, the MAILER_DSN Cipi writes, Messenger, and a Flysystem storage on the bucket with public folders and temporary URLs.
 - [WordPress maintenance for agencies: updates that undo themselves, and no shared passwords](https://cipi.sh/guides/wordpress-updates-rollback-agencies): How to keep ten, forty or a hundred WordPress sites updated without the Monday-morning fear: see what every site on a server needs in one command, update with a snapshot and an automatic rollback when the site stops answering, sign in to any wp-admin with a one-time link instead of a spreadsheet of passwords, and handle the two kinds of site — the ones edited in wp-admin and the ones deployed from Git — the way each needs.
 - [Upload size, memory, timeouts: PHP settings per server and per app, without hunting for php.ini](https://cipi.sh/guides/php-ini-upload-size-memory-per-app): An upload limit too small for a video, a memory_limit that a report outgrows, a timeout on an import: the php.ini values every site changes sooner or later. Where PHP actually reads them (FPM pools, php.ini, the command line, .user.ini), why changing one file often does nothing, and how to set them for the whole server or one app — from the shell, the panel or the API — with the upload chain (upload_max_filesize, post_max_size, memory_limit, nginx's client_max_body_size) kept consistent and nothing an app's isolation depends on touchable.
+- [Host Matomo, Moodle and Kimai on your own server](https://cipi.sh/guides/self-host-matomo-moodle-kimai): Three open source applications on one Ubuntu server, without containers: analytics, courses and time tracking. What each one needs, the commands to install them, HTTPS, email, backups you can restore, and updates when you decide.
 
 RSS: https://cipi.sh/guides/feed.xml
 

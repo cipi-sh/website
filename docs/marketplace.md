@@ -6,6 +6,8 @@ URL: https://cipi.sh/docs/marketplace · Last updated: 2026-12-31 · Section: Ap
 
 `cipi marketplace` installs a ready-made application: the app, its database, its settings, its scheduled commands, its first deploy and its administrator. It says first what it adds to the server, and asks. The list is closed: 26 applications, all open source, that run on a PHP still supported and need no containers. From Cipi 6.3.0.
 
+**Cipi Academy:** [Cipi Academy | An application, ready to use](https://cipi.sh/guides/cipi-academy-marketplace-tour), 1:09. A customer asks for time tracking. Kimai is in the marketplace. Let's read what it adds to the server, then install it.
+
 ```bash
 $ sudo cipi marketplace                   # what there is   (--json)
 $ sudo cipi marketplace show kimai        # what it is for, its licence, what it needs here
@@ -56,7 +58,45 @@ The same list is the last **App type** of `sudo cipi app create`, and **Apps →
 > [!NOTE]
 > Boogle, Checkin, Hackly, IndieStats and Newsletter are made by the author of Cipi.
 
+Three of them, as they are after `install` and the first sign-in, with a few records of ours. [More are here](https://cipi.sh/features/marketplace#gallery-title).
+
+![Kimai, signed in after the installation](https://cipi.sh/img/marketplace/kimai.webp)
+
+*Kimai: the hours of a week.*
+
+![Matomo, signed in after the installation](https://cipi.sh/img/marketplace/matomo.webp)
+
+*Matomo: the visits of a website.*
+
+![Kanboard, signed in after the installation](https://cipi.sh/img/marketplace/kanboard.webp)
+
+*Kanboard: a project on its board.*
+
 ## Install one
+
+Matomo, from the marketplace:
+
+```console
+$ sudo cipi marketplace install matomo --domain=stats.example.com --user=stats
+  Matomo — Full web analytics, on your own server
+  Database:   a new one on this server
+  Sign-in:    admin  with a password Cipi makes, shown at the end
+Downloading Matomo 6.0.1 … done
+✓ Matomo 6.0.1
+✓ User
+✓ Database stats (MariaDB)
+✓ PHP-FPM 8.6
+✓ Nginx → stats.example.com
+✓ config.ini.php, tables, the first website
+✓ Administrator
+  Matomo IS INSTALLED: stats
+  Address:    http://stats.example.com
+  Username:   admin
+  Password:   …  shown only now
+  Updates:    cipi marketplace update stats
+```
+
+At the end you read the address, the administrator and the password:
 
 ```bash
 $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
@@ -85,6 +125,18 @@ $ sudo cipi marketplace install kanboard --domain=board.example.com --user=board
 | `--yes` | Do not ask before installing what is missing. Without a terminal it is required when something is | |
 
 What comes out is an app like the others: `sudo cipi app list` shows it, [backups](https://cipi.sh/docs/backups) take it with its database, `sudo cipi ssl install` gives it a certificate, `sudo cipi app delete` removes it. When the first certificate arrives, the applications that keep their own address in their settings are moved to `https://`.
+
+### From the panel
+
+**Apps → New app → Marketplace**, then a name, a domain and the administrator. The job ends with the same lines as the shell. The panel does not keep the password.
+
+![The end of the Install Kimai job: address, administrator and password with buttons to reveal and copy, and the log](https://cipi.sh/img/gui/marketplace-result-light.webp)
+
+*The end of the job: copy the password before you press Done.*
+
+![Overview of an app made from the marketplace, with the box From the marketplace: Kimai, New password and Update](https://cipi.sh/img/gui/app-overview-marketplace-light.webp)
+
+*Later, in the app's Overview: a new password, or the current version.*
 
 ## What is added to the server
 

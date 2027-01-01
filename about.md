@@ -2,13 +2,13 @@
 
 > Cipi is a free, open-source deploy platform for Laravel and PHP, built and maintained in Italy since 2019 by Andrea Pollastri. Why it exists, the principles behind it, its history and how to get involved.
 
-URL: https://cipi.sh/about · Last updated: 2026-12-22
+URL: https://cipi.sh/about · Last updated: 2026-12-31
 
 About Cipi
 
 ## Your server. Your apps. No bill for the tool.
 
-Cipi started in 2019 as a handful of shell scripts to put Laravel apps on a VPS without handing control to a SaaS panel. Seven years and five major versions later, the idea hasn't changed: a complete deploy platform you own, free and open source.
+Cipi started in 2019 as a handful of shell scripts to put Laravel apps on a VPS without handing control to a SaaS panel. Seven years and six major versions later, the idea hasn't changed: a complete deploy platform you own, free and open source.
 
 [Read the history](https://cipi.sh/docs/history) [Cipi on GitHub](https://github.com/cipi-sh/cipi)
 
